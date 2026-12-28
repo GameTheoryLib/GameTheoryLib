@@ -105,6 +105,27 @@ example (h : G.mixedExtension.IsSaddlePoint p q) {u v : U}
 
 end Mixed
 
+section Blotto
+
+open blottoGame
+
+-- Four battlefields with three soldiers each have an optimal strategy with uniform marginals.
+example : ∃ p : MixedStrategy (Allocation (Fin 4) 12),
+    (blottoGame (fun _ => 1) 12 12).mixedExtension.IsSaddlePoint p p := by
+  obtain ⟨p, hp⟩ := exists_hasUniformMarginals (ι := Fin 4) (N := 12) 3 (by simp) (by simp)
+  exact ⟨p, hp.isSaddlePoint (by simp) hp⟩
+
+-- Battlefields may have different values, and the budget may be odd.
+example : ∃ p : MixedStrategy (Allocation (Fin 2) 7),
+    (blottoGame ![1, 5] 7 7).expectedCost p p = 0 :=
+  (exists_mixed_saddlePoint ![1, 5] 7).imp fun _ h => h.2
+
+example {U : Type*} {G : ZeroSumGame U U ℝ} (h : G.IsSymmetric) {u w : U}
+    (hs : G.IsSaddlePoint u w) : G.cost u w = 0 :=
+  h.cost_eq_zero hs
+
+end Blotto
+
 section Minimax
 
 variable {U : Type u} {W : Type v}

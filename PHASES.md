@@ -13,7 +13,7 @@ proved results.
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
 |---|---|---|---|
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
-| [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
+| [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1D | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2I | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
@@ -161,6 +161,27 @@ a saddle exists exactly when $\gamma^2\ge1$ (`exists_saddle_iff`), and for $\gam
 the origin is a saddle exactly when $\gamma\ge1$ (`zero_saddle_iff`).
 
 **Plan & Read.** [Implementation plan](plans/1C.md). `[BO99]` Theorem 2.4, §4.3 Theorem 4.6 (historical: `[Sio58]` Theorem 3.4).
+
+### 1D Symmetric games and Colonel Blotto
+
+- [x] **Solve Colonel Blotto games with equal budgets.** Two players divide their soldiers among $K$
+  battlefields, and the player with more soldiers wins the battlefield.
+  - A [symmetric zero-sum game](GameTheoryLib/NormalForm/ZeroSum/Symmetric.lean) has the value zero, and one mixed
+    strategy is optimal in both roles (`IsSymmetric.exists_mixed_saddlePoint`). This covers
+    [Blotto games](GameTheoryLib/NormalForm/ZeroSum/Blotto.lean) with equal budgets and arbitrary battlefield values.
+  - With $m$ soldiers per battlefield on average, a mixed strategy is optimal if the number of soldiers on each
+    battlefield is uniform on $0,\dots,2m$ (`HasUniformMarginals.isSaddlePoint`). Such strategies exist for
+    $K\ge2$ (`exists_hasUniformMarginals`).
+  - With $K\ge3$ and more than $K$ soldiers, no pair of pure strategies is a saddle (`not_exists_isSaddlePoint`).
+
+Against a budget of $M$, a strategy with uniform marginals loses at most $2(M-Km)/(2m+1)$ on average
+(`HasUniformMarginals.expectedCost_le`). The value for unequal budgets, budgets that $K$ does not divide, and
+real-valued budgets are not covered.
+
+**Example.** For [six soldiers on three battlefields](GameTheoryLib/Examples/NormalForm/SixSoldiers.lean), five
+divisions with equal probability are optimal.
+
+**Plan & Read.** [Implementation notes](plans/1D.md) · `[Har08]` and `[MSZ20]` chs. 4–5.
 
 ---
 

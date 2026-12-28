@@ -3,8 +3,10 @@
 
 This chapter develops Phase~1 of GameTheoryLib: pure security values and saddle-point
 interchangeability (\leanmod{GameTheoryLib.NormalForm.ZeroSum.SaddlePoint}), mixed extensions and
-support optimality (\leanmod{GameTheoryLib.NormalForm.ZeroSum.MixedStrategy}), and Sion's and
-von~Neumann's minimax theorems (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Minimax}).
+support optimality (\leanmod{GameTheoryLib.NormalForm.ZeroSum.MixedStrategy}), Sion's and
+von~Neumann's minimax theorems (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Minimax}), symmetric
+games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto games
+(\leanmod{GameTheoryLib.NormalForm.ZeroSum.Blotto}).
 
 \section{Pure saddle points and security values}
 
@@ -223,4 +225,57 @@ von~Neumann's minimax theorems (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Minima
   (including the affine boundary $\gamma = 1$), whereas for $\gamma^2 < 1$
   cancelling the disturbance via $u = -w$ and testing $w = \pm 1$ rules out every
   saddle.
+\end{proof}
+
+\section{Symmetric games and Colonel Blotto}
+
+\begin{theorem}[Symmetric zero-sum games]
+  \label{thm:symmetric-zero-sum}
+  \lean{GameTheoryLib.ZeroSumGame.IsSymmetric, GameTheoryLib.ZeroSumGame.IsSymmetric.cost_eq_zero, GameTheoryLib.ZeroSumGame.IsSymmetric.exists_mixed_saddlePoint}
+  \leanok
+  \uses{thm:von-neumann}
+  Let both players have the same action set, and let $c(u, w) = -c(w, u)$. Then the cost at every
+  saddle point is zero. If the action set is finite and nonempty, then some mixed strategy is optimal
+  in both roles.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:von-neumann}
+  At a saddle point, compare with the opponent's own action, which has cost zero. The mixed extension is
+  symmetric too, so Theorem~\ref{thm:von-neumann} applies.
+\end{proof}
+
+\begin{definition}[Colonel Blotto game]
+  \label{def:blotto}
+  \lean{GameTheoryLib.Allocation, GameTheoryLib.battleLoss, GameTheoryLib.blottoGame, GameTheoryLib.blottoGame.HasUniformMarginals}
+  \leanok
+  \uses{def:mixed-extension}
+  Two players divide $N$ and $M$ soldiers among $K$ battlefields. The first player loses the value of
+  each battlefield where they have fewer soldiers, and wins it where they have more. A mixed strategy
+  has \emph{uniform marginals} with mean $m$ if the number of soldiers on each battlefield is uniform on
+  $0, \dots, 2m$.
+\end{definition}
+
+\begin{theorem}[Optimal strategies with equal budgets]
+  \label{thm:blotto}
+  \lean{GameTheoryLib.blottoGame.exists_mixed_saddlePoint, GameTheoryLib.blottoGame.HasUniformMarginals.expectedCost_le, GameTheoryLib.blottoGame.HasUniformMarginals.isSaddlePoint, GameTheoryLib.blottoGame.exists_hasUniformMarginals, GameTheoryLib.blottoGame.not_exists_isSaddlePoint, GameTheoryLib.Examples.SixSoldiers.mix_optimal}
+  \leanok
+  \uses{def:blotto, thm:symmetric-zero-sum}
+  Let all battlefields have value one, and let both budgets be $N$.
+  \begin{enumerate}
+    \item If $N = Km$, then all strategies with uniform marginals with mean $m$ are optimal, and the value
+          is zero~\cite{Hart2008}. Such strategies exist for $K \ge 2$.
+    \item If $K \ge 3$ and $N > K$, then there is no saddle point in pure strategies.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:symmetric-zero-sum}
+  Against $y$ soldiers, the average loss on a battlefield is at most $2(y - m)/(2m + 1)$. The sum over
+  the battlefields is zero, because the other player has $Km$ soldiers. For existence, take $K$
+  permutations of $0, \dots, 2m$ with the constant sum $Km$, and draw a column at random. For the second
+  part, some battlefield has two soldiers. The other player gives up two soldiers there and wins two
+  other battlefields.
 \end{proof}

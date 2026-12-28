@@ -520,6 +520,20 @@ example {ρ γ : ℝ} (hρ : 0 < ρ) (x : ℝ) :
 
 end ScalarQuadraticSaddle
 
+section SixSoldiers
+
+open SixSoldiers
+
+-- The mix never loses on average, also not against the division that beats an equal split.
+example : game.expectedCost mix (.single concentrated) ≤ 0 :=
+  (mix_optimal.1 mix (.single concentrated)).trans_eq mix_optimal.2
+
+example : 0 < game.cost equal concentrated := by
+  rw [cost_equal_concentrated]
+  exact one_pos
+
+end SixSoldiers
+
 section SquareRootLoss
 
 open Examples.SquareRootLoss Set
