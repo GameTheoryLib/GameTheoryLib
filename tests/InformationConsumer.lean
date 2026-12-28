@@ -25,6 +25,28 @@ example (W : Experiment X Y) (p : StdSimplex ℝ X) : 0 ≤ W.capacity :=
 
 end Channels
 
+section Coding
+
+open Convexity Experiment Real
+
+-- A code for many messages at a rate above the capacity must fail for some message.
+example {X Y : Type*} [Finite X] [Fintype Y] (W : Experiment X Y) {R : ℝ} (hR : W.capacity < R) :
+    ¬ W.IsChannelRate R := fun h => h.le_capacity.not_gt hR
+
+-- Every possible rate of a source is at least its entropy.
+example {X : Type*} (p : StdSimplex ℝ X) {R : ℝ} (h : IsSourceRate p R) : entropy p ≤ R :=
+  (isGLB_isSourceRate p).1 h
+
+-- A source with more than one bit of entropy needs words of more than one bit on average.
+example {A : Type*} (p : StdSimplex ℝ A) {word : A → List Bool} (hinj : Function.Injective word)
+    (h : InformationTheory.IsUniquelyDecodable (Set.range word)) (hp : log 2 < entropy p) :
+    1 < p.iConvexComb fun a => ((word a).length : ℝ) := by
+  have h := hp.trans_le (entropy_le_iConvexComb_length_mul_log p hinj h)
+  rw [Fintype.card_bool, Nat.cast_two] at h
+  exact (lt_mul_iff_one_lt_left (log_pos one_lt_two)).mp h
+
+end Coding
+
 section Communication
 
 open Convexity Experiment MathlibExtras PersuasionGame

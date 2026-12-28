@@ -14,6 +14,9 @@ statistical channels and information design govern optimality and equilibrium.
   \item \textbf{Channel capacity and jamming (Phase~5I).}
         \leanmod{GameTheoryLib.Information.Channels} shows that a sender and a
         jammer have optimal strategies for the mutual information.
+  \item \textbf{Coding theorems (Phase~5J).}
+        \leanmod{GameTheoryLib.Information.Coding} proves Shannon's source and
+        channel coding theorems.
   \item \textbf{Strategic communication (Phase~5E).}
         \leanmod{GameTheoryLib.Information.Communication} finds the value of Bayesian
         persuasion and compares it with finite cheap talk.
@@ -345,6 +348,58 @@ cheap talk) uses payoff-maximizing form.
   \leanok
   $I(p, W_q)$ is continuous, concave in $p$ and convex in $q$, so Sion's theorem applies. A jammer who
   flips with probability $1/2$ makes the output independent of the input.
+\end{proof}
+
+\section{Coding theorems}
+
+\begin{theorem}[Shannon's source coding theorem]
+  \label{thm:source-coding}
+  \lean{GameTheoryLib.entropy, GameTheoryLib.SourceCode, GameTheoryLib.SourceCode.errorProb, GameTheoryLib.IsSourceRate, GameTheoryLib.isGLB_isSourceRate, GameTheoryLib.isSourceRate_of_entropy_lt, GameTheoryLib.eventually_le_errorProb_of_lt_entropy, GameTheoryLib.entropy_le_iConvexComb_length_mul_log, GameTheoryLib.Examples.PrefixCode.length_word_le}
+  \leanok
+  Letters are drawn independently from $p \in \DeltaSimp(X)$ with entropy $H(p) = -\sum_x p(x) \log p(x)$.
+  \begin{enumerate}
+    \item For $R > H(p)$ and large $n$, blocks of $n$ letters have codes with at most $e^{nR}$ messages
+          and an arbitrarily small probability of error. For $R < H(p)$, the probability of error of any
+          such codes goes to one. So $H(p)$ is the greatest lower bound of the possible rates.
+    \item If words over an alphabet $D$ can be read in only one way, then their average length is at
+          least $H(p) / \log |D|$~\cite[Chapter~5]{CoverThomas2006}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  By the law of large numbers, a random block has a probability near $e^{-n H(p)}$. At most $e^{n\gamma}$
+  blocks have a probability of at least $e^{-n\gamma}$, so a code can list them. For the converse, a code
+  with $K$ messages recovers at most $K$ blocks. Part~(2) follows from the inequality of Kraft and McMillan
+  and the log-sum inequality.
+\end{proof}
+
+\begin{theorem}[Shannon's channel coding theorem]
+  \label{thm:channel-coding}
+  \lean{GameTheoryLib.ChannelCode, GameTheoryLib.ChannelCode.errorProb, GameTheoryLib.Experiment.blockChannel, GameTheoryLib.Experiment.IsChannelRate, GameTheoryLib.ChannelCode.exists_errorProb_le, GameTheoryLib.ChannelCode.one_sub_mul_log_card_le, GameTheoryLib.Experiment.one_sub_mul_log_card_le_capacity, GameTheoryLib.Experiment.isLUB_isChannelRate, GameTheoryLib.JammingGame.exists_isLUB_isChannelRate, GameTheoryLib.JammingGame.isChannelRate_of_lt_value}
+  \leanok
+  \uses{thm:mutual-information, thm:jamming}
+  Let $W$ be a channel with finitely many inputs and outputs, and use it $n$ times with independent
+  noise.
+  \begin{enumerate}
+    \item For $R < C(W)$ and large $n$, some code sends at least $e^{nR}$ messages with an arbitrarily
+          small probability of error for each message.
+    \item A code for $K$ messages with the average probability of error $\varepsilon$ satisfies
+          $(1 - \varepsilon) \log K \le n\, C(W) + \log 2$. So $C(W)$ is the least upper bound of the
+          possible rates.
+    \item In a jamming game, some law of the jammer makes the value of the game the least upper bound of
+          the rates over the average channel.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  For~(1), draw the input from a law $p$ with $I(p, W) = C(W)$. Add input words one by one with disjoint
+  sets of outputs on which the likelihood ratio exceeds a threshold. This works until there are enough
+  words, by the law of large numbers for the logarithm of the ratio. For~(2), compare the outputs of the
+  code with the product of the laws of the single outputs. The relative entropy is a sum of $n$ mutual
+  informations, and the log-sum inequality compares it with the number of messages. Part~(3) follows
+  from the saddle point.
 \end{proof}
 
 \section{Strategic communication: Bayesian persuasion and cheap talk}

@@ -4,6 +4,7 @@ public import GameTheoryLib.Examples.Information.BiasedAdvice
 public import GameTheoryLib.Examples.Information.BinarySensor
 public import GameTheoryLib.Examples.Information.BitFlipJammer
 public import GameTheoryLib.Examples.Information.NonconvexTeam
+public import GameTheoryLib.Examples.Information.PrefixCode
 public import GameTheoryLib.Examples.Information.Prosecutor
 public import GameTheoryLib.Examples.Information.TeamEstimation
 public import GameTheoryLib.Examples.Information.UnsharedNews
@@ -13,6 +14,6 @@ public import GameTheoryLib.Examples.Information.UnsharedNews
 
 Quadratic team estimation from private bits, a nonconvex counterexample
 separating person-by-person and team optimality, binary symmetric sensor
-garblings, a jammer who flips bits, persuasion of a judge, news that no
-experiment can use, and biased advice.
+garblings, a jammer who flips bits, a shortest code for three letters,
+persuasion of a judge, news that no experiment can use, and biased advice.
 -/

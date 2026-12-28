@@ -17,7 +17,7 @@ proved results.
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2I | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
-| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5I | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
+| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5J | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
@@ -932,7 +932,8 @@ but $(1,1)$ achieves $0$.
 Subphases 5A–5C and 5F–5H belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
 Phase 5E lives in [`Information/Communication/`](GameTheoryLib/Information/Communication.lean), and
-phase 5I in [`Information/Channels/`](GameTheoryLib/Information/Channels.lean).
+phase 5I in [`Information/Channels/`](GameTheoryLib/Information/Channels.lean), and phase 5J in
+[`Information/Coding/`](GameTheoryLib/Information/Coding.lean).
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
 constructs the law of infinite sequences from finite prefixes. 5B also uses its
 one-step integral rule, for vector payoffs.
@@ -1230,13 +1231,36 @@ the informed player reaches it by ignoring the state. For $c\le0$ it is zero, an
   - The sender can guarantee the smallest capacity that a jamming law can enforce
     (`iSup_iInf_mutualInfo_eq_value`).
 
-This is a statement about one use of the channel. It does not say which rates codes can achieve.
+This is a statement about one use of the channel. Phase 5J relates it to codes.
 
 **Example.** A [jammer who flips bits](GameTheoryLib/Examples/Information/BitFlipJammer.lean) leaves a
 capacity of $\log 2$ nats with either fixed action. With a fair coin they leave no information at all.
 
 **Plan and reading.** [Implementation notes](plans/5I.md) · [Consumer tests](tests/InformationConsumer.lean) ·
 [Blueprint §7.3](blueprint/src/chapters/07-information.tex) · `[PW25]` §§3.1, 5.1 and 5.2 and `[CT06]` §2.7.
+
+### 5J Coding theorems
+
+- [x] **Prove Shannon's source and channel coding theorems.** The proofs use finite sums and the
+  [weak law of large numbers](GameTheoryLib/MathlibExtras/LawOfLargeNumbers.lean) for finitely supported laws.
+  - [Source coding](GameTheoryLib/Information/Coding/Source.lean): the entropy is the least rate at which
+    blocks of independent letters can be compressed with a small probability of error
+    (`isGLB_isSourceRate`). Below the entropy, this probability goes to one.
+  - Lossless codes with words of different lengths have an average length of at least the entropy
+    (`entropy_le_iConvexComb_length_mul_log`).
+  - [Channel coding](GameTheoryLib/Information/Coding/Channel.lean): the capacity is the largest rate at
+    which messages can be sent with a small probability of error (`isLUB_isChannelRate`).
+  - [Jamming](GameTheoryLib/Information/Coding/RandomJammer.lean): some jamming law makes the value of the
+    game the largest rate (`JammingGame.exists_isLUB_isChannelRate`).
+
+The jammer draws each action independently from one law that both ends of the channel know. An adversary
+with memory, or with a law that is not known, is not covered.
+
+**Example.** For [three letters](GameTheoryLib/Examples/Information/PrefixCode.lean) with probabilities
+$1/2$, $1/4$ and $1/4$, the words `0`, `10` and `11` have the least average length.
+
+**Plan and reading.** [Implementation notes](plans/5J.md) · [Consumer tests](tests/InformationConsumer.lean) ·
+[Blueprint §7.4](blueprint/src/chapters/07-information.tex) · `[PW25]` chs. 11, 17, 18 and 19 and `[CT06]` ch. 5.
 
 ## 6 Extensive-form games
 

@@ -14,6 +14,7 @@ public import GameTheoryLib.MathlibExtras.GlobalSolution
 public import GameTheoryLib.MathlibExtras.Helmholtz
 public import GameTheoryLib.MathlibExtras.Hoeffding
 public import GameTheoryLib.MathlibExtras.KyFan
+public import GameTheoryLib.MathlibExtras.LawOfLargeNumbers
 public import GameTheoryLib.MathlibExtras.MetricProjection
 public import GameTheoryLib.MathlibExtras.MirrorMap
 public import GameTheoryLib.MathlibExtras.Mixture

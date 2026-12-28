@@ -384,6 +384,15 @@ run_cmd do
 #print axioms GameTheoryLib.JammingGame.exists_isSaddlePoint
 #print axioms GameTheoryLib.JammingGame.iSup_iInf_mutualInfo_eq_value
 
+-- Phase 5J · Coding theorems
+#print axioms GameTheoryLib.ChannelCode.exists_errorProb_le
+#print axioms GameTheoryLib.ChannelCode.one_sub_mul_log_card_le
+#print axioms GameTheoryLib.Experiment.isLUB_isChannelRate
+#print axioms GameTheoryLib.JammingGame.exists_isLUB_isChannelRate
+#print axioms GameTheoryLib.entropy_le_iConvexComb_length_mul_log
+#print axioms GameTheoryLib.eventually_le_errorProb_of_lt_entropy
+#print axioms GameTheoryLib.isGLB_isSourceRate
+
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq
 #print axioms GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff
@@ -618,6 +627,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BiasedAdvice.isCheapTalkEquilibrium_advice
 #print axioms GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_of_reveals
 #print axioms GameTheoryLib.Examples.BitFlipJammer.value_lt_capacity
+#print axioms GameTheoryLib.Examples.PrefixCode.length_word_le
 
 -- Headline worked examples · Repeated
 #print axioms GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff

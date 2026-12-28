@@ -15,7 +15,8 @@ the mutual information between input and output, and the jammer minimizes it. Th
 point: the best law of the input against the worst jammer gives the smallest capacity that the
 jammer can enforce.
 
-The payoff is the information of a single use of the channel. No coding theorem is claimed here.
+The payoff is the information of a single use of the channel. The coding theorems in
+`GameTheoryLib.Information.Coding` relate the value to the rates of codes.
 -/
 
 namespace GameTheoryLib

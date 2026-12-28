@@ -73,6 +73,7 @@ GameTheoryLib/
 │   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │   ├── KyFan.lean                        Ky Fan's inequality & VIs without monotonicity
+│   ├── LawOfLargeNumbers.lean            event weights, Chebyshev bound & weak law of large numbers
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
 │   ├── Mixture.lean                      mixtures of two laws as paths in the simplex
@@ -191,6 +192,11 @@ GameTheoryLib/
 │   ├── Channels/                         channel capacity (Phase 5I)
 │   │   ├── MutualInformation.lean          mutual information, concavity, convexity & capacity
 │   │   └── Jamming.lean                    JammingGame, saddle point & value
+│   ├── Coding.lean                     (umbrella)
+│   ├── Coding/                           Shannon's coding theorems (Phase 5J)
+│   │   ├── Source.lean                     entropy, SourceCode, source coding & lossless codes
+│   │   ├── Channel.lean                    ChannelCode, Feinstein's lemma, converse & channel coding
+│   │   └── RandomJammer.lean               rates against a random jammer
 │   ├── Communication.lean              (umbrella)
 │   └── Communication/                    strategic communication (Phase 5E)
 │       ├── Persuasion.lean                 PersuasionGame, optimal experiments & their value
@@ -354,6 +360,10 @@ Active module flow:
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
   MathlibExtras/RelativeEntropy + Information/Experiments/Defs ──► Information/Channels/MutualInformation
   Information/Channels/MutualInformation + NormalForm/ZeroSum/Minimax ──► Information/Channels/Jamming
+  MathlibExtras/EmpiricalLaw ──► MathlibExtras/LawOfLargeNumbers
+  MathlibExtras/LawOfLargeNumbers + MathlibExtras/RelativeEntropy ──► Information/Coding/Source
+  Information/Channels/MutualInformation + MathlibExtras/LawOfLargeNumbers ──► Information/Coding/Channel
+  Information/Coding/Channel + Information/Channels/Jamming ──► Information/Coding/RandomJammer
   MathlibExtras/{ConcaveEnvelope, SmallSupport} + Information/Experiments/Posterior ──► Information/Communication/Persuasion
   Information/Experiments/Blackwell + Information/Communication/Persuasion ──► Information/Communication/CheapTalk
   NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm

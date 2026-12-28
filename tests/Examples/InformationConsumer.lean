@@ -74,7 +74,24 @@ example (j : Bool) : game.value ≠ (game.channel j).capacity := (value_lt_capac
 example : game.value = 0 ∧ (game.channel true).capacity = Real.log 2 :=
   ⟨value_eq, capacity_channel true⟩
 
+-- The jammer can stop the transmission: some jamming law allows no positive rate.
+example : ∃ q, ∀ R, (game.averageChannel q).IsChannelRate R → R ≤ 0 := by
+  obtain ⟨q, hq⟩ := game.exists_isLUB_isChannelRate
+  exact ⟨q, fun R hR => (hq.1 hR).trans_eq value_eq⟩
+
 end BitFlipJammer
+
+section PrefixCode
+
+open Convexity InformationTheory GameTheoryLib.Examples.PrefixCode
+
+-- The words are a valid code, and no valid code has an average length below one and a half.
+example : IsUniquelyDecodable (Set.range word) ∧ ∀ word' : Fin 3 → List Bool,
+    Function.Injective word' → IsUniquelyDecodable (Set.range word') →
+      3 / 2 ≤ source.iConvexComb fun a => ((word' a).length : ℝ) :=
+  ⟨isUniquelyDecodable_word, fun _ hinj h => length_word.symm.trans_le (length_word_le hinj h)⟩
+
+end PrefixCode
 
 section Prosecutor
 
