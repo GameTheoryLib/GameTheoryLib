@@ -15,7 +15,7 @@ proved results.
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2I | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
-| [3. Dynamic games & information](#3-dynamic-games) | 3A–3E | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
+| [3. Dynamic games & information](#3-dynamic-games) | 3A–3F | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
@@ -775,6 +775,29 @@ tomorrow. Tomorrow's self would not follow this plan, so the task is done today 
 
 **Plan & Read.** [Implementation notes](plans/3E.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
 [Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex). Historical: `[Str55]`, `[PP68]` and `[Lai97]`.
+
+### 3F Differential games
+
+- [x] **Verify equilibria of games in continuous time.** A [play](GameTheoryLib/Dynamic/Differential/Defs.lean)
+  is a continuous path of the state whose right derivative follows the dynamics, so actions may jump.
+  - If a function of time and state solves the
+    [Hamilton–Jacobi–Isaacs equation](GameTheoryLib/Dynamic/Differential/Isaacs.lean), then the saddle
+    actions of the static games form a feedback saddle (`SolvesIsaacs.isFeedbackSaddle`).
+  - With many players, the coupled Hamilton–Jacobi–Bellman equations give a
+    [feedback Nash equilibrium](GameTheoryLib/Dynamic/Differential/FeedbackNash.lean)
+    (`isFeedbackNash_of_stageNash`).
+  - For [linear dynamics and quadratic costs](GameTheoryLib/Dynamic/Differential/LQ.lean), a solution of the
+    Riccati differential equation gives linear rules and a bound on the effect of a disturbance.
+
+The theorems start from a smooth solution. They do not say that one exists, or that every pair of feedback
+rules has a play. Values that are not smooth need viscosity solutions, which are not covered.
+
+**Example.** In a [tug of war](GameTheoryLib/Examples/Dynamic/TugOfWar.lean), two players push a point in
+opposite directions. The value at time $t$ and position $x$ is $2x^2/(3-t)$.
+
+**Plan & Read.** [Implementation notes](plans/3F.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BO99]` §§5.3 and 6.5 and ch. 8 and `[BB95]` ch. 4.
+Historical: `[Isa65]`.
 
 ---
 

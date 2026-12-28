@@ -159,6 +159,12 @@ GameTheoryLib/
 │   ├── Observation.lean                  causal observations, policies & refinement decoders
 │   ├── Invariance.lean                   stationary controlledPre, IsControlledInvariant, safetySet, reachSet (`Invariance` ns)
 │   ├── InvariantCover.lean               noiseless memoryless invariance covers (`Invariance` ns)
+│   ├── Differential.lean               (umbrella)
+│   ├── Differential/                     differential games in continuous time (Phase 3F)
+│   │   ├── Defs.lean                       DifferentialGame, plays, cost & bounds from the cost rate
+│   │   ├── Isaacs.lean                     Hamilton–Jacobi–Isaacs equation & feedback saddles
+│   │   ├── FeedbackNash.lean               coupled Hamilton–Jacobi–Bellman equations
+│   │   └── LQ.lean                         Riccati differential equation & disturbance attenuation
 │   ├── FutureSelves.lean               (umbrella)
 │   ├── FutureSelves/                     games against future selves (Phase 3E)
 │   │   ├── Defs.lean                       FutureSelvesGame, costs of each self & agent game
@@ -336,6 +342,8 @@ Active module flow:
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
   NormalForm/Basic ──► Dynamic/FutureSelves/Defs ──► Dynamic/FutureSelves/Equilibrium
+  Dynamic/Differential/Defs + NormalForm/TwoPlayer ──► Dynamic/Differential/Isaacs ──► Dynamic/Differential/LQ
+  Dynamic/Differential/Defs + NormalForm/Basic ──► Dynamic/Differential/FeedbackNash
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
   MathlibExtras/MonotoneVI ──► NormalForm/ConcaveVI
   MathlibExtras/MetricProjection ──► MathlibExtras/Brouwer

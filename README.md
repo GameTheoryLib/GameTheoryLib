@@ -134,8 +134,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   finite-horizon state-space games, causal observations and policy-lifting
   refinements, worst-case guarantees, minimax dynamic programming, feedback
   Nash verification, controlled invariance, reachability, invariance covers,
-  zero-sum / coupled non-zero-sum LQ Riccati feedback laws, and games against
-  future selves.
+  zero-sum / coupled non-zero-sum LQ Riccati feedback laws, games against
+  future selves, and differential games in continuous time.
 - **[ExtensiveForm](GameTheoryLib/ExtensiveForm.lean)** (including
   [ZeroSum](GameTheoryLib/ExtensiveForm/ZeroSum.lean)):
   finite game trees with chance moves and information sets, normal-form

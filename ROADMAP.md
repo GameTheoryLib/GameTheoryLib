@@ -92,7 +92,7 @@ and references.
 | **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/{Observation,Invariance,InvariantCover}`), add directory umbrellas, and update checks/docs/blueprint | **Done** |
 | [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, the price of anarchy, and existence of Nash equilibria | **Proved** · 2A–2I |
-| [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D, 3E |
+| [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D, 3E, 3F |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5H |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
@@ -330,6 +330,12 @@ judge the future differently. [Equilibria exist](GameTheoryLib/Dynamic/FutureSel
 finitely many actions. If the selves agree up to a factor, an equilibrium is best for all of them. A
 [task with a deadline](GameTheoryLib/Examples/Dynamic/Deadline.lean) shows a self that cannot carry out
 its best plan.
+
+In 3F, time is continuous. A smooth solution of the
+[equation of Isaacs](GameTheoryLib/Dynamic/Differential/Isaacs.lean) gives optimal feedback rules for both
+players, and coupled equations give a [feedback Nash equilibrium](GameTheoryLib/Dynamic/Differential/FeedbackNash.lean)
+of many players. [Linear-quadratic games](GameTheoryLib/Dynamic/Differential/LQ.lean) reduce to a Riccati
+differential equation. A [tug of war](GameTheoryLib/Examples/Dynamic/TugOfWar.lean) has an explicit solution.
 
 In 4A, [`MathlibExtras/SchurComplement`](GameTheoryLib/MathlibExtras/SchurComplement.lean)
 and [`MathlibExtras/QuadraticOptimization`](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean)
@@ -626,8 +632,8 @@ dynamics converge to the equilibrium only if a win is worth more than a loss cos
 - **Equilibrium dynamics.** Bound the length of a strictly improving best-reply
   path to the unique survivor in a dominance-solvable game. Study order
   independence under strict dominance and give a weak-dominance counterexample.
-- **Continuous-time games.** Extend the discrete-time results to trajectories
-  in continuous time, Isaacs' condition, and Hamilton–Jacobi–Isaacs verification (`[Isa65]`, `[BO99]`).
+- **Differential games without smooth values.** After [3F](PHASES.md#3f-differential-games), study viscosity
+  solutions, pursuit games that end when a target is reached, and random disturbances (`[Isa65]`, `[BO99]`).
 - **Channel capacity and jamming.** After comparison of experiments in
   [5D](PHASES.md#5d-information-theoretic-games), develop finite-channel
   relative entropy, information radius, and adversarial channel models (`[PW25]`).

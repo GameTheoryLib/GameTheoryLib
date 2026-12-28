@@ -235,6 +235,19 @@ example (v : ℝ) : 8 ≤ v ^ 2 + (4 + v) ^ 2 := by
 
 end ScalarNash
 
+section TugOfWar
+
+open DifferentialGame GameTheoryLib.Examples.TugOfWar
+
+-- Doing nothing does not help the second player against the rule of the first.
+example {x : ℝ → ℝ} (h : game.IsPlay 0 x fun t => (-(2 * x t / (3 - t)), 0)) :
+    game.cost 0 x (fun t => (-(2 * x t / (3 - t)), 0)) ≤ 2 / 3 * x 0 ^ 2 := cost_le h
+
+example : game.IsFeedbackSaddle (fun t x => -(2 * x / (3 - t))) (fun t x => x / (3 - t)) :=
+  solvesIsaacs.isFeedbackSaddle
+
+end TugOfWar
+
 section TwoStageLQ
 
 open DynamicGame ScalarLQ

@@ -4,6 +4,32 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 open GameTheoryLib DynamicGame Invariance
 
+section Differential
+
+open DifferentialGame Matrix Set
+
+variable {X U W : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+  (G : DifferentialGame X (U × W) ℝ) {V V' : ℝ × X → ℝ} {p p' : ℝ → X → U} {q q' : ℝ → X → W}
+
+-- Two solutions of the equation of Isaacs agree where the rules of one can meet those of the other.
+example (h : G.SolvesIsaacs V p q) (h' : G.SolvesIsaacs V' p' q') {s : ℝ}
+    (hs : s ∈ Icc 0 G.horizon) {x : ℝ → X} (hx : G.IsPlay s x fun t => (p t (x t), q' t (x t))) :
+    V' (s, x s) ≤ V (s, x s) :=
+  (h'.le_cost hs hx).trans (h.cost_le hs hx)
+
+-- The value of a linear-quadratic game at the origin is zero.
+example {n m k : Type*} [Fintype n] [Fintype m] [Fintype k] [DecidableEq m]
+    (G : DifferentialLQGame n m k) {γ : ℝ} {P : ℝ → Matrix n n ℝ} (h : G.IsRiccatiSolution γ P)
+    (hγ : γ ≠ 0) (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) (hT : 0 ≤ G.horizon)
+    {x : ℝ → n → ℝ} (hx₀ : x 0 = 0) (hx : (G.toDifferentialGame γ).IsPlay 0 x fun t =>
+      (G.controller P t (x t), G.disturbance γ P t (x t))) :
+    (G.toDifferentialGame γ).cost 0 x
+      (fun t => (G.controller P t (x t), G.disturbance γ P t (x t))) = 0 := by
+  rw [(h.solvesIsaacs hγ hR).cost_eq ⟨le_rfl, hT⟩ hx]
+  simp [DifferentialLQGame.quadraticValue, hx₀]
+
+end Differential
+
 section FutureSelves
 
 open Convexity FutureSelvesGame
