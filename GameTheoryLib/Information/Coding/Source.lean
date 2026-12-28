@@ -1,14 +1,12 @@
 module
 
-public import GameTheoryLib.MathlibExtras.StdSimplex
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Data.Fintype.EquivFin
+public import GameTheoryLib.MathlibExtras.Entropy
 public import Mathlib.InformationTheory.Coding.UniquelyDecodable
 
 import GameTheoryLib.MathlibExtras.LawOfLargeNumbers
 import GameTheoryLib.MathlibExtras.RelativeEntropy
 import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import Mathlib.Data.Fintype.EquivFin
 import Mathlib.InformationTheory.Coding.KraftMcMillan
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -32,18 +30,6 @@ namespace GameTheoryLib
 public section
 
 open Convexity MathlibExtras Real Filter Topology
-
-/-- The entropy in nats of a finitely supported law.
-
-Reference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §1.1. -/
-@[expose] noncomputable def entropy {A : Type*} (p : StdSimplex ℝ A) : ℝ :=
-  p.iConvexComb fun a => -log (p.weights a)
-
-/-- Entropy is not negative. -/
-theorem entropy_nonneg {A : Type*} (p : StdSimplex ℝ A) : 0 ≤ entropy p := by
-  rw [entropy, ← iConvexComb_const p (0 : ℝ)]
-  exact iConvexComb_mono fun a _ =>
-    neg_nonneg.mpr (log_nonpos (p.weights_nonneg a) (p.weights_apply_le_one a))
 
 /-- **The entropy bound for lossless codes.** Give each value a word over the alphabet `D`, so that
 sequences of words can be read in only one way. Then the average length of the word, times the

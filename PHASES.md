@@ -931,7 +931,7 @@ but $(1,1)$ achieves $0$.
 
 Subphases 5A–5C and 5F–5H belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
-Phase 5E lives in [`Information/Communication/`](GameTheoryLib/Information/Communication.lean), and
+Phase 5E lives in [`Information/Communication/`](GameTheoryLib/Information/Communication.lean),
 phase 5I in [`Information/Channels/`](GameTheoryLib/Information/Channels.lean), and phase 5J in
 [`Information/Coding/`](GameTheoryLib/Information/Coding.lean).
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)

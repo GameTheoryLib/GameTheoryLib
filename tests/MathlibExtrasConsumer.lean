@@ -113,6 +113,21 @@ example (q : StdSimplex ℝ Bool) : ((independentProduct fun _ : Fin 100 => q).i
 
 end EmpiricalLaw
 
+section Entropy
+
+open Convexity
+
+-- A law without randomness has no entropy.
+example {A : Type*} (a : A) : entropy (.single a : StdSimplex ℝ A) = 0 := by
+  simp [entropy]
+
+-- The entropy of a coin.
+example (p : StdSimplex ℝ Bool) :
+    entropy p = Real.negMulLog (p.weights true) + Real.negMulLog (p.weights false) := by
+  rw [entropy_eq_univ_sum, Fintype.sum_bool]
+
+end Entropy
+
 section FinsetInversion
 
 -- A function on finite sets is zero if its sums over the subsets of every finite set are zero.
@@ -235,6 +250,25 @@ example (X : EdgeFlow G) :
   (GraphFlow.helmholtz G).existsUnique X
 
 end Graph
+
+section LawOfLargeNumbers
+
+open Convexity Filter
+open scoped Topology
+
+-- In many independent draws, an average above the expected value is unlikely.
+example {ι : Type*} (p : StdSimplex ℝ ι) (f : ι → ℝ) :
+    Tendsto (fun n : ℕ => eventWeight (independentProduct fun _ : Fin n => p)
+      {x | n * (p.iConvexComb f + 1) ≤ ∑ i, f (x i)}) atTop (𝓝 0) :=
+  tendsto_eventWeight_le_sum p f (lt_add_one _)
+
+-- An event and its complement cannot both be unlikely.
+example {ι : Type*} (p : StdSimplex ℝ ι) (s : Set ι) (h : eventWeight p s < 1 / 2) :
+    1 / 2 < eventWeight p sᶜ := by
+  rw [eventWeight_compl]
+  linarith
+
+end LawOfLargeNumbers
 
 section MirrorMaps
 

@@ -289,7 +289,7 @@ private theorem relEntropy_independentProduct {n : ℕ} {p v : Fin n → StdSimp
 messages with an average probability of error `ε` satisfies `(1 - ε) log K ≤ n C + log 2`.
 
 Reference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §17.4. -/
-theorem one_sub_mul_log_card_le_capacity [Finite X] {n : ℕ} {K : Type*} [Fintype K] [Nonempty K]
+theorem one_sub_mul_log_card_le_capacity {n : ℕ} {K : Type*} [Fintype K] [Nonempty K]
     (c : ChannelCode (Fin n → X) (Fin n → Y) K) :
     (1 - (∑ k, c.errorProb (W.blockChannel n) k) / Fintype.card K) * log (Fintype.card K) ≤
       n * W.capacity + log 2 := by
@@ -390,10 +390,10 @@ theorem isChannelRate_of_lt_mutualInfo {p : StdSimplex ℝ X} {R : ℝ} (hR : R 
   linarith
 
 /-- **Channel coding, converse.** No rate exceeds the capacity. -/
-theorem IsChannelRate.le_capacity [Finite X] {W : Experiment X Y} {R : ℝ}
+theorem IsChannelRate.le_capacity {W : Experiment X Y} {R : ℝ}
     (h : W.IsChannelRate R) : R ≤ W.capacity := by
   by_contra! hlt
-  have hC : 0 ≤ W.capacity := Real.iSup_nonneg W.mutualInfo_nonneg
+  have hC := W.capacity_nonneg
   have hR : 0 < R := hC.trans_lt hlt
   have hδ : 0 < (R - W.capacity) / 2 := half_pos (sub_pos.mpr hlt)
   obtain ⟨n, ⟨K, c, hK, hc⟩, hn⟩ := ((h _ (div_pos hδ hR)).and
@@ -425,11 +425,12 @@ single use, is the largest rate at which messages can be sent with an arbitraril
 of error.
 
 Reference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §19.2. -/
-theorem isLUB_isChannelRate [Finite X] [Nonempty X] : IsLUB {R | W.IsChannelRate R} W.capacity := by
+theorem isLUB_isChannelRate [Nonempty X] : IsLUB {R | W.IsChannelRate R} W.capacity := by
   refine ⟨fun R hR => IsChannelRate.le_capacity hR, fun b hb => ?_⟩
-  obtain ⟨p, hp⟩ := W.exists_mutualInfo_eq_capacity
-  exact le_of_forall_lt_imp_le_of_dense fun R hR =>
-    hb (W.isChannelRate_of_lt_mutualInfo (hp.symm ▸ hR))
+  have : Nonempty (StdSimplex ℝ X) := ⟨.single (Classical.arbitrary X)⟩
+  refine le_of_forall_lt_imp_le_of_dense fun R hR => ?_
+  obtain ⟨p, hp⟩ := (lt_ciSup_iff W.bddAbove_range_mutualInfo).mp hR
+  exact hb (W.isChannelRate_of_lt_mutualInfo hp)
 
 end Experiment
 

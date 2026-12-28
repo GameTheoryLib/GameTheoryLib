@@ -66,6 +66,7 @@ GameTheoryLib/
 │   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
 │   ├── DiscountedTrajectory.lean         bounds for discounted rewards that depend on the past
 │   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
+│   ├── Entropy.lean                      Shannon entropy of finitely supported laws
 │   ├── FinsetInversion.lean              inversion of sums over subsets
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
@@ -361,7 +362,7 @@ Active module flow:
   MathlibExtras/RelativeEntropy + Information/Experiments/Defs ──► Information/Channels/MutualInformation
   Information/Channels/MutualInformation + NormalForm/ZeroSum/Minimax ──► Information/Channels/Jamming
   MathlibExtras/EmpiricalLaw ──► MathlibExtras/LawOfLargeNumbers
-  MathlibExtras/LawOfLargeNumbers + MathlibExtras/RelativeEntropy ──► Information/Coding/Source
+  MathlibExtras/{Entropy, LawOfLargeNumbers, RelativeEntropy} ──► Information/Coding/Source
   Information/Channels/MutualInformation + MathlibExtras/LawOfLargeNumbers ──► Information/Coding/Channel
   Information/Coding/Channel + Information/Channels/Jamming ──► Information/Coding/RandomJammer
   MathlibExtras/{ConcaveEnvelope, SmallSupport} + Information/Experiments/Posterior ──► Information/Communication/Persuasion

@@ -31,10 +31,10 @@ end Channels
 
 section Coding
 
-open Convexity Experiment Real
+open Convexity Experiment Filter MathlibExtras Real
 
 -- A code for many messages at a rate above the capacity must fail for some message.
-example {X Y : Type*} [Finite X] [Fintype Y] (W : Experiment X Y) {R : ℝ} (hR : W.capacity < R) :
+example {X Y : Type*} [Fintype Y] (W : Experiment X Y) {R : ℝ} (hR : W.capacity < R) :
     ¬ W.IsChannelRate R := fun h => h.le_capacity.not_gt hR
 
 -- Every possible rate of a source is at least its entropy.
@@ -48,6 +48,26 @@ example {A : Type*} (p : StdSimplex ℝ A) {word : A → List Bool} (hinj : Func
   have h := hp.trans_le (entropy_le_iConvexComb_length_mul_log p hinj h)
   rw [Fintype.card_bool, Nat.cast_two] at h
   exact (lt_mul_iff_one_lt_left (log_pos one_lt_two)).mp h
+
+-- Any rate above the entropy is possible, and lower rates fail almost surely for long blocks.
+example {X : Type*} (p : StdSimplex ℝ X) : IsSourceRate p (entropy p + 1) :=
+  isSourceRate_of_entropy_lt p (lt_add_one _)
+
+example {X : Type*} (p : StdSimplex ℝ X) : ∀ᶠ n : ℕ in atTop,
+    ∀ (K : ℕ) (c : SourceCode (Fin n → X) (Fin K)), (K : ℝ) ≤ exp (n * (entropy p - 1)) →
+      1 - 1 / 100 ≤ c.errorProb (independentProduct fun _ => p) :=
+  eventually_le_errorProb_of_lt_entropy p (sub_one_lt _) (by norm_num)
+
+-- A law of the input with positive mutual information gives a positive rate.
+example {X Y : Type*} [Fintype Y] (W : Experiment X Y) (p : StdSimplex ℝ X)
+    (h : 0 < W.mutualInfo p) : ∃ R > 0, W.IsChannelRate R :=
+  ⟨_, half_pos h, W.isChannelRate_of_lt_mutualInfo (half_lt_self h)⟩
+
+-- The sender can use every rate below the value, whatever the random jammer does.
+example {X J Y : Type*} [Finite X] [Nonempty X] [Finite J] [Nonempty J] [Fintype Y]
+    (G : JammingGame X J Y) {R : ℝ} (hR : R < G.value) :
+    ∀ q, (G.averageChannel q).IsChannelRate R :=
+  G.isChannelRate_of_lt_value hR
 
 end Coding
 

@@ -27,9 +27,7 @@ theorem exists_isLUB_isChannelRate :
   refine ⟨q, ?_⟩
   have hq : G.value = (G.averageChannel q).capacity := by
     refine le_antisymm (ciInf_le ⟨0, ?_⟩ q) (le_ciInf fun q' => capacity_le_of_isSaddlePoint h q')
-    rintro _ ⟨q', rfl⟩
-    exact ((G.averageChannel q').mutualInfo_nonneg p).trans
-      ((G.averageChannel q').mutualInfo_le_capacity p)
+    exact Set.forall_mem_range.mpr fun q' => (G.averageChannel q').capacity_nonneg
   rw [hq]
   exact isLUB_isChannelRate _
 
