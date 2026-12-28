@@ -21,11 +21,11 @@ namespace GameTheoryLib.Examples.SixSoldiers
 
 @[expose] public section
 
-open Convexity MathlibExtras blottoGame
+open Convexity MathlibExtras ZeroSumGame.Blotto
 
 /-- The Colonel Blotto game with six soldiers on each side. -/
 noncomputable def game : ZeroSumGame (Allocation (Fin 3) 6) (Allocation (Fin 3) 6) ℝ :=
-  blottoGame (fun _ => 1) 6 6
+  ZeroSumGame.Blotto.game (fun _ => 1) 6 6
 
 /-- The equal division. -/
 def equal : Allocation (Fin 3) 6 := ⟨![2, 2, 2], by decide⟩
@@ -35,11 +35,11 @@ def concentrated : Allocation (Fin 3) 6 := ⟨![3, 3, 0], by decide⟩
 
 /-- The equal division loses against the concentrated one. -/
 theorem cost_equal_concentrated : game.cost equal concentrated = 1 := by
-  simp [game, blottoGame, equal, concentrated, battleLoss, Fin.sum_univ_three]
+  simp [game, ZeroSumGame.Blotto.game, equal, concentrated, battleLoss, Fin.sum_univ_three]
 
 /-- No pair of divisions is a saddle point. -/
 theorem not_exists_isSaddlePoint : ¬ ∃ x y, game.IsSaddlePoint x y :=
-  blottoGame.not_exists_isSaddlePoint (by simp) (by simp)
+  ZeroSumGame.Blotto.not_exists_isSaddlePoint (by simp) (by simp)
 
 /-- Five divisions with every number from zero to four once on each battlefield. -/
 def division : Fin 5 → Allocation (Fin 3) 6 :=
@@ -59,7 +59,7 @@ theorem mix_hasUniformMarginals : HasUniformMarginals mix 2 := by
 
 /-- The mix is optimal for both players, and the value is zero. -/
 theorem mix_optimal : game.mixedExtension.IsSaddlePoint mix mix ∧ game.expectedCost mix mix = 0 :=
-  ⟨mix_hasUniformMarginals.isSaddlePoint (by simp) mix_hasUniformMarginals,
+  ⟨mix_hasUniformMarginals.isSaddlePoint mix_hasUniformMarginals,
     (isSymmetric (fun _ : Fin 3 => 1) 6).mixedExtension.cost_self mix⟩
 
 end

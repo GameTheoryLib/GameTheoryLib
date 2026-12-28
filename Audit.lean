@@ -47,9 +47,9 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.mixed_minimax
 #print axioms GameTheoryLib.ZeroSumGame.IsSymmetric.exists_mixed_saddlePoint
-#print axioms GameTheoryLib.blottoGame.HasUniformMarginals.isSaddlePoint
-#print axioms GameTheoryLib.blottoGame.exists_hasUniformMarginals
-#print axioms GameTheoryLib.blottoGame.not_exists_isSaddlePoint
+#print axioms GameTheoryLib.ZeroSumGame.Blotto.HasUniformMarginals.isSaddlePoint
+#print axioms GameTheoryLib.ZeroSumGame.Blotto.exists_hasUniformMarginals
+#print axioms GameTheoryLib.ZeroSumGame.Blotto.not_exists_isSaddlePoint
 
 -- Phase 2 · Static non-zero-sum games (2A–2I)
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges

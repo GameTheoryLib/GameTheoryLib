@@ -107,22 +107,48 @@ end Mixed
 
 section Blotto
 
-open blottoGame
+open ZeroSumGame.Blotto
 
 -- Four battlefields with three soldiers each have an optimal strategy with uniform marginals.
 example : ∃ p : MixedStrategy (Allocation (Fin 4) 12),
-    (blottoGame (fun _ => 1) 12 12).mixedExtension.IsSaddlePoint p p := by
+    (ZeroSumGame.Blotto.game (fun _ => 1) 12 12).mixedExtension.IsSaddlePoint p p := by
   obtain ⟨p, hp⟩ := exists_hasUniformMarginals (ι := Fin 4) (N := 12) 3 (by simp) (by simp)
-  exact ⟨p, hp.isSaddlePoint (by simp) hp⟩
+  exact ⟨p, hp.isSaddlePoint hp⟩
 
 -- Battlefields may have different values, and the budget may be odd.
 example : ∃ p : MixedStrategy (Allocation (Fin 2) 7),
-    (blottoGame ![1, 5] 7 7).expectedCost p p = 0 :=
+    (ZeroSumGame.Blotto.game ![1, 5] 7 7).expectedCost p p = 0 :=
   (exists_mixed_saddlePoint ![1, 5] 7).imp fun _ h => h.2
 
 example {U : Type*} {G : ZeroSumGame U U ℝ} (h : G.IsSymmetric) {u w : U}
     (hs : G.IsSaddlePoint u w) : G.cost u w = 0 :=
   h.cost_eq_zero hs
+
+-- The results for pure strategies also hold for integer costs.
+example {U : Type*} {G : ZeroSumGame U U ℤ} (h : G.IsSymmetric) {u : U}
+    (hu : ∀ w, G.cost u w ≤ 0) : G.IsSaddlePoint u u ∧ G.cost u u = 0 :=
+  ⟨h.isSaddlePoint hu hu, h.cost_self u⟩
+
+-- In a finite symmetric game, some mixed strategy does not lose on average.
+example {U : Type*} [Finite U] [Nonempty U] {G : ZeroSumGame U U ℝ} (h : G.IsSymmetric) :
+    ∃ p, ∀ q, G.expectedCost p q ≤ 0 :=
+  h.exists_mixed_saddlePoint.imp fun _ hp q => (hp.1 _ q).trans_eq hp.2
+
+-- A player with fewer soldiers cannot win on average against uniform marginals.
+example {p : MixedStrategy (Allocation (Fin 3) 6)} (hp : HasUniformMarginals p 2)
+    (q : MixedStrategy (Allocation (Fin 3) 5)) :
+    (ZeroSumGame.Blotto.game (fun _ => 1) 6 5).expectedCost p q ≤ -(2 / 5) :=
+  (hp.expectedCost_le q).trans_eq (by norm_num)
+
+-- Uniform marginals determine the budget.
+example {N : ℕ} {p : MixedStrategy (Allocation (Fin 3) N)} (hp : HasUniformMarginals p 2) :
+    N = 6 := by
+  simpa using hp.card_mul_eq.symm
+
+-- Five soldiers on four battlefields: every pure strategy can be beaten.
+example (x : Allocation (Fin 4) 5) :
+    ¬ (ZeroSumGame.Blotto.game (fun _ => 1) 5 5).IsSaddlePoint x x :=
+  fun h => not_exists_isSaddlePoint (by simp) (by simp) ⟨x, x, h⟩
 
 end Blotto
 

@@ -248,7 +248,7 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
 
 \begin{definition}[Colonel Blotto game]
   \label{def:blotto}
-  \lean{GameTheoryLib.Allocation, GameTheoryLib.battleLoss, GameTheoryLib.blottoGame, GameTheoryLib.blottoGame.HasUniformMarginals}
+  \lean{GameTheoryLib.ZeroSumGame.Blotto.Allocation, GameTheoryLib.ZeroSumGame.Blotto.battleLoss, GameTheoryLib.ZeroSumGame.Blotto.game, GameTheoryLib.ZeroSumGame.Blotto.HasUniformMarginals}
   \leanok
   \uses{def:mixed-extension}
   Two players divide $N$ and $M$ soldiers among $K$ battlefields. The first player loses the value of
@@ -259,13 +259,20 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
 
 \begin{theorem}[Optimal strategies with equal budgets]
   \label{thm:blotto}
-  \lean{GameTheoryLib.blottoGame.exists_mixed_saddlePoint, GameTheoryLib.blottoGame.HasUniformMarginals.expectedCost_le, GameTheoryLib.blottoGame.HasUniformMarginals.isSaddlePoint, GameTheoryLib.blottoGame.exists_hasUniformMarginals, GameTheoryLib.blottoGame.not_exists_isSaddlePoint, GameTheoryLib.Examples.SixSoldiers.mix_optimal}
+  \lean{GameTheoryLib.ZeroSumGame.Blotto.exists_mixed_saddlePoint, GameTheoryLib.ZeroSumGame.Blotto.HasUniformMarginals.expectedCost_le, GameTheoryLib.ZeroSumGame.Blotto.HasUniformMarginals.card_mul_eq, GameTheoryLib.ZeroSumGame.Blotto.HasUniformMarginals.isSaddlePoint, GameTheoryLib.ZeroSumGame.Blotto.exists_hasUniformMarginals, GameTheoryLib.ZeroSumGame.Blotto.not_exists_isSaddlePoint}
   \leanok
   \uses{def:blotto, thm:symmetric-zero-sum}
-  Let all battlefields have value one, and let both budgets be $N$.
+  Let both budgets be $N$.
   \begin{enumerate}
-    \item If $N = Km$, then all strategies with uniform marginals with mean $m$ are optimal, and the value
-          is zero~\cite{Hart2008}. Such strategies exist for $K \ge 2$.
+    \item For all values of the battlefields, some mixed strategy is optimal in both roles, and the value
+          is zero.
+  \end{enumerate}
+  Now let all battlefields have value one.
+  \begin{enumerate}
+    \setcounter{enumi}{1}
+    \item All strategies with uniform marginals with mean $m$ are optimal~\cite{Hart2008}. They need
+          $N = Km$, and for $K \ge 2$ they exist in this case. Against a budget of $M$, they lose at most
+          $2(M - Km)/(2m + 1)$ on average.
     \item If $K \ge 3$ and $N > K$, then there is no saddle point in pure strategies.
   \end{enumerate}
 \end{theorem}
@@ -275,7 +282,23 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
   \uses{thm:symmetric-zero-sum}
   Against $y$ soldiers, the average loss on a battlefield is at most $2(y - m)/(2m + 1)$. The sum over
   the battlefields is zero, because the other player has $Km$ soldiers. For existence, take $K$
-  permutations of $0, \dots, 2m$ with the constant sum $Km$, and draw a column at random. For the second
+  permutations of $0, \dots, 2m$ with the constant sum $Km$, and draw a column at random. For the last
   part, some battlefield has two soldiers. The other player gives up two soldiers there and wins two
   other battlefields.
+\end{proof}
+
+\begin{proposition}[Six soldiers on three battlefields]
+  \label{prop:six-soldiers}
+  \lean{GameTheoryLib.Examples.SixSoldiers.not_exists_isSaddlePoint, GameTheoryLib.Examples.SixSoldiers.mix_hasUniformMarginals, GameTheoryLib.Examples.SixSoldiers.mix_optimal}
+  \leanok
+  \uses{thm:blotto}
+  Let each player have six soldiers for three battlefields of value one. No pair of divisions is a saddle
+  point. The divisions $(0,2,4)$, $(1,4,1)$, $(2,1,3)$, $(3,3,0)$, and $(4,0,2)$ with equal probability are
+  optimal for both players.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:blotto}
+  Each number from zero to four appears once on each battlefield, so the marginals are uniform with mean two.
 \end{proof}

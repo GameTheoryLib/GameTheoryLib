@@ -21,7 +21,7 @@ strategy is optimal if the number of soldiers on each battlefield is uniform on 
 `m` is the average number. Such strategies exist for two or more battlefields.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.ZeroSumGame.Blotto
 
 @[expose] public section
 
@@ -43,11 +43,9 @@ noncomputable def battleLoss (x y : ℕ) : ℝ := if x < y then 1 else if y < x 
 battlefield that they lose, and receives the value of each battlefield that they win.
 
 Reference: Hart, *Discrete Colonel Blotto and General Lotto games* (2008). -/
-noncomputable def blottoGame {ι : Type*} [Fintype ι] (value : ι → ℝ) (N M : ℕ) :
+noncomputable def game {ι : Type*} [Fintype ι] (value : ι → ℝ) (N M : ℕ) :
     ZeroSumGame (Allocation ι N) (Allocation ι M) ℝ where
   cost x y := ∑ i, value i * battleLoss (x.1 i) (y.1 i)
-
-namespace blottoGame
 
 /-- An exchange of the two players changes the sign of the loss. -/
 theorem battleLoss_swap (x y : ℕ) : battleLoss x y = -battleLoss y x := by
@@ -59,16 +57,16 @@ theorem battleLoss_swap (x y : ℕ) : battleLoss x y = -battleLoss y x := by
 variable {ι : Type*} [Fintype ι]
 
 /-- With equal budgets, the game is symmetric. -/
-theorem isSymmetric (value : ι → ℝ) (N : ℕ) : (blottoGame value N N).IsSymmetric := by
+theorem isSymmetric (value : ι → ℝ) (N : ℕ) : (game value N N).IsSymmetric := by
   intro x y
-  simp only [blottoGame, ← Finset.sum_neg_distrib, ← mul_neg]
+  simp only [game, ← Finset.sum_neg_distrib, ← mul_neg]
   exact Finset.sum_congr rfl fun i _ => by rw [battleLoss_swap]
 
 /-- With equal budgets, some mixed strategy secures an expected cost of zero in both roles, for all
 values of the battlefields. -/
 theorem exists_mixed_saddlePoint [Nonempty ι] (value : ι → ℝ) (N : ℕ) :
-    ∃ p, (blottoGame value N N).mixedExtension.IsSaddlePoint p p ∧
-      (blottoGame value N N).expectedCost p p = 0 := by
+    ∃ p, (game value N N).mixedExtension.IsSaddlePoint p p ∧
+      (game value N N).expectedCost p p = 0 := by
   classical
   have : Nonempty (Allocation ι N) := ⟨⟨Pi.single (Classical.arbitrary ι) N, by simp⟩⟩
   exact (isSymmetric value N).exists_mixed_saddlePoint
@@ -103,7 +101,7 @@ player. If their average number of soldiers is at most `m`, then the bound is at
 Reference: Hart, *Discrete Colonel Blotto and General Lotto games* (2008). -/
 theorem HasUniformMarginals.expectedCost_le {N M m : ℕ} {p : MixedStrategy (Allocation ι N)}
     (hp : HasUniformMarginals p m) (q : MixedStrategy (Allocation ι M)) :
-    (blottoGame (fun _ => 1) N M).expectedCost p q ≤
+    (game (fun _ => 1) N M).expectedCost p q ≤
       2 * (M - Fintype.card ι * m) / (2 * m + 1) := by
   have hm : (0 : ℝ) < 2 * m + 1 := by positivity
   have hbound (y : ℕ) : ∑ t ∈ Finset.range (2 * m + 1), battleLoss t y ≤ 2 * (y - m : ℝ) := by
@@ -115,10 +113,10 @@ theorem HasUniformMarginals.expectedCost_le {N M m : ℕ} {p : MixedStrategy (Al
       have : ((2 * m + 1 : ℕ) : ℝ) ≤ y := Nat.cast_le.mpr h
       push_cast at this ⊢
       linarith
-  rw [ZeroSumGame.expectedCost_eq_iConvexComb_right, ← iConvexComb_const q
+  rw [expectedCost_eq_iConvexComb_right, ← iConvexComb_const q
     (2 * (M - Fintype.card ι * m) / (2 * m + 1) : ℝ)]
   refine iConvexComb_mono fun y _ => ?_
-  simp only [blottoGame, one_mul]
+  simp only [game, one_mul]
   rw [iConvexComb_finsetSum]
   rw [Finset.sum_congr rfl fun i _ => hp i fun t => battleLoss t (y.1 i), ← Finset.sum_div]
   refine div_le_div_of_nonneg_right ((Finset.sum_le_sum fun i _ => hbound (y.1 i)).trans_eq ?_)
@@ -127,18 +125,40 @@ theorem HasUniformMarginals.expectedCost_le {N M m : ℕ} {p : MixedStrategy (Al
   rw [← Finset.mul_sum, Finset.sum_sub_distrib, hy]
   simp
 
-/-- **Optimal strategies.** With equal budgets of `m` soldiers per battlefield, all strategies with
-uniform marginals are optimal, and the value is zero.
+private theorem sum_range_cast (m : ℕ) :
+    ∑ t ∈ Finset.range (2 * m + 1), (t : ℝ) = m * (2 * m + 1) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 1 + 1 by ring, Finset.sum_range_succ,
+      Finset.sum_range_succ, ih]
+    push_cast
+    ring
+
+/-- Uniform marginals are only possible with `m` soldiers per battlefield on average. -/
+theorem HasUniformMarginals.card_mul_eq {N m : ℕ} {p : MixedStrategy (Allocation ι N)}
+    (hp : HasUniformMarginals p m) : Fintype.card ι * m = N := by
+  have hmean (i : ι) : (p.iConvexComb fun x => (x.1 i : ℝ)) = m := by
+    rw [hp i fun t => (t : ℝ), sum_range_cast, mul_div_cancel_right₀ _ (by positivity)]
+  have htotal : (p.iConvexComb fun x => ∑ i, (x.1 i : ℝ)) = N := by
+    rw [← iConvexComb_const p (N : ℝ)]
+    exact iConvexComb_congr fun x _ => by exact_mod_cast x.2
+  rw [iConvexComb_finsetSum, Finset.sum_congr rfl fun i _ => hmean i] at htotal
+  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at htotal
+  exact_mod_cast htotal
+
+/-- **Optimal strategies.** With equal budgets, all strategies with uniform marginals are optimal,
+and the value is zero. The budget is then `m` soldiers per battlefield, by `card_mul_eq`.
 
 Reference: Hart, *Discrete Colonel Blotto and General Lotto games* (2008). -/
-theorem HasUniformMarginals.isSaddlePoint {N m : ℕ} (hN : Fintype.card ι * m = N)
+theorem HasUniformMarginals.isSaddlePoint {N m : ℕ}
     {p q : MixedStrategy (Allocation ι N)} (hp : HasUniformMarginals p m)
     (hq : HasUniformMarginals q m) :
-    (blottoGame (fun _ => 1) N N).mixedExtension.IsSaddlePoint p q := by
+    (game (fun _ => 1) N N).mixedExtension.IsSaddlePoint p q := by
   have h {p : MixedStrategy (Allocation ι N)} (hp : HasUniformMarginals p m)
       (q : MixedStrategy (Allocation ι N)) :
-      (blottoGame (fun _ => 1) N N).mixedExtension.cost p q ≤ 0 := by
-    simpa [← hN] using hp.expectedCost_le q
+      (game (fun _ => 1) N N).mixedExtension.cost p q ≤ 0 := by
+    simpa [← hp.card_mul_eq] using hp.expectedCost_le q
   exact (isSymmetric _ _).mixedExtension.isSaddlePoint (h hp) (h hq)
 
 section Construction
@@ -222,7 +242,7 @@ end Construction
 battlefields, the game with equal budgets has no saddle point in pure strategies: move two soldiers
 from a battlefield to two others. -/
 theorem not_exists_isSaddlePoint {N : ℕ} (hι : 3 ≤ Fintype.card ι) (hN : Fintype.card ι < N) :
-    ¬ ∃ x y, (blottoGame (fun _ : ι => 1) N N).IsSaddlePoint x y := by
+    ¬ ∃ x y, (game (fun _ : ι => 1) N N).IsSaddlePoint x y := by
   classical
   rintro ⟨x, y, h⟩
   have hx := ((isSymmetric _ _).secures_zero h).1
@@ -256,7 +276,7 @@ theorem not_exists_isSaddlePoint {N : ℕ} (hι : 3 ≤ Fintype.card ι) (hN : F
     rw [← Finset.sum_sdiff hsub, hsum3, hyi, hyj, hyk, hrest]
     omega
   have hcost := hx ⟨y', hy'⟩
-  simp only [blottoGame, one_mul] at hcost
+  simp only [game, one_mul] at hcost
   rw [← Finset.sum_sdiff hsub, hsum3, hyi, hyj, hyk, Finset.sum_eq_zero fun l hl => by
     rw [hout l (Finset.mem_sdiff.mp hl).2]; simp [battleLoss]] at hcost
   have h₁ : battleLoss (x.1 i) (x.1 i - 2) = -1 := by
@@ -266,8 +286,6 @@ theorem not_exists_isSaddlePoint {N : ℕ} (hι : 3 ≤ Fintype.card ι) (hN : F
   rw [h₁, h₂, h₂] at hcost
   linarith
 
-end blottoGame
-
 end
 
-end GameTheoryLib
+end GameTheoryLib.ZeroSumGame.Blotto
