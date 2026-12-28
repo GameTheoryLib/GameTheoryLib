@@ -511,6 +511,18 @@ example {ι : Type*} [Fintype ι] {p x : StdSimplex ℝ ι}
   rw [h, mul_zero] at h₁
   exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm h₁ (sq_nonneg _)))
 
+-- The relative entropy with respect to a fixed distribution is convex.
+example {ι κ : Type*} [Fintype ι] (r : StdSimplex ℝ κ) (p : κ → StdSimplex ℝ ι) {x : StdSimplex ℝ ι}
+    (hx : ∀ i, 0 < x.weights i) :
+    relEntropy (r.iConvexComb p) x ≤ r.iConvexComb fun k => relEntropy (p k) x := by
+  simpa using relEntropy_iConvexComb_le r (x := fun _ => x) fun _ _ i _ => hx i
+
+-- The log-sum inequality with equal weights.
+example {ι : Type*} (s : Finset ι) {a : ι → ℝ} (ha : ∀ i ∈ s, 0 ≤ a i) :
+    (∑ i ∈ s, a i) * Real.log ((∑ i ∈ s, a i) / s.card) ≤ ∑ i ∈ s, a i * Real.log (a i) := by
+  simpa using sum_mul_log_sum_div_sum_le s (b := fun _ => 1) ha (fun _ _ => zero_le_one)
+    fun _ _ _ => one_pos
+
 end RelativeEntropy
 
 section SimplexProduct

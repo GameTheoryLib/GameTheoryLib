@@ -51,6 +51,14 @@ theorem weights_iConvexComb_apply {X : Type*} (p : StdSimplex R ι)
   rw [iConvexComb_eq_sum p (fun i => (q i).weights x)]
   simp [iConvexComb, Finsupp.sum_mapDomain_index, add_smul, Finsupp.sum_apply]
 
+/-- A point has positive mass in a mixture if some component in use gives it positive mass. -/
+theorem weights_iConvexComb_pos {X : Type*} {p : StdSimplex R ι} {f : ι → StdSimplex R X} {i : ι}
+    {x : X} (hi : i ∈ p.weights.support) (hx : 0 < (f i).weights x) :
+    0 < (p.iConvexComb f).weights x := by
+  rw [weights_iConvexComb_apply, iConvexComb_eq_sum]
+  exact Finset.sum_pos' (fun j _ => mul_nonneg (p.weights_nonneg j) ((f j).weights_nonneg x))
+    ⟨i, hi, mul_pos ((p.weights_nonneg i).lt_of_ne' (Finsupp.mem_support_iff.mp hi)) hx⟩
+
 /-- In a mixture that records the branch, each atom has exactly one source. -/
 theorem weights_iConvexComb_sigma {X : ι → Type*} (p : StdSimplex R ι)
     (q : ∀ i, StdSimplex R (X i)) (i : ι) (x : X i) :

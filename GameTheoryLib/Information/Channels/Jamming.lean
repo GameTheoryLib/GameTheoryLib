@@ -63,7 +63,10 @@ theorem toZeroSum_cost (q : StdSimplex ℝ J) (p : StdSimplex ℝ X) :
 /-- The capacity that remains under the best jamming law. -/
 @[expose] noncomputable def value : ℝ := ⨅ q, (G.averageChannel q).capacity
 
-variable [Finite X]
+/-- The value is at most the capacity under any fixed jamming action. -/
+theorem value_le_capacity (j : J) : G.value ≤ (G.channel j).capacity := by
+  rw [← averageChannel_single]
+  exact ciInf_le ⟨0, Set.forall_mem_range.mpr fun q => (G.averageChannel q).capacity_nonneg⟩ _
 
 variable {G} in
 /-- At a saddle point, the mutual information is the capacity under the best jamming law. -/
@@ -79,7 +82,7 @@ theorem capacity_le_of_isSaddlePoint {q : StdSimplex ℝ J} {p : StdSimplex ℝ 
   have : Nonempty (StdSimplex ℝ X) := ⟨p⟩
   exact ciSup_le fun p' => (h q' p').trans ((G.averageChannel q').mutualInfo_le_capacity p)
 
-variable [Finite J]
+variable [Finite X] [Finite J]
 
 /-- The mutual information is continuous in the jamming law. -/
 theorem continuous_mutualInfo_averageChannel (p : StdSimplex ℝ X) :
@@ -120,12 +123,6 @@ theorem iSup_iInf_mutualInfo_eq_value :
   rw [value_eq_of_isSaddlePoint h]
   exact h.iSup_iInf_eq fun p =>
     (isCompact_range (G.continuous_mutualInfo_averageChannel p)).bddBelow
-
-/-- The value is at most the capacity under any fixed jamming action. -/
-theorem value_le_capacity (j : J) : G.value ≤ (G.channel j).capacity := by
-  obtain ⟨q, p, h⟩ := G.exists_isSaddlePoint
-  rw [value_eq_of_isSaddlePoint h, ← averageChannel_single]
-  exact (h (.single j) p).trans (mutualInfo_le_capacity _ p)
 
 end JammingGame
 

@@ -42,15 +42,6 @@ Reference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025)
 
 variable (W : Experiment X Y) (p : StdSimplex ℝ X)
 
-omit [Fintype Y] in
-/-- An output has positive probability if some input of positive probability can produce it. -/
-theorem weights_iConvexComb_pos {W : Experiment X Y} {p : StdSimplex ℝ X} {x : X} {y : Y}
-    (hx : x ∈ p.weights.support) (hy : 0 < (W x).weights y) :
-    0 < (p.iConvexComb W).weights y := by
-  rw [weights_iConvexComb_apply, iConvexComb_eq_sum]
-  exact Finset.sum_pos' (fun x _ => mul_nonneg (p.weights_nonneg x) ((W x).weights_nonneg y))
-    ⟨x, hx, mul_pos ((p.weights_nonneg x).lt_of_ne' (Finsupp.mem_support_iff.mp hx)) hy⟩
-
 /-- Mutual information is not negative. -/
 theorem mutualInfo_nonneg : 0 ≤ W.mutualInfo p := by
   rw [mutualInfo, iConvexComb_eq_sum]
@@ -119,7 +110,7 @@ theorem iConvexComb_mutualInfo_le {κ : Type*} (r : StdSimplex ℝ κ) (p : κ �
   rw [mutualInfo, ← iConvexComb_assoc]
   refine iConvexComb_mono fun k hk => mutualInfo_le_iConvexComb_relEntropy W (p k) fun y hy => ?_
   rw [← iConvexComb_assoc]
-  exact weights_iConvexComb_pos (W := fun k => (p k).iConvexComb W) hk hy
+  exact weights_iConvexComb_pos (f := fun k => (p k).iConvexComb W) hk hy
 
 /-- Mutual information is convex in the channel.
 
@@ -132,11 +123,12 @@ theorem mutualInfo_iConvexComb_le {κ : Type*} (r : StdSimplex ℝ κ) (W : κ �
   rw [iConvexComb_comm r p]
   refine iConvexComb_mono fun x hx => ?_
   rw [iConvexComb_comm p r]
-  exact relEntropy_iConvexComb_le r fun k _ => weights_iConvexComb_pos hx
+  exact relEntropy_iConvexComb_le r fun k _ _ => weights_iConvexComb_pos hx
 
 /-- Mutual information is at most the logarithm of the number of outputs.
 
-Reference: Cover & Thomas, *Elements of Information Theory* (2nd ed., 2006), §7.2. -/
+Reference: Cover & Thomas, *Elements of Information Theory* (2nd ed., 2006), §§2.6
+and 7.3. -/
 theorem mutualInfo_le_log_card : W.mutualInfo p ≤ log (Fintype.card Y) := by
   obtain ⟨x, hx⟩ := p.weights.support_nonempty_iff.mpr p.weights_ne_zero
   obtain ⟨y, hy⟩ := (W x).weights.support_nonempty_iff.mpr (W x).weights_ne_zero
@@ -159,6 +151,17 @@ theorem mutualInfo_le_log_card : W.mutualInfo p ≤ log (Fintype.card Y) := by
     _ = log (Fintype.card Y) := by
         rw [← Finset.sum_mul, StdSimplex.total_of_fintype, one_mul]
 
+/-- The mutual informations of a channel are bounded. -/
+theorem bddAbove_range_mutualInfo : BddAbove (Set.range W.mutualInfo) :=
+  ⟨log (Fintype.card Y), Set.forall_mem_range.mpr W.mutualInfo_le_log_card⟩
+
+/-- No law of the input gives more information than the capacity. -/
+theorem mutualInfo_le_capacity : W.mutualInfo p ≤ W.capacity :=
+  le_ciSup W.bddAbove_range_mutualInfo p
+
+/-- The capacity is not negative. -/
+theorem capacity_nonneg : 0 ≤ W.capacity := Real.iSup_nonneg W.mutualInfo_nonneg
+
 section Finite
 
 variable [Finite X]
@@ -177,14 +180,6 @@ theorem continuous_mutualInfo {T : Type*} [TopologicalSpace T] {W : T → Experi
 /-- For a fixed channel, mutual information is continuous in the law of the input. -/
 theorem continuous_mutualInfo_right : Continuous W.mutualInfo :=
   continuous_mutualInfo (fun _ _ => continuous_const) (StdSimplex.continuous_weights_apply ℝ)
-
-/-- The mutual informations of a channel are bounded. -/
-theorem bddAbove_range_mutualInfo : BddAbove (Set.range W.mutualInfo) :=
-  (isCompact_range W.continuous_mutualInfo_right).bddAbove
-
-/-- No law of the input gives more information than the capacity. -/
-theorem mutualInfo_le_capacity : W.mutualInfo p ≤ W.capacity :=
-  le_ciSup W.bddAbove_range_mutualInfo p
 
 /-- Some law of the input attains the capacity. -/
 theorem exists_mutualInfo_eq_capacity [Nonempty X] : ∃ p, W.mutualInfo p = W.capacity := by
