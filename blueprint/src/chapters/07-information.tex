@@ -315,7 +315,7 @@ cheap talk) uses payoff-maximizing form.
   \lean{GameTheoryLib.Experiment.mutualInfo, GameTheoryLib.Experiment.capacity, GameTheoryLib.Experiment.iConvexComb_mutualInfo_le, GameTheoryLib.Experiment.mutualInfo_iConvexComb_le, GameTheoryLib.Experiment.exists_mutualInfo_eq_capacity, GameTheoryLib.Experiment.mutualInfo_le_log_card, GameTheoryLib.MathlibExtras.sum_mul_log_sum_div_sum_le}
   \leanok
   \uses{def:experiment-garbling}
-  Let $W : X \to \DeltaSimp(Y)$ be a channel with $X$ and $Y$ finite. For $p \in \DeltaSimp(X)$, let
+  Let $W : X \to \DeltaSimp(Y)$ be a channel with $X$ and $Y$ finite and $X$ nonempty. For $p \in \DeltaSimp(X)$, let
   $pW = \sum_x p(x) W_x$ be the law of the output. The \emph{mutual information}
   $I(p, W) = \sum_x p(x) D(W_x \,\|\, pW)$ is concave in $p$ and convex in $W$. It is at most
   $\log |Y|$, and some $p$ attains the \emph{capacity}

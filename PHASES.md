@@ -1030,7 +1030,7 @@ $\varepsilon<1/2$ and $\eta>0$.
 **Plan and reading.** [Implementation and reuse in 5E](plans/5D.md) ·
 [Consumer tests](tests/InformationConsumer.lean) · [Blueprint §7.2](blueprint/src/chapters/07-information.tex) ·
 `[PW25]` §§28.1, 28.3, 33.7 and `[YB13]` §4.3, following `[Bla53]`.
-Capacity saddle points (`[PW25]` §5.2) remain a [further direction](ROADMAP.md#further-directions).
+Capacity saddle points (`[PW25]` §5.2) are in [5I](#5i-channel-capacity-and-jamming).
 
 ### 5E Strategic communication games
 

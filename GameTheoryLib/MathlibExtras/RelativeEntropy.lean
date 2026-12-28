@@ -122,7 +122,7 @@ theorem relEntropy_nonneg (h : ∀ i, 0 < p.weights i → 0 < x.weights i) : 0 �
 
 Reference: Cover & Thomas, *Elements of Information Theory* (2nd ed., 2006), Theorem 2.7.2. -/
 theorem relEntropy_iConvexComb_le {κ : Type*} (r : StdSimplex ℝ κ) {p x : κ → StdSimplex ℝ ι}
-    (h : ∀ k i, 0 < (p k).weights i → 0 < (x k).weights i) :
+    (h : ∀ k ∈ r.weights.support, ∀ i, 0 < (p k).weights i → 0 < (x k).weights i) :
     relEntropy (r.iConvexComb p) (r.iConvexComb x) ≤
       r.iConvexComb fun k => relEntropy (p k) (x k) := by
   simp only [relEntropy, weights_iConvexComb_apply]
@@ -134,7 +134,7 @@ theorem relEntropy_iConvexComb_le {κ : Type*} (r : StdSimplex ℝ κ) {p x : κ
     (fun k _ => mul_nonneg (r.weights_nonneg k) ((x k).weights_nonneg i))
     fun k hk hpos => ?_).trans_eq (Finset.sum_congr rfl fun k hk => ?_)
   all_goals have hr := (r.weights_nonneg k).lt_of_ne' (Finsupp.mem_support_iff.mp hk)
-  · exact mul_pos hr (h k i (pos_of_mul_pos_right hpos hr.le))
+  · exact mul_pos hr (h k hk i (pos_of_mul_pos_right hpos hr.le))
   · rw [mul_div_mul_left _ _ hr.ne', mul_assoc]
 
 /-- If the relative entropy is small, then all weights are close. -/
