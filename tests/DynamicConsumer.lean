@@ -30,6 +30,26 @@ example {n m k : Type*} [Fintype n] [Fintype m] [Fintype k] [DecidableEq m]
 
 end Differential
 
+section StochasticDifferential
+
+open MeasureTheory StochasticDifferentialGame
+
+variable {X U W ι Ω : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [Fintype ι]
+  [MeasurableSpace Ω] {P : Measure Ω} (G : StochasticDifferentialGame X (U × W) ℝ ι)
+  {V : ℝ × X → ℝ} {p : ℝ → X → U} {q : ℝ → X → W}
+
+-- From the same random start, a disturbance that deviates does not raise the mean cost.
+example (h : G.SolvesIsaacs V p q) (hT : 0 ≤ G.horizon) {x y : ℝ → Ω → X} {w : ℝ → Ω → W}
+    (hxy : x 0 = y 0) (hx : G.IsPlay P V 0 x fun t ω => (p t (x t ω), w t ω))
+    (hy : G.IsPlay P V 0 y fun t ω => (p t (y t ω), q t (y t ω))) :
+    G.expectedCost P 0 x (fun t ω => (p t (x t ω), w t ω)) ≤
+      G.expectedCost P 0 y fun t ω => (p t (y t ω), q t (y t ω)) := by
+  have h₀ : (0 : ℝ) ∈ Set.Icc 0 G.horizon := ⟨le_rfl, hT⟩
+  rw [h.expectedCost_eq h₀ hy, ← hxy]
+  exact h.expectedCost_le h₀ hx
+
+end StochasticDifferential
+
 section FutureSelves
 
 open Convexity FutureSelvesGame

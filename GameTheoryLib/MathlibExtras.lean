@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.MathlibExtras.Brouwer
+public import GameTheoryLib.MathlibExtras.BrownianMotion
 public import GameTheoryLib.MathlibExtras.ConcaveEnvelope
 public import GameTheoryLib.MathlibExtras.DiscountedChain
 public import GameTheoryLib.MathlibExtras.DiscountedSum

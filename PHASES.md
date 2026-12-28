@@ -15,7 +15,7 @@ proved results.
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2I | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
-| [3. Dynamic games & information](#3-dynamic-games) | 3A–3F | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
+| [3. Dynamic games & information](#3-dynamic-games) | 3A–3G | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
@@ -798,6 +798,30 @@ opposite directions. The value at time $t$ and position $x$ is $2x^2/(3-t)$.
 **Plan & Read.** [Implementation notes](plans/3F.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
 [Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BO99]` §§5.3 and 6.5 and ch. 8 and `[BB95]` ch. 4.
 Historical: `[Isa65]`.
+
+### 3G Stochastic differential games
+
+- [x] **Verify equilibria of differential games with noise.** Independent sources of noise move the state
+  as well. A [play](GameTheoryLib/Dynamic/Differential/Stochastic/Defs.lean) is a random path along which the
+  mean of a proposed value changes at the rate given by its generator. This is the formula of Dynkin.
+  - The equation of Isaacs now has second derivatives. Its saddle actions are
+    [optimal for the mean cost](GameTheoryLib/Dynamic/Differential/Stochastic/Verification.lean)
+    (`SolvesIsaacs.expectedCost_eq`), and there is a version for many players.
+  - In [linear-quadratic games](GameTheoryLib/Dynamic/Differential/Stochastic/LQ.lean), noise that does not
+    depend on the state or the actions leaves the optimal rules unchanged
+    (`IsRiccatiSolution.solvesIsaacs_toStochasticGame`).
+  - [Itô's formula in mean](GameTheoryLib/MathlibExtras/BrownianMotion.lean) is proved for Brownian motion
+    with constant drift and volatility. So [constant actions](GameTheoryLib/Dynamic/Differential/Stochastic/Brownian.lean)
+    lead to plays (`isPlay_brownian`).
+
+The stochastic integral and solutions of general stochastic differential equations are not covered. For
+actions that depend on the state, the formula of Dynkin is a hypothesis.
+
+**Example.** Two players [push a noisy point](GameTheoryLib/Examples/Dynamic/NoisyPush.lean). Both push with
+constant strength, and the mean cost from $x_0$ is $x_0 - 1/8$ for every level of noise.
+
+**Plan & Read.** [Implementation notes](plans/3G.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[FS06]` and `[KS91]` §3.3.
 
 ---
 

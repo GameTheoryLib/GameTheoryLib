@@ -180,6 +180,22 @@ example (x : ℕ) (p : Fin 1 → ℕ → Bool) :
 
 end MoveOrder
 
+section NoisyPush
+
+open MeasureTheory ProbabilityTheory StochasticDifferentialGame GameTheoryLib.Examples.NoisyPush
+open scoped NNReal
+
+-- A constant push of the second player is not better than one quarter.
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsPreBrownianReal B P) (hcont : ∀ ω, Continuous (B · ω)) (hmeas : ∀ t, Measurable (B t))
+    (σ x₀ w : ℝ) :
+    (game σ).expectedCost P 0 (fun t ω => x₀ + (-(1 / 2) + w) * t + σ * B t.toNNReal ω)
+      (fun _ _ => (-(1 / 2), w)) ≤
+        ∫ ω, value (0, x₀ + (-(1 / 2) + w) * 0 + σ * B (0 : ℝ).toNNReal ω) ∂P :=
+  (solvesIsaacs σ).expectedCost_le ⟨le_rfl, zero_le_one⟩ (isPlay σ hB hcont hmeas x₀ _ w)
+
+end NoisyPush
+
 section ScalarNash
 
 open ScalarLQNash Matrix

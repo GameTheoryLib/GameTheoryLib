@@ -728,3 +728,63 @@ This chapter develops Phase~3 of GameTheoryLib:
   Completing two squares gives the cost rate $|u + R^{-1} B^\top P x|_R^2 - \gamma^2 |w - \gamma^{-2}
   D^\top P x|^2$.
 \end{proof}
+
+\section{Stochastic differential games}
+
+\begin{definition}[Differential game with noise]
+  \label{def:stochastic-differential-game}
+  \lean{GameTheoryLib.StochasticDifferentialGame, GameTheoryLib.StochasticDifferentialGame.generator, GameTheoryLib.StochasticDifferentialGame.costRate, GameTheoryLib.StochasticDifferentialGame.IsPlay, GameTheoryLib.StochasticDifferentialGame.expectedCost, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs}
+  \leanok
+  \uses{def:differential-game}
+  Add noise to the equation of motion: $dX = f(t, X, a)\,dt + \sum_i \sigma_i(t, X, a)\,dW_i$. The
+  \emph{generator} is
+  \[
+    \mathcal{L}^a V = \partial_t V + \partial_x V f + \tfrac12 \sum_i \partial_{xx} V(\sigma_i, \sigma_i).
+  \]
+  A pair of random processes $(X, a)$ is a \emph{play} for $V$ if the costs have means and the formula of
+  Dynkin holds:
+  $\mathbb{E}\,V(T, X_T) = \mathbb{E}\,V(s, X_s) + \mathbb{E}\int_s^T \mathcal{L}^a V(t, X_t)\,dt$.
+  The equation of Isaacs uses the cost rate $\ell + \mathcal{L}^a V$~\cite{FlemingSoner2006}.
+\end{definition}
+
+\begin{theorem}[Verification with noise]
+  \label{thm:stochastic-verification}
+  \lean{GameTheoryLib.StochasticDifferentialGame.IsPlay.expectedCost_eq, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs.expectedCost_le, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs.le_expectedCost, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs.expectedCost_eq, GameTheoryLib.StochasticDifferentialGame.le_expectedCost_of_stageNash, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.solvesIsaacs_toStochasticGame}
+  \leanok
+  \uses{def:stochastic-differential-game, thm:differential-lq}
+  \begin{enumerate}
+    \item If $V$ solves the equation of Isaacs, then each player's feedback rule secures the mean of $V$ at
+          the start. With many players, the coupled equations give the same bound for each player who
+          deviates alone.
+    \item In a linear-quadratic game, let the noise not depend on the state or the actions. Then the rules
+          of the game without noise stay optimal. The value gets the extra term
+          $\int_t^T \sum_i \sigma_i^\top P \sigma_i\,ds$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  By the formula of Dynkin, the mean cost is the mean of $V$ at the start plus the mean of the integral of
+  the cost rate. For~(2), the second derivatives of the quadratic value do not depend on the state.
+\end{proof}
+
+\begin{theorem}[It\^o's formula in mean]
+  \label{thm:ito-mean}
+  \lean{GameTheoryLib.MathlibExtras.integral_mul_gaussianReal, GameTheoryLib.MathlibExtras.driftGenerator, GameTheoryLib.MathlibExtras.integral_brownian_eq_add, GameTheoryLib.StochasticDifferentialGame.isPlay_brownian, GameTheoryLib.Examples.NoisyPush.expectedCost_eq}
+  \leanok
+  \uses{def:stochastic-differential-game}
+  Let $B$ be a Brownian motion and $X_t = x_0 + ct + \sigma B_t$. If $V$ is twice continuously
+  differentiable with bounded derivatives, then~\cite{KaratzasShreve1991}
+  \[
+    \mathbb{E}\,V(T, X_T) = V(0, x_0) + \mathbb{E} \int_0^T \bigl(\partial_t V + c\,\partial_x V +
+    \tfrac{\sigma^2}{2} \partial_{xx} V\bigr)(t, X_t)\,dt.
+  \]
+  So constant actions with constant drift and volatility lead to a play.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  For fixed $t$, $B_t$ has the law of $\sqrt{t} Z$ with $Z$ standard normal. Differentiate the mean of
+  $V(t, x_0 + ct + \sigma \sqrt{t} Z)$ in $t$. The factor $Z$ becomes a derivative after integration by
+  parts. Then integrate over time and exchange the integrals.
+\end{proof}
