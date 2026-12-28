@@ -1,6 +1,8 @@
 import GameTheoryLib.Dynamic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 open GameTheoryLib DynamicGame Invariance
 
@@ -27,6 +29,73 @@ example {n m k : Type*} [Fintype n] [Fintype m] [Fintype k] [DecidableEq m]
       (fun t => (G.controller P t (x t), G.disturbance γ P t (x t))) = 0 := by
   rw [(h.solvesIsaacs hγ hR).cost_eq ⟨le_rfl, hT⟩ hx]
   simp [DifferentialLQGame.quadraticValue, hx₀]
+
+-- From the origin, a disturbance without energy leaves no output.
+example {n m k : Type*} [Fintype n] [Fintype m] [Fintype k] [DecidableEq m]
+    (G : DifferentialLQGame n m k) {γ : ℝ} {P : ℝ → Matrix n n ℝ} (h : G.IsRiccatiSolution γ P)
+    (hγ : γ ≠ 0) (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) (hT : 0 ≤ G.horizon)
+    {x : ℝ → n → ℝ} (hx₀ : x 0 = 0)
+    (hx : (G.toDifferentialGame γ).IsPlay 0 x fun t => (G.controller P t (x t), 0)) :
+    (∫ t in (0)..G.horizon, (x t ⬝ᵥ G.Q t *ᵥ x t +
+      G.controller P t (x t) ⬝ᵥ G.R t *ᵥ G.controller P t (x t))) +
+        x G.horizon ⬝ᵥ G.finalQ *ᵥ x G.horizon ≤ 0 := by
+  simpa using h.integral_output_le hγ hR hT hx hx₀ (by simp)
+
+-- Two players share the work of moving a point to the origin. Both push with strength
+-- `x / (4 - 3 * t)`, and each one's cost from time `t` is `x ^ 2 / (4 - 3 * t)`.
+noncomputable def sharedPush : DifferentialGame ℝ (Fin 2 → ℝ) (Fin 2 → ℝ) where
+  horizon := 1
+  dynamics _ _ a := a 0 + a 1
+  runningCost _ _ a i := a i ^ 2
+  terminalCost x _ := x ^ 2
+
+example : sharedPush.IsFeedbackNash (A := fun _ => ℝ) fun t x _ => -(x / (4 - 3 * t)) := by
+  have hne {t : ℝ} (ht : t ≤ 1) : 4 - 3 * t ≠ 0 := by linarith
+  have hV {t : ℝ} (ht : t < 1) (x v : ℝ) :
+      DifferentiableAt ℝ (fun z : ℝ × ℝ => z.2 ^ 2 / (4 - 3 * z.1)) (t, x) ∧
+        fderiv ℝ (fun z : ℝ × ℝ => z.2 ^ 2 / (4 - 3 * z.1)) (t, x) (1, v) =
+          3 * x ^ 2 / (4 - 3 * t) ^ 2 + 2 * x * v / (4 - 3 * t) := by
+    have h₁ : HasFDerivAt (fun z : ℝ × ℝ => z.2 ^ 2)
+        ((2 * x) • ContinuousLinearMap.snd ℝ ℝ ℝ) (t, x) := by
+      refine (hasFDerivAt_snd.pow 2).congr_fderiv ?_
+      ext <;> simp
+    have h₂ : HasFDerivAt (fun z : ℝ × ℝ => (4 - 3 * z.1)⁻¹)
+        ((3 / (4 - 3 * t) ^ 2) • ContinuousLinearMap.fst ℝ ℝ ℝ) (t, x) := by
+      have h : HasDerivAt (fun r : ℝ => (4 - 3 * r)⁻¹) (3 / (4 - 3 * t) ^ 2) t := by
+        simpa using (((hasDerivAt_id t).const_mul 3).const_sub 4).fun_inv (hne ht.le)
+      exact h.comp_hasFDerivAt (t, x) (f := Prod.fst) hasFDerivAt_fst
+    have h := h₁.fun_mul h₂
+    simp only [← div_eq_mul_inv] at h
+    refine ⟨h.differentiableAt, ?_⟩
+    rw [h.fderiv]
+    have := hne ht.le
+    simp
+    field_simp
+  -- The cost rate is a square plus a multiple of the other player's distance from the rule.
+  have hrate (i : Fin 2) {t : ℝ} (ht : t < 1) (x : ℝ) (a : Fin 2 → ℝ) :
+      (sharedPush.playerGame i).costRate (fun z => z.2 ^ 2 / (4 - 3 * z.1)) t x a =
+        a i ^ 2 + (3 * x ^ 2 / (4 - 3 * t) ^ 2 + 2 * x * (a 0 + a 1) / (4 - 3 * t)) := by
+    rw [costRate, (hV ht x _).2]
+    rfl
+  refine isFeedbackNash_of_stageNash (V := fun _ z => z.2 ^ 2 / (4 - 3 * z.1))
+    (fun i => ⟨?_, fun t ht x => (hV ht.2 x 0).1⟩) (fun i y => ?_) (fun i t ht y => ?_)
+    fun t ht y i (d : ℝ) => ?_
+  · exact ContinuousOn.div (f := fun z : ℝ × ℝ => z.2 ^ 2) (g := fun z => 4 - 3 * z.1)
+      (by fun_prop) (by fun_prop) fun z hz => hne hz.1.2
+  · norm_num [sharedPush]
+  · have := hne (show t < 1 from ht.2).le
+    rw [hrate i ht.2]
+    field_simp
+    ring
+  · change (sharedPush.playerGame i).costRate (fun z => z.2 ^ 2 / (4 - 3 * z.1)) t y
+      (fun _ => -(y / (4 - 3 * t))) ≤ (sharedPush.playerGame i).costRate (fun z => z.2 ^ 2 / (4 - 3 * z.1)) t y
+      (Function.update (fun _ => -(y / (4 - 3 * t))) i d)
+    rw [hrate i ht.2, hrate i ht.2]
+    have := hne (show t < 1 from ht.2).le
+    have key : 0 ≤ (d + y / (4 - 3 * t)) ^ 2 := sq_nonneg _
+    rw [← sub_nonneg]
+    convert key using 1
+    fin_cases i <;> simp <;> field_simp <;> ring
 
 end Differential
 

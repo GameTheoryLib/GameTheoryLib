@@ -1,14 +1,13 @@
 module
 
-public import GameTheoryLib.Dynamic.Differential.Isaacs
+public import GameTheoryLib.Dynamic.Differential.LQ
 
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pow
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
@@ -22,6 +21,8 @@ Two players push a point on a line for one unit of time. The first wants the poi
 origin, and the second wants it to end far away. Effort is costly, and it costs the second player
 twice as much. At time `t` and position `x`, the value is `2 x² / (3 - t)`. From `x₀`, both players
 push with constant strength, and the first pushes twice as hard.
+
+The same game is linear-quadratic, with `γ² = 2` and the Riccati solution `2 / (3 - t)`.
 -/
 
 namespace GameTheoryLib.Examples.TugOfWar
@@ -117,6 +118,35 @@ theorem cost_le {x w : ℝ → ℝ} (h : game.IsPlay 0 x fun t => (-(2 * x t / (
   refine (solvesIsaacs.cost_le ⟨le_rfl, zero_le_one⟩ h).trans_eq ?_
   simp only [value]
   ring
+
+/-- The same game as a linear-quadratic game with one coordinate for each player. -/
+@[expose] noncomputable def linearQuadratic : DifferentialLQGame Unit Unit Unit where
+  horizon := 1
+  A _ := 0
+  B _ := 1
+  D _ := 1
+  Q _ := 0
+  R _ := 1
+  finalQ := 1
+
+/-- The Riccati equation is `p' = p² / 2` with `p 1 = 1`, and its solution is `2 / (3 - t)`. -/
+theorem isRiccatiSolution : linearQuadratic.IsRiccatiSolution (Real.sqrt 2)
+    fun t => (2 / (3 - t)) • (1 : Matrix Unit Unit ℝ) where
+  continuousOn _ _ := by
+    have h (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : 3 - t ≠ 0 := by linarith [ht.2]
+    simp only [linearQuadratic, Matrix.smul_apply, smul_eq_mul]
+    fun_prop (disch := assumption)
+  hasDerivAt t ht _ _ := by
+    have hne : 3 - t ≠ 0 := by linarith [show t < 1 from ht.2]
+    have h := (((hasDerivAt_id t).const_sub 3).fun_inv hne).const_mul 2
+    simp only [Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq, mul_one, div_eq_mul_inv]
+    refine h.congr_deriv ?_
+    simp [linearQuadratic]
+    field_simp
+    ring
+  final := by
+    norm_num [linearQuadratic]
+  isSymm _ _ := Matrix.isSymm_one.smul _
 
 end
 

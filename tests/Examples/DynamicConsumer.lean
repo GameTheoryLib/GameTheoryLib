@@ -246,6 +246,18 @@ example {x : ℝ → ℝ} (h : game.IsPlay 0 x fun t => (-(2 * x t / (3 - t)), 0
 example : game.IsFeedbackSaddle (fun t x => -(2 * x / (3 - t))) (fun t x => x / (3 - t)) :=
   solvesIsaacs.isFeedbackSaddle
 
+-- The matrix form of the game gives the same value.
+example (t : ℝ) (x : ℝ) : DifferentialLQGame.quadraticValue
+    (fun t => (2 / (3 - t)) • (1 : Matrix Unit Unit ℝ)) (t, fun _ => x) = value (t, x) := by
+  simp [DifferentialLQGame.quadraticValue, value, Matrix.smul_mulVec]
+  ring
+
+-- With `γ² = 2`, the linear rules solve the equation of Isaacs.
+example : (linearQuadratic.toDifferentialGame (Real.sqrt 2)).IsFeedbackSaddle
+    (linearQuadratic.controller fun t => (2 / (3 - t)) • 1)
+    (linearQuadratic.disturbance (Real.sqrt 2) fun t => (2 / (3 - t)) • 1) :=
+  (isRiccatiSolution.solvesIsaacs (by simp) fun _ _ => Matrix.PosDef.one).isFeedbackSaddle
+
 end TugOfWar
 
 section TwoStageLQ

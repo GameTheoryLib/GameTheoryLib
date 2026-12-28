@@ -787,16 +787,17 @@ tomorrow. Tomorrow's self would not follow this plan, so the task is done today 
     [feedback Nash equilibrium](GameTheoryLib/Dynamic/Differential/FeedbackNash.lean)
     (`isFeedbackNash_of_stageNash`).
   - For [linear dynamics and quadratic costs](GameTheoryLib/Dynamic/Differential/LQ.lean), a solution of the
-    Riccati differential equation gives linear rules and a bound on the effect of a disturbance.
+    Riccati differential equation gives linear rules and a bound on the effect of a disturbance, from any
+    initial state (`energy_add_terminal_le`).
 
 The theorems start from a smooth solution. They do not say that one exists, or that every pair of feedback
-rules has a play. Values that are not smooth need viscosity solutions, which are not covered.
+rules has a play, and the definitions of equilibrium only compare plays that exist. Values that are not smooth need viscosity solutions, which are not covered.
 
 **Example.** In a [tug of war](GameTheoryLib/Examples/Dynamic/TugOfWar.lean), two players push a point in
 opposite directions. The value at time $t$ and position $x$ is $2x^2/(3-t)$.
 
 **Plan & Read.** [Implementation notes](plans/3F.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
-[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BO99]` §§5.3 and 6.5 and ch. 8 and `[BB95]` ch. 4.
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BO99]` §§5.3 and 6.5 and `[BB95]` ch. 4.
 Historical: `[Isa65]`.
 
 ---
