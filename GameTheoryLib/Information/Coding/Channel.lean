@@ -265,26 +265,6 @@ theorem iConvexComb_blockChannel (W : Experiment X Y) (p : StdSimplex ℝ X) (n 
 
 variable [Fintype Y] (W : Experiment X Y)
 
-/-- The relative entropy of independent letters is the sum over the letters. -/
-private theorem relEntropy_independentProduct {n : ℕ} {p v : Fin n → StdSimplex ℝ Y}
-    (h : ∀ i y, 0 < (p i).weights y → 0 < (v i).weights y) :
-    relEntropy (independentProduct p) (independentProduct v) =
-      ∑ i, relEntropy (p i) (v i) := by
-  have hE (r x : StdSimplex ℝ Y) : relEntropy r x =
-      r.iConvexComb fun y => log (r.weights y / x.weights y) := (iConvexComb_eq_univ_sum r _).symm
-  simp only [hE]
-  rw [relEntropy, ← iConvexComb_eq_univ_sum (independentProduct p) fun y =>
-    log ((independentProduct p).weights y / (independentProduct v).weights y)]
-  simp only [← iConvexComb_independentProduct_apply p _ fun y =>
-    log ((p _).weights y / (v _).weights y)]
-  rw [← iConvexComb_finsetSum]
-  refine iConvexComb_congr fun y hy => ?_
-  rw [independentProduct_weights] at hy
-  have hy (i : Fin n) : 0 < (p i).weights (y i) :=
-    ((p i).weights_nonneg _).lt_of_ne' (Finset.prod_ne_zero_iff.mp hy i (Finset.mem_univ i))
-  rw [independentProduct_weights, independentProduct_weights, ← Finset.prod_div_distrib,
-    log_prod fun i _ => (div_pos (hy i) (h i _ (hy i))).ne']
-
 /-- **Channel coding, weak converse.** For `n` uses of a channel with capacity `C`, a code for `K`
 messages with an average probability of error `ε` satisfies `(1 - ε) log K ≤ n C + log 2`.
 

@@ -579,6 +579,14 @@ example {ι : Type*} (s : Finset ι) {a : ι → ℝ} (ha : ∀ i ∈ s, 0 ≤ a
   simpa using sum_mul_log_sum_div_sum_le s (b := fun _ => 1) ha (fun _ _ => zero_le_one)
     fun _ _ _ => one_pos
 
+-- For `n` independent draws from the same laws, the relative entropy is `n` times as large.
+example {ι : Type*} [Fintype ι] (n : ℕ) (p : StdSimplex ℝ ι) {x : StdSimplex ℝ ι}
+    (hx : ∀ i, 0 < x.weights i) :
+    relEntropy (independentProduct fun _ : Fin n => p) (independentProduct fun _ => x) =
+      n * relEntropy p x := by
+  rw [relEntropy_independentProduct fun _ i _ => hx i]
+  simp
+
 end RelativeEntropy
 
 section SimplexProduct

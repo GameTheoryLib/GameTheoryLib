@@ -365,6 +365,7 @@ Active module flow:
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
+  MathlibExtras/EmpiricalLaw ──► MathlibExtras/RelativeEntropy
   MathlibExtras/RelativeEntropy + Information/Experiments/Defs ──► Information/Channels/MutualInformation
   Information/Channels/MutualInformation + NormalForm/ZeroSum/Minimax ──► Information/Channels/Jamming
   MathlibExtras/EmpiricalLaw ──► MathlibExtras/LawOfLargeNumbers

@@ -1,10 +1,11 @@
 module
 
+public import GameTheoryLib.MathlibExtras.StdSimplex
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Geometry.Convex.ConvexSpace.Module
 public import Mathlib.Geometry.Convex.ConvexSpace.Topology
 
-import GameTheoryLib.MathlibExtras.StdSimplex
+import GameTheoryLib.MathlibExtras.EmpiricalLaw
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
@@ -20,7 +21,8 @@ negative if `x` gives weight to every outcome of `p`, and it is small only if `x
 Mathlib defines `InformationTheory.klDiv` for measures, with values in `ℝ≥0∞`. Here the values are
 real numbers, because the relative entropy is differentiated along paths in the simplex.
 
-The log-sum inequality shows that the relative entropy is jointly convex.
+The log-sum inequality shows that the relative entropy is jointly convex. For product laws it is the
+sum over the coordinates.
 -/
 
 namespace GameTheoryLib.MathlibExtras
@@ -163,6 +165,27 @@ theorem continuousAt_relEntropy (h : ∀ i, 0 < p.weights i → 0 < x.weights i)
   · refine tendsto_const_nhds.mul (Filter.Tendsto.log ?_ (div_pos hi (h i hi)).ne')
     exact tendsto_const_nhds.div (StdSimplex.continuous_weights_apply ℝ i).continuousAt
       (h i hi).ne'
+
+/-- The relative entropy of product laws is the sum of the relative entropies of the coordinates. -/
+theorem relEntropy_independentProduct {κ : Type*} [Fintype κ] [DecidableEq κ] {Y : κ → Type*}
+    [∀ i, Fintype (Y i)] {p v : ∀ i, StdSimplex ℝ (Y i)}
+    (h : ∀ i y, 0 < (p i).weights y → 0 < (v i).weights y) :
+    relEntropy (independentProduct p) (independentProduct v) =
+      ∑ i, relEntropy (p i) (v i) := by
+  rw [relEntropy, ← iConvexComb_eq_univ_sum (independentProduct p) fun y =>
+    log ((independentProduct p).weights y / (independentProduct v).weights y)]
+  have hE (i : κ) : relEntropy (p i) (v i) = (independentProduct p).iConvexComb fun y =>
+      log ((p i).weights (y i) / (v i).weights (y i)) :=
+    ((iConvexComb_independentProduct_apply p i fun y =>
+      log ((p i).weights y / (v i).weights y)).trans (iConvexComb_eq_univ_sum (p i) _)).symm
+  simp only [hE]
+  rw [← iConvexComb_finsetSum]
+  refine iConvexComb_congr fun y hy => ?_
+  rw [independentProduct_weights] at hy
+  have hy (i : κ) : 0 < (p i).weights (y i) :=
+    ((p i).weights_nonneg _).lt_of_ne' (Finset.prod_ne_zero_iff.mp hy i (Finset.mem_univ i))
+  rw [independentProduct_weights, independentProduct_weights, ← Finset.prod_div_distrib,
+    log_prod fun i _ => (div_pos (hy i) (h i _ (hy i))).ne']
 
 end
 
