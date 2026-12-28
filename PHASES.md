@@ -792,7 +792,8 @@ tomorrow. Tomorrow's self would not follow this plan, so the task is done today 
     initial state (`energy_add_terminal_le`).
 
 The theorems start from a smooth solution. They do not say that one exists, or that every pair of feedback
-rules has a play, and the definitions of equilibrium only compare plays that exist. Values that are not smooth need viscosity solutions, which are not covered.
+rules has a play, and the definitions of equilibrium only compare plays that exist. Values that are not
+smooth need viscosity solutions, which are not covered.
 
 **Example.** In a [tug of war](GameTheoryLib/Examples/Dynamic/TugOfWar.lean), two players push a point in
 opposite directions. The value at time $t$ and position $x$ is $2x^2/(3-t)$.

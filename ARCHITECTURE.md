@@ -163,13 +163,15 @@ GameTheoryLib/
 │   ├── InvariantCover.lean               noiseless memoryless invariance covers (`Invariance` ns)
 │   ├── Differential.lean               (umbrella)
 │   ├── Differential/                     differential games in continuous time (Phase 3F)
-│   │   ├── Defs.lean                       DifferentialGame, plays, cost & bounds from the cost rate
+│   │   ├── Defs.lean                       DifferentialGame, plays, cost & cost rate
+│   │   ├── Basic.lean                      bounds on the cost of a play
 │   │   ├── Isaacs.lean                     Hamilton–Jacobi–Isaacs equation & feedback saddles
 │   │   ├── FeedbackNash.lean               coupled Hamilton–Jacobi–Bellman equations
 │   │   ├── LQ.lean                         Riccati differential equation & disturbance attenuation
 │   │   ├── Stochastic.lean                 (umbrella)
 │   │   └── Stochastic/                     games with noise (Phase 3G)
 │   │       ├── Defs.lean                     StochasticDifferentialGame, generator, plays & mean cost
+│   │       ├── Basic.lean                    regular functions & the mean cost along a play
 │   │       ├── Verification.lean             saddles & Nash equilibria for the mean cost
 │   │       ├── LQ.lean                       certainty equivalence for additive noise
 │   │       └── Brownian.lean                 Brownian motion with drift is a play
@@ -355,14 +357,15 @@ Active module flow:
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
   NormalForm/Basic ──► Dynamic/FutureSelves/Defs ──► Dynamic/FutureSelves/Equilibrium
-  Dynamic/Differential/Defs + NormalForm/TwoPlayer ──► Dynamic/Differential/Isaacs
+  Dynamic/Differential/Defs ──► Dynamic/Differential/Basic
+  Dynamic/Differential/Basic + NormalForm/TwoPlayer ──► Dynamic/Differential/Isaacs
   Dynamic/Differential/Isaacs + MathlibExtras/QuadraticOptimization ──► Dynamic/Differential/LQ
-  Dynamic/Differential/Defs + NormalForm/Basic ──► Dynamic/Differential/FeedbackNash
-  Dynamic/Differential/Defs ──► Dynamic/Differential/Stochastic/Defs
-  Dynamic/Differential/{FeedbackNash, Stochastic/Defs} + NormalForm/TwoPlayer
+  Dynamic/Differential/Basic + NormalForm/Basic ──► Dynamic/Differential/FeedbackNash
+  Dynamic/Differential/Defs ──► Dynamic/Differential/Stochastic/Defs ──► Dynamic/Differential/Stochastic/Basic
+  Dynamic/Differential/{FeedbackNash, Stochastic/Basic} + NormalForm/TwoPlayer
       ──► Dynamic/Differential/Stochastic/Verification
   Dynamic/Differential/{LQ, Stochastic/Verification} ──► Dynamic/Differential/Stochastic/LQ
-  MathlibExtras/BrownianMotion + Dynamic/Differential/Stochastic/Defs ──► Dynamic/Differential/Stochastic/Brownian
+  MathlibExtras/BrownianMotion + Dynamic/Differential/Stochastic/Basic ──► Dynamic/Differential/Stochastic/Brownian
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
   MathlibExtras/MonotoneVI ──► NormalForm/ConcaveVI
   MathlibExtras/MetricProjection ──► MathlibExtras/Brouwer

@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Dynamic.Differential.Stochastic.Defs
+public import GameTheoryLib.Dynamic.Differential.Stochastic.Basic
 public import GameTheoryLib.MathlibExtras.BrownianMotion
 
 import Mathlib.Analysis.Calculus.ContDiff.Deriv

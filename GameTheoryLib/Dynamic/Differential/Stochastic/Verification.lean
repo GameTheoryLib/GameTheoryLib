@@ -1,7 +1,7 @@
 module
 
 public import GameTheoryLib.Dynamic.Differential.FeedbackNash
-public import GameTheoryLib.Dynamic.Differential.Stochastic.Defs
+public import GameTheoryLib.Dynamic.Differential.Stochastic.Basic
 public import GameTheoryLib.NormalForm.TwoPlayer
 
 /-!
@@ -36,7 +36,7 @@ The derivatives in the equation have to exist, and `V` is continuous until the e
 
 Reference: Fleming & Soner, *Controlled Markov Processes and Viscosity Solutions* (2nd ed., 2006),
 ch. XI. -/
-structure SolvesIsaacs (p : ℝ → X → U) (q : ℝ → X → W) : Prop extends G.IsTwiceSmooth V where
+structure SolvesIsaacs (p : ℝ → X → U) (q : ℝ → X → W) : Prop extends G.IsTwiceRegular V where
   /-- The value at the end is the terminal cost. -/
   terminal : ∀ y, V (G.horizon, y) = G.terminalCost y
   /-- The feedback actions are a saddle point. -/

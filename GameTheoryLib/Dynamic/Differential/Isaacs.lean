@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Dynamic.Differential.Defs
+public import GameTheoryLib.Dynamic.Differential.Basic
 public import GameTheoryLib.NormalForm.TwoPlayer
 
 /-!
@@ -47,7 +47,7 @@ variable {G} {V : ℝ × X → ℝ} {s : ℝ} {x : ℝ → X}
 /-- If a feedback rule keeps the cost rate of `V` at or below zero against every disturbance, then
 it secures the cost `V`. -/
 theorem IsPlay.cost_le_of_control {p : ℝ → X → U} {w : ℝ → W}
-    (h : G.IsPlay s x fun t => (p t (x t), w t)) (hV : G.IsSmooth V) (hs : s ∈ Icc 0 G.horizon)
+    (h : G.IsPlay s x fun t => (p t (x t), w t)) (hV : G.IsRegular V) (hs : s ∈ Icc 0 G.horizon)
     (hT : ∀ y, G.terminalCost y ≤ V (G.horizon, y))
     (hp : ∀ t ∈ Ioo 0 G.horizon, ∀ y w, (G.isaacsGame V t y).cost (p t y) w ≤ 0) :
     G.cost s x (fun t => (p t (x t), w t)) ≤ V (s, x s) :=
@@ -57,7 +57,7 @@ theorem IsPlay.cost_le_of_control {p : ℝ → X → U} {w : ℝ → W}
 `V` at or above zero, then no controller can push the cost below `V`. The answer may depend on the
 current action. -/
 theorem IsPlay.le_cost_of_response {q : ℝ → X → U → W} {u : ℝ → U}
-    (h : G.IsPlay s x fun t => (u t, q t (x t) (u t))) (hV : G.IsSmooth V)
+    (h : G.IsPlay s x fun t => (u t, q t (x t) (u t))) (hV : G.IsRegular V)
     (hs : s ∈ Icc 0 G.horizon) (hT : ∀ y, V (G.horizon, y) ≤ G.terminalCost y)
     (hq : ∀ t ∈ Ioo 0 G.horizon, ∀ y u, 0 ≤ (G.isaacsGame V t y).cost u (q t y u)) :
     V (s, x s) ≤ G.cost s x fun t => (u t, q t (x t) (u t)) :=
@@ -69,7 +69,7 @@ each state, they are a saddle point of the static game, its value is zero, and `
 terminal cost at the end.
 
 Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5. -/
-structure SolvesIsaacs (p : ℝ → X → U) (q : ℝ → X → W) : Prop extends G.IsSmooth V where
+structure SolvesIsaacs (p : ℝ → X → U) (q : ℝ → X → W) : Prop extends G.IsRegular V where
   /-- The value at the end is the terminal cost. -/
   terminal : ∀ y, V (G.horizon, y) = G.terminalCost y
   /-- The feedback actions are a saddle point. -/
@@ -85,14 +85,14 @@ variable {p : ℝ → X → U} {q : ℝ → X → W}
 theorem cost_le (h : G.SolvesIsaacs V p q) (hs : s ∈ Icc 0 G.horizon) {w : ℝ → W}
     (hx : G.IsPlay s x fun t => (p t (x t), w t)) :
     G.cost s x (fun t => (p t (x t), w t)) ≤ V (s, x s) :=
-  hx.cost_le_of_control h.toIsSmooth hs (fun y => (h.terminal y).ge) fun t ht y w =>
+  hx.cost_le_of_control h.toIsRegular hs (fun y => (h.terminal y).ge) fun t ht y w =>
     (h.isSaddlePoint t ht y (p t y) w).trans_eq (h.cost_eq_zero t ht y)
 
 /-- The rule `q` secures the cost `V` against every controller. -/
 theorem le_cost (h : G.SolvesIsaacs V p q) (hs : s ∈ Icc 0 G.horizon) {u : ℝ → U}
     (hx : G.IsPlay s x fun t => (u t, q t (x t))) :
     V (s, x s) ≤ G.cost s x fun t => (u t, q t (x t)) :=
-  hx.le_cost_of_response (q := fun t y _ => q t y) h.toIsSmooth hs (fun y => (h.terminal y).le)
+  hx.le_cost_of_response (q := fun t y _ => q t y) h.toIsRegular hs (fun y => (h.terminal y).le)
     fun t ht y u => (h.cost_eq_zero t ht y).symm.trans_le (h.isSaddlePoint t ht y u (q t y))
 
 /-- If both players use their rules, then the cost is `V`. -/

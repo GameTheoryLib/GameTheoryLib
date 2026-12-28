@@ -107,11 +107,11 @@ theorem abs_driftGenerator_le (hC : ∀ z, ‖fderiv ℝ V z‖ ≤ C * (1 + ‖
   linarith
 
 /-- If the derivative grows like a power, then the function grows at most like the next power. -/
-theorem abs_le_mul_pow_of_fderiv (hV : Differentiable ℝ V)
-    (hC : ∀ z, ‖fderiv ℝ V z‖ ≤ C * (1 + ‖z‖) ^ k) (z : ℝ × ℝ) :
+theorem abs_le_mul_pow_of_fderiv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {V : E → ℝ}
+    (hV : Differentiable ℝ V) (hC : ∀ z, ‖fderiv ℝ V z‖ ≤ C * (1 + ‖z‖) ^ k) (z : E) :
     |V z| ≤ (|V 0| + C) * (1 + ‖z‖) ^ (k + 1) := by
   have hC₀ : 0 ≤ C := by simpa using (norm_nonneg _).trans (hC 0)
-  have h := (convex_closedBall (0 : ℝ × ℝ) ‖z‖).norm_image_sub_le_of_norm_fderiv_le
+  have h := (convex_closedBall (0 : E) ‖z‖).norm_image_sub_le_of_norm_fderiv_le
     (fun w _ => hV w) (C := C * (1 + ‖z‖) ^ k) (fun w hw => (hC w).trans ?_)
     (Metric.mem_closedBall_self (norm_nonneg z)) (by simp : z ∈ _)
   · rw [sub_zero, Real.norm_eq_abs] at h

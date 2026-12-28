@@ -743,7 +743,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{definition}[Differential game with noise]
   \label{def:stochastic-differential-game}
-  \lean{GameTheoryLib.StochasticDifferentialGame, GameTheoryLib.StochasticDifferentialGame.generator, GameTheoryLib.StochasticDifferentialGame.costRate, GameTheoryLib.StochasticDifferentialGame.IsPlay, GameTheoryLib.StochasticDifferentialGame.expectedCost, GameTheoryLib.StochasticDifferentialGame.IsTwiceSmooth, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs}
+  \lean{GameTheoryLib.StochasticDifferentialGame, GameTheoryLib.StochasticDifferentialGame.generator, GameTheoryLib.StochasticDifferentialGame.costRate, GameTheoryLib.StochasticDifferentialGame.IsPlay, GameTheoryLib.StochasticDifferentialGame.expectedCost, GameTheoryLib.StochasticDifferentialGame.IsTwiceRegular, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs}
   \leanok
   \uses{def:differential-game}
   Add noise to the equation of motion: $dX = f(t, X, a)\,dt + \sum_i \sigma_i(t, X, a)\,dW_i$. The
