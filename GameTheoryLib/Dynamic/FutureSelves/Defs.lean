@@ -19,7 +19,7 @@ namespace GameTheoryLib
 
 @[expose] public section
 
-open Convexity MathlibExtras
+open Convexity
 
 /-- A decision problem in which every self has its own costs. The next state is random and depends
 on the state and the action. -/

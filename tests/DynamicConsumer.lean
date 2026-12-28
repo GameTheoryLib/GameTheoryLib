@@ -43,6 +43,39 @@ example (T : ℕ) (P : ℕ → X → A → StdSimplex ℝ X) (c : ℕ → X → 
   obtain ⟨p, hp⟩ := (quasiHyperbolic T P c g 1 δ).exists_isEquilibrium
   exact ⟨p, hp.selfCost_le (isTimeConsistent_quasiHyperbolic_one T P c g δ hδ)⟩
 
+-- A person who acts only once has no conflict with later selves, whatever the discounting.
+example (P : ℕ → X → A → StdSimplex ℝ X) (c : ℕ → X → A → ℝ) (g : X → ℝ) (β δ : ℝ) :
+    (quasiHyperbolic 1 P c g β δ).IsTimeConsistent :=
+  ⟨0, fun t ht => absurd ht (by simp [quasiHyperbolic])⟩
+
+-- With two decision times and no final cost, the selves agree although `β` is not one.
+example (P : ℕ → X → A → StdSimplex ℝ X) (c : ℕ → X → A → ℝ) :
+    (quasiHyperbolic 2 P c 0 (1 / 2) 1).IsTimeConsistent := by
+  refine ⟨fun _ => 1 / 2, fun t ht => ⟨by norm_num, fun s hs hs' x a => ?_, fun x => ?_⟩⟩
+  · obtain rfl : t = 0 := by simpa [quasiHyperbolic] using ht
+    obtain rfl : s = 1 := by
+      have : s < 2 := hs'
+      omega
+    simp [quasiHyperbolic]
+  · simp [quasiHyperbolic]
+
+-- At the end, the last state counts fully.
+example (P : ℕ → X → A → StdSimplex ℝ X) (c : ℕ → X → A → ℝ) (g : X → ℝ) (β δ : ℝ) (T : ℕ)
+    (p : ℕ → X → A) (x : X) : (quasiHyperbolic T P c g β δ).selfCost T p x = g x := by
+  simp [selfCost, costFrom, quasiHyperbolic]
+
+-- Equilibria are Nash equilibria of the game between all selves in all states.
+example [DecidableEq X] (G : FutureSelvesGame X A) :
+    ∃ p : ℕ × X → A, G.agentGame.IsNashEquilibrium p := by
+  obtain ⟨p, hp⟩ := G.exists_isEquilibrium
+  exact ⟨_, isEquilibrium_iff_isNashEquilibrium.mp hp⟩
+
+-- Infinitely many actions are possible if every self has a best one.
+example {A : Type*} [Nonempty A] {G : FutureSelvesGame X A}
+    (h : ∀ t < G.horizon, ∀ p x, ∃ a, ∀ b, G.actionCost t p x a ≤ G.actionCost t p x b) :
+    ∃ p, G.IsEquilibrium p :=
+  exists_isEquilibrium_of_exists_min h
+
 end FutureSelves
 
 section Trajectories
