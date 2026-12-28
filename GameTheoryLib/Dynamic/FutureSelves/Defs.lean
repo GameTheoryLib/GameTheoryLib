@@ -98,7 +98,10 @@ theorem selfCost_deviate {t : ℕ} (ht : t < G.horizon) (p : ℕ → X → A) (x
   rw [selfCost_eq_actionCost ht, actionCost_congr h]
   simp [deviate]
 
-/-- The strategic game in which each self in each state is a separate player. -/
+/-- The strategic game in which each self in each state is a separate player.
+
+There is a player for every time, also after the horizon, so the set of players is infinite. Results
+that need finitely many players, such as those on mixed strategies, do not apply to this game. -/
 noncomputable def agentGame (G : FutureSelvesGame X A) : StrategicGame (ℕ × X) ℝ where
   strategy _ := A
   payoff p z := -G.selfCost z.1 (fun t x => p (t, x)) z.2
