@@ -3,7 +3,6 @@ module
 public import GameTheoryLib.Dynamic.FutureSelves.Equilibrium
 
 import GameTheoryLib.MathlibExtras.StdSimplex
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!

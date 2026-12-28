@@ -631,12 +631,12 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{def:future-selves}
   \lean{GameTheoryLib.FutureSelvesGame, GameTheoryLib.FutureSelvesGame.costFrom, GameTheoryLib.FutureSelvesGame.selfCost, GameTheoryLib.FutureSelvesGame.actionCost, GameTheoryLib.FutureSelvesGame.IsEquilibrium, GameTheoryLib.FutureSelvesGame.IsTimeConsistent, GameTheoryLib.FutureSelvesGame.quasiHyperbolic}
   \leanok
-  \uses{def:nash-eq}
   A person decides at the times $0, \dots, T-1$, and the next state is random. The self at time $t$ gives
   the cost $c_{t,s}(x, a)$ to the action $a$ in the state $x$ at time $s \ge t$, and a cost to the last
   state. A policy is an \emph{equilibrium} if no self gains by a change of its own action, given the later
-  actions~\cite{PhelpsPollak1968}. The selves are \emph{time-consistent} if the costs of the self at time
-  $t$ after time $t$ are a multiple $k_t \ge 0$ of the costs of the next self. Under
+  actions~\cite{PhelpsPollak1968}. The selves are \emph{time-consistent}~\cite{Strotz1955} if, for
+  $t + 1 < T$, the costs of the self at time $t$ after time $t$ are a multiple $k_t \ge 0$ of the costs of
+  the next self. Under
   \emph{quasi-hyperbolic discounting}~\cite{Laibson1997}, a cost after $n \ge 1$ steps has the weight
   $\beta \delta^n$.
 \end{definition}
@@ -645,7 +645,7 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{thm:future-selves}
   \lean{GameTheoryLib.FutureSelvesGame.isEquilibrium_iff_isNashEquilibrium, GameTheoryLib.FutureSelvesGame.exists_isEquilibrium, GameTheoryLib.FutureSelvesGame.IsEquilibrium.selfCost_le, GameTheoryLib.FutureSelvesGame.isTimeConsistent_quasiHyperbolic_one, GameTheoryLib.Examples.Deadline.isEquilibrium_iff, GameTheoryLib.Examples.Deadline.not_isTimeConsistent}
   \leanok
-  \uses{def:future-selves}
+  \uses{def:future-selves, def:nash-eq}
   \begin{enumerate}
     \item Equilibria are the pure Nash equilibria of the game in which each self in each state is a player.
           With finitely many actions, an equilibrium exists.
