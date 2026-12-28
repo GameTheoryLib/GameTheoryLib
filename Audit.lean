@@ -230,6 +230,7 @@ run_cmd do
 #print axioms GameTheoryLib.DifferentialGame.SolvesIsaacs.isFeedbackSaddle
 #print axioms GameTheoryLib.DifferentialGame.isFeedbackNash_of_stageNash
 #print axioms GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.solvesIsaacs
+#print axioms GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.energy_add_terminal_le
 #print axioms GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.integral_output_le
 
 -- Phase 3 · Stochastic differential games (3G)

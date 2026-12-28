@@ -26,14 +26,17 @@ variable {X U W : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- The static game at time `t` and state `x`, with the cost rate of `V`.
 
-Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), ch. 8. -/
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5. -/
 noncomputable def isaacsGame (V : ℝ × X → ℝ) (t : ℝ) (x : X) : ZeroSumGame U W ℝ where
   cost u w := G.costRate V t x (u, w)
 
 /-- A pair of feedback rules is a feedback saddle if, from each time and state, no actions of the
 disturbance against `p` give a higher cost than any actions of the controller against `q`.
 
-Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), ch. 8. -/
+Only plays that exist are compared. The definition does not ask that `p` and `q` have a play, so
+rules without any play satisfy it trivially. Existence has to be shown for the rules at hand.
+
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5. -/
 def IsFeedbackSaddle (p : ℝ → X → U) (q : ℝ → X → W) : Prop :=
   ∀ s ∈ Icc 0 G.horizon, ∀ (x y : ℝ → X) (u : ℝ → U) (w : ℝ → W), x s = y s →
     G.IsPlay s x (fun t => (p t (x t), w t)) → G.IsPlay s y (fun t => (u t, q t (y t))) →
@@ -65,7 +68,7 @@ variable (G V) in
 each state, they are a saddle point of the static game, its value is zero, and `V` agrees with the
 terminal cost at the end.
 
-Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), ch. 8. -/
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5. -/
 structure SolvesIsaacs (p : ℝ → X → U) (q : ℝ → X → W) : Prop extends G.IsSmooth V where
   /-- The value at the end is the terminal cost. -/
   terminal : ∀ y, V (G.horizon, y) = G.terminalCost y
@@ -99,9 +102,10 @@ theorem cost_eq (h : G.SolvesIsaacs V p q) (hs : s ∈ Icc 0 G.horizon)
   le_antisymm (h.cost_le hs hx) (h.le_cost hs hx)
 
 /-- **Verification theorem of Isaacs.** Feedback rules that solve the Hamilton–Jacobi–Isaacs
-equation are a feedback saddle of the differential game.
+equation are a feedback saddle of the differential game. The theorem compares the plays that exist,
+and does not prove that the rules have one.
 
-Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), ch. 8. -/
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5. -/
 theorem isFeedbackSaddle (h : G.SolvesIsaacs V p q) : G.IsFeedbackSaddle p q :=
   fun _ hs _ _ _ _ hxy hx hy => (h.cost_le hs hx).trans (hxy ▸ h.le_cost hs hy)
 

@@ -633,12 +633,12 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{def:future-selves}
   \lean{GameTheoryLib.FutureSelvesGame, GameTheoryLib.FutureSelvesGame.costFrom, GameTheoryLib.FutureSelvesGame.selfCost, GameTheoryLib.FutureSelvesGame.actionCost, GameTheoryLib.FutureSelvesGame.IsEquilibrium, GameTheoryLib.FutureSelvesGame.IsTimeConsistent, GameTheoryLib.FutureSelvesGame.quasiHyperbolic}
   \leanok
-  \uses{def:nash-eq}
   A person decides at the times $0, \dots, T-1$, and the next state is random. The self at time $t$ gives
   the cost $c_{t,s}(x, a)$ to the action $a$ in the state $x$ at time $s \ge t$, and a cost to the last
   state. A policy is an \emph{equilibrium} if no self gains by a change of its own action, given the later
-  actions~\cite{PhelpsPollak1968}. The selves are \emph{time-consistent} if the costs of the self at time
-  $t$ after time $t$ are a multiple $k_t \ge 0$ of the costs of the next self. Under
+  actions~\cite{PhelpsPollak1968}. The selves are \emph{time-consistent}~\cite{Strotz1955} if, for
+  $t + 1 < T$, the costs of the self at time $t$ after time $t$ are a multiple $k_t \ge 0$ of the costs of
+  the next self. Under
   \emph{quasi-hyperbolic discounting}~\cite{Laibson1997}, a cost after $n \ge 1$ steps has the weight
   $\beta \delta^n$.
 \end{definition}
@@ -647,7 +647,7 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{thm:future-selves}
   \lean{GameTheoryLib.FutureSelvesGame.isEquilibrium_iff_isNashEquilibrium, GameTheoryLib.FutureSelvesGame.exists_isEquilibrium, GameTheoryLib.FutureSelvesGame.IsEquilibrium.selfCost_le, GameTheoryLib.FutureSelvesGame.isTimeConsistent_quasiHyperbolic_one, GameTheoryLib.Examples.Deadline.isEquilibrium_iff, GameTheoryLib.Examples.Deadline.not_isTimeConsistent}
   \leanok
-  \uses{def:future-selves}
+  \uses{def:future-selves, def:nash-eq}
   \begin{enumerate}
     \item Equilibria are the pure Nash equilibria of the game in which each self in each state is a player.
           With finitely many actions, an equilibrium exists.
@@ -673,6 +673,7 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{def:differential-game}
   \lean{GameTheoryLib.DifferentialGame, GameTheoryLib.DifferentialGame.IsPlay, GameTheoryLib.DifferentialGame.cost, GameTheoryLib.DifferentialGame.costRate, GameTheoryLib.DifferentialGame.isaacsGame, GameTheoryLib.DifferentialGame.SolvesIsaacs, GameTheoryLib.DifferentialGame.IsFeedbackSaddle, GameTheoryLib.DifferentialGame.IsFeedbackNash}
   \leanok
+  \uses{def:saddle-point, def:nash-eq}
   The state follows $\dot{x} = f(t, x, a)$ until the time $T$, where $a$ is the joint action. The cost is
   $\int_s^T \ell(t, x, a)\,dt + g(x(T))$. The \emph{cost rate} of a function $V$ of time and state is
   \[
@@ -681,14 +682,18 @@ This chapter develops Phase~3 of GameTheoryLib:
   With a minimizer $u$ and a maximizer $w$, the function $V$ solves the \emph{equation of Isaacs} if
   $V(T, \cdot) = g$ and, for all $t$ and $x$, the static game $H_V(t, x, (u, w))$ has a saddle point of
   value zero~\cite{BasarOlsder1999}.
+
+  A feedback saddle or a feedback Nash equilibrium compares the plays that exist. The definitions do
+  not ask that the rules have a play.
 \end{definition}
 
 \begin{theorem}[Verification of feedback equilibria]
   \label{thm:isaacs-verification}
   \lean{GameTheoryLib.DifferentialGame.IsPlay.le_cost, GameTheoryLib.DifferentialGame.IsPlay.cost_le, GameTheoryLib.DifferentialGame.SolvesIsaacs.isFeedbackSaddle, GameTheoryLib.DifferentialGame.SolvesIsaacs.cost_eq, GameTheoryLib.DifferentialGame.isFeedbackNash_of_stageNash, GameTheoryLib.Examples.TugOfWar.solvesIsaacs, GameTheoryLib.Examples.TugOfWar.cost_eq}
   \leanok
-  \uses{def:differential-game, def:nash-eq}
-  Let $V$ be continuous, and differentiable for $0 < t < T$.
+  \uses{def:differential-game, def:nash-eq, def:saddle-point}
+  Let $V$ be continuous, and differentiable for $0 < t < T$. The statements are about the plays that
+  exist. For given rules, existence is a separate question, answered here only for the example.
   \begin{enumerate}
     \item If $V$ solves the equation of Isaacs, then the saddle actions as feedback rules are a saddle
           point of the differential game, and the cost is $V$.
@@ -709,7 +714,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{theorem}[Linear-quadratic differential games]
   \label{thm:differential-lq}
-  \lean{GameTheoryLib.DifferentialLQGame, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.costRate_eq, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.solvesIsaacs, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.integral_output_le}
+  \lean{GameTheoryLib.DifferentialLQGame, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.costRate_eq, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.solvesIsaacs, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.energy_add_terminal_le, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.integral_output_le, GameTheoryLib.Examples.TugOfWar.isRiccatiSolution}
   \leanok
   \uses{thm:isaacs-verification}
   Let $\dot{x} = Ax + Bu + Dw$ with the cost $\int (x^\top Q x + u^\top R u - \gamma^2 |w|^2)\,dt +
@@ -719,8 +724,13 @@ This chapter develops Phase~3 of GameTheoryLib:
     \qquad P(T) = Q_T.
   \]
   Then $V(t, x) = x^\top P(t) x$ solves the equation of Isaacs, with the rules $u = -R^{-1} B^\top P x$ and
-  $w = \gamma^{-2} D^\top P x$. From $x(0) = 0$, the rule for $u$ keeps the energy of the output at or
-  below $\gamma^2 \int |w|^2\,dt$~\cite{BasarBernhard1995}.
+  $w = \gamma^{-2} D^\top P x$. Under the rule for $u$,
+  \[
+    \int (x^\top Q x + u^\top R u)\,dt + x(T)^\top Q_T\, x(T) \le
+      \gamma^2 \int |w|^2\,dt + x(0)^\top P(0)\, x(0),
+  \]
+  and the last term is zero from the origin~\cite{BasarBernhard1995}. The path needs a right derivative
+  at each time $0 < t < T$, so not every square-integrable $w$ is covered.
 \end{theorem}
 
 \begin{proof}

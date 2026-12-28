@@ -43,6 +43,9 @@ variable [DecidableEq N]
 /-- A profile of feedback rules is a feedback Nash equilibrium if, from each time and state, no
 player can reduce their cost with other actions while the others keep their rules.
 
+Only plays that exist are compared. The definition does not ask that `p` has a play, so rules
+without any play satisfy it trivially. Existence has to be shown for the rules at hand.
+
 Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5. -/
 def IsFeedbackNash (p : ℝ → X → ∀ i, A i) : Prop :=
   ∀ s ∈ Icc 0 G.horizon, ∀ (i : N) (x y : ℝ → X) (d : ℝ → A i), x s = y s →
@@ -66,7 +69,8 @@ theorem cost_eq_of_costRate_eq_zero {i : N} (hV : (G.playerGame i).IsSmooth (V i
     (hx.le_cost hV hs (fun y => (hT y).le) fun t ht => (h₀ t ⟨hs.1.trans_lt ht.1, ht.2⟩ _).ge)
 
 /-- **Verification of feedback Nash equilibria.** The hypotheses are the coupled
-Hamilton–Jacobi–Bellman equations of the players.
+Hamilton–Jacobi–Bellman equations of the players. The theorem compares the plays that exist, and
+does not prove that the rules have one.
 
 Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5. -/
 theorem isFeedbackNash_of_stageNash (hV : ∀ i, (G.playerGame i).IsSmooth (V i))

@@ -226,8 +226,34 @@ theorem IsRiccatiSolution.solvesIsaacs (h : G.IsRiccatiSolution γ P) (hγ : γ 
     rw [h.costRate_eq hγ hR ht]
     simp
 
+/-- From any initial state, the energy of the output, with the weight of the final state, is at most
+`γ²` times the energy of the disturbance plus the value of the initial state.
+
+The path needs a right derivative at each interior time. So this covers disturbances that may jump,
+but not every square-integrable disturbance.
+
+Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems*
+(2nd ed.), ch. 4. -/
+theorem IsRiccatiSolution.energy_add_terminal_le (h : G.IsRiccatiSolution γ P) (hγ : γ ≠ 0)
+    (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) (hT : 0 ≤ G.horizon)
+    {x : ℝ → n → ℝ} {w : ℝ → k → ℝ}
+    (hx : (G.toDifferentialGame γ).IsPlay 0 x fun t => (G.controller P t (x t), w t))
+    (hw : IntervalIntegrable (fun t => w t ⬝ᵥ w t) MeasureTheory.volume 0 G.horizon) :
+    (∫ t in (0)..G.horizon, (x t ⬝ᵥ G.Q t *ᵥ x t +
+        G.controller P t (x t) ⬝ᵥ G.R t *ᵥ G.controller P t (x t))) +
+      x G.horizon ⬝ᵥ G.finalQ *ᵥ x G.horizon ≤
+        γ ^ 2 * (∫ t in (0)..G.horizon, w t ⬝ᵥ w t) + x 0 ⬝ᵥ P 0 *ᵥ x 0 := by
+  have hcost := (h.solvesIsaacs hγ hR).cost_le (left_mem_Icc.mpr hT) hx
+  have hsum := intervalIntegral.integral_add hx.integrable (hw.const_mul (γ ^ 2))
+  rw [intervalIntegral.integral_const_mul] at hsum
+  simp only [toDifferentialGame, sub_add_cancel] at hsum
+  simp only [DifferentialGame.cost, toDifferentialGame, quadraticValue] at hcost
+  rw [hsum]
+  linarith
+
 /-- **Disturbance attenuation.** From the origin, the controller keeps the energy of the output,
-with the weight of the final state, at or below `γ²` times the energy of the disturbance.
+with the weight of the final state, at or below `γ²` times the energy of the disturbance. The scope
+is the same as in `energy_add_terminal_le`.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems*
 (2nd ed.), ch. 4. -/
@@ -240,15 +266,7 @@ theorem IsRiccatiSolution.integral_output_le (h : G.IsRiccatiSolution γ P) (hγ
     (∫ t in (0)..G.horizon, (x t ⬝ᵥ G.Q t *ᵥ x t +
         G.controller P t (x t) ⬝ᵥ G.R t *ᵥ G.controller P t (x t))) +
       x G.horizon ⬝ᵥ G.finalQ *ᵥ x G.horizon ≤ γ ^ 2 * ∫ t in (0)..G.horizon, w t ⬝ᵥ w t := by
-  have hcost := (h.solvesIsaacs hγ hR).cost_le (left_mem_Icc.mpr hT) hx
-  have hsum := intervalIntegral.integral_add hx.integrable (hw.const_mul (γ ^ 2))
-  rw [intervalIntegral.integral_const_mul] at hsum
-  simp only [toDifferentialGame, sub_add_cancel] at hsum
-  have hV : quadraticValue P (0, x 0) = 0 := by simp [quadraticValue, hx₀]
-  rw [hV] at hcost
-  simp only [DifferentialGame.cost, toDifferentialGame] at hcost
-  rw [hsum]
-  linarith
+  simpa [hx₀] using h.energy_add_terminal_le hγ hR hT hx hw
 
 end DifferentialLQGame
 
