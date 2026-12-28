@@ -14,8 +14,9 @@ import Mathlib.Tactic.Ring
 # Mutual information and channel capacity
 
 A channel gives a distribution of the output for each input. If the input is random, then the mutual
-information is XX It is concave in the law of the input and convex in the channel, so a sender
-who chooses the input and an adversary who chooses the channel have a minimax theorem.
+information is the average relative entropy between this distribution and the overall distribution
+of the output. It is concave in the law of the input and convex in the channel, so a sender who
+chooses the input and an adversary who chooses the channel have a minimax theorem.
 
 Logarithms are natural, so information is in nats.
 -/
