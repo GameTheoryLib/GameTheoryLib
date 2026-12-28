@@ -743,7 +743,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{definition}[Differential game with noise]
   \label{def:stochastic-differential-game}
-  \lean{GameTheoryLib.StochasticDifferentialGame, GameTheoryLib.StochasticDifferentialGame.generator, GameTheoryLib.StochasticDifferentialGame.costRate, GameTheoryLib.StochasticDifferentialGame.IsPlay, GameTheoryLib.StochasticDifferentialGame.expectedCost, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs}
+  \lean{GameTheoryLib.StochasticDifferentialGame, GameTheoryLib.StochasticDifferentialGame.generator, GameTheoryLib.StochasticDifferentialGame.costRate, GameTheoryLib.StochasticDifferentialGame.IsPlay, GameTheoryLib.StochasticDifferentialGame.expectedCost, GameTheoryLib.StochasticDifferentialGame.IsTwiceSmooth, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs}
   \leanok
   \uses{def:differential-game}
   Add noise to the equation of motion: $dX = f(t, X, a)\,dt + \sum_i \sigma_i(t, X, a)\,dW_i$. The
@@ -754,7 +754,9 @@ This chapter develops Phase~3 of GameTheoryLib:
   A pair of random processes $(X, a)$ is a \emph{play} for $V$ if the costs have means and the formula of
   Dynkin holds:
   $\mathbb{E}\,V(T, X_T) = \mathbb{E}\,V(s, X_s) + \mathbb{E}\int_s^T \mathcal{L}^a V(t, X_t)\,dt$.
-  The equation of Isaacs uses the cost rate $\ell + \mathcal{L}^a V$~\cite{FlemingSoner2006}.
+  The equation of Isaacs uses the cost rate $\ell + \mathcal{L}^a V$~\cite{FlemingSoner2006}. A solution
+  $V$ has to be continuous on $[0, T]$. For $0 < t < T$ it has to be differentiable, with second
+  derivatives in the directions $\sigma_i$.
 \end{definition}
 
 \begin{theorem}[Verification with noise]
@@ -784,12 +786,12 @@ This chapter develops Phase~3 of GameTheoryLib:
   \leanok
   \uses{def:stochastic-differential-game}
   Let $B$ be a Brownian motion and $X_t = x_0 + ct + \sigma B_t$. If $V$ is twice continuously
-  differentiable with bounded derivatives, then~\cite{KaratzasShreve1991}
+  differentiable, and $\nabla V$ and $\partial_{xx} V$ have polynomial growth, then~\cite{KaratzasShreve1991}
   \[
     \mathbb{E}\,V(T, X_T) = V(0, x_0) + \mathbb{E} \int_0^T \bigl(\partial_t V + c\,\partial_x V +
     \tfrac{\sigma^2}{2} \partial_{xx} V\bigr)(t, X_t)\,dt.
   \]
-  So constant actions with constant drift and volatility lead to a play.
+  So constant actions with constant drift and volatility lead to a play. This includes quadratic values.
 \end{theorem}
 
 \begin{proof}

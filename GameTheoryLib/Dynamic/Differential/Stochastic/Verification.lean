@@ -2,6 +2,7 @@ module
 
 public import GameTheoryLib.Dynamic.Differential.FeedbackNash
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Defs
+public import GameTheoryLib.NormalForm.TwoPlayer
 
 /-!
 # Verification theorems for stochastic differential games
@@ -31,10 +32,11 @@ noncomputable def isaacsGame (t : ℝ) (x : X) : ZeroSumGame U W ℝ where
 
 /-- The Hamilton–Jacobi–Isaacs equation with noise: at each interior time and each state, the
 feedback actions are a saddle point of value zero, and `V` agrees with the terminal cost at the end.
+The derivatives in the equation have to exist, and `V` is continuous until the end.
 
 Reference: Fleming & Soner, *Controlled Markov Processes and Viscosity Solutions* (2nd ed., 2006),
 ch. XI. -/
-structure SolvesIsaacs (p : ℝ → X → U) (q : ℝ → X → W) : Prop where
+structure SolvesIsaacs (p : ℝ → X → U) (q : ℝ → X → W) : Prop extends G.IsTwiceSmooth V where
   /-- The value at the end is the terminal cost. -/
   terminal : ∀ y, V (G.horizon, y) = G.terminalCost y
   /-- The feedback actions are a saddle point. -/
@@ -50,7 +52,7 @@ variable {G V} {p : ℝ → X → U} {q : ℝ → X → W}
 theorem expectedCost_le (h : G.SolvesIsaacs V p q) (hs : s ∈ Icc 0 G.horizon) {w : ℝ → Ω → W}
     (hx : G.IsPlay P V s x fun t ω => (p t (x t ω), w t ω)) :
     G.expectedCost P s x (fun t ω => (p t (x t ω), w t ω)) ≤ ∫ ω, V (s, x s ω) ∂P :=
-  hx.expectedCost_le hs.2 h.terminal fun t ht ω =>
+  hx.expectedCost_le hs.2 (fun y => (h.terminal y).ge) fun t ht ω =>
     have ht' : t ∈ Ioo 0 G.horizon := ⟨hs.1.trans_lt ht.1, ht.2⟩
     (h.isSaddlePoint t ht' _ (p t (x t ω)) (w t ω)).trans_eq (h.cost_eq_zero t ht' _)
 
@@ -58,7 +60,7 @@ theorem expectedCost_le (h : G.SolvesIsaacs V p q) (hs : s ∈ Icc 0 G.horizon) 
 theorem le_expectedCost (h : G.SolvesIsaacs V p q) (hs : s ∈ Icc 0 G.horizon) {u : ℝ → Ω → U}
     (hx : G.IsPlay P V s x fun t ω => (u t ω, q t (x t ω))) :
     ∫ ω, V (s, x s ω) ∂P ≤ G.expectedCost P s x fun t ω => (u t ω, q t (x t ω)) :=
-  hx.le_expectedCost hs.2 h.terminal fun t ht ω =>
+  hx.le_expectedCost hs.2 (fun y => (h.terminal y).le) fun t ht ω =>
     have ht' : t ∈ Ioo 0 G.horizon := ⟨hs.1.trans_lt ht.1, ht.2⟩
     (h.cost_eq_zero t ht' _).symm.trans_le (h.isSaddlePoint t ht' _ (u t ω) (q t (x t ω)))
 
@@ -104,12 +106,15 @@ theorem expectedCost_eq_of_costRate_eq_zero (hs : s ∈ Icc 0 G.horizon)
     (hx : (G.playerGame i).IsPlay P (V i) s x fun t ω => p t (x t ω)) :
     (G.playerGame i).expectedCost P s x (fun t ω => p t (x t ω)) = ∫ ω, V i (s, x s ω) ∂P :=
   le_antisymm
-    (hx.expectedCost_le hs.2 hT fun t ht _ => (h₀ t ⟨hs.1.trans_lt ht.1, ht.2⟩ _).le)
-    (hx.le_expectedCost hs.2 hT fun t ht _ => (h₀ t ⟨hs.1.trans_lt ht.1, ht.2⟩ _).ge)
+    (hx.expectedCost_le hs.2 (fun y => (hT y).ge) fun t ht _ =>
+      (h₀ t ⟨hs.1.trans_lt ht.1, ht.2⟩ _).le)
+    (hx.le_expectedCost hs.2 (fun y => (hT y).le) fun t ht _ =>
+      (h₀ t ⟨hs.1.trans_lt ht.1, ht.2⟩ _).ge)
 
 /-- **Verification of feedback Nash equilibria.** If the feedback actions are a Nash equilibrium of
 each static game, then a player who changes their own actions has a mean cost of at least the mean
-of `V`.
+of `V`. The hypothesis that the deviation is a play for `V i` contains the formula of Dynkin, so no
+smoothness of `V i` is assumed separately.
 
 Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), ch. 6. -/
 theorem le_expectedCost_of_stageNash
@@ -119,7 +124,7 @@ theorem le_expectedCost_of_stageNash
       fun t ω => Function.update (p t (x t ω)) i (d t ω)) :
     ∫ ω, V i (s, x s ω) ∂P ≤ (G.playerGame i).expectedCost P s x
       fun t ω => Function.update (p t (x t ω)) i (d t ω) :=
-  hx.le_expectedCost hs.2 hT fun t ht ω =>
+  hx.le_expectedCost hs.2 (fun y => (hT y).le) fun t ht ω =>
     have ht' : t ∈ Ioo 0 G.horizon := ⟨hs.1.trans_lt ht.1, ht.2⟩
     (h₀ t ht' _).symm.trans_le (hp t ht' (x t ω) i (d t ω))
 

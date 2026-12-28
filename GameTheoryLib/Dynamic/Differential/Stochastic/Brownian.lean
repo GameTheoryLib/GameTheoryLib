@@ -6,7 +6,6 @@ public import GameTheoryLib.MathlibExtras.BrownianMotion
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
@@ -28,7 +27,7 @@ open MeasureTheory ProbabilityTheory MathlibExtras Set
 open scoped NNReal
 
 variable {A Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
-  {G : StochasticDifferentialGame ℝ A ℝ Unit} {V : ℝ × ℝ → ℝ} {C c σ : ℝ} {a : A}
+  {G : StochasticDifferentialGame ℝ A ℝ Unit} {V : ℝ × ℝ → ℝ} {C c σ : ℝ} {k : ℕ} {a : A}
 
 private theorem iteratedDeriv_two_line (hV : ContDiff ℝ 2 V) (t x : ℝ) :
     iteratedDeriv 2 (fun r : ℝ => V (t, x + r • σ)) 0 =
@@ -62,56 +61,40 @@ theorem generator_eq_driftGenerator (hV : ContDiff ℝ 2 V) {t x : ℝ}
     show G.diffusion t x a default = σ from hσ, iteratedDeriv_two_line hV]
   ring
 
-/-- **Brownian motion with drift is a play.** Let the actions be constant, with a constant drift, a
-constant volatility, and a running cost that only depends on time. Then `x₀ + c t + σ B(t)` is a
-play for each smooth function `V` with bounded derivatives that agrees with the terminal cost.
+/-- **Brownian motion with drift is a play.** Let the actions be constant, with a constant drift and
+a constant volatility. Then `x₀ + c t + σ B(t)` is a play for each twice continuously differentiable
+`V` that agrees with the terminal cost, if the running cost and the derivatives of `V` have
+polynomial growth. So the running cost and `V` can be quadratic.
 
 Reference: Karatzas & Shreve, *Brownian Motion and Stochastic Calculus* (2nd ed., 1991), §3.3. -/
 theorem isPlay_brownian (hB : IsPreBrownianReal B P) (hcont : ∀ ω, Continuous (B · ω))
-    (hmeas : ∀ t, Measurable (B t)) (hV : ContDiff ℝ 2 V) (hC : ∀ z, ‖fderiv ℝ V z‖ ≤ C)
-    (hC' : ∀ z, |fderiv ℝ (fun w => fderiv ℝ V w (0, 1)) z (0, 1)| ≤ C)
+    (hmeas : ∀ t, Measurable (B t)) (hV : ContDiff ℝ 2 V)
+    (hC : ∀ z, ‖fderiv ℝ V z‖ ≤ C * (1 + ‖z‖) ^ k)
+    (hC' : ∀ z, |fderiv ℝ (fun w => fderiv ℝ V w (0, 1)) z (0, 1)| ≤ C * (1 + ‖z‖) ^ k)
     (hT : 0 ≤ G.horizon) (hVT : ∀ y, V (G.horizon, y) = G.terminalCost y)
     (hc : ∀ t x, G.dynamics t x a = c) (hσ : ∀ t x, G.diffusion t x a () = σ)
-    {cost : ℝ → ℝ} (hcost : ∀ t x, G.runningCost t x a = cost t) (hcost' : Continuous cost)
-    (x₀ : ℝ) :
+    {cost : ℝ × ℝ → ℝ} (hcost : ∀ t x, G.runningCost t x a = cost (t, x))
+    (hcost' : Continuous cost) (hcostC : ∀ z, |cost z| ≤ C * (1 + ‖z‖) ^ k) (x₀ : ℝ) :
     G.IsPlay P V 0 (fun t ω => x₀ + c * t + σ * B t.toNNReal ω) fun _ _ => a := by
   have : IsProbabilityMeasure P := (hB.hasLaw_eval 0).isProbabilityMeasure
   have hgen (t : ℝ) (ω : Ω) := generator_eq_driftGenerator (G := G) hV
     (hc t (x₀ + c * t + σ * B t.toNNReal ω)) (hσ t (x₀ + c * t + σ * B t.toNNReal ω))
   have hgc := continuous_driftGenerator c σ hV
   have hgb := abs_driftGenerator_le c σ hC hC'
-  have hjoint : StronglyMeasurable fun z : ℝ × Ω => B z.1.toNNReal z.2 :=
-    stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable
-      (u := fun (t : ℝ) ω => B t.toNNReal ω) (fun ω => (hcont ω).comp continuous_real_toNNReal)
-      fun t => (hmeas _).stronglyMeasurable
-  have hend : Integrable (fun ω => V (G.horizon, x₀ + c * G.horizon +
-      σ * B G.horizon.toNNReal ω)) P := by
-    have hC₀ : 0 ≤ C := (norm_nonneg _).trans (hC 0)
-    refine Integrable.mono' (g := fun ω => |V 0| + C * (|G.horizon| + (|x₀ + c * G.horizon| +
-      |σ| * |B G.horizon.toNNReal ω|))) ((integrable_const _).add (((integrable_const _).add
-        ((integrable_const _).add ((hB.integrable_eval _).abs.const_mul _))).const_mul _))
-      (hV.continuous.measurable.comp (measurable_const.prodMk (((hmeas _).const_mul σ).const_add
-        _))).aestronglyMeasurable (.of_forall fun ω => ?_)
-    refine (abs_le_add_mul_norm (hV.differentiable (by norm_num)) hC _).trans
-      (add_le_add_right (mul_le_mul_of_nonneg_left (max_le ?_ ?_) hC₀) _)
-    · exact le_add_of_nonneg_right (by positivity)
-    · exact ((abs_add_le _ _).trans_eq (by rw [abs_mul])).trans
-        (le_add_of_nonneg_left (abs_nonneg _))
+  have hend := integrable_comp_brownian x₀ c σ hB hV.continuous
+    (abs_le_mul_pow_of_fderiv (hV.differentiable (by norm_num)) hC) hT
+  have hpath {g : ℝ × ℝ → ℝ} (hg : Continuous g) (ω : Ω) : IntervalIntegrable
+      (fun t => g (t, x₀ + c * t + σ * B t.toNNReal ω)) volume 0 G.horizon := by
+    have := hcont ω
+    exact Continuous.intervalIntegrable (hg.comp (by fun_prop)) _ _
   refine ⟨.of_forall fun ω => ?_, ?_, by simpa only [hVT] using hend, .of_forall fun ω => ?_, ?_,
     hend, ?_⟩
-  · simp only [hcost]
-    exact hcost'.intervalIntegrable _ _
-  · simp only [hcost]
-    exact integrable_const _
-  · simp only [hgen]
-    have := hcont ω
-    exact Continuous.intervalIntegrable (hgc.comp (by fun_prop)) _ _
+  · simpa only [hcost] using hpath hcost' ω
+  · simp only [hcost, intervalIntegral.integral_of_le hT]
+    exact (integrable_prod_brownian x₀ c σ hB hcont hmeas hcost' hcostC _).integral_prod_right
+  · simpa only [hgen] using hpath hgc ω
   · simp only [hgen, intervalIntegral.integral_of_le hT]
-    refine Integrable.integral_prod_right (f := fun z : ℝ × Ω =>
-      driftGenerator c σ V (z.1, x₀ + c * z.1 + σ * B z.1.toNNReal z.2)) ?_
-    refine .of_bound (hgc.measurable.comp (measurable_fst.prodMk (((measurable_fst.const_mul
-      c).const_add x₀).add (hjoint.measurable.const_mul σ)))).aestronglyMeasurable _
-      (.of_forall fun z => hgb _)
+    exact (integrable_prod_brownian x₀ c σ hB hcont hmeas hgc hgb G.horizon).integral_prod_right
   · simp only [hgen]
     rw [integral_brownian_eq_add x₀ c σ hB hcont hmeas hV hC hC' hT]
     congr 1

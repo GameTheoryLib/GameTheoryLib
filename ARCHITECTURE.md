@@ -352,7 +352,9 @@ Active module flow:
   Dynamic/Differential/Defs + NormalForm/TwoPlayer ──► Dynamic/Differential/Isaacs
   Dynamic/Differential/Isaacs + MathlibExtras/QuadraticOptimization ──► Dynamic/Differential/LQ
   Dynamic/Differential/Defs + NormalForm/Basic ──► Dynamic/Differential/FeedbackNash
-  Dynamic/Differential/{Isaacs, FeedbackNash} ──► Dynamic/Differential/Stochastic/{Defs, Verification}
+  Dynamic/Differential/Defs ──► Dynamic/Differential/Stochastic/Defs
+  Dynamic/Differential/{FeedbackNash, Stochastic/Defs} + NormalForm/TwoPlayer
+      ──► Dynamic/Differential/Stochastic/Verification
   Dynamic/Differential/{LQ, Stochastic/Verification} ──► Dynamic/Differential/Stochastic/LQ
   MathlibExtras/BrownianMotion + Dynamic/Differential/Stochastic/Defs ──► Dynamic/Differential/Stochastic/Brownian
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}

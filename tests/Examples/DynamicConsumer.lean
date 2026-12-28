@@ -274,6 +274,25 @@ example : (linearQuadratic.toDifferentialGame (Real.sqrt 2)).IsFeedbackSaddle
     (linearQuadratic.disturbance (Real.sqrt 2) fun t => (2 / (3 - t)) • 1) :=
   (isRiccatiSolution.solvesIsaacs (by simp) fun _ _ => Matrix.PosDef.one).isFeedbackSaddle
 
+-- Noise with the constant volatility `σ` leaves the rules unchanged and adds `2 σ² log ((3 - t) / 2)`
+-- to the value.
+example (σ : ℝ) : (linearQuadratic.toStochasticGame (Real.sqrt 2)
+    fun (_ : ℝ) (_ : Unit) _ => σ).SolvesIsaacs
+      (fun z => DifferentialLQGame.quadraticValue (fun t => (2 / (3 - t)) • 1) z +
+        2 * σ ^ 2 * (Real.log (3 - z.1) - Real.log 2))
+      (linearQuadratic.controller fun t => (2 / (3 - t)) • 1)
+      (linearQuadratic.disturbance (Real.sqrt 2) fun t => (2 / (3 - t)) • 1) := by
+  refine isRiccatiSolution.solvesIsaacs_toStochasticGame (by simp) (fun _ _ => Matrix.PosDef.one)
+    (c := fun t => 2 * σ ^ 2 * (Real.log (3 - t) - Real.log 2)) ?_ (fun t ht => ?_) ?_
+  · refine continuousOn_const.mul (ContinuousOn.sub (ContinuousOn.log (by fun_prop) fun t ht => ?_)
+      continuousOn_const)
+    linarith [show t ≤ 1 from ht.2]
+  · have hne : 3 - t ≠ 0 := by linarith [show t < 1 from ht.2]
+    refine (((((hasDerivAt_id t).const_sub 3).log hne).sub_const _).const_mul _).congr_deriv ?_
+    simp [Matrix.smul_mulVec]
+    ring
+  · norm_num [linearQuadratic]
+
 end TugOfWar
 
 section TwoStageLQ

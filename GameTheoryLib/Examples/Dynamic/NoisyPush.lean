@@ -62,7 +62,7 @@ theorem solvesIsaacs : (game σ).SolvesIsaacs value (fun _ _ => -(1 / 2)) fun _ 
     simp only [fderiv_value, fderiv_fun_const, slope, game]
     simp
     ring
-  refine ⟨fun y => ?_, fun t _ x u w => ?_, fun t _ x => ?_⟩
+  refine ⟨.of_contDiff _ contDiff_value, fun y => ?_, fun t _ x u w => ?_, fun t _ x => ?_⟩
   · simp [value, game]
   · change (game σ).costRate value t x (_, w) ≤ (game σ).costRate value t x (u, _)
     rw [hrate, hrate]
@@ -79,13 +79,15 @@ theorem isPlay (hB : IsPreBrownianReal B P) (hcont : ∀ ω, Continuous (B · ω
     (hmeas : ∀ t, Measurable (B t)) (x₀ u w : ℝ) :
     (game σ).IsPlay P value 0 (fun t ω => x₀ + (u + w) * t + σ * B t.toNNReal ω)
       fun _ _ => (u, w) := by
-  refine isPlay_brownian (C := ‖slope‖) hB hcont hmeas contDiff_value (fun z => ?_) (fun z => ?_)
-    zero_le_one (fun y => ?_) (fun _ _ => rfl) (fun _ _ => rfl)
-    (cost := fun _ => u ^ 2 - 2 * w ^ 2) (fun _ _ => rfl) continuous_const x₀
-  · rw [fderiv_value]
+  refine isPlay_brownian (C := max ‖slope‖ |u ^ 2 - 2 * w ^ 2|) (k := 0) hB hcont hmeas
+    contDiff_value (fun z => ?_) (fun z => ?_) zero_le_one (fun y => ?_) (fun _ _ => rfl)
+    (fun _ _ => rfl) (cost := fun _ => u ^ 2 - 2 * w ^ 2) (fun _ _ => rfl)
+    continuous_const (fun z => ?_) x₀
+  · simp [fderiv_value]
   · simp only [fderiv_value, fderiv_fun_const]
     simp
   · simp [value, game]
+  · simp
 
 /-- If both players play well, then the mean cost from `x₀` is `x₀ - 1 / 8`, whatever the noise. -/
 theorem expectedCost_eq (hB : IsPreBrownianReal B P) (hcont : ∀ ω, Continuous (B · ω))

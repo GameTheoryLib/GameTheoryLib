@@ -1,6 +1,7 @@
 import GameTheoryLib.Dynamic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 
@@ -116,6 +117,70 @@ example (h : G.SolvesIsaacs V p q) (hT : 0 ≤ G.horizon) {x y : ℝ → Ω → 
   have h₀ : (0 : ℝ) ∈ Set.Icc 0 G.horizon := ⟨le_rfl, hT⟩
   rw [h.expectedCost_eq h₀ hy, ← hxy]
   exact h.expectedCost_le h₀ hx
+
+-- A controller who deviates does not lower the mean cost.
+example (h : G.SolvesIsaacs V p q) (hT : 0 ≤ G.horizon) {x y : ℝ → Ω → X} {u : ℝ → Ω → U}
+    (hxy : x 0 = y 0) (hx : G.IsPlay P V 0 x fun t ω => (u t ω, q t (x t ω)))
+    (hy : G.IsPlay P V 0 y fun t ω => (p t (y t ω), q t (y t ω))) :
+    G.expectedCost P 0 y (fun t ω => (p t (y t ω), q t (y t ω))) ≤
+      G.expectedCost P 0 x fun t ω => (u t ω, q t (x t ω)) := by
+  have h₀ : (0 : ℝ) ∈ Set.Icc 0 G.horizon := ⟨le_rfl, hT⟩
+  rw [h.expectedCost_eq h₀ hy, ← hxy]
+  exact h.le_expectedCost h₀ hx
+
+-- A solution is continuous until the end, so it cannot jump to the terminal cost.
+example (h : G.SolvesIsaacs V p q) (y : X) :
+    ContinuousOn (fun t => V (t, y)) (Set.Icc 0 G.horizon) :=
+  h.continuousOn.comp (by fun_prop) fun _ ht => ⟨ht, Set.mem_univ _⟩
+
+-- With many players, a player who deviates pays at least the mean cost of their rule.
+example {N : Type*} [DecidableEq N] {A : N → Type*}
+    (G : StochasticDifferentialGame X (∀ i, A i) (N → ℝ) ι) {V : N → ℝ × X → ℝ}
+    {p : ℝ → X → ∀ i, A i} {i : N} (hT : ∀ y, V i (G.horizon, y) = G.terminalCost y i)
+    (h₀ : ∀ t ∈ Set.Ioo 0 G.horizon, ∀ y, (G.playerGame i).costRate (V i) t y (p t y) = 0)
+    (hp : ∀ t ∈ Set.Ioo 0 G.horizon, ∀ y, (G.stageGame V t y).IsNashEquilibrium (p t y))
+    (hG : 0 ≤ G.horizon) {x y : ℝ → Ω → X} (hxy : x 0 = y 0) {d : ℝ → Ω → A i}
+    (hx : (G.playerGame i).IsPlay P (V i) 0 x
+      fun t ω => Function.update (p t (x t ω)) i (d t ω))
+    (hy : (G.playerGame i).IsPlay P (V i) 0 y fun t ω => p t (y t ω)) :
+    (G.playerGame i).expectedCost P 0 y (fun t ω => p t (y t ω)) ≤
+      (G.playerGame i).expectedCost P 0 x
+        fun t ω => Function.update (p t (x t ω)) i (d t ω) := by
+  have hs : (0 : ℝ) ∈ Set.Icc 0 G.horizon := ⟨le_rfl, hG⟩
+  rw [expectedCost_eq_of_costRate_eq_zero hT h₀ hs hy, ← hxy]
+  exact le_expectedCost_of_stageNash hT h₀ hp hs hx
+
+-- Without control, the noisy path is a play for the square of the state.
+example {B : NNReal → Ω → ℝ} (hB : ProbabilityTheory.IsPreBrownianReal B P)
+    (hcont : ∀ ω, Continuous (B · ω)) (hmeas : ∀ t, Measurable (B t)) (σ x₀ : ℝ) :
+    let G : StochasticDifferentialGame ℝ Unit ℝ Unit :=
+      ⟨⟨1, fun _ _ _ => 0, fun _ _ _ => 0, fun x => x ^ 2⟩, fun _ _ _ _ => σ⟩
+    G.IsPlay P (fun z => z.2 ^ 2) 0 (fun t ω => x₀ + 0 * t + σ * B t.toNNReal ω) fun _ _ => () := by
+  have h₁ (z : ℝ × ℝ) : HasFDerivAt (fun z : ℝ × ℝ => z.2 ^ 2)
+      ((2 * z.2) • ContinuousLinearMap.snd ℝ ℝ ℝ) z := by
+    refine (hasFDerivAt_snd.pow 2).congr_fderiv ?_
+    ext <;> simp
+  refine isPlay_brownian (C := 2) (k := 1) hB hcont hmeas (by fun_prop) (fun z => ?_) (fun z => ?_)
+    zero_le_one (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (cost := fun _ => 0)
+    (fun _ _ => rfl) continuous_const (fun z => ?_) x₀
+  · have hz : |z.2| ≤ ‖z‖ := norm_snd_le z
+    rw [(h₁ z).fderiv, norm_smul, norm_mul, pow_one]
+    have := (ContinuousLinearMap.snd ℝ ℝ ℝ).opNorm_le_bound zero_le_one
+      fun z => by simpa using norm_snd_le z
+    calc ‖(2 : ℝ)‖ * ‖z.2‖ * ‖ContinuousLinearMap.snd ℝ ℝ ℝ‖ ≤ ‖(2 : ℝ)‖ * ‖z.2‖ * 1 := by gcongr
+      _ ≤ 2 * (1 + ‖z‖) := by
+        rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_two]
+        linarith
+  · have h₂ : (fun w : ℝ × ℝ => fderiv ℝ (fun z : ℝ × ℝ => z.2 ^ 2) w (0, 1)) =
+        fun w => 2 * w.2 := by
+      funext w
+      simp [(h₁ w).fderiv]
+    have h₃ : HasFDerivAt (fun w : ℝ × ℝ => 2 * w.2) ((2 : ℝ) • ContinuousLinearMap.snd ℝ ℝ ℝ) z :=
+      hasFDerivAt_snd.const_mul 2
+    rw [h₂, h₃.fderiv]
+    simp
+  · simp
+    positivity
 
 end StochasticDifferential
 

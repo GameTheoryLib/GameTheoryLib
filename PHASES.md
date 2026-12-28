@@ -812,8 +812,9 @@ Historical: `[Isa65]`.
     depend on the state or the actions leaves the optimal rules unchanged
     (`IsRiccatiSolution.solvesIsaacs_toStochasticGame`).
   - [Itô's formula in mean](GameTheoryLib/MathlibExtras/BrownianMotion.lean) is proved for Brownian motion
-    with constant drift and volatility. So [constant actions](GameTheoryLib/Dynamic/Differential/Stochastic/Brownian.lean)
-    lead to plays (`isPlay_brownian`).
+    with constant drift and volatility, and for functions whose derivatives have polynomial growth, such as
+    quadratic values. So [constant actions](GameTheoryLib/Dynamic/Differential/Stochastic/Brownian.lean) lead
+    to plays (`isPlay_brownian`).
 
 The stochastic integral and solutions of general stochastic differential equations are not covered. For
 actions that depend on the state, the formula of Dynkin is a hypothesis.

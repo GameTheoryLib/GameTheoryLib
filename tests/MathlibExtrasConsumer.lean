@@ -1,9 +1,52 @@
 import GameTheoryLib.MathlibExtras
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 
 open GameTheoryLib.MathlibExtras
 
 -- Keep sections sorted alphabetically by topic.
+
+section BrownianMotion
+
+open MeasureTheory ProbabilityTheory
+
+-- A standard normal variable has variance one.
+example : ∫ z, z * z ∂gaussianReal 0 1 = 1 := by
+  have h : MemLp (id : ℝ → ℝ) 2 (gaussianReal 0 1) := memLp_id_gaussianReal' 2 (by simp)
+  rw [integral_mul_gaussianReal (f' := fun _ => 1) hasDerivAt_id' (h.integrable (by simp))
+    (integrable_const _) (h.integrable_sq.congr (.of_forall fun z => by simp [sq]))]
+  simp
+
+-- The second moment of a Brownian motion grows at the rate `σ²`. Here the second derivative counts.
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {B : NNReal → Ω → ℝ}
+    (hB : IsPreBrownianReal B P) (hcont : ∀ ω, Continuous (B · ω)) (hmeas : ∀ t, Measurable (B t))
+    (x₀ σ : ℝ) {T : ℝ} (hT : 0 ≤ T) :
+    ∫ ω, (x₀ + 0 * T + σ * B T.toNNReal ω) ^ 2 ∂P = x₀ ^ 2 + σ ^ 2 * T := by
+  have : IsProbabilityMeasure P := (hB.hasLaw_eval 0).isProbabilityMeasure
+  let V (z : ℝ × ℝ) : ℝ := z.2 ^ 2
+  have h₁ (z : ℝ × ℝ) : fderiv ℝ V z = (2 * z.2) • ContinuousLinearMap.snd ℝ ℝ ℝ := by
+    refine ((hasFDerivAt_snd.pow 2).congr_fderiv ?_).fderiv
+    ext <;> simp
+  have h₂ (z : ℝ × ℝ) : fderiv ℝ (fun w => fderiv ℝ V w (0, 1)) z =
+      (2 : ℝ) • ContinuousLinearMap.snd ℝ ℝ ℝ := by
+    simp only [h₁]
+    simpa using (hasFDerivAt_snd.const_mul (2 : ℝ)).fderiv
+  have hgen (z : ℝ × ℝ) : driftGenerator 0 σ V z = σ ^ 2 := by
+    rw [driftGenerator, h₂, h₁]
+    simp
+  have h := integral_brownian_eq_add (V := V) (C := 2) (k := 1) x₀ 0 σ hB hcont hmeas
+    (contDiff_snd.pow 2) (fun z => ?_) (fun z => ?_) hT
+  · simpa [V, hgen, mul_comm] using h
+  · rw [h₁, norm_smul, norm_mul, pow_one, Real.norm_eq_abs, Real.norm_eq_abs, abs_two]
+    have h₃ : |z.2| ≤ ‖z‖ := norm_snd_le z
+    have h₄ := (ContinuousLinearMap.snd ℝ ℝ ℝ).opNorm_le_bound zero_le_one
+      fun z => by simpa using norm_snd_le z
+    calc 2 * |z.2| * ‖ContinuousLinearMap.snd ℝ ℝ ℝ‖ ≤ 2 * |z.2| * 1 := by gcongr
+      _ ≤ 2 * (1 + ‖z‖) := by linarith
+  · simp [h₂]
+
+end BrownianMotion
 
 section ConcaveEnvelopes
 
