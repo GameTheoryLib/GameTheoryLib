@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.Dynamic.Differential.Basic
 public import GameTheoryLib.Dynamic.Differential.Defs
 public import GameTheoryLib.Dynamic.Differential.FeedbackNash
 public import GameTheoryLib.Dynamic.Differential.Isaacs

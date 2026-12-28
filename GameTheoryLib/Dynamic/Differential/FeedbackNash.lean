@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Dynamic.Differential.Defs
+public import GameTheoryLib.Dynamic.Differential.Basic
 public import GameTheoryLib.NormalForm.Basic
 public import Mathlib.Order.OrderDual
 
@@ -58,7 +58,7 @@ variable {G} {V : N → ℝ × X → ℝ} {p : ℝ → X → ∀ i, A i}
 
 omit [DecidableEq N] in
 /-- If all cost rates are zero under the feedback rules, then `V` gives the costs of all players. -/
-theorem cost_eq_of_costRate_eq_zero {i : N} (hV : (G.playerGame i).IsSmooth (V i))
+theorem cost_eq_of_costRate_eq_zero {i : N} (hV : (G.playerGame i).IsRegular (V i))
     (hT : ∀ y, V i (G.horizon, y) = G.terminalCost y i)
     (h₀ : ∀ t ∈ Ioo 0 G.horizon, ∀ y, (G.playerGame i).costRate (V i) t y (p t y) = 0)
     {s : ℝ} (hs : s ∈ Icc 0 G.horizon) {x : ℝ → X}
@@ -73,7 +73,7 @@ Hamilton–Jacobi–Bellman equations of the players. The theorem compares the p
 does not prove that the rules have one.
 
 Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5. -/
-theorem isFeedbackNash_of_stageNash (hV : ∀ i, (G.playerGame i).IsSmooth (V i))
+theorem isFeedbackNash_of_stageNash (hV : ∀ i, (G.playerGame i).IsRegular (V i))
     (hT : ∀ i y, V i (G.horizon, y) = G.terminalCost y i)
     (h₀ : ∀ i, ∀ t ∈ Ioo 0 G.horizon, ∀ y, (G.playerGame i).costRate (V i) t y (p t y) = 0)
     (hp : ∀ t ∈ Ioo 0 G.horizon, ∀ y, (G.stageGame V t y).IsNashEquilibrium (p t y)) :

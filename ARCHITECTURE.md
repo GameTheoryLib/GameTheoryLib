@@ -161,7 +161,8 @@ GameTheoryLib/
 │   ├── InvariantCover.lean               noiseless memoryless invariance covers (`Invariance` ns)
 │   ├── Differential.lean               (umbrella)
 │   ├── Differential/                     differential games in continuous time (Phase 3F)
-│   │   ├── Defs.lean                       DifferentialGame, plays, cost & bounds from the cost rate
+│   │   ├── Defs.lean                       DifferentialGame, plays, cost & cost rate
+│   │   ├── Basic.lean                      bounds on the cost of a play
 │   │   ├── Isaacs.lean                     Hamilton–Jacobi–Isaacs equation & feedback saddles
 │   │   ├── FeedbackNash.lean               coupled Hamilton–Jacobi–Bellman equations
 │   │   └── LQ.lean                         Riccati differential equation & disturbance attenuation
@@ -342,9 +343,10 @@ Active module flow:
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
   NormalForm/Basic ──► Dynamic/FutureSelves/Defs ──► Dynamic/FutureSelves/Equilibrium
-  Dynamic/Differential/Defs + NormalForm/TwoPlayer ──► Dynamic/Differential/Isaacs
+  Dynamic/Differential/Defs ──► Dynamic/Differential/Basic
+  Dynamic/Differential/Basic + NormalForm/TwoPlayer ──► Dynamic/Differential/Isaacs
   Dynamic/Differential/Isaacs + MathlibExtras/QuadraticOptimization ──► Dynamic/Differential/LQ
-  Dynamic/Differential/Defs + NormalForm/Basic ──► Dynamic/Differential/FeedbackNash
+  Dynamic/Differential/Basic + NormalForm/Basic ──► Dynamic/Differential/FeedbackNash
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
   MathlibExtras/MonotoneVI ──► NormalForm/ConcaveVI
   MathlibExtras/MetricProjection ──► MathlibExtras/Brouwer
