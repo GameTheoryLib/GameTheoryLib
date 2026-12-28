@@ -159,6 +159,10 @@ GameTheoryLib/
 │   ├── Observation.lean                  causal observations, policies & refinement decoders
 │   ├── Invariance.lean                   stationary controlledPre, IsControlledInvariant, safetySet, reachSet (`Invariance` ns)
 │   ├── InvariantCover.lean               noiseless memoryless invariance covers (`Invariance` ns)
+│   ├── FutureSelves.lean               (umbrella)
+│   ├── FutureSelves/                     games against future selves (Phase 3E)
+│   │   ├── Defs.lean                       FutureSelvesGame, costs of each self & agent game
+│   │   └── Equilibrium.lean                existence, time consistency & quasi-hyperbolic discounting
 │   ├── Guarantees.lean                   AdversaryObservation, policyGame bridge & observation monotonicity
 │   ├── Minimax.lean                      minimax DP, continuationGame & feedback saddles
 │   ├── FeedbackNash.lean                 stage games, subgames & feedback Nash verification
@@ -331,6 +335,7 @@ Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
+  NormalForm/Basic ──► Dynamic/FutureSelves/Defs ──► Dynamic/FutureSelves/Equilibrium
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
   MathlibExtras/MonotoneVI ──► NormalForm/ConcaveVI
   MathlibExtras/MetricProjection ──► MathlibExtras/Brouwer

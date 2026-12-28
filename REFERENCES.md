@@ -76,6 +76,9 @@ statements, and notation in `GameTheoryLib`.
 | `[Ber17]` | Working textbook | Dimitri P. Bertsekas, *Dynamic Programming and Optimal Control*, Vol. I (4th ed., Athena Scientific, 2017) | Minimax dynamic programming & imperfect state information (`Dynamic/Minimax`, `Dynamic/Observation`). |
 | `[BM15]` | Working textbook | Franco Blanchini & Stefano Miani, *Set-Theoretic Methods in Control* (2nd ed., Birkhäuser, 2015) | Controlled predecessor, controlled invariance, safety & reachability sets (`Dynamic/Invariance`, `Dynamic/Reachability`). |
 | `[Isa65]` | Working textbook | Rufus Isaacs, *Differential Games* (Wiley, 1965) | Future continuous-time differential games & Hamilton–Jacobi–Isaacs theory (alongside `[BO99]`). |
+| `[Lai97]` | Historical | David Laibson, *"Golden Eggs and Hyperbolic Discounting"*, *Quarterly Journal of Economics* 112(2), 443–478 (1997) | Quasi-hyperbolic discounting (`Dynamic/FutureSelves`, Phase 3E). The paper was not compared with the definition here. |
+| `[PP68]` | Historical | Edmund S. Phelps & Robert A. Pollak, *"On Second-Best National Saving and Game-Equilibrium Growth"*, *Review of Economic Studies* 35(2), 185–199 (1968) | Equilibrium between generations (`Dynamic/FutureSelves`, Phase 3E). The paper was not compared with the definition here. |
+| `[Str55]` | Historical | Robert H. Strotz, *"Myopia and Inconsistency in Dynamic Utility Maximization"*, *Review of Economic Studies* 23(3), 165–180 (1955) | Consistent planning (`Dynamic/FutureSelves`, Phase 3E). The paper was not compared with the statements here. |
 | `[TRZ19]` | Frontier paper | M. S. Tomar, M. Rungger & M. Zamani, *"Invariance Feedback Entropy of Uncertain Control Systems"* (2019) | Memoryless invariance codes & safe-region covers (`Dynamic/InvariantCover`). |
 
 ### `Information/` (Information Structures, Teams & Strategic Communication)

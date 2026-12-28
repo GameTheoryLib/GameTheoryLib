@@ -41,6 +41,21 @@ example : BackupPower.game.costToGo (fun t h => feedback t h.state) 0 start .row
 
 end Backup
 
+section Deadline
+
+open GameTheoryLib.Examples.Deadline FutureSelvesGame
+
+-- The best plan of today's self is not an equilibrium, and no equilibrium is as good for it.
+example : ¬ game.IsEquilibrium bestPlan := fun h => by
+  simpa [bestPlan] using ((isEquilibrium_iff _).mp h).1
+
+example {p : ℕ → Bool → Bool} (hp : game.IsEquilibrium p) :
+    game.selfCost 0 bestPlan false < game.selfCost 0 p false := by
+  rw [selfCost_bestPlan, selfCost_of_isEquilibrium hp]
+  norm_num
+
+end Deadline
+
 section Information
 
 open DynamicGame SignCancellation

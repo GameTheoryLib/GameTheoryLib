@@ -4,6 +4,21 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 open GameTheoryLib DynamicGame Invariance
 
+section FutureSelves
+
+open Convexity FutureSelvesGame
+
+variable {X A : Type*} [Finite A] [Nonempty A]
+
+-- Under exponential discounting, some policy is best for all selves at once.
+example (T : ℕ) (P : ℕ → X → A → StdSimplex ℝ X) (c : ℕ → X → A → ℝ) (g : X → ℝ) {δ : ℝ}
+    (hδ : 0 ≤ δ) : ∃ p, ∀ t q x, (quasiHyperbolic T P c g 1 δ).selfCost t p x ≤
+      (quasiHyperbolic T P c g 1 δ).selfCost t q x := by
+  obtain ⟨p, hp⟩ := (quasiHyperbolic T P c g 1 δ).exists_isEquilibrium
+  exact ⟨p, hp.selfCost_le (isTimeConsistent_quasiHyperbolic_one T P c g δ hδ)⟩
+
+end FutureSelves
+
 section Trajectories
 
 variable {T : ℕ} {X A C : Type*} (G : DynamicGame T X A C) (x₀ : X)
