@@ -187,6 +187,10 @@ GameTheoryLib/
 │   │   ├── Defs.lean                       channels, randomized rules, garbling and risk
 │   │   ├── Posterior.lean                  Bayes' rule & splittings of the prior
 │   │   └── Blackwell.lean                  simulation, risk-set inclusion and optimal risks
+│   ├── Channels.lean                   (umbrella)
+│   ├── Channels/                         channel capacity (Phase 5I)
+│   │   ├── MutualInformation.lean          mutual information, concavity, convexity & capacity
+│   │   └── Jamming.lean                    JammingGame, saddle point & value
 │   ├── Communication.lean              (umbrella)
 │   └── Communication/                    strategic communication (Phase 5E)
 │       ├── Persuasion.lean                 PersuasionGame, optimal experiments & their value
@@ -348,6 +352,8 @@ Active module flow:
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
+  MathlibExtras/RelativeEntropy + Information/Experiments/Defs ──► Information/Channels/MutualInformation
+  Information/Channels/MutualInformation + NormalForm/ZeroSum/Minimax ──► Information/Channels/Jamming
   MathlibExtras/{ConcaveEnvelope, SmallSupport} + Information/Experiments/Posterior ──► Information/Communication/Persuasion
   Information/Experiments/Blackwell + Information/Communication/Persuasion ──► Information/Communication/CheapTalk
   NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm

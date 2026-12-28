@@ -377,6 +377,13 @@ run_cmd do
 #print axioms GameTheoryLib.IncompleteInfoGame.tendsto_upperValue
 #print axioms GameTheoryLib.IncompleteInfoGame.isUniformValue_concaveEnvelope
 
+-- Phase 5I · Channel capacity and jamming
+#print axioms GameTheoryLib.MathlibExtras.sum_mul_log_sum_div_sum_le
+#print axioms GameTheoryLib.Experiment.iConvexComb_mutualInfo_le
+#print axioms GameTheoryLib.Experiment.mutualInfo_iConvexComb_le
+#print axioms GameTheoryLib.JammingGame.exists_isSaddlePoint
+#print axioms GameTheoryLib.JammingGame.iSup_iInf_mutualInfo_eq_value
+
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq
 #print axioms GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff
@@ -610,6 +617,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.UnsharedNews.expectedSenderPayoff_le_senderValue
 #print axioms GameTheoryLib.Examples.BiasedAdvice.isCheapTalkEquilibrium_advice
 #print axioms GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_of_reveals
+#print axioms GameTheoryLib.Examples.BitFlipJammer.value_lt_capacity
 
 -- Headline worked examples · Repeated
 #print axioms GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff

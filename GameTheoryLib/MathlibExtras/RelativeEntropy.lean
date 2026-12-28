@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Geometry.Convex.ConvexSpace.Module
 public import Mathlib.Geometry.Convex.ConvexSpace.Topology
 
 import GameTheoryLib.MathlibExtras.StdSimplex
@@ -18,6 +19,8 @@ negative if `x` gives weight to every outcome of `p`, and it is small only if `x
 
 Mathlib defines `InformationTheory.klDiv` for measures, with values in `ℝ≥0∞`. Here the values are
 real numbers, because the relative entropy is differentiated along paths in the simplex.
+
+The log-sum inequality shows that the relative entropy is jointly convex.
 -/
 
 namespace GameTheoryLib.MathlibExtras
@@ -25,6 +28,35 @@ namespace GameTheoryLib.MathlibExtras
 public section
 
 open Convexity Real
+
+/-- The tangent of `a * log (a / b)` at the ratio `r` lies below it. -/
+theorem mul_log_add_sub_le_mul_log_div {a b r : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : 0 < a → 0 < b)
+    (hr : 0 < r) : a * log r + a - r * b ≤ a * log (a / b) := by
+  rcases ha.eq_or_lt with rfl | ha
+  · simpa using mul_nonneg hr.le hb
+  have hb := hab ha
+  have h := mul_le_mul_of_nonneg_left (log_le_sub_one_of_pos (div_pos (mul_pos hr hb) ha)) ha.le
+  rw [log_div (mul_pos hr hb).ne' ha.ne', log_mul hr.ne' hb.ne', mul_sub a (r * b / a),
+    mul_div_cancel₀ _ ha.ne'] at h
+  rw [log_div ha.ne' hb.ne']
+  linarith
+
+/-- **The log-sum inequality.** Merging terms of a sum of `a * log (a / b)` does not increase it.
+
+Reference: Cover & Thomas, *Elements of Information Theory* (2nd ed., 2006), Theorem 2.7.1. -/
+theorem sum_mul_log_sum_div_sum_le {κ : Type*} (s : Finset κ) {a b : κ → ℝ}
+    (ha : ∀ k ∈ s, 0 ≤ a k) (hb : ∀ k ∈ s, 0 ≤ b k) (hab : ∀ k ∈ s, 0 < a k → 0 < b k) :
+    (∑ k ∈ s, a k) * log ((∑ k ∈ s, a k) / ∑ k ∈ s, b k) ≤ ∑ k ∈ s, a k * log (a k / b k) := by
+  rcases (Finset.sum_nonneg ha).eq_or_lt with h | h
+  · rw [← h, zero_mul]
+    refine (Finset.sum_eq_zero fun k hk => ?_).ge
+    rw [(Finset.sum_eq_zero_iff_of_nonneg ha).mp h.symm k hk, zero_mul]
+  obtain ⟨k, hk, hk₀⟩ := Finset.exists_lt_of_sum_lt (s := s) (f := fun _ => (0 : ℝ)) (by simpa)
+  have hB := Finset.sum_pos' hb ⟨k, hk, hab k hk hk₀⟩
+  have := Finset.sum_le_sum fun k hk =>
+    mul_log_add_sub_le_mul_log_div (ha k hk) (hb k hk) (hab k hk) (div_pos h hB)
+  rwa [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum,
+    div_mul_cancel₀ _ hB.ne', add_sub_cancel_right] at this
 
 variable {ι : Type*} [Fintype ι]
 
@@ -85,6 +117,25 @@ theorem sum_sq_sqrt_sub_sqrt_le_relEntropy (h : ∀ i, 0 < p.weights i → 0 < x
 /-- The relative entropy is not negative. -/
 theorem relEntropy_nonneg (h : ∀ i, 0 < p.weights i → 0 < x.weights i) : 0 ≤ relEntropy p x :=
   (Finset.sum_nonneg fun _ _ => sq_nonneg _).trans (sum_sq_sqrt_sub_sqrt_le_relEntropy h)
+
+/-- The relative entropy is jointly convex.
+
+Reference: Cover & Thomas, *Elements of Information Theory* (2nd ed., 2006), Theorem 2.7.2. -/
+theorem relEntropy_iConvexComb_le {κ : Type*} (r : StdSimplex ℝ κ) {p x : κ → StdSimplex ℝ ι}
+    (h : ∀ k i, 0 < (p k).weights i → 0 < (x k).weights i) :
+    relEntropy (r.iConvexComb p) (r.iConvexComb x) ≤
+      r.iConvexComb fun k => relEntropy (p k) (x k) := by
+  simp only [relEntropy, weights_iConvexComb_apply]
+  rw [iConvexComb_finsetSum]
+  refine Finset.sum_le_sum fun i _ => ?_
+  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul]
+  refine (sum_mul_log_sum_div_sum_le _
+    (fun k _ => mul_nonneg (r.weights_nonneg k) ((p k).weights_nonneg i))
+    (fun k _ => mul_nonneg (r.weights_nonneg k) ((x k).weights_nonneg i))
+    fun k hk hpos => ?_).trans_eq (Finset.sum_congr rfl fun k hk => ?_)
+  all_goals have hr := (r.weights_nonneg k).lt_of_ne' (Finsupp.mem_support_iff.mp hk)
+  · exact mul_pos hr (h k i (pos_of_mul_pos_right hpos hr.le))
+  · rw [mul_div_mul_left _ _ hr.ne', mul_assoc]
 
 /-- If the relative entropy is small, then all weights are close. -/
 theorem sq_weights_sub_le_relEntropy (h : ∀ i, 0 < p.weights i → 0 < x.weights i) (i : ι) :

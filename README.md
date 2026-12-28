@@ -142,8 +142,9 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   induction, subgame-perfect equilibria, pure saddle values, and the history-tree
   bridge to feedback Nash.
 - **[Information](GameTheoryLib/Information.lean)**:
-  static decentralized teams with Radner optimality and statistical experiments
-  with Blackwell garbling comparison for Bayes and minimax risk.
+  static decentralized teams with Radner optimality, statistical experiments
+  with Blackwell garbling comparison for Bayes and minimax risk, Bayesian
+  persuasion and cheap talk, and channel capacity with jamming games.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Stochastic](GameTheoryLib/Repeated/Stochastic.lean),
   [Approachability](GameTheoryLib/Repeated/Approachability.lean),

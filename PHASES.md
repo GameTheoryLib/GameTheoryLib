@@ -17,7 +17,7 @@ proved results.
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2I | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
-| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
+| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5I | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
@@ -931,7 +931,8 @@ but $(1,1)$ achieves $0$.
 
 Subphases 5A–5C and 5F–5H belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
-Phase 5E lives in [`Information/Communication/`](GameTheoryLib/Information/Communication.lean).
+Phase 5E lives in [`Information/Communication/`](GameTheoryLib/Information/Communication.lean), and
+phase 5I in [`Information/Channels/`](GameTheoryLib/Information/Channels.lean).
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
 constructs the law of infinite sequences from finite prefixes. 5B also uses its
 one-step integral rule, for vector payoffs.
@@ -1216,6 +1217,26 @@ the informed player reaches it by ignoring the state. For $c\le0$ it is zero, an
 **Plan and reading.** [Implementation plan](plans/5H.md) · [Notes on the textbook](plans/MSZ20-errata.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) ·
 `[MSZ20]` §14.7 and Exercises 14.29, 14.30 and 14.33 (historical: `[AM95]`).
+
+### 5I Channel capacity and jamming
+
+- [x] **Prove that jamming games have a saddle point.** A sender picks the law of the input of a finite
+  channel, and a jammer picks a random action that changes the channel. The payoff of the sender is the
+  [mutual information](GameTheoryLib/Information/Channels/MutualInformation.lean) between input and output.
+  - Mutual information is concave in the law of the input and convex in the channel
+    (`iConvexComb_mutualInfo_le`, `mutualInfo_iConvexComb_le`).
+  - Hence the [game](GameTheoryLib/Information/Channels/Jamming.lean) has a saddle point
+    (`JammingGame.exists_isSaddlePoint`).
+  - The sender can guarantee the smallest capacity that a jamming law can enforce
+    (`iSup_iInf_mutualInfo_eq_value`).
+
+This is a statement about one use of the channel. It does not say which rates codes can achieve.
+
+**Example.** A [jammer who flips bits](GameTheoryLib/Examples/Information/BitFlipJammer.lean) leaves a
+capacity of $\log 2$ nats with either fixed action. With a fair coin they leave no information at all.
+
+**Plan and reading.** [Implementation notes](plans/5I.md) · [Consumer tests](tests/InformationConsumer.lean) ·
+[Blueprint §7.3](blueprint/src/chapters/07-information.tex) · `[PW25]` §§3.1, 5.1 and 5.2 and `[CT06]` §2.7.
 
 ## 6 Extensive-form games
 
