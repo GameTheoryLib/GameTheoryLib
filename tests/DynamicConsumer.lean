@@ -230,6 +230,24 @@ example {ι : Type*} [Fintype ι] {γ α : ℝ} {a : ι → ℝ} (ha : a ∈ Mat
 
 end Contracts
 
+section Drift
+
+open ControlledLawGame MathlibExtras MeasureTheory
+
+-- If nothing is paid during the game and the terminal cost is a stochastic integral with a drift that
+-- the players cannot change, then all admissible actions have the mean cost zero.
+example {Ω U W ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω} {T : ℝ}
+    (I : StochasticIntegral P T ι) {z : ℝ → Ω → ι → ℝ} (hz : z ∈ I.integrands)
+    (u : ℝ → Ω → U) (w : ℝ → Ω → W) :
+    (driftGame I (fun _ _ _ _ => 0) (fun _ _ _ _ => 0) (I.integral z)).expectedCost u w = 0 := by
+  have h : BackwardEquation I (I.integral z) (fun _ _ => 0) 0 z :=
+    ⟨hz, by simp, by simp, ⟨0, by simp⟩, by simp⟩
+  have h' := solvesBackward_driftGame (b := fun _ _ (_ : U) (_ : W) => 0) (f := fun _ _ _ _ => 0)
+    (u := u) (w := w) h ⟨I.integrands.zero_mem, by simp, by simp⟩
+  simpa [staticGame, driftGame] using h'.expectedCost_eq
+
+end Drift
+
 section FutureSelves
 
 open Convexity FutureSelvesGame

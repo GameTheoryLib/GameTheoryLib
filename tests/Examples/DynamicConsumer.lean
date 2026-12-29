@@ -76,6 +76,23 @@ example : (1 : ℝ) / (2 * 1) ≤ 2 ^ 2 / (2 * 1) - 1 / 2 :=
 
 end HiredDefender
 
+section LinearBlotto
+
+open MathlibExtras MeasureTheory ProbabilityTheory
+
+-- With equal budgets, a Blotto game with a linear payoff has the value zero.
+example {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω} [IsProbabilityMeasure P]
+    {B : ι → NNReal → Ω → ℝ} {τ : ℕ → NNReal} (hB : ∀ i, IsPreBrownianReal (B i) P)
+    (hmeas : ∀ i t, Measurable (B i t)) (hind : iIndepFun (fun i ω t => B i t ω) P)
+    (hτ : Monotone τ) (h₀ : τ 0 = 0) (n : ℕ) {α : ℝ} (hα : 0 ≤ α) (c : ι → ℝ) :
+    (LinearBlotto.game ((gaussianSteps_brownian hB hmeas hind hτ h₀).stochasticIntegral n) α α
+      fun ω => dotProduct c fun i => B i (τ n) ω - B i 0 ω).expectedCost
+        (fun _ _ => ⟨focus α c, focus_mem_budgetSet hα c⟩)
+        (fun _ _ => ⟨focus α c, focus_mem_budgetSet hα c⟩) = 0 := by
+  simpa using (LinearBlotto.value hB hmeas hind hτ h₀ n hα hα c).1
+
+end LinearBlotto
+
 section Information
 
 open DynamicGame SignCancellation

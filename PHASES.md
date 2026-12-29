@@ -15,7 +15,7 @@ proved results.
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2I | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
-| [3. Dynamic games & information](#3-dynamic-games) | 3A–3I | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
+| [3. Dynamic games & information](#3-dynamic-games) | 3A–3J | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
@@ -850,7 +850,8 @@ adds $2\sigma^2 \log((3-t)/2)$ to the value.
   - A process stays a martingale [after a change of measure](GameTheoryLib/MathlibExtras/ChangeOfMeasure.lean) if its
     product with the density is a martingale (`condExp_withDensity_martingale`).
 
-That solutions of backward equations exist is not proved. This needs the stochastic integral.
+That solutions of backward equations exist is not proved. Phase 3J derives the equation for means from the equation
+on each path.
 
 **Example.** With [weighted battlefields](GameTheoryLib/Examples/Dynamic/ContinuousBlotto.lean), battlefield $i$ is at
 least as good as $j$ if and only if $y_i^2-y_j^2\le 4(T-t)\log(\lambda_i/\lambda_j)$.
@@ -878,6 +879,32 @@ are worth their cost if and only if $p^2\ge 1+\lambda\gamma$.
 
 **Plan & Read.** [Implementation notes](plans/3I.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
 [Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[Haz26]` chapter 3.
+
+### 3J An interface for the stochastic integral
+
+- [x] **Collect the assumptions in one place.** Mathlib has no stochastic integral yet. The structure
+  [`StochasticIntegral`](GameTheoryLib/MathlibExtras/StochasticIntegral.lean) lists the properties that the library
+  needs. The main one says that stochastic exponentials have the mean one.
+  - The theorem of Girsanov follows: with a new drift, the integral minus the drift is a stochastic integral again
+    (`StochasticIntegral.shift`).
+  - The integral has the mean zero (`StochasticIntegral.integral_eq_zero`).
+- [x] **Derive the hypotheses of 3G–3I.** If the actions
+  [choose the drift](GameTheoryLib/Dynamic/Differential/Stochastic/Drift.lean), then a backward equation on each path
+  gives a saddle point (`ControlledLawGame.saddle_of_backwardEquation`). The backward equation of a contract
+  (`Contract.solvesBackward_of_integral`) and the formula of Dynkin (`StochasticDifferentialGame.isPlay_of_ito`)
+  follow in the same way.
+- [x] **Construct the integral for step processes.** For finitely many independent Brownian motions, and processes that
+  change at the times of a grid, the [integral is a finite sum](GameTheoryLib/MathlibExtras/StepIntegral.lean)
+  (`GaussianSteps.stochasticIntegral`, `gaussianSteps_brownian`). Here, nothing is assumed.
+
+The integral of general processes is not constructed. The formula of Itô and the existence of solutions of backward
+equations are not proved.
+
+**Example.** In a [Blotto game with a linear payoff](GameTheoryLib/Examples/Dynamic/LinearBlotto.lean) driven by Brownian
+motion, both players put everything on a battlefield with the largest weight.
+
+**Plan & Read.** [Implementation notes](plans/3J.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[KS91]` §§3.2, 3.5, `[HL95]`.
 
 ---
 

@@ -97,7 +97,9 @@ GameTheoryLib/
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
+│   ├── StepIntegral.lean                 the stochastic integral of step processes for Brownian motion
 │   ├── StepSizes.lean                    limits along steps with infinite sum
+│   ├── StochasticIntegral.lean           interface for the stochastic integral & Girsanov's theorem
 │   ├── StrongConvexity.lean              quadratic growth at minimizers
 │   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
 │   └── VariationalInequality.lean        VIs, monotonicity, stable sets & contracting projected steps
@@ -183,7 +185,8 @@ GameTheoryLib/
 │   │       ├── Blotto.lean                   Blotto games in continuous time & the heat equation (Phase 3H)
 │   │       ├── BlottoValue.lean              explicit values for payoffs of the battlefields won
 │   │       ├── Backward.lean                 games with controlled laws & backward equations
-│   │       └── Contract.lean                 contracts for a hidden action & exponential utility (Phase 3I)
+│   │       ├── Contract.lean                 contracts for a hidden action & exponential utility (Phase 3I)
+│   │       └── Drift.lean                    actions that choose a drift, from a stochastic integral (Phase 3J)
 │   ├── FutureSelves.lean               (umbrella)
 │   ├── FutureSelves/                     games against future selves (Phase 3E)
 │   │   ├── Defs.lean                       FutureSelvesGame, costs of each self & agent game
@@ -386,6 +389,9 @@ Active module flow:
       ──► Dynamic/Differential/Stochastic/BlottoValue
   MathlibExtras/BudgetSet + NormalForm/TwoPlayer ──► Dynamic/Differential/Stochastic/Backward
       ──► Dynamic/Differential/Stochastic/Contract
+  MathlibExtras/StochasticIntegral ──► MathlibExtras/StepIntegral
+  MathlibExtras/StochasticIntegral + Dynamic/Differential/Stochastic/Contract
+      ──► Dynamic/Differential/Stochastic/Drift
   NormalForm/TwoPlayer ──► NormalForm/UnknownOpponent
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
   MathlibExtras/MonotoneVI ──► NormalForm/ConcaveVI

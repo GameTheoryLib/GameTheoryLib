@@ -19,9 +19,8 @@ of time and state in general. The value is a process `Y` that solves a backward 
 By the theorem of Girsanov, the actions `u` and `w` add a drift to `B`. So under the law of `u` and
 `w`, the process `Y` has the drift `driftGain t ω u w - H t ω`, where the gain is the product of `Z`
 and the drift. The structure `SolvesBackward` contains this property for the means. It is a
-hypothesis here: Mathlib has no stochastic integral yet, so the existence of `Y` and `Z` and the
-theorem of Girsanov are not proved. The file `MathlibExtras/ChangeOfMeasure` has the part about
-martingales.
+hypothesis here. The file `Drift` proves it for a stochastic integral, with the theorem of Girsanov.
+The existence of `Y` and `Z` is not proved.
 
 The main theorem says that a saddle point of the static games with the cost
 `runningCost + driftGain` is a saddle point of the whole game, if the static games have the value

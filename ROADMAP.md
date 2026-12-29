@@ -347,12 +347,18 @@ is proved for Brownian motion with drift, and gives an [example](GameTheoryLib/E
 In 3H, two players split a budget over battlefields at every moment. With equal budgets, the value of this
 [Blotto game](GameTheoryLib/Dynamic/Differential/Stochastic/Blotto.lean) solves the heat equation. It is
 [explicit](GameTheoryLib/Dynamic/Differential/Stochastic/BlottoValue.lean) if the payoff depends on the set of
-battlefields won. For different budgets, and for costs that depend on the whole path, [backward equation](GameTheoryLib/Dynamic/Differential/Stochastic/Backward.lean) gives saddle points.
+battlefields won. For different budgets, and for costs that depend on the whole path, a
+[backward equation](GameTheoryLib/Dynamic/Differential/Stochastic/Backward.lean) gives saddle points.
 
 In 3I, a principal pays an agent who can hide their actions. The start of the
 [backward equation](GameTheoryLib/Dynamic/Differential/Stochastic/Contract.lean) of a contract is the certainty
 equivalent of the agent. The principal also fears a hacker with an
 [unknown goal](GameTheoryLib/NormalForm/UnknownOpponent.lean), and it is enough to consider all actions of the hacker.
+
+In 3J, one [interface for the stochastic integral](GameTheoryLib/MathlibExtras/StochasticIntegral.lean) replaces the
+separate assumptions of 3G–3I, and gives the theorem of Girsanov. It is
+[constructed](GameTheoryLib/MathlibExtras/StepIntegral.lean) for Brownian motion and processes that change at finitely
+many times. The [game theorems](GameTheoryLib/Dynamic/Differential/Stochastic/Drift.lean) hold for every such integral.
 
 In 4A, [`MathlibExtras/SchurComplement`](GameTheoryLib/MathlibExtras/SchurComplement.lean)
 and [`MathlibExtras/QuadraticOptimization`](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean)

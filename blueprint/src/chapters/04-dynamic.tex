@@ -956,3 +956,69 @@ This chapter develops Phase~3 of GameTheoryLib:
   The hacker solves a linear problem on the budget set. In the example, compare the rates for $z \le 1$ and for
   $z > 1$.
 \end{proof}
+
+\section{An interface for the stochastic integral}
+
+\begin{definition}[Stochastic integral]
+  \label{def:stochastic-integral}
+  \lean{GameTheoryLib.MathlibExtras.StochasticIntegral, GameTheoryLib.MathlibExtras.bracket, GameTheoryLib.MathlibExtras.StochasticIntegral.density, GameTheoryLib.MathlibExtras.StochasticIntegral.law}
+  \leanok
+  A \emph{stochastic integral} on $[0, T]$ consists of a vector space of processes $z$ and a linear map
+  $z \mapsto \int z \, dB$ to the random variables. For each $z$, the energy $\int_0^T |z_t|^2 \, dt$ is bounded, and
+  the exponential
+  \[
+    \mathcal{E}(z) = \exp\Bigl(\int z \, dB - \tfrac12 \int_0^T |z_t|^2 \, dt\Bigr)
+  \]
+  has the mean one. The law $\mathbb{P}^\theta$ has the density $\mathcal{E}(\theta)$.
+\end{definition}
+
+\begin{theorem}[Girsanov]
+  \label{thm:girsanov}
+  \lean{GameTheoryLib.MathlibExtras.StochasticIntegral.density_mul, GameTheoryLib.MathlibExtras.StochasticIntegral.shift, GameTheoryLib.MathlibExtras.StochasticIntegral.integral_eq_zero, GameTheoryLib.MathlibExtras.StochasticIntegral.integral_law}
+  \leanok
+  \uses{def:stochastic-integral}
+  Under $\mathbb{P}^\theta$, the map $z \mapsto \int z \, dB - \int_0^T z_t \cdot \theta_t \, dt$ is a stochastic
+  integral. Each stochastic integral has the mean zero. So the mean of $\int z \, dB$ under $\mathbb{P}^\theta$ is the
+  mean of $\int_0^T z_t \cdot \theta_t \, dt$~\cite[Theorem~3.5.1]{KaratzasShreve1991}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The product of $\mathcal{E}(\theta)$ and the exponential of $z$ for the new integral is $\mathcal{E}(z + \theta)$,
+  which has the mean one. For the mean of $X = \int z \, dB$, let $C$ be a bound on the energy. Then
+  $1 + c \, \mathbb{E} X \le \mathbb{E} e^{c X} \le e^{c^2 C / 2}$ for all $c$. Let $c \to 0$ from both sides.
+\end{proof}
+
+\begin{theorem}[Step processes]
+  \label{thm:step-integral}
+  \lean{GameTheoryLib.MathlibExtras.GaussianSteps, GameTheoryLib.MathlibExtras.stepIntegrands, GameTheoryLib.MathlibExtras.GaussianSteps.lintegral_mul_exp, GameTheoryLib.MathlibExtras.GaussianSteps.stochasticIntegral, GameTheoryLib.MathlibExtras.gaussianSteps_brownian}
+  \leanok
+  \uses{def:stochastic-integral}
+  Let $B$ consist of finitely many independent Brownian motions, and let $0 = \tau_0 \le \dots \le \tau_n = T$. The
+  bounded processes that are constant on each $[\tau_k, \tau_{k+1})$, with a value that depends on the past of $\tau_k$,
+  have the stochastic integral $\sum_k z_{\tau_k} \cdot (B_{\tau_{k+1}} - B_{\tau_k})$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The increment after $\tau_k$ is normal and independent of the past. So, given the past, each factor of
+  $\mathcal{E}(z)$ has the mean one. Use induction on $n$.
+\end{proof}
+
+\begin{theorem}[Actions that choose the drift]
+  \label{thm:drift-game}
+  \lean{GameTheoryLib.ControlledLawGame.driftGame, GameTheoryLib.ControlledLawGame.BackwardEquation, GameTheoryLib.ControlledLawGame.solvesBackward_driftGame, GameTheoryLib.ControlledLawGame.saddle_of_backwardEquation, GameTheoryLib.Contract.solvesBackward_of_integral, GameTheoryLib.StochasticDifferentialGame.isPlay_of_ito, GameTheoryLib.Examples.LinearBlotto.value}
+  \leanok
+  \uses{thm:girsanov, thm:step-integral, thm:backward-saddle, def:contract}
+  Let the actions choose the drift $b_t(u, w)$ of the noise. Assume that the terminal cost is
+  $y_0 - \int_0^T H_t \, dt + \int z \, dB$, and that $H_t$ is the value of the static game with the cost
+  $f_t(u, w) + z_t \cdot b_t(u, w)$. Then the saddle points of the static games are a saddle point of the whole game
+  among the admissible actions, and the value is $y_0$~\cite{HamadeneLepeltier1995}. The backward equation of a contract
+  and the formula of Dynkin follow from their versions on each path.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  By Theorem~\ref{thm:girsanov}, the mean of the terminal cost is the mean of
+  $y_0 + \int_0^T (z_t \cdot b_t - H_t) \, dt$. Now use Theorem~\ref{thm:backward-saddle}.
+\end{proof}
