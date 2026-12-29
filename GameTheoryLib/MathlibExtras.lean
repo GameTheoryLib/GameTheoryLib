@@ -2,6 +2,7 @@ module
 
 public import GameTheoryLib.MathlibExtras.Berge
 public import GameTheoryLib.MathlibExtras.Brouwer
+public import GameTheoryLib.MathlibExtras.ChannelCoding
 public import GameTheoryLib.MathlibExtras.ConcaveEnvelope
 public import GameTheoryLib.MathlibExtras.ConvexApproximation
 public import GameTheoryLib.MathlibExtras.CoordinateSeparation
@@ -30,6 +31,7 @@ public import GameTheoryLib.MathlibExtras.MirrorMap
 public import GameTheoryLib.MathlibExtras.Mixture
 public import GameTheoryLib.MathlibExtras.MonotoneVI
 public import GameTheoryLib.MathlibExtras.MultiAffine
+public import GameTheoryLib.MathlibExtras.MutualInformation
 public import GameTheoryLib.MathlibExtras.NegEntropy
 public import GameTheoryLib.MathlibExtras.PiL2
 public import GameTheoryLib.MathlibExtras.ProbabilityMeasureFixedPoint
@@ -47,6 +49,7 @@ public import GameTheoryLib.MathlibExtras.SimplexSlice
 public import GameTheoryLib.MathlibExtras.SimplexTopology
 public import GameTheoryLib.MathlibExtras.SimplexTracking
 public import GameTheoryLib.MathlibExtras.SmallSupport
+public import GameTheoryLib.MathlibExtras.SourceCoding
 public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.MathlibExtras.StdSimplexPMF
 public import GameTheoryLib.MathlibExtras.StepSizes

@@ -69,13 +69,13 @@ section BitFlipJammer
 open GameTheoryLib.Examples.BitFlipJammer
 
 -- A jammer who is known to never randomize cannot reach the value.
-example (j : Bool) : game.value ≠ (game.channel j).capacity := (value_lt_capacity j).ne
+example (j : Bool) : game.value ≠ capacity (game.channel j) := (value_lt_capacity j).ne
 
-example : game.value = 0 ∧ (game.channel true).capacity = Real.log 2 :=
+example : game.value = 0 ∧ capacity (game.channel true) = Real.log 2 :=
   ⟨value_eq, capacity_channel true⟩
 
 -- The jammer can stop the transmission: some jamming law allows no positive rate.
-example : ∃ q, ∀ R, (game.averageChannel q).IsChannelRate R → R ≤ 0 := by
+example : ∃ q, ∀ R, IsChannelRate (game.averageChannel q) R → R ≤ 0 := by
   obtain ⟨q, hq⟩ := game.exists_isLUB_isChannelRate
   exact ⟨q, fun R hR => (hq.1 hR).trans_eq value_eq⟩
 

@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Information.Channels.MutualInformation
+public import GameTheoryLib.MathlibExtras.MutualInformation
 public import GameTheoryLib.MathlibExtras.StdSimplex
 
 import GameTheoryLib.MathlibExtras.EmpiricalLaw
@@ -27,11 +27,11 @@ them. For the converse, the relative entropy between the outputs of a code and a
 bounds the number of messages.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
 public section
 
-open Convexity MathlibExtras Real Filter Topology
+open Convexity Real Filter Topology
 
 /-- An encoder and a decoder for messages in `K`, over a channel from `A` to `B`. -/
 structure ChannelCode (A B K : Type*) where
@@ -45,7 +45,8 @@ namespace ChannelCode
 variable {A B K : Type*}
 
 /-- The probability that the decoder does not return the message `k`, if `k` is sent. -/
-@[expose] noncomputable def errorProb (c : ChannelCode A B K) (W : Experiment A B) (k : K) : ℝ :=
+@[expose] noncomputable def errorProb (c : ChannelCode A B K) (W : A → StdSimplex ℝ B)
+    (k : K) : ℝ :=
   eventWeight (W (c.encode k)) {b | c.decode b ≠ k}
 
 /-- **Feinstein's lemma.** Let `t` be a threshold for the likelihood ratio between the channel and
@@ -53,7 +54,7 @@ the law of the output. There is a code for `K` messages whose probability of err
 message, is at most the probability that the ratio does not exceed `t`, plus `K / t`.
 
 Reference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §18.4. -/
-theorem exists_errorProb_le (W : Experiment A B) (p : StdSimplex ℝ A) {t : ℝ} (ht : 0 < t)
+theorem exists_errorProb_le (W : A → StdSimplex ℝ B) (p : StdSimplex ℝ A) {t : ℝ} (ht : 0 < t)
     (K : ℕ) [NeZero K] :
     ∃ c : ChannelCode A B (Fin K), ∀ k, c.errorProb W k ≤
       (p.iConvexComb fun a =>
@@ -170,7 +171,7 @@ respect to any law `v`. This is a form of Fano's inequality.
 
 Reference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §17.4. -/
 theorem one_sub_mul_log_card_le [Fintype B] [Fintype K] [Nonempty K] (c : ChannelCode A B K)
-    (W : Experiment A B) {v : StdSimplex ℝ B}
+    (W : A → StdSimplex ℝ B) {v : StdSimplex ℝ B}
     (hv : ∀ k b, 0 < (W (c.encode k)).weights b → 0 < v.weights b) :
     (1 - (∑ k, c.errorProb W k) / Fintype.card K) * log (Fintype.card K) ≤
       (∑ k, relEntropy (W (c.encode k)) v) / Fintype.card K + log 2 := by
@@ -244,53 +245,51 @@ theorem one_sub_mul_log_card_le [Fintype B] [Fintype K] [Nonempty K] (c : Channe
 
 end ChannelCode
 
-namespace Experiment
-
 variable {X Y : Type*}
 
 /-- Use a channel `n` times. Given the input word, the outputs are independent. -/
-@[expose] noncomputable def blockChannel (W : Experiment X Y) (n : ℕ) :
-    Experiment (Fin n → X) (Fin n → Y) :=
+@[expose] noncomputable def blockChannel (W : X → StdSimplex ℝ Y) (n : ℕ) :
+    (Fin n → X) → StdSimplex ℝ (Fin n → Y) :=
   fun x => independentProduct fun i => W (x i)
 
 /-- A channel has the rate `R` if for all large `n`, some code sends at least `exp (n R)` messages
 with `n` uses of the channel, and the probability of error is arbitrarily small for each message. -/
-@[expose] def IsChannelRate (W : Experiment X Y) (R : ℝ) : Prop :=
+@[expose] def IsChannelRate (W : X → StdSimplex ℝ Y) (R : ℝ) : Prop :=
   ∀ ε > 0, ∀ᶠ n : ℕ in atTop, ∃ (K : ℕ) (c : ChannelCode (Fin n → X) (Fin n → Y) (Fin K)),
-    exp (n * R) ≤ K ∧ ∀ k, c.errorProb (W.blockChannel n) k ≤ ε
+    exp (n * R) ≤ K ∧ ∀ k, c.errorProb (blockChannel W n) k ≤ ε
 
 /-- If the letters of the input word are independent draws from `p`, then the letters of the output
 are independent draws from the law of a single output. -/
-theorem iConvexComb_blockChannel (W : Experiment X Y) (p : StdSimplex ℝ X) (n : ℕ) :
-    (independentProduct fun _ : Fin n => p).iConvexComb (W.blockChannel n) =
+theorem iConvexComb_blockChannel (W : X → StdSimplex ℝ Y) (p : StdSimplex ℝ X) (n : ℕ) :
+    (independentProduct fun _ : Fin n => p).iConvexComb (blockChannel W n) =
       independentProduct fun _ => p.iConvexComb W :=
   iConvexComb_independentProduct_kernel (fun _ => p) fun _ => W
 
-variable [Fintype Y] (W : Experiment X Y)
+variable [Fintype Y] (W : X → StdSimplex ℝ Y)
 
 /-- With `n` uses of a channel, the capacity is at most `n` times as large.
 
 Reference: Cover & Thomas, *Elements of Information Theory* (2nd ed., 2006), Lemma 7.9.2. -/
-theorem capacity_blockChannel_le (n : ℕ) : (W.blockChannel n).capacity ≤ n * W.capacity := by
-  refine Real.iSup_le (fun p => ?_) (mul_nonneg n.cast_nonneg W.capacity_nonneg)
+theorem capacity_blockChannel_le (n : ℕ) : capacity (blockChannel W n) ≤ n * capacity W := by
+  refine Real.iSup_le (fun p => ?_) (mul_nonneg n.cast_nonneg (capacity_nonneg W))
   let m (i : Fin n) : StdSimplex ℝ X := p.map fun x => x i
   have hm {x : Fin n → X} (hx : x ∈ p.weights.support) (i : Fin n) (y : Y)
       (h : 0 < (W (x i)).weights y) : 0 < ((m i).iConvexComb W).weights y := by
     rw [show (m i).iConvexComb W = p.iConvexComb fun x => W (x i) from iConvexComb_map _ _ _]
     exact weights_iConvexComb_pos (f := fun x : Fin n → X => W (x i)) hx h
-  calc (W.blockChannel n).mutualInfo p
-      ≤ p.iConvexComb fun x => relEntropy (W.blockChannel n x)
+  calc mutualInfo (blockChannel W n) p
+      ≤ p.iConvexComb fun x => relEntropy (blockChannel W n x)
           (independentProduct fun i => (m i).iConvexComb W) := by
         refine mutualInfo_le_iConvexComb_relEntropy _ p fun y hy => ?_
         rw [independentProduct_weights]
-        obtain ⟨x, hx, hxy⟩ : ∃ x ∈ p.weights.support, 0 < (W.blockChannel n x).weights y := by
+        obtain ⟨x, hx, hxy⟩ : ∃ x ∈ p.weights.support, 0 < (blockChannel W n x).weights y := by
           by_contra! h
           rw [weights_iConvexComb_apply] at hy
           exact absurd ((iConvexComb_mono h).trans_eq (iConvexComb_const p 0)) (not_le.mpr hy)
         rw [blockChannel, independentProduct_weights] at hxy
         exact Finset.prod_pos fun i _ => hm hx i _ (((W _).weights_nonneg _).lt_of_ne'
           (Finset.prod_ne_zero_iff.mp hxy.ne' i (Finset.mem_univ i)))
-    _ = ∑ i, W.mutualInfo (m i) := by
+    _ = ∑ i, mutualInfo W (m i) := by
         simp only [mutualInfo]
         have (i : Fin n) : ((m i).iConvexComb fun x => relEntropy (W x) ((m i).iConvexComb W)) =
             p.iConvexComb fun x => relEntropy (W (x i)) ((m i).iConvexComb W) :=
@@ -299,8 +298,8 @@ theorem capacity_blockChannel_le (n : ℕ) : (W.blockChannel n).capacity ≤ n *
         rw [← iConvexComb_finsetSum]
         refine iConvexComb_congr fun x hx => ?_
         exact relEntropy_independentProduct (hm (Finsupp.mem_support_iff.mpr hx))
-    _ ≤ ∑ _ : Fin n, W.capacity := Finset.sum_le_sum fun i _ => W.mutualInfo_le_capacity _
-    _ = n * W.capacity := by simp
+    _ ≤ ∑ _ : Fin n, capacity W := Finset.sum_le_sum fun i _ => mutualInfo_le_capacity W _
+    _ = n * capacity W := by simp
 
 /-- **Channel coding, weak converse.** For `n` uses of a channel with capacity `C`, a code for `K`
 messages with an average probability of error `ε` satisfies `(1 - ε) log K ≤ n C + log 2`.
@@ -308,8 +307,8 @@ messages with an average probability of error `ε` satisfies `(1 - ε) log K ≤
 Reference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §17.4. -/
 theorem one_sub_mul_log_card_le_capacity {n : ℕ} {K : Type*} [Fintype K] [Nonempty K]
     (c : ChannelCode (Fin n → X) (Fin n → Y) K) :
-    (1 - (∑ k, c.errorProb (W.blockChannel n) k) / Fintype.card K) * log (Fintype.card K) ≤
-      n * W.capacity + log 2 := by
+    (1 - (∑ k, c.errorProb (blockChannel W n) k) / Fintype.card K) * log (Fintype.card K) ≤
+      n * capacity W + log 2 := by
   let p (i : Fin n) : StdSimplex ℝ X := empiricalLaw fun k => c.encode k i
   have hx (k : K) (i : Fin n) : c.encode k i ∈ (p i).weights.support := by
     classical
@@ -319,7 +318,7 @@ theorem one_sub_mul_log_card_le_capacity {n : ℕ} {K : Type*} [Fintype K] [None
     simp
   have hpos (k : K) (i : Fin n) (y : Y) (h : 0 < (W (c.encode k i)).weights y) :
       0 < ((p i).iConvexComb W).weights y := weights_iConvexComb_pos (hx k i) h
-  refine (c.one_sub_mul_log_card_le (W.blockChannel n)
+  refine (c.one_sub_mul_log_card_le (blockChannel W n)
     (v := independentProduct fun i => (p i).iConvexComb W) fun k y h => ?_).trans ?_
   · rw [blockChannel, independentProduct_weights] at h
     rw [independentProduct_weights]
@@ -329,17 +328,17 @@ theorem one_sub_mul_log_card_le_capacity {n : ℕ} {K : Type*} [Fintype K] [None
   simp only [blockChannel, relEntropy_independentProduct (hpos _)]
   rw [Finset.sum_comm, Finset.sum_div]
   calc ∑ i, (∑ k, relEntropy (W (c.encode k i)) ((p i).iConvexComb W)) / Fintype.card K
-      = ∑ i, W.mutualInfo (p i) := Finset.sum_congr rfl fun i _ => by
+      = ∑ i, mutualInfo W (p i) := Finset.sum_congr rfl fun i _ => by
         rw [mutualInfo, iConvexComb_empiricalLaw]
-    _ ≤ ∑ _ : Fin n, W.capacity := Finset.sum_le_sum fun i _ => W.mutualInfo_le_capacity _
-    _ = n * W.capacity := by simp
+    _ ≤ ∑ _ : Fin n, capacity W := Finset.sum_le_sum fun i _ => mutualInfo_le_capacity W _
+    _ = n * capacity W := by simp
 
 /-- **Channel coding, direct part.** Every rate below the mutual information of some law of the
 input is possible.
 
 Reference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §19.2. -/
-theorem isChannelRate_of_lt_mutualInfo {p : StdSimplex ℝ X} {R : ℝ} (hR : R < W.mutualInfo p) :
-    W.IsChannelRate R := by
+theorem isChannelRate_of_lt_mutualInfo {p : StdSimplex ℝ X} {R : ℝ} (hR : R < mutualInfo W p) :
+    IsChannelRate W R := by
   intro ε hε
   -- For a rate that is not positive, a single message is enough.
   rcases le_or_gt R 0 with hR₀ | hR₀
@@ -354,7 +353,7 @@ theorem isChannelRate_of_lt_mutualInfo {p : StdSimplex ℝ X} {R : ℝ} (hR : R 
   -- The joint law of an input and its output.
   let J : StdSimplex ℝ (X × Y) := p.iConvexComb fun x => (W x).map (Prod.mk x)
   let f (z : X × Y) : ℝ := log ((W z.1).weights z.2 / q.weights z.2)
-  have hJ : J.iConvexComb f = W.mutualInfo p := by
+  have hJ : J.iConvexComb f = mutualInfo W p := by
     rw [← iConvexComb_assoc]
     simp only [iConvexComb_map]
     exact iConvexComb_congr fun x _ => iConvexComb_eq_univ_sum (W x) _
@@ -366,7 +365,7 @@ theorem isChannelRate_of_lt_mutualInfo {p : StdSimplex ℝ X} {R : ℝ} (hR : R 
   filter_upwards [h₁, h₂.eventually (eventually_lt_nhds (half_pos hε))] with n h₁ h₂
   have hone : 1 ≤ exp (n * R) := one_le_exp (mul_nonneg n.cast_nonneg hR₀.le)
   have : NeZero ⌈exp (n * R)⌉₊ := ⟨(Nat.ceil_pos.mpr (exp_pos _)).ne'⟩
-  obtain ⟨c, hc⟩ := ChannelCode.exists_errorProb_le (W.blockChannel n)
+  obtain ⟨c, hc⟩ := ChannelCode.exists_errorProb_le (blockChannel W n)
     (independentProduct fun _ => p) (exp_pos (n * r)) ⌈exp (n * R)⌉₊
   refine ⟨_, c, Nat.le_ceil _, fun k => (hc k).trans ?_⟩
   have hcard : (⌈exp (n * R)⌉₊ : ℝ) / exp (n * r) ≤ ε / 2 := by
@@ -375,15 +374,15 @@ theorem isChannelRate_of_lt_mutualInfo {p : StdSimplex ℝ X} {R : ℝ} (hR : R 
     linarith [Nat.ceil_lt_add_one (exp_pos (n * R)).le]
   have hJn : (independentProduct fun _ : Fin n => J) =
       (independentProduct fun _ : Fin n => p).iConvexComb fun x =>
-        (W.blockChannel n x).map fun y i => (x i, y i) := by
+        (blockChannel W n x).map fun y i => (x i, y i) := by
     rw [← iConvexComb_independentProduct_kernel (fun _ : Fin n => p) fun _ x =>
       (W x).map (Prod.mk x)]
     congr 1
     funext x
     exact (map_independentProduct (fun i => W (x i)) fun i => Prod.mk (x i)).symm
   have hbad : ((independentProduct fun _ : Fin n => p).iConvexComb fun x =>
-      eventWeight (W.blockChannel n x) {y | (W.blockChannel n x).weights y ≤ exp (n * r) *
-        ((independentProduct fun _ => p).iConvexComb (W.blockChannel n)).weights y}) ≤ ε / 2 := by
+      eventWeight (blockChannel W n x) {y | (blockChannel W n x).weights y ≤ exp (n * r) *
+        ((independentProduct fun _ => p).iConvexComb (blockChannel W n)).weights y}) ≤ ε / 2 := by
     refine le_trans ?_ h₁.le
     rw [hJn, eventWeight_iConvexComb, iConvexComb_blockChannel]
     refine iConvexComb_mono fun x hx => ?_
@@ -407,32 +406,32 @@ theorem isChannelRate_of_lt_mutualInfo {p : StdSimplex ℝ X} {R : ℝ} (hR : R 
   linarith
 
 /-- **Channel coding, converse.** No rate exceeds the capacity. -/
-theorem IsChannelRate.le_capacity {W : Experiment X Y} {R : ℝ}
-    (h : W.IsChannelRate R) : R ≤ W.capacity := by
+theorem IsChannelRate.le_capacity {W : X → StdSimplex ℝ Y} {R : ℝ}
+    (h : IsChannelRate W R) : R ≤ capacity W := by
   by_contra! hlt
-  have hC := W.capacity_nonneg
+  have hC := capacity_nonneg W
   have hR : 0 < R := hC.trans_lt hlt
-  have hδ : 0 < (R - W.capacity) / 2 := half_pos (sub_pos.mpr hlt)
+  have hδ : 0 < (R - capacity W) / 2 := half_pos (sub_pos.mpr hlt)
   obtain ⟨n, ⟨K, c, hK, hc⟩, hn⟩ := ((h _ (div_pos hδ hR)).and
     ((tendsto_natCast_atTop_atTop.atTop_mul_const hδ).eventually
       (eventually_gt_atTop (log 2)))).exists
   have hK₀ : (0 : ℝ) < K := (exp_pos _).trans_le hK
   have : Nonempty (Fin K) := ⟨⟨0, Nat.cast_pos.mp hK₀⟩⟩
-  have hconv := W.one_sub_mul_log_card_le_capacity c
+  have hconv := one_sub_mul_log_card_le_capacity W c
   rw [Fintype.card_fin] at hconv
   have hlog : n * R ≤ log K := (le_log_iff_exp_le hK₀).mpr hK
-  have hmean : (∑ k, c.errorProb (W.blockChannel n) k) / K ≤ (R - W.capacity) / 2 / R := by
+  have hmean : (∑ k, c.errorProb (blockChannel W n) k) / K ≤ (R - capacity W) / 2 / R := by
     rw [div_le_iff₀ hK₀]
     refine (Finset.sum_le_sum fun k _ => hc k).trans_eq ?_
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_comm]
-  have hone : 0 ≤ 1 - (R - W.capacity) / 2 / R := by
+  have hone : 0 ≤ 1 - (R - capacity W) / 2 / R := by
     rw [sub_nonneg, div_le_one hR]
     linarith
-  have h₁ : (1 - (R - W.capacity) / 2 / R) * (n * R) ≤ n * W.capacity + log 2 :=
+  have h₁ : (1 - (R - capacity W) / 2 / R) * (n * R) ≤ n * capacity W + log 2 :=
     ((mul_le_mul_of_nonneg_left hlog hone).trans (mul_le_mul_of_nonneg_right
       (sub_le_sub_left hmean 1) ((mul_nonneg n.cast_nonneg hR.le).trans hlog))).trans hconv
-  have h₂ : (1 - (R - W.capacity) / 2 / R) * (n * R) = n * W.capacity +
-      n * ((R - W.capacity) / 2) := by
+  have h₂ : (1 - (R - capacity W) / 2 / R) * (n * R) = n * capacity W +
+      n * ((R - capacity W) / 2) := by
     field_simp
     ring
   linarith
@@ -442,15 +441,13 @@ single use, is the largest rate at which messages can be sent with an arbitraril
 of error.
 
 Reference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §19.2. -/
-theorem isLUB_isChannelRate [Nonempty X] : IsLUB {R | W.IsChannelRate R} W.capacity := by
+theorem isLUB_isChannelRate [Nonempty X] : IsLUB {R | IsChannelRate W R} (capacity W) := by
   refine ⟨fun R hR => IsChannelRate.le_capacity hR, fun b hb => ?_⟩
   have : Nonempty (StdSimplex ℝ X) := ⟨.single (Classical.arbitrary X)⟩
   refine le_of_forall_lt_imp_le_of_dense fun R hR => ?_
-  obtain ⟨p, hp⟩ := (lt_ciSup_iff W.bddAbove_range_mutualInfo).mp hR
-  exact hb (W.isChannelRate_of_lt_mutualInfo hp)
-
-end Experiment
+  obtain ⟨p, hp⟩ := (lt_ciSup_iff (bddAbove_range_mutualInfo W)).mp hR
+  exact hb (isChannelRate_of_lt_mutualInfo W hp)
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

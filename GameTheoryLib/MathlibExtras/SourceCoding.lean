@@ -25,11 +25,11 @@ divided by the logarithm of the size of the alphabet.
 Logarithms are natural, so entropies and rates are in nats.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
 public section
 
-open Convexity MathlibExtras Real Filter Topology
+open Convexity Real Filter Topology
 
 namespace Coding
 
@@ -228,4 +228,4 @@ end Coding
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

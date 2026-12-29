@@ -466,15 +466,15 @@ this value. A [prosecutor](GameTheoryLib/Examples/Information/Prosecutor.lean) c
 probability of a conviction.
 
 In 5I, a sender and a [jammer](GameTheoryLib/Information/Channels/Jamming.lean) play a zero-sum game with
-the [mutual information](GameTheoryLib/Information/Channels/MutualInformation.lean) of a finite channel as
+the [mutual information](GameTheoryLib/MathlibExtras/MutualInformation.lean) of a finite channel as
 payoff. It has a saddle point, so the sender can guarantee the smallest capacity that the jammer can
 enforce. A [jammer who flips bits](GameTheoryLib/Examples/Information/BitFlipJammer.lean) has to
 randomize to stop the transmission.
 
 In 5J, Shannon's theorems give the entropy and the capacity their meaning. The entropy is the least rate
-for the [compression of a source](GameTheoryLib/Information/Coding/Source.lean), and the capacity is the
-largest rate for [messages over a noisy channel](GameTheoryLib/Information/Coding/Channel.lean). So the
-value of a jamming game is the largest rate that a [random jammer](GameTheoryLib/Information/Coding/RandomJammer.lean)
+for the [compression of a source](GameTheoryLib/MathlibExtras/SourceCoding.lean), and the capacity is the
+largest rate for [messages over a noisy channel](GameTheoryLib/MathlibExtras/ChannelCoding.lean). So the
+value of a jamming game is the largest rate that a [random jammer](GameTheoryLib/Information/Channels/RandomJammer.lean)
 must allow. A [code for three letters](GameTheoryLib/Examples/Information/PrefixCode.lean) reaches the
 entropy exactly. The theorems also decide a game. A sender who
 [persuades over a noisy channel](GameTheoryLib/Information/Communication/LimitedPersuasion.lean) gains at

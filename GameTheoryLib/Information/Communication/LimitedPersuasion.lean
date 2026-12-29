@@ -1,7 +1,7 @@
 module
 
-public import GameTheoryLib.Information.Coding.Channel
-public import GameTheoryLib.Information.Coding.Source
+public import GameTheoryLib.MathlibExtras.ChannelCoding
+public import GameTheoryLib.MathlibExtras.SourceCoding
 public import GameTheoryLib.Information.Communication.Persuasion
 public import GameTheoryLib.Information.Experiments.Posterior
 
@@ -108,9 +108,9 @@ theorem entropy_sub_iConvexComb_entropy [Fintype Ω] {μ v : StdSimplex ℝ Ω}
       relEntropy μ v := by
   have h : τ.iConvexComb (id : Experiment (StdSimplex ℝ Ω) Ω) = μ := by
     rw [iConvexComb, StdSimplex.map_id, hτ]
-  have h₁ := Experiment.iConvexComb_relEntropy_eq (id : Experiment (StdSimplex ℝ Ω) Ω) τ
+  have h₁ := iConvexComb_relEntropy_eq (id : Experiment (StdSimplex ℝ Ω) Ω) τ
     (v := v) (by rwa [h])
-  rw [Experiment.mutualInfo_eq_sub, h] at h₁
+  rw [mutualInfo_eq_sub, h] at h₁
   simp only [id] at h₁
   have h₂ (ν : StdSimplex ℝ Ω) : ∑ ω, ν.weights ω * log (ν.weights ω) = -entropy ν := by
     simp [entropy_eq_univ_sum, negMulLog]
@@ -129,7 +129,7 @@ theorem expectedSenderPayoff_copies_le_mutualInfo [Finite Ω] [Finite A] [Nonemp
     {μ : StdSimplex ℝ Ω} {n : ℕ} [NeZero n] {P : Experiment (Fin n → Ω) S}
     {δ : S → Fin n → A} (hδ : (G.copies n).IsOptimalRule (independentProduct fun _ => μ) P δ) :
     (G.copies n).expectedSenderPayoff (independentProduct fun _ => μ) P δ ≤
-      G.limitedValue μ (P.mutualInfo (independentProduct fun _ => μ) / n) := by
+      G.limitedValue μ (mutualInfo P (independentProduct fun _ => μ) / n) := by
   classical
   let := Fintype.ofFinite Ω
   let ξ : StdSimplex ℝ (Fin n → Ω) := independentProduct fun _ => μ
@@ -171,14 +171,14 @@ theorem expectedSenderPayoff_copies_le_mutualInfo [Finite Ω] [Finite A] [Nonemp
     rw [show r.iConvexComb q = ξ from hq.iConvexComb_eq, independentProduct_weights] at h
     exact (μ.weights_nonneg _).lt_of_ne'
       (Finset.prod_ne_zero_iff.mp h.ne' t (Finset.mem_univ t))
-  have hinfo : (r.iConvexComb fun s => relEntropy (q s) ξ) = P.mutualInfo ξ := by
+  have hinfo : (r.iConvexComb fun s => relEntropy (q s) ξ) = mutualInfo P ξ := by
     have h₁ (s : S) : relEntropy (q s) ξ =
         (q s).iConvexComb fun ω => log ((q s).weights ω / ξ.weights ω) :=
       (iConvexComb_eq_univ_sum (q s) _).symm
     have h₂ (ω : Fin n → Ω) : relEntropy (P ω) r =
         (P ω).iConvexComb fun s => log ((P ω).weights s / r.weights s) :=
       (iConvexComb_eq_univ_sum (P ω) _).symm
-    simp only [Experiment.mutualInfo, h₁]
+    simp only [mutualInfo, h₁]
     rw [hq.iConvexComb_iConvexComb fun ω s => log ((q s).weights ω / ξ.weights ω)]
     refine iConvexComb_congr fun ω hω => ?_
     change _ = relEntropy (P ω) r
@@ -196,7 +196,7 @@ theorem expectedSenderPayoff_copies_le_mutualInfo [Finite Ω] [Finite A] [Nonemp
     rw [h₃] at h
     congr 1
     rw [div_eq_div_iff hω hr, mul_comm _ (r.weights s), h, mul_comm]
-  have hcost : entropy μ - τ.iConvexComb entropy ≤ P.mutualInfo ξ / n := by
+  have hcost : entropy μ - τ.iConvexComb entropy ≤ mutualInfo P ξ / n := by
     rw [entropy_sub_iConvexComb_entropy hbar fun _ h => h, relEntropy_self, sub_zero, hτ,
       div_eq_inv_mul, ← hinfo, ← iConvexComb_const_mul]
     refine iConvexComb_mono fun s hs => ?_
@@ -238,14 +238,14 @@ theorem expectedSenderPayoff_copies_le [Finite Ω] [Finite A] [Nonempty A] [Fint
     {μ : StdSimplex ℝ Ω} (W : Experiment X Y) {n k : ℕ} [NeZero n]
     (σ : Experiment (Fin n → Ω) (Fin k → X)) {δ : (Fin k → Y) → Fin n → A}
     (hδ : (G.copies n).IsOptimalRule (independentProduct fun _ => μ)
-      (σ.postprocess (W.blockChannel k)) δ) :
+      (σ.postprocess (blockChannel W k)) δ) :
     (G.copies n).expectedSenderPayoff (independentProduct fun _ => μ)
-      (σ.postprocess (W.blockChannel k)) δ ≤ G.limitedValue μ (k / n * W.capacity) := by
+      (σ.postprocess (blockChannel W k)) δ ≤ G.limitedValue μ (k / n * capacity W) := by
   refine (G.expectedSenderPayoff_copies_le_mutualInfo hδ).trans
-    (G.limitedValue_mono (div_nonneg (Experiment.mutualInfo_nonneg _ _) n.cast_nonneg) ?_)
+    (G.limitedValue_mono (div_nonneg (mutualInfo_nonneg _ _) n.cast_nonneg) ?_)
   rw [div_mul_eq_mul_div]
-  exact div_le_div_of_nonneg_right (((W.blockChannel k).mutualInfo_postprocess_le σ _).trans
-    (((W.blockChannel k).mutualInfo_le_capacity _).trans (W.capacity_blockChannel_le k)))
+  exact div_le_div_of_nonneg_right ((mutualInfo_comp_le (blockChannel W k) σ _).trans
+    ((mutualInfo_le_capacity (blockChannel W k) _).trans (capacity_blockChannel_le W k)))
     n.cast_nonneg
 
 /-- **The receiver follows a good decoder.** The receiver only sees a noisy version of the signal of
@@ -319,7 +319,7 @@ theorem expectedSenderPayoff_sub_le {μ : StdSimplex ℝ Ω} {P : Experiment Ω 
 /-- Beliefs about independent copies are independent. -/
 private theorem isPosterior_blockChannel [Finite Ω] {μ : StdSimplex ℝ Ω} {P : Experiment Ω S}
     {q : S → StdSimplex ℝ Ω} (hq : Experiment.IsPosterior μ P q) (n : ℕ) :
-    Experiment.IsPosterior (independentProduct fun _ : Fin n => μ) (P.blockChannel n)
+    Experiment.IsPosterior (independentProduct fun _ : Fin n => μ) (blockChannel P n)
       fun s => independentProduct fun i => q (s i) := by
   classical
   let := Fintype.ofFinite Ω
@@ -331,10 +331,10 @@ private theorem isPosterior_blockChannel [Finite Ω] {μ : StdSimplex ℝ Ω} {P
     rw [h, ← iConvexComb_ite]
     refine iConvexComb_congr fun x _ => ?_
     split_ifs with hx <;> simp [hx]
-  rw [Experiment.iConvexComb_blockChannel, iConvexComb_eq_univ_sum, iConvexComb_eq_univ_sum,
+  rw [iConvexComb_blockChannel, iConvexComb_eq_univ_sum, iConvexComb_eq_univ_sum,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun ω _ => ?_
-  simp only [Experiment.blockChannel, independentProduct_weights]
+  simp only [blockChannel, independentProduct_weights]
   rw [← mul_assoc, ← mul_assoc, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
   simp only [h]
 
@@ -355,28 +355,28 @@ theorem eventually_exists_forall_isOptimalRule [Finite Ω] [Finite A] [Finite S]
       μ.iConvexComb fun ω => (P ω).weights s * G.receiverPayoff ω (δ s))
     (W : Experiment X Y) {k : ℕ → ℕ} {r : ℝ}
     (hk : Tendsto (fun n => (k n / n : ℝ)) atTop (𝓝 r))
-    (hr : entropy (μ.iConvexComb P) < r * W.capacity) {ε : ℝ} (hε : 0 < ε) :
+    (hr : entropy (μ.iConvexComb P) < r * capacity W) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∃ σ : Experiment (Fin n → Ω) (Fin (k n) → X),
       ∀ τ : (Fin (k n) → Y) → Fin n → A,
       (G.copies n).IsOptimalRule (independentProduct fun _ => μ)
-        (σ.postprocess (W.blockChannel (k n))) τ →
+        (σ.postprocess (blockChannel W (k n))) τ →
       G.expectedSenderPayoff μ P δ - ε ≤ (G.copies n).expectedSenderPayoff
-        (independentProduct fun _ => μ) (σ.postprocess (W.blockChannel (k n))) τ := by
+        (independentProduct fun _ => μ) (σ.postprocess (blockChannel W (k n))) τ := by
   classical
   let := Fintype.ofFinite Ω
   obtain ⟨q, hq⟩ := Experiment.exists_isPosterior μ P
   -- The rate of the channel code exceeds the rate of the source code.
   have hr₀ : 0 ≤ r := ge_of_tendsto' hk fun n => by positivity
-  have hrW : 0 < r * W.capacity := (entropy_nonneg _).trans_lt hr
+  have hrW : 0 < r * capacity W := (entropy_nonneg _).trans_lt hr
   have hrpos : 0 < r := hr₀.lt_of_ne' (left_ne_zero_of_mul hrW.ne')
-  obtain ⟨R, hRW, hR⟩ : ∃ R, W.IsChannelRate R ∧ entropy (μ.iConvexComb P) < r * R := by
-    have hcap : entropy (μ.iConvexComb P) / r < W.capacity := (div_lt_iff₀' hrpos).mpr hr
+  obtain ⟨R, hRW, hR⟩ : ∃ R, IsChannelRate W R ∧ entropy (μ.iConvexComb P) < r * R := by
+    have hcap : entropy (μ.iConvexComb P) / r < capacity W := (div_lt_iff₀' hrpos).mpr hr
     have hX : Nonempty X := by
       by_contra h
       rw [not_nonempty_iff] at h
       have : IsEmpty (StdSimplex ℝ X) := ⟨fun p => p.nonempty.elim h.false⟩
       exact (pos_of_mul_pos_right hrW hr₀).ne' (Real.iSup_of_isEmpty _)
-    obtain ⟨R, hR, h, -⟩ := W.isLUB_isChannelRate.exists_between hcap
+    obtain ⟨R, hR, h, -⟩ := (isLUB_isChannelRate W).exists_between hcap
     exact ⟨R, hR, (div_lt_iff₀' hrpos).mp h⟩
   obtain ⟨R', hR', hR'R⟩ := exists_between hR
   -- If the receiver deviates, they lose a fixed amount, and the sender loses a bounded amount.
@@ -428,20 +428,20 @@ theorem eventually_exists_forall_isOptimalRule [Finite Ω] [Finite A] [Finite S]
   have hj : Function.Injective j := Fin.castLE_injective hK
   let enc (s : Fin n → S) : Fin (k n) → X := c₂.encode (j (c₁.encode s))
   let dec (y : Fin (k n) → Y) : Fin n → S := c₁.decode (Function.invFun j (c₂.decode y))
-  let Z : Experiment (Fin n → S) (Fin (k n) → Y) := fun s => W.blockChannel (k n) (enc s)
-  refine ⟨(P.blockChannel n).postprocess (.deterministic enc), fun τ hτ => ?_⟩
-  have hZ : ((P.blockChannel n).postprocess (.deterministic enc)).postprocess
-      (W.blockChannel (k n)) = (P.blockChannel n).postprocess Z := by
+  let Z : Experiment (Fin n → S) (Fin (k n) → Y) := fun s => blockChannel W (k n) (enc s)
+  refine ⟨Experiment.postprocess (blockChannel P n) (.deterministic enc), fun τ hτ => ?_⟩
+  have hZ : (Experiment.postprocess (blockChannel P n) (.deterministic enc)).postprocess
+      (blockChannel W (k n)) = Experiment.postprocess (blockChannel P n) Z := by
     funext ω
     simp only [Experiment.postprocess]
     rw [← iConvexComb_assoc]
     simp only [Experiment.deterministic, iConvexComb_single, Z]
   rw [hZ] at hτ ⊢
   have hqn := isPosterior_blockChannel hq n
-  have hblock := P.iConvexComb_blockChannel μ n
+  have hblock := iConvexComb_blockChannel P μ n
   -- Each coordinate of a possible word of signals is a possible signal.
   have hsupp (s : Fin n → S) (hs : s ∈ ((independentProduct fun _ : Fin n => μ).iConvexComb
-      (P.blockChannel n)).weights.support) (t : Fin n) :
+      (blockChannel P n)).weights.support) (t : Fin n) :
       s t ∈ (μ.iConvexComb P).weights.support := by
     rw [hblock, Finsupp.mem_support_iff, independentProduct_weights] at hs
     exact Finsupp.mem_support_iff.mpr (Finset.prod_ne_zero_iff.mp hs t (Finset.mem_univ t))
@@ -469,11 +469,11 @@ theorem eventually_exists_forall_isOptimalRule [Finite Ω] [Finite A] [Finite S]
       refine (Finset.sum_le_card_nsmul _ _ M fun t _ => (le_abs_self _).trans (hM _ _ _).2).trans ?_
       simp [mul_comm]) Z dec hτ
   have hfull : (G.copies n).expectedSenderPayoff (independentProduct fun _ => μ)
-      (P.blockChannel n) (fun s t => δ (s t)) = G.expectedSenderPayoff μ P δ := by
+      (blockChannel P n) (fun s t => δ (s t)) = G.expectedSenderPayoff μ P δ := by
     simp only [expectedSenderPayoff, copies, div_eq_inv_mul, iConvexComb_const_mul]
     simp only [iConvexComb_finsetSum]
     have h (t : Fin n) : ((independentProduct fun _ : Fin n => μ).iConvexComb fun ω =>
-        (P.blockChannel n ω).iConvexComb fun s => G.senderPayoff (ω t) (δ (s t))) =
+        (blockChannel P n ω).iConvexComb fun s => G.senderPayoff (ω t) (δ (s t))) =
           μ.iConvexComb fun ω => (P ω).iConvexComb fun s => G.senderPayoff ω (δ s) := by
       rw [← iConvexComb_independentProduct_apply (fun _ : Fin n => μ) t
         fun ω => (P ω).iConvexComb fun s => G.senderPayoff ω (δ s)]
@@ -483,7 +483,7 @@ theorem eventually_exists_forall_isOptimalRule [Finite Ω] [Finite A] [Finite S]
     rw [← mul_assoc, inv_mul_cancel₀ hn'.ne', one_mul]
   -- The decoder fails only if one of the two codes fails.
   have herr : (((independentProduct fun _ : Fin n => μ).iConvexComb
-      (P.blockChannel n)).iConvexComb fun s => eventWeight (Z s) {y | dec y ≠ s}) ≤ η + η := by
+      (blockChannel P n)).iConvexComb fun s => eventWeight (Z s) {y | dec y ≠ s}) ≤ η + η := by
     rw [hblock]
     refine le_trans (iConvexComb_mono (g := fun s =>
       Set.indicator {s | c₁.decode (c₁.encode s) ≠ s} (fun _ => 1) s + η) fun s _ => ?_) ?_

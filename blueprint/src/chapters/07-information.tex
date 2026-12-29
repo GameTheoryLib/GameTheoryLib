@@ -15,7 +15,8 @@ statistical channels and information design govern optimality and equilibrium.
         \leanmod{GameTheoryLib.Information.Channels} shows that a sender and a
         jammer have optimal strategies for the mutual information.
   \item \textbf{Coding theorems (Phase~5J).}
-        \leanmod{GameTheoryLib.Information.Coding} proves Shannon's source and
+        \leanmod{GameTheoryLib.MathlibExtras.SourceCoding} and
+        \leanmod{GameTheoryLib.MathlibExtras.ChannelCoding} prove Shannon's source and
         channel coding theorems. They decide what a sender can gain from persuasion
         over a noisy channel.
   \item \textbf{Strategic communication (Phase~5E).}
@@ -313,7 +314,7 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{theorem}[Mutual information is concave in the input and convex in the channel]
   \label{thm:mutual-information}
-  \lean{GameTheoryLib.Experiment.mutualInfo, GameTheoryLib.Experiment.capacity, GameTheoryLib.Experiment.iConvexComb_mutualInfo_le, GameTheoryLib.Experiment.mutualInfo_iConvexComb_le, GameTheoryLib.Experiment.exists_mutualInfo_eq_capacity, GameTheoryLib.Experiment.mutualInfo_le_log_card, GameTheoryLib.MathlibExtras.sum_mul_log_sum_div_sum_le}
+  \lean{GameTheoryLib.MathlibExtras.mutualInfo, GameTheoryLib.MathlibExtras.capacity, GameTheoryLib.MathlibExtras.iConvexComb_mutualInfo_le, GameTheoryLib.MathlibExtras.mutualInfo_iConvexComb_le, GameTheoryLib.MathlibExtras.exists_mutualInfo_eq_capacity, GameTheoryLib.MathlibExtras.mutualInfo_le_log_card, GameTheoryLib.MathlibExtras.sum_mul_log_sum_div_sum_le}
   \leanok
   \uses{def:experiment-garbling}
   Let $W : X \to \DeltaSimp(Y)$ be a channel with $X$ and $Y$ finite and $X$ nonempty. For $p \in \DeltaSimp(X)$, let
@@ -355,7 +356,7 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{theorem}[Shannon's source coding theorem]
   \label{thm:source-coding}
-  \lean{GameTheoryLib.MathlibExtras.entropy, GameTheoryLib.SourceCode, GameTheoryLib.SourceCode.errorProb, GameTheoryLib.Coding.IsSourceRate, GameTheoryLib.Coding.isGLB_isSourceRate, GameTheoryLib.Coding.isSourceRate_of_entropy_lt, GameTheoryLib.Coding.eventually_le_errorProb_of_lt_entropy, GameTheoryLib.Coding.entropy_le_iConvexComb_length_mul_log, GameTheoryLib.Examples.PrefixCode.length_word_le}
+  \lean{GameTheoryLib.MathlibExtras.entropy, GameTheoryLib.MathlibExtras.SourceCode, GameTheoryLib.MathlibExtras.SourceCode.errorProb, GameTheoryLib.MathlibExtras.Coding.IsSourceRate, GameTheoryLib.MathlibExtras.Coding.isGLB_isSourceRate, GameTheoryLib.MathlibExtras.Coding.isSourceRate_of_entropy_lt, GameTheoryLib.MathlibExtras.Coding.eventually_le_errorProb_of_lt_entropy, GameTheoryLib.MathlibExtras.Coding.entropy_le_iConvexComb_length_mul_log, GameTheoryLib.Examples.PrefixCode.length_word_le}
   \leanok
   Letters are drawn independently from $p \in \DeltaSimp(X)$ with entropy $H(p) = -\sum_x p(x) \log p(x)$.
   \begin{enumerate}
@@ -377,7 +378,7 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{theorem}[Shannon's channel coding theorem]
   \label{thm:channel-coding}
-  \lean{GameTheoryLib.ChannelCode, GameTheoryLib.ChannelCode.errorProb, GameTheoryLib.Experiment.blockChannel, GameTheoryLib.Experiment.IsChannelRate, GameTheoryLib.ChannelCode.exists_errorProb_le, GameTheoryLib.ChannelCode.one_sub_mul_log_card_le, GameTheoryLib.Experiment.one_sub_mul_log_card_le_capacity, GameTheoryLib.Experiment.isLUB_isChannelRate, GameTheoryLib.JammingGame.exists_isLUB_isChannelRate, GameTheoryLib.JammingGame.isChannelRate_of_lt_value}
+  \lean{GameTheoryLib.MathlibExtras.ChannelCode, GameTheoryLib.MathlibExtras.ChannelCode.errorProb, GameTheoryLib.MathlibExtras.blockChannel, GameTheoryLib.MathlibExtras.IsChannelRate, GameTheoryLib.MathlibExtras.ChannelCode.exists_errorProb_le, GameTheoryLib.MathlibExtras.ChannelCode.one_sub_mul_log_card_le, GameTheoryLib.MathlibExtras.one_sub_mul_log_card_le_capacity, GameTheoryLib.MathlibExtras.isLUB_isChannelRate, GameTheoryLib.JammingGame.exists_isLUB_isChannelRate, GameTheoryLib.JammingGame.isChannelRate_of_lt_value}
   \leanok
   \uses{thm:mutual-information, thm:jamming}
   Let $W$ be a channel from a nonempty set $X$, which can be infinite, to a finite set of outputs, and

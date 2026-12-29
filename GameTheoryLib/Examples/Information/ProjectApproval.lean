@@ -191,27 +191,27 @@ theorem limitedValue_le : game.limitedValue prior (log 2 / 2) ≤ 13 / 25 := by
 uses `k` times. If the channel carries at most half a bit per project, then at most `13 / 25` of the
 projects are approved on average. -/
 theorem approvals_le {X Y : Type*} [Fintype Y] (W : Experiment X Y) {n k : ℕ} [NeZero n]
-    (hW : k / n * W.capacity ≤ log 2 / 2) (σ : Experiment (Fin n → Fin 2) (Fin k → X))
+    (hW : k / n * capacity W ≤ log 2 / 2) (σ : Experiment (Fin n → Fin 2) (Fin k → X))
     {δ : (Fin k → Y) → Fin n → Fin 2}
     (hδ : (game.copies n).IsOptimalRule (independentProduct fun _ => prior)
-      (σ.postprocess (W.blockChannel k)) δ) :
+      (σ.postprocess (blockChannel W k)) δ) :
     (game.copies n).expectedSenderPayoff (independentProduct fun _ => prior)
-      (σ.postprocess (W.blockChannel k)) δ ≤ 13 / 25 :=
+      (σ.postprocess (blockChannel W k)) δ ≤ 13 / 25 :=
   (game.expectedSenderPayoff_copies_le W σ hδ).trans <| (game.limitedValue_mono
-    (mul_nonneg (by positivity) W.capacity_nonneg) hW).trans limitedValue_le
+    (mul_nonneg (by positivity) (capacity_nonneg W)) hW).trans limitedValue_le
 
 /-- **Coding helps the firm.** If the channel carries more than one bit per project, then for many
 projects the firm gets almost `4 / 7` of them approved, whichever best response the investors
 choose. -/
 theorem eventually_le_approvals {X Y : Type*} [Fintype Y] (W : Experiment X Y) {k : ℕ → ℕ}
-    {r : ℝ} (hk : Tendsto (fun n => (k n / n : ℝ)) atTop (𝓝 r)) (hW : log 2 < r * W.capacity)
+    {r : ℝ} (hk : Tendsto (fun n => (k n / n : ℝ)) atTop (𝓝 r)) (hW : log 2 < r * capacity W)
     {v : ℝ} (hv : v < 4 / 7) :
     ∀ᶠ n : ℕ in atTop, ∃ σ : Experiment (Fin n → Fin 2) (Fin (k n) → X),
       ∀ δ : (Fin (k n) → Y) → Fin n → Fin 2,
         (game.copies n).IsOptimalRule (independentProduct fun _ => prior)
-          (σ.postprocess (W.blockChannel (k n))) δ →
+          (σ.postprocess (blockChannel W (k n))) δ →
         v ≤ (game.copies n).expectedSenderPayoff (independentProduct fun _ => prior)
-          (σ.postprocess (W.blockChannel (k n))) δ := by
+          (σ.postprocess (blockChannel W (k n))) δ := by
   -- Recommend all good projects, and bad ones with a probability `x` just below `1 / 7`.
   obtain ⟨x, hx, hx'⟩ := exists_between (max_lt (show 2 * v - 1 < 1 / 7 by linarith)
     (show (0 : ℝ) < 1 / 7 by norm_num))

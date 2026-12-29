@@ -62,6 +62,7 @@ GameTheoryLib/
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
 │   ├── Berge.lean                        Berge's maximum theorem
 │   ├── Brouwer.lean                      Brouwer's fixed-point theorem
+│   ├── ChannelCoding.lean                channel codes, Feinstein's lemma & Shannon's channel coding theorem
 │   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
 │   ├── ConvexApproximation.lean          Euclidean balls and Hausdorff approximation from within
 │   ├── CoordinateSeparation.lean         opposite rankings and strict coordinate minima
@@ -89,6 +90,7 @@ GameTheoryLib/
 │   ├── Mixture.lean                      mixtures of two laws as paths in the simplex
 │   ├── MonotoneVI.lean                   Minty's lemma & monotone existence on compact sets
 │   ├── MultiAffine.lean                  first-order expansion of averages over players
+│   ├── MutualInformation.lean            mutual information, concavity, convexity & channel capacity
 │   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
 │   ├── ProbabilityMeasureFixedPoint.lean fixed points & maximizers for probability measures
@@ -104,6 +106,7 @@ GameTheoryLib/
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
 │   ├── SimplexTracking.lean              exact discounted frequencies and uniform tail bounds
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
+│   ├── SourceCoding.lean                 source codes, lossless codes & Shannon's source coding theorem
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
 │   ├── StepSizes.lean                    limits along steps with infinite sum
@@ -204,14 +207,9 @@ GameTheoryLib/
 │   │   ├── Posterior.lean                  Bayes' rule & splittings of the prior
 │   │   └── Blackwell.lean                  simulation, risk-set inclusion and optimal risks
 │   ├── Channels.lean                   (umbrella)
-│   ├── Channels/                         channel capacity (Phase 5I)
-│   │   ├── MutualInformation.lean          mutual information, concavity, convexity & capacity
-│   │   └── Jamming.lean                    JammingGame, saddle point & value
-│   ├── Coding.lean                     (umbrella)
-│   ├── Coding/                           Shannon's coding theorems (Phase 5J)
-│   │   ├── Source.lean                     entropy, SourceCode, source coding & lossless codes
-│   │   ├── Channel.lean                    ChannelCode, Feinstein's lemma, converse & channel coding
-│   │   └── RandomJammer.lean               rates against a random jammer
+│   ├── Channels/                         games over a channel (Phase 5I)
+│   │   ├── Jamming.lean                    JammingGame, saddle point & value
+│   │   └── RandomJammer.lean               rates against a random jammer (Phase 5J)
 │   ├── Communication.lean              (umbrella)
 │   └── Communication/                    strategic communication (Phase 5E)
 │       ├── Persuasion.lean                 PersuasionGame, optimal experiments & their value
@@ -435,14 +433,14 @@ Active module flow:
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
   MathlibExtras/EmpiricalLaw ──► MathlibExtras/RelativeEntropy
-  MathlibExtras/RelativeEntropy + Information/Experiments/Defs ──► Information/Channels/MutualInformation
-  Information/Channels/MutualInformation + NormalForm/ZeroSum/Minimax ──► Information/Channels/Jamming
+  MathlibExtras/RelativeEntropy ──► MathlibExtras/MutualInformation
+  {MathlibExtras/MutualInformation, NormalForm/ZeroSum/Minimax} + Information/Experiments/Defs ──► Information/Channels/Jamming
   MathlibExtras/EmpiricalLaw ──► MathlibExtras/LawOfLargeNumbers
-  MathlibExtras/{Entropy, LawOfLargeNumbers, RelativeEntropy} ──► Information/Coding/Source
-  Information/Channels/MutualInformation + MathlibExtras/LawOfLargeNumbers ──► Information/Coding/Channel
-  Information/Coding/Channel + Information/Channels/Jamming ──► Information/Coding/RandomJammer
+  MathlibExtras/{Entropy, LawOfLargeNumbers, RelativeEntropy} ──► MathlibExtras/SourceCoding
+  MathlibExtras/{MutualInformation, LawOfLargeNumbers} ──► MathlibExtras/ChannelCoding
+  MathlibExtras/ChannelCoding + Information/Channels/Jamming ──► Information/Channels/RandomJammer
   MathlibExtras/{ConcaveEnvelope, SmallSupport} + Information/Experiments/Posterior ──► Information/Communication/Persuasion
-  Information/Coding/{Channel, Source} + Information/Communication/Persuasion ──► Information/Communication/LimitedPersuasion
+  MathlibExtras/{ChannelCoding, SourceCoding} + Information/Communication/Persuasion ──► Information/Communication/LimitedPersuasion
   Information/Experiments/Blackwell + Information/Communication/Persuasion ──► Information/Communication/CheapTalk
   NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn

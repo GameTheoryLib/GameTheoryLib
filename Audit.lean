@@ -387,19 +387,19 @@ run_cmd do
 
 -- Phase 5I · Channel capacity and jamming
 #print axioms GameTheoryLib.MathlibExtras.sum_mul_log_sum_div_sum_le
-#print axioms GameTheoryLib.Experiment.iConvexComb_mutualInfo_le
-#print axioms GameTheoryLib.Experiment.mutualInfo_iConvexComb_le
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_mutualInfo_le
+#print axioms GameTheoryLib.MathlibExtras.mutualInfo_iConvexComb_le
 #print axioms GameTheoryLib.JammingGame.exists_isSaddlePoint
 #print axioms GameTheoryLib.JammingGame.iSup_iInf_mutualInfo_eq_value
 
 -- Phase 5J · Coding theorems
-#print axioms GameTheoryLib.ChannelCode.exists_errorProb_le
-#print axioms GameTheoryLib.ChannelCode.one_sub_mul_log_card_le
-#print axioms GameTheoryLib.Experiment.isLUB_isChannelRate
+#print axioms GameTheoryLib.MathlibExtras.ChannelCode.exists_errorProb_le
+#print axioms GameTheoryLib.MathlibExtras.ChannelCode.one_sub_mul_log_card_le
+#print axioms GameTheoryLib.MathlibExtras.isLUB_isChannelRate
 #print axioms GameTheoryLib.JammingGame.exists_isLUB_isChannelRate
-#print axioms GameTheoryLib.Coding.entropy_le_iConvexComb_length_mul_log
-#print axioms GameTheoryLib.Coding.eventually_le_errorProb_of_lt_entropy
-#print axioms GameTheoryLib.Coding.isGLB_isSourceRate
+#print axioms GameTheoryLib.MathlibExtras.Coding.entropy_le_iConvexComb_length_mul_log
+#print axioms GameTheoryLib.MathlibExtras.Coding.eventually_le_errorProb_of_lt_entropy
+#print axioms GameTheoryLib.MathlibExtras.Coding.isGLB_isSourceRate
 #print axioms GameTheoryLib.PersuasionGame.eventually_exists_forall_isOptimalRule
 #print axioms GameTheoryLib.PersuasionGame.expectedSenderPayoff_copies_le
 

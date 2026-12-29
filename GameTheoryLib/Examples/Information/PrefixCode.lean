@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Information.Coding.Source
+public import GameTheoryLib.MathlibExtras.SourceCoding
 
 import GameTheoryLib.MathlibExtras.StdSimplex
 import Mathlib.Data.Fintype.BigOperators

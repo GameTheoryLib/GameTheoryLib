@@ -1,7 +1,6 @@
 module
 
 public import GameTheoryLib.Information.Channels
-public import GameTheoryLib.Information.Coding
 public import GameTheoryLib.Information.Communication
 public import GameTheoryLib.Information.Experiments
 public import GameTheoryLib.Information.Teams

@@ -46,6 +46,48 @@ example (μ : Fin 2 → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)] (i : F
 
 end ProductMeasure
 
+section Coding
+
+open Coding Convexity Filter Real
+
+-- A code for many messages at a rate above the capacity must fail for some message.
+example {X Y : Type*} [Fintype Y] (W : X → StdSimplex ℝ Y) {R : ℝ} (hR : capacity W < R) :
+    ¬ IsChannelRate W R := fun h => h.le_capacity.not_gt hR
+
+-- Every possible rate of a source is at least its entropy.
+example {X : Type*} (p : StdSimplex ℝ X) {R : ℝ} (h : IsSourceRate p R) : entropy p ≤ R :=
+  (isGLB_isSourceRate p).1 h
+
+-- A source with more than one bit of entropy needs words of more than one bit on average.
+example {A : Type*} (p : StdSimplex ℝ A) {word : A → List Bool} (hinj : Function.Injective word)
+    (h : InformationTheory.IsUniquelyDecodable (Set.range word)) (hp : log 2 < entropy p) :
+    1 < p.iConvexComb fun a => ((word a).length : ℝ) := by
+  have h := hp.trans_le (entropy_le_iConvexComb_length_mul_log p hinj h)
+  rw [Fintype.card_bool, Nat.cast_two] at h
+  exact (lt_mul_iff_one_lt_left (log_pos one_lt_two)).mp h
+
+-- Any rate above the entropy is possible, and lower rates fail almost surely for long blocks.
+example {X : Type*} (p : StdSimplex ℝ X) : IsSourceRate p (entropy p + 1) :=
+  isSourceRate_of_entropy_lt p (lt_add_one _)
+
+example {X : Type*} (p : StdSimplex ℝ X) : ∀ᶠ n : ℕ in atTop,
+    ∀ (K : ℕ) (c : SourceCode (Fin n → X) (Fin K)), (K : ℝ) ≤ exp (n * (entropy p - 1)) →
+      1 - 1 / 100 ≤ c.errorProb (independentProduct fun _ => p) :=
+  eventually_le_errorProb_of_lt_entropy p (sub_one_lt _) (by norm_num)
+
+-- Feinstein's lemma also holds if the set of outputs is infinite.
+example (W : ℕ → StdSimplex ℝ ℕ) (p : StdSimplex ℝ ℕ) : ∃ c : ChannelCode ℕ ℕ (Fin 2), ∀ k,
+    c.errorProb W k ≤ (p.iConvexComb fun a => eventWeight (W a)
+      {b | (W a).weights b ≤ 8 * (p.iConvexComb W).weights b}) + (2 : ℕ) / 8 :=
+  ChannelCode.exists_errorProb_le W p (by norm_num) 2
+
+-- A law of the input with positive mutual information gives a positive rate.
+example {X Y : Type*} [Fintype Y] (W : X → StdSimplex ℝ Y) (p : StdSimplex ℝ X)
+    (h : 0 < mutualInfo W p) : ∃ R > 0, IsChannelRate W R :=
+  ⟨_, half_pos h, isChannelRate_of_lt_mutualInfo W (half_lt_self h)⟩
+
+end Coding
+
 section ConcaveEnvelopes
 
 open Convexity
@@ -671,6 +713,16 @@ example (δ : unitInterval) :
   exact ⟨by simpa using h₁, by simpa [U] using h₂⟩
 
 end MultiAffine
+
+section MutualInformation
+
+open Convexity
+
+-- The capacity is not negative, because mutual information is not negative.
+example {X Y : Type*} [Fintype Y] (W : X → StdSimplex ℝ Y) (p : StdSimplex ℝ X) : 0 ≤ capacity W :=
+  (mutualInfo_nonneg W p).trans (mutualInfo_le_capacity W p)
+
+end MutualInformation
 
 section PartialUniqueness
 

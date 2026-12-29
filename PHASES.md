@@ -958,8 +958,8 @@ but $(1,1)$ achieves $0$.
 Subphases 5A–5C and 5F–5H belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
 Phase 5E lives in [`Information/Communication/`](GameTheoryLib/Information/Communication.lean),
-phase 5I in [`Information/Channels/`](GameTheoryLib/Information/Channels.lean), and phase 5J in
-[`Information/Coding/`](GameTheoryLib/Information/Coding.lean).
+and the games of phases 5I and 5J in [`Information/Channels/`](GameTheoryLib/Information/Channels.lean).
+Their general theorems are in `MathlibExtras/`.
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
 constructs the law of infinite sequences from finite prefixes. 5B also uses its
 one-step integral rule, for vector payoffs.
@@ -1249,7 +1249,7 @@ the informed player reaches it by ignoring the state. For $c\le0$ it is zero, an
 
 - [x] **Prove that jamming games have a saddle point.** A sender picks the law of the input of a finite
   channel, and a jammer picks a random action that changes the channel. The payoff of the sender is the
-  [mutual information](GameTheoryLib/Information/Channels/MutualInformation.lean) between input and output.
+  [mutual information](GameTheoryLib/MathlibExtras/MutualInformation.lean) between input and output.
   - Mutual information is concave in the law of the input and convex in the channel
     (`iConvexComb_mutualInfo_le`, `mutualInfo_iConvexComb_le`).
   - Hence the [game](GameTheoryLib/Information/Channels/Jamming.lean) has a saddle point
@@ -1269,14 +1269,14 @@ capacity of $\log 2$ nats with either fixed action. With a fair coin they leave 
 
 - [x] **Prove Shannon's source and channel coding theorems.** The proofs use finite sums and the
   [weak law of large numbers](GameTheoryLib/MathlibExtras/LawOfLargeNumbers.lean) for finitely supported laws.
-  - [Source coding](GameTheoryLib/Information/Coding/Source.lean): the entropy is the least rate at which
+  - [Source coding](GameTheoryLib/MathlibExtras/SourceCoding.lean): the entropy is the least rate at which
     blocks of independent letters can be compressed with a small probability of error
     (`isGLB_isSourceRate`). Below the entropy, this probability goes to one.
   - Lossless codes with words of different lengths have an average length of at least the entropy
     (`Coding.entropy_le_iConvexComb_length_mul_log`).
-  - [Channel coding](GameTheoryLib/Information/Coding/Channel.lean): the capacity is the largest rate at
+  - [Channel coding](GameTheoryLib/MathlibExtras/ChannelCoding.lean): the capacity is the largest rate at
     which messages can be sent with a small probability of error (`isLUB_isChannelRate`).
-  - [Jamming](GameTheoryLib/Information/Coding/RandomJammer.lean): some jamming law makes the value of the
+  - [Jamming](GameTheoryLib/Information/Channels/RandomJammer.lean): some jamming law makes the value of the
     game the largest rate (`JammingGame.exists_isLUB_isChannelRate`).
 
 - [x] **Persuade over a noisy channel.** A sender plays many copies of a

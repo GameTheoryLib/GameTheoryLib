@@ -31,10 +31,10 @@ private theorem output_barycenter (j : Bool) :
   cases j <;> cases y <;> simp [game, deterministic, StdSimplex.weights_barycenter_apply]
 
 /-- If the receiver knows the jamming action, then one bit gets through. -/
-theorem capacity_channel (j : Bool) : (game.channel j).capacity = log 2 := by
+theorem capacity_channel (j : Bool) : capacity (game.channel j) = log 2 := by
   refine le_antisymm (ciSup_le fun p => ?_) ?_
-  · simpa using (game.channel j).mutualInfo_le_log_card p
-  · refine le_of_eq_of_le ?_ ((game.channel j).mutualInfo_le_capacity .barycenter)
+  · simpa using mutualInfo_le_log_card (game.channel j) p
+  · refine le_of_eq_of_le ?_ (mutualInfo_le_capacity (game.channel j) .barycenter)
     rw [mutualInfo, output_barycenter]
     refine (iConvexComb_const (.barycenter) (log 2)).symm.trans (iConvexComb_congr fun x _ => ?_)
     rw [relEntropy, Fintype.sum_bool]
@@ -55,7 +55,7 @@ theorem value_eq : game.value = 0 := by
   rw [JammingGame.toZeroSum_cost, funext averageChannel_barycenter, mutualInfo_const]
 
 /-- No fixed jamming action is as good for the jammer as the best jamming law. -/
-theorem value_lt_capacity (j : Bool) : game.value < (game.channel j).capacity := by
+theorem value_lt_capacity (j : Bool) : game.value < capacity (game.channel j) := by
   rw [value_eq, capacity_channel]
   exact log_pos one_lt_two
 
