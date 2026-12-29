@@ -252,10 +252,11 @@ run_cmd do
 
 -- Phase 3 · Contracts in continuous time (3I)
 #print axioms GameTheoryLib.TwoPlayerGame.iInf_isNashEquilibrium_eq
-#print axioms GameTheoryLib.Contract.SolvesBackward.exponentialUtility_le
+#print axioms GameTheoryLib.Contract.SolvesExponentialBackward.exponentialUtility_le
 #print axioms GameTheoryLib.Contract.agentRate_le_focus
 #print axioms GameTheoryLib.Contract.principalRate_focus_le
 #print axioms GameTheoryLib.Contract.agent_hacker_equilibrium
+#print axioms GameTheoryLib.Contract.agent_hacker_values
 
 -- Phase 3 · An interface for the stochastic integral (3J)
 #print axioms GameTheoryLib.MathlibExtras.StochasticIntegral.shift
@@ -263,8 +264,9 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.StochasticIntegral.integral_law
 #print axioms GameTheoryLib.MathlibExtras.GaussianSteps.stochasticIntegral
 #print axioms GameTheoryLib.MathlibExtras.gaussianSteps_brownian
+#print axioms GameTheoryLib.ControlledLawGame.expectedCost_eq_of_backwardEquation
 #print axioms GameTheoryLib.ControlledLawGame.saddle_of_backwardEquation
-#print axioms GameTheoryLib.Contract.solvesBackward_of_integral
+#print axioms GameTheoryLib.Contract.solvesExponentialBackward_of_integral
 #print axioms GameTheoryLib.StochasticDifferentialGame.isPlay_of_ito
 
 -- Phase 4 · Quadratic games (4A)
@@ -697,6 +699,7 @@ run_cmd do
 -- Headline worked examples · Dynamic
 #print axioms GameTheoryLib.Examples.ContinuousBlotto.gradient_le_gradient_iff
 #print axioms GameTheoryLib.Examples.ContinuousBlotto.winValue_majority
+#print axioms GameTheoryLib.Examples.HiredDefender.isLUB_rate
 #print axioms GameTheoryLib.Examples.HiredDefender.rate_le
 #print axioms GameTheoryLib.Examples.LinearBlotto.value
 #print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop

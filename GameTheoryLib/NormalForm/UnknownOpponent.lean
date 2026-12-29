@@ -31,7 +31,7 @@ public section
 
 universe u
 
-variable {A B : Type u} {C U L : Type*} [Preorder U] {u : A → B → U} {v : C → A → B → U}
+variable {A B : Type u} {C U L : Type*} [LE U] {u : A → B → U} {v : C → A → B → U}
 
 /-- A pair of actions is a Nash equilibrium for some goal of the second player if and only if the
 first player gives a best reply. One of the goals has to be indifference. -/

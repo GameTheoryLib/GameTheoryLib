@@ -84,13 +84,14 @@ theorem value (hB : ∀ i, IsPreBrownianReal (B i) P) (hmeas : ∀ i t, Measurab
       terminal_eq := ae_of_all _ fun ω => by
         rw [hsum, intervalIntegral.integral_const]
         simp [v] }
-  have h := saddle_of_backwardEquation hback (p := p) (q := q)
+  have hpq : IsStep I p q := hconst (focus α c - focus β c)
+  have h {b : ℝ → Ω → budgetSet ι β} {a : ℝ → Ω → budgetSet ι α} (ha : IsStep I p a)
+      (hb : IsStep I b q) := saddle_of_backwardEquation hback (p := p) (q := q)
     (b := fun _ _ (b : budgetSet ι β) (a : budgetSet ι α) => (a : ι → ℝ) - (b : ι → ℝ))
-    (f := fun _ _ _ _ => 0)
-    (fun t _ ω => (hsaddle t ω).1)
-    (fun t _ ω => (hsaddle t ω).2)
-    (isAdmissible (hconst (focus α c - focus β c)))
-  exact ⟨h.1, fun a ha => h.2.1 a (isAdmissible ha), fun b hb => h.2.2 b (isAdmissible hb)⟩
+    (f := fun _ _ _ _ => 0) (fun t _ ω => (hsaddle t ω).1) (fun t _ ω => (hsaddle t ω).2)
+    (isAdmissible ha) (isAdmissible hb)
+  exact ⟨expectedCost_eq_of_backwardEquation hback (fun t _ ω => (hsaddle t ω).2)
+    (isAdmissible hpq), fun a ha => (h ha hpq).1, fun b hb => (h hpq hb).2⟩
 
 end
 

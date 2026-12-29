@@ -865,9 +865,10 @@ least as good as $j$ if and only if $y_i^2-y_j^2\le 4(T-t)\log(\lambda_i/\lambda
   [defend battlefields](GameTheoryLib/Dynamic/Differential/Stochastic/Contract.lean) against a hacker. The agent
   has an exponential utility, and can keep a part of the budget.
   - If the backward equation of the contract holds, then its start is the certainty equivalent of the agent
-    (`Contract.SolvesBackward.exponentialUtility_eq`). The agent works only on a battlefield where the contract
+    (`Contract.SolvesExponentialBackward.exponentialUtility_eq`). The agent works only on a battlefield where the contract
     pays more than one per unit (`Contract.agentRate_le_focus`).
-  - These rules are an equilibrium between the agent and the hacker (`Contract.agent_hacker_equilibrium`).
+  - These rules are an equilibrium between the agent and the hacker (`Contract.agent_hacker_equilibrium`,
+    `Contract.agent_hacker_values`).
 - [x] **Handle an opponent with an unknown goal.** The worst case over all goals of the hacker and all equilibria is
   the [worst case over all actions](GameTheoryLib/NormalForm/UnknownOpponent.lean) of the hacker
   (`TwoPlayerGame.iInf_isNashEquilibrium_eq`).
@@ -875,7 +876,8 @@ least as good as $j$ if and only if $y_i^2-y_j^2\le 4(T-t)\log(\lambda_i/\lambda
 That all contracts can be written with a backward equation is not proved.
 
 **Example.** For [one battlefield](GameTheoryLib/Examples/Dynamic/HiredDefender.lean) without a hacker, incentives
-are worth their cost if and only if $p^2\ge 1+\lambda\gamma$.
+are worth their cost if and only if $p^2\ge 1+\lambda\gamma$. The best rate is a supremum
+(`HiredDefender.isLUB_rate`). With incentives, it is only reached in the limit.
 
 **Plan & Read.** [Implementation notes](plans/3I.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
 [Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[Haz26]` chapter 3.
@@ -891,7 +893,7 @@ are worth their cost if and only if $p^2\ge 1+\lambda\gamma$.
 - [x] **Derive the hypotheses of 3G–3I.** If the actions
   [choose the drift](GameTheoryLib/Dynamic/Differential/Stochastic/Drift.lean), then a backward equation on each path
   gives a saddle point (`ControlledLawGame.saddle_of_backwardEquation`). The backward equation of a contract
-  (`Contract.solvesBackward_of_integral`) and the formula of Dynkin (`StochasticDifferentialGame.isPlay_of_ito`)
+  (`Contract.solvesExponentialBackward_of_integral`) and the formula of Dynkin (`StochasticDifferentialGame.isPlay_of_ito`)
   follow in the same way.
 - [x] **Construct the integral for step processes.** For finitely many independent Brownian motions, and processes that
   change at the times of a grid, the [integral is a finite sum](GameTheoryLib/MathlibExtras/StepIntegral.lean)

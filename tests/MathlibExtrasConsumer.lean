@@ -69,7 +69,7 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasur
     ∫ ω, M n ω ∂P = ∫ ω, M 0 ω ∂P := by
   simpa using integral_withDensity_martingale (Λ := fun _ _ => 1) (T := n)
     (martingale_const ℱ P 1) (fun _ => zero_le_one) (by simpa using hM) (Nat.zero_le n) le_rfl
-    hM.stronglyAdapted (fun r _ => by simpa using hM.integrable r)
+    hM.stronglyAdapted (by simpa using hM.integrable 0) (by simpa using hM.integrable n)
 
 end ChangeOfMeasure
 

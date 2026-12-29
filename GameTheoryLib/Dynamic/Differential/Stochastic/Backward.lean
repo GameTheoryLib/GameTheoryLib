@@ -127,10 +127,19 @@ theorem SolvesBackward.le_expectedCost (h : G.SolvesBackward driftGain H y₀ u 
       linarith [hH t ht ω]
   linarith
 
+/-- If the static cost is `H`, then the mean cost is the start value. So the start value is the
+value of the game if the static games have the value `H`. -/
+theorem SolvesBackward.expectedCost_eq_start (h : G.SolvesBackward driftGain H y₀ u w)
+    (hT : 0 ≤ G.horizon) (hH : ∀ t ∈ Icc 0 G.horizon, ∀ ω,
+      (G.staticGame driftGain t ω).cost (u t ω) (w t ω) = H t ω) :
+    G.expectedCost u w = y₀ :=
+  le_antisymm (h.expectedCost_le hT fun t ht ω => (hH t ht ω).le)
+    (h.le_expectedCost hT fun t ht ω => (hH t ht ω).ge)
+
 /-- **Saddle points from backward equations.** Assume that `p` and `q` are a saddle point of the
 static game with the value `H` at every time and outcome. Then `p` keeps the mean cost at most at
-`y₀` against `w`, `q` keeps it at least at `y₀` against `u`, and the mean cost of `p` and `q` is
-`y₀`.
+`y₀` against `w`, and `q` keeps it at least at `y₀` against `u`. The mean cost of `p` and `q` is
+`y₀` by `SolvesBackward.expectedCost_eq_start`.
 
 Reference: Hamadène & Lepeltier, *Zero-sum stochastic differential games and backward equations*,
 Systems & Control Letters 24 (1995), pp. 259–263. -/
@@ -139,13 +148,10 @@ theorem saddle_of_solvesBackward (hT : 0 ≤ G.horizon) {p : ℝ → Ω → U} {
       (G.staticGame driftGain t ω).IsSaddlePoint (p t ω) (q t ω))
     (hH : ∀ t ∈ Icc 0 G.horizon, ∀ ω,
       (G.staticGame driftGain t ω).cost (p t ω) (q t ω) = H t ω)
-    (hpq : G.SolvesBackward driftGain H y₀ p q) (hpw : G.SolvesBackward driftGain H y₀ p w)
-    (huq : G.SolvesBackward driftGain H y₀ u q) :
-    G.expectedCost p w ≤ y₀ ∧ G.expectedCost p q = y₀ ∧ y₀ ≤ G.expectedCost u q :=
+    (hpw : G.SolvesBackward driftGain H y₀ p w) (huq : G.SolvesBackward driftGain H y₀ u q) :
+    G.expectedCost p w ≤ y₀ ∧ y₀ ≤ G.expectedCost u q :=
   ⟨hpw.expectedCost_le hT fun t ht ω =>
       (hsaddle t ht ω (p t ω) (w t ω)).trans_eq (hH t ht ω),
-    le_antisymm (hpq.expectedCost_le hT fun t ht ω => (hH t ht ω).le)
-      (hpq.le_expectedCost hT fun t ht ω => (hH t ht ω).ge),
     huq.le_expectedCost hT fun t ht ω =>
       (hH t ht ω).symm.trans_le (hsaddle t ht ω (u t ω) (q t ω))⟩
 

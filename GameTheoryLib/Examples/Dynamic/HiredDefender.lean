@@ -4,8 +4,10 @@ public import GameTheoryLib.Dynamic.Differential.Stochastic.Contract
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
@@ -24,7 +26,8 @@ namespace GameTheoryLib.Examples.HiredDefender
 
 @[expose] public section
 
-open Contract MathlibExtras Matrix
+open Contract Filter MathlibExtras Matrix
+open scoped Topology
 
 variable {γ lam p : ℝ}
 
@@ -66,6 +69,36 @@ theorem rate_le (hlam : 0 < lam) (hγ : 0 ≤ γ) (hp : 0 ≤ p) {α : ℝ} (hα
     rw [max_eq_left zero_le_one, one_pow, mul_one] at h
     refine le_max_of_le_left ?_
     nlinarith [mul_nonneg hγ (sq_nonneg z)]
+
+/-- A contract with incentives and with the budget `p / lam`. The rate is larger for a smaller
+sensitivity `z`. -/
+theorem rate_with_incentives (hlam : 0 < lam) {z : ℝ} (hz : 1 < z) :
+    rate γ lam p (p / lam) z = p ^ 2 / (2 * lam) - γ / 2 * z ^ 2 := by
+  rw [rate_eq, ite_eq_left hz]
+  field_simp
+  ring
+
+/-- With incentives, the value `p ^ 2 / (2 * lam) - γ / 2` is the limit if the sensitivity decreases
+to one. -/
+theorem tendsto_rate (hlam : 0 < lam) : Tendsto (fun z => rate γ lam p (p / lam) z) (𝓝[>] 1)
+    (𝓝 (p ^ 2 / (2 * lam) - γ / 2)) := by
+  have h : Continuous fun z : ℝ => p ^ 2 / (2 * lam) - γ / 2 * z ^ 2 := by fun_prop
+  have h₁ := (h.tendsto 1).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 1))
+  rw [one_pow, mul_one] at h₁
+  refine h₁.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with z hz
+  exact (rate_with_incentives hlam hz).symm
+
+/-- **The best rate.** The bound in `rate_le` is the supremum over all budgets and sensitivities. -/
+theorem isLUB_rate (hlam : 0 < lam) (hγ : 0 ≤ γ) (hp : 0 ≤ p) :
+    IsLUB {r | ∃ α z, 0 ≤ α ∧ rate γ lam p α z = r}
+      (max (1 / (2 * lam)) (p ^ 2 / (2 * lam) - γ / 2)) := by
+  refine ⟨?_, fun r hr => max_le ?_ ?_⟩
+  · rintro _ ⟨α, z, hα, rfl⟩
+    exact rate_le hlam hγ hp hα z
+  · exact hr ⟨1 / lam, 0, by positivity, rate_without_incentives hlam⟩
+  · exact le_of_tendsto (tendsto_rate hlam)
+      (.of_forall fun z => hr ⟨p / lam, z, by positivity, rfl⟩)
 
 /-- Incentives are at least as good as no incentives if and only if `1 + lam * γ ≤ p ^ 2`. -/
 theorem incentives_iff (hlam : 0 < lam) :

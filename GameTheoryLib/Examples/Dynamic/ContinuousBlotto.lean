@@ -36,7 +36,7 @@ section Weighted
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {T t : ℝ} (lam : ι → ℝ) (y : ι → ℝ)
 
 /-- The gain from more resources on a battlefield with the value `lam i`. -/
-theorem gradient_weighted (h₀ : 0 < t) (ht : t < T) (i : ι) :
+theorem gradient_weighted (ht : t < T) (i : ι) :
     gradient (winValue T fun S => ∑ j ∈ S, lam j) t y i =
       lam i * (gaussianPDFReal 0 1 (y i / √(2 * (T - t))) / √(2 * (T - t))) := by
   have h₁ : ∑ S ∈ (univ.erase i).powerset, ∏ j ∈ univ.erase i,
@@ -50,12 +50,12 @@ theorem gradient_weighted (h₀ : 0 < t) (ht : t < T) (i : ι) :
   have h₂ : ∀ S ∈ (univ.erase i).powerset,
       (∑ j ∈ insert i S, lam j) - ∑ j ∈ S, lam j = lam i := fun S hS => by
     rw [sum_insert fun h => notMem_erase i univ (mem_powerset.mp hS h), add_sub_cancel_right]
-  rw [gradient_winValue h₀ ht, sum_congr rfl fun S hS => by rw [h₂ S hS], ← mul_sum, h₁, mul_one,
+  rw [gradient_winValue ht, sum_congr rfl fun S hS => by rw [h₂ S hS], ← mul_sum, h₁, mul_one,
     mul_comm]
 
 /-- **The switching rule.** Battlefield `i` has at least the gain of battlefield `j` if and only if
 `yᵢ² - yⱼ² ≤ 4 (T - t) log (lam i / lam j)`. -/
-theorem gradient_le_gradient_iff (h₀ : 0 < t) (ht : t < T) (hlam : ∀ i, 0 < lam i) (i j : ι) :
+theorem gradient_le_gradient_iff (ht : t < T) (hlam : ∀ i, 0 < lam i) (i j : ι) :
     gradient (winValue T fun S => ∑ j ∈ S, lam j) t y j ≤
         gradient (winValue T fun S => ∑ j ∈ S, lam j) t y i ↔
       y i ^ 2 - y j ^ 2 ≤ 4 * (T - t) * log (lam i / lam j) := by
@@ -71,7 +71,7 @@ theorem gradient_le_gradient_iff (h₀ : 0 < t) (ht : t < T) (hlam : ∀ i, 0 < 
     rw [sub_eq_add_neg (log _), exp_add, exp_log (hlam k), ← h]
     simp only [gaussianPDFReal, NNReal.coe_one, mul_one, sub_zero]
     ring
-  rw [gradient_weighted lam y h₀ ht, gradient_weighted lam y h₀ ht, hform, hform,
+  rw [gradient_weighted lam y ht, gradient_weighted lam y ht, hform, hform,
     mul_le_mul_iff_right₀ (by positivity), exp_le_exp, log_div (hlam i).ne' (hlam j).ne',
     ← sub_nonneg, ← sub_nonneg (b := y i ^ 2 - y j ^ 2)]
   have h : 4 * (T - t) * (log (lam i) - log (lam j)) - (y i ^ 2 - y j ^ 2) =

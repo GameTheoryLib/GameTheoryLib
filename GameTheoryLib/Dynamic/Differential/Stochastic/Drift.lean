@@ -20,7 +20,7 @@ integral gives all of them at once.
 * `driftGame`: the game in which the actions choose the drift of the noise.
 * `solvesBackward_driftGame`: a backward equation on almost every path gives the equation for means.
 * `saddle_of_backwardEquation`: the theorem of Hamadène and Lepeltier for a stochastic integral.
-* `Contract.solvesBackward_of_integral`: the backward equation for a contract.
+* `Contract.solvesExponentialBackward_of_integral`: the backward equation for a contract.
 * `StochasticDifferentialGame.isPlay_of_ito`: the formula of Itô gives the formula of Dynkin.
 
 The existence of a solution of the backward equation is still an assumption.
@@ -114,10 +114,17 @@ theorem solvesBackward_driftGame (h : BackwardEquation I g H y₀ z) (ha : IsAdm
         simp
         ring }
 
+/-- If the static cost of `u` and `w` is `H`, then their mean cost is the start value `y₀`. For a
+saddle point of the static games with the value `H`, this is the value of the whole game. -/
+theorem expectedCost_eq_of_backwardEquation (h : BackwardEquation I g H y₀ z)
+    (hH : ∀ t ∈ Icc 0 T, ∀ ω, f t ω (u t ω) (w t ω) + z t ω ⬝ᵥ b t ω (u t ω) (w t ω) = H t ω)
+    (ha : IsAdmissible I b f u w) : (driftGame I b f g).expectedCost u w = y₀ :=
+  (solvesBackward_driftGame h ha).expectedCost_eq_start I.horizon_nonneg hH
+
 /-- **Saddle points from backward equations, for a stochastic integral.** Let `z` solve the backward
 equation with the value `H` of the static games. If `p` and `q` are a saddle point of the static
 game at every time and outcome, then they are a saddle point of the whole game among the admissible
-actions, and the value is `y₀`.
+actions. By `expectedCost_eq_of_backwardEquation`, the value is `y₀`.
 
 Reference: Hamadène & Lepeltier (1995). -/
 theorem saddle_of_backwardEquation (h : BackwardEquation I g H y₀ z) {p : ℝ → Ω → U}
@@ -125,17 +132,10 @@ theorem saddle_of_backwardEquation (h : BackwardEquation I g H y₀ z) {p : ℝ 
     (hsaddle : ∀ t ∈ Icc 0 T, ∀ ω, ((driftGame I b f g).staticGame
       (fun t ω u w => z t ω ⬝ᵥ b t ω u w) t ω).IsSaddlePoint (p t ω) (q t ω))
     (hH : ∀ t ∈ Icc 0 T, ∀ ω, f t ω (p t ω) (q t ω) + z t ω ⬝ᵥ b t ω (p t ω) (q t ω) = H t ω)
-    (hpq : IsAdmissible I b f p q) :
-    (driftGame I b f g).expectedCost p q = y₀ ∧
-      (∀ w, IsAdmissible I b f p w → (driftGame I b f g).expectedCost p w ≤ y₀) ∧
-      ∀ u, IsAdmissible I b f u q → y₀ ≤ (driftGame I b f g).expectedCost u q := by
-  have h₀ := solvesBackward_driftGame h hpq
-  refine ⟨?_, fun w hw => ?_, fun u hu => ?_⟩
-  · exact (saddle_of_solvesBackward I.horizon_nonneg hsaddle hH h₀ h₀ h₀).2.1
-  · exact (saddle_of_solvesBackward I.horizon_nonneg hsaddle hH h₀
-      (solvesBackward_driftGame h hw) h₀).1
-  · exact (saddle_of_solvesBackward I.horizon_nonneg hsaddle hH h₀ h₀
-      (solvesBackward_driftGame h hu)).2.2
+    (hpw : IsAdmissible I b f p w) (huq : IsAdmissible I b f u q) :
+    (driftGame I b f g).expectedCost p w ≤ y₀ ∧ y₀ ≤ (driftGame I b f g).expectedCost u q :=
+  saddle_of_solvesBackward I.horizon_nonneg hsaddle hH (solvesBackward_driftGame h hpw)
+    (solvesBackward_driftGame h huq)
 
 end ControlledLawGame
 
@@ -144,12 +144,12 @@ end ControlledLawGame
 terms are worth nothing for the exponential utility.
 
 Reference: Hazzami, thesis (2026), Proposition 3.3.6, for `z` of bounded energy. -/
-theorem Contract.solvesBackward_of_integral (I : StochasticIntegral P T ι) {γ y C : ℝ}
+theorem Contract.solvesExponentialBackward_of_integral (I : StochasticIntegral P T ι) {γ y C : ℝ}
     {S D : Ω → ℝ} {z θ : ℝ → Ω → ι → ℝ} (hγ : 0 ≤ γ) (hz : z ∈ I.integrands)
     (hθ : θ ∈ I.integrands) (hD : AEMeasurable D P) (hC : ∀ᵐ ω ∂P, -C ≤ D ω)
     (hS : ∀ᵐ ω ∂P, S ω =
       y + D ω + (I.integral z ω - bracket T z θ ω + γ / 2 * bracket T z z ω)) :
-    Contract.SolvesBackward (I.law θ) γ y S D := by
+    Contract.SolvesExponentialBackward (I.law θ) γ y S D := by
   set J := I.shift θ hθ
   have hac := I.law_absolutelyContinuous θ
   have hγz : (-γ) • z ∈ J.integrands := I.integrands.smul_mem (-γ) hz
