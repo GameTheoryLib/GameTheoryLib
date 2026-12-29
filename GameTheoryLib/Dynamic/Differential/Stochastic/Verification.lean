@@ -116,7 +116,8 @@ each static game, then a player who changes their own actions has a mean cost of
 of `V`. The hypothesis that the deviation is a play for `V i` contains the formula of Dynkin, so no
 smoothness of `V i` is assumed separately.
 
-Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.7. -/
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.7,
+Theorem 6.27. -/
 theorem le_expectedCost_of_stageNash
     (hp : ∀ t ∈ Ioo 0 G.horizon, ∀ y, (G.stageGame V t y).IsNashEquilibrium (p t y))
     (hs : s ∈ Icc 0 G.horizon) {d : ℝ → Ω → A i}
