@@ -389,9 +389,9 @@ run_cmd do
 #print axioms GameTheoryLib.ChannelCode.one_sub_mul_log_card_le
 #print axioms GameTheoryLib.Experiment.isLUB_isChannelRate
 #print axioms GameTheoryLib.JammingGame.exists_isLUB_isChannelRate
-#print axioms GameTheoryLib.entropy_le_iConvexComb_length_mul_log
-#print axioms GameTheoryLib.eventually_le_errorProb_of_lt_entropy
-#print axioms GameTheoryLib.isGLB_isSourceRate
+#print axioms GameTheoryLib.Coding.entropy_le_iConvexComb_length_mul_log
+#print axioms GameTheoryLib.Coding.eventually_le_errorProb_of_lt_entropy
+#print axioms GameTheoryLib.Coding.isGLB_isSourceRate
 
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq

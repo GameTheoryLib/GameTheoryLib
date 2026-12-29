@@ -54,7 +54,7 @@ theorem length_word_le {word' : Fin 3 → List Bool} (hinj : Function.Injective 
     (h : IsUniquelyDecodable (Set.range word')) :
     (source.iConvexComb fun a => ((word a).length : ℝ)) ≤
       source.iConvexComb fun a => ((word' a).length : ℝ) := by
-  have h := entropy_le_iConvexComb_length_mul_log source hinj h
+  have h := Coding.entropy_le_iConvexComb_length_mul_log source hinj h
   rw [entropy_source, Fintype.card_bool, Nat.cast_two] at h
   rw [length_word]
   exact le_of_mul_le_mul_right h (log_pos one_lt_two)

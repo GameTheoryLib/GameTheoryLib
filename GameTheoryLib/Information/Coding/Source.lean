@@ -31,6 +31,8 @@ public section
 
 open Convexity MathlibExtras Real Filter Topology
 
+namespace Coding
+
 /-- **The entropy bound for lossless codes.** Give each value a word over the alphabet `D`, so that
 sequences of words can be read in only one way. Then the average length of the word, times the
 logarithm of the size of the alphabet, is at least the entropy.
@@ -70,6 +72,8 @@ theorem entropy_le_iConvexComb_length_mul_log {A D : Type*} [Fintype D] [Nonempt
   rw [← heq] at h₀
   simp only [mul_comm _ (log (Fintype.card D : ℝ)), iConvexComb_const_mul] at h₀ ⊢
   exact sub_nonneg.mp h₀
+
+end Coding
 
 /-- An encoder and a decoder for the values of a source, with messages in `K`. -/
 structure SourceCode (A K : Type*) where
@@ -145,6 +149,8 @@ theorem one_sub_le_errorProb {K : ℕ} (c : SourceCode A (Fin K)) (γ : ℝ) :
 
 end SourceCode
 
+namespace Coding
+
 variable {X : Type*} (p : StdSimplex ℝ X)
 
 /-- A source has the rate `R` if for all large `n`, blocks of `n` letters have codes with at most
@@ -217,6 +223,8 @@ theorem isGLB_isSourceRate : IsGLB {R | IsSourceRate p R} (entropy p) := by
       (eventually_le_errorProb_of_lt_entropy p hlt (ε := 1 / 4) (by norm_num))).exists
     linarith [h K c hK]
   · exact le_of_forall_gt_imp_ge_of_dense fun R hR => hb (isSourceRate_of_entropy_lt p hR)
+
+end Coding
 
 end
 

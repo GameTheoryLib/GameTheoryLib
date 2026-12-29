@@ -354,7 +354,7 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{theorem}[Shannon's source coding theorem]
   \label{thm:source-coding}
-  \lean{GameTheoryLib.MathlibExtras.entropy, GameTheoryLib.SourceCode, GameTheoryLib.SourceCode.errorProb, GameTheoryLib.IsSourceRate, GameTheoryLib.isGLB_isSourceRate, GameTheoryLib.isSourceRate_of_entropy_lt, GameTheoryLib.eventually_le_errorProb_of_lt_entropy, GameTheoryLib.entropy_le_iConvexComb_length_mul_log, GameTheoryLib.Examples.PrefixCode.length_word_le}
+  \lean{GameTheoryLib.MathlibExtras.entropy, GameTheoryLib.SourceCode, GameTheoryLib.SourceCode.errorProb, GameTheoryLib.Coding.IsSourceRate, GameTheoryLib.Coding.isGLB_isSourceRate, GameTheoryLib.Coding.isSourceRate_of_entropy_lt, GameTheoryLib.Coding.eventually_le_errorProb_of_lt_entropy, GameTheoryLib.Coding.entropy_le_iConvexComb_length_mul_log, GameTheoryLib.Examples.PrefixCode.length_word_le}
   \leanok
   Letters are drawn independently from $p \in \DeltaSimp(X)$ with entropy $H(p) = -\sum_x p(x) \log p(x)$.
   \begin{enumerate}
@@ -379,8 +379,8 @@ cheap talk) uses payoff-maximizing form.
   \lean{GameTheoryLib.ChannelCode, GameTheoryLib.ChannelCode.errorProb, GameTheoryLib.Experiment.blockChannel, GameTheoryLib.Experiment.IsChannelRate, GameTheoryLib.ChannelCode.exists_errorProb_le, GameTheoryLib.ChannelCode.one_sub_mul_log_card_le, GameTheoryLib.Experiment.one_sub_mul_log_card_le_capacity, GameTheoryLib.Experiment.isLUB_isChannelRate, GameTheoryLib.JammingGame.exists_isLUB_isChannelRate, GameTheoryLib.JammingGame.isChannelRate_of_lt_value}
   \leanok
   \uses{thm:mutual-information, thm:jamming}
-  Let $W$ be a channel with finitely many inputs and outputs and at least one input, and use it $n$
-  times with independent noise.
+  Let $W$ be a channel from a nonempty set $X$, which can be infinite, to a finite set of outputs, and
+  use it $n$ times with independent noise.
   \begin{enumerate}
     \item For $R < C(W)$ and large $n$, some code sends at least $e^{nR}$ messages with an arbitrarily
           small probability of error for each message.
@@ -394,7 +394,7 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{proof}
   \leanok
-  For~(1), draw the input from a law $p$ with $I(p, W) = C(W)$. Add input words one by one with disjoint
+  For~(1), draw the input from a law $p$ with $R < I(p, W)$. Add input words one by one with disjoint
   sets of outputs on which the likelihood ratio exceeds a threshold. This works until there are enough
   words, by the law of large numbers for the logarithm of the ratio. For~(2), compare the outputs of the
   code with the product of the laws of the single outputs. The relative entropy is a sum of $n$ mutual

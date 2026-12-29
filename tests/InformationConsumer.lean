@@ -31,7 +31,7 @@ end Channels
 
 section Coding
 
-open Convexity Experiment Filter MathlibExtras Real
+open Coding Convexity Experiment Filter MathlibExtras Real
 
 -- A code for many messages at a rate above the capacity must fail for some message.
 example {X Y : Type*} [Fintype Y] (W : Experiment X Y) {R : ℝ} (hR : W.capacity < R) :
@@ -57,6 +57,12 @@ example {X : Type*} (p : StdSimplex ℝ X) : ∀ᶠ n : ℕ in atTop,
     ∀ (K : ℕ) (c : SourceCode (Fin n → X) (Fin K)), (K : ℝ) ≤ exp (n * (entropy p - 1)) →
       1 - 1 / 100 ≤ c.errorProb (independentProduct fun _ => p) :=
   eventually_le_errorProb_of_lt_entropy p (sub_one_lt _) (by norm_num)
+
+-- Feinstein's lemma also holds if the set of outputs is infinite.
+example (W : Experiment ℕ ℕ) (p : StdSimplex ℝ ℕ) : ∃ c : ChannelCode ℕ ℕ (Fin 2), ∀ k,
+    c.errorProb W k ≤ (p.iConvexComb fun a => eventWeight (W a)
+      {b | (W a).weights b ≤ 8 * (p.iConvexComb W).weights b}) + (2 : ℕ) / 8 :=
+  ChannelCode.exists_errorProb_le W p (by norm_num) 2
 
 -- A law of the input with positive mutual information gives a positive rate.
 example {X Y : Type*} [Fintype Y] (W : Experiment X Y) (p : StdSimplex ℝ X)

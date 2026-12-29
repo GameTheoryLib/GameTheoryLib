@@ -53,13 +53,12 @@ the law of the output. There is a code for `K` messages whose probability of err
 message, is at most the probability that the ratio does not exceed `t`, plus `K / t`.
 
 Reference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §18.4. -/
-theorem exists_errorProb_le [Finite B] (W : Experiment A B) (p : StdSimplex ℝ A) {t : ℝ}
-    (ht : 0 < t) (K : ℕ) [NeZero K] :
+theorem exists_errorProb_le (W : Experiment A B) (p : StdSimplex ℝ A) {t : ℝ} (ht : 0 < t)
+    (K : ℕ) [NeZero K] :
     ∃ c : ChannelCode A B (Fin K), ∀ k, c.errorProb W k ≤
       (p.iConvexComb fun a =>
         eventWeight (W a) {b | (W a).weights b ≤ t * (p.iConvexComb W).weights b}) + K / t := by
   classical
-  let := Fintype.ofFinite B
   let q := p.iConvexComb W
   let good (a : A) : Set B := {b | t * q.weights b < (W a).weights b}
   let ε := (p.iConvexComb fun a => eventWeight (W a) (good a)ᶜ) + K / t
@@ -73,12 +72,16 @@ theorem exists_errorProb_le [Finite B] (W : Experiment A B) (p : StdSimplex ℝ 
       obtain ⟨w, D, hD, hgood, hw⟩ := ih (Nat.le_of_succ_le hm)
       let U : Set B := ⋃ i, D i
       have hq (i : Fin m) : eventWeight q (D i) ≤ 1 / t := by
-        rw [eventWeight_eq_sum, le_div_iff₀ ht, Finset.sum_mul]
-        refine le_trans ?_ (eventWeight_le_one (W (w i)) (D i))
-        rw [eventWeight_eq_sum]
-        refine Finset.sum_le_sum fun b hb => ?_
-        rw [mul_comm]
-        exact (hgood i (Finset.mem_filter.mp hb).2).le
+        have hsum := iConvexComb_indicator q (D i) fun _ => 1
+        simp only [mul_one] at hsum
+        rw [eventWeight, hsum, le_div_iff₀ ht, Finset.sum_mul]
+        have hlt {b : B} (hb : b ∈ q.weights.support.filter (· ∈ D i)) :
+            t * q.weights b < (W (w i)).weights b := hgood i (Finset.mem_filter.mp hb).2
+        refine (Finset.sum_le_sum fun b hb => (mul_comm _ _).trans_le (hlt hb).le).trans ?_
+        refine (Finset.sum_le_sum_of_subset_of_nonneg (fun b hb => ?_) fun b _ _ =>
+          (W (w i)).weights_nonneg b).trans_eq (W (w i)).total
+        exact Finsupp.mem_support_iff.mpr
+          ((mul_nonneg ht.le (q.weights_nonneg b)).trans_lt (hlt hb)).ne'
       have hU : eventWeight q U ≤ K / t := by
         have h : eventWeight q U ≤ ∑ i, eventWeight q (D i) := by
           simp only [eventWeight]

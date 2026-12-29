@@ -1248,7 +1248,7 @@ capacity of $\log 2$ nats with either fixed action. With a fair coin they leave 
     blocks of independent letters can be compressed with a small probability of error
     (`isGLB_isSourceRate`). Below the entropy, this probability goes to one.
   - Lossless codes with words of different lengths have an average length of at least the entropy
-    (`entropy_le_iConvexComb_length_mul_log`).
+    (`Coding.entropy_le_iConvexComb_length_mul_log`).
   - [Channel coding](GameTheoryLib/Information/Coding/Channel.lean): the capacity is the largest rate at
     which messages can be sent with a small probability of error (`isLUB_isChannelRate`).
   - [Jamming](GameTheoryLib/Information/Coding/RandomJammer.lean): some jamming law makes the value of the
