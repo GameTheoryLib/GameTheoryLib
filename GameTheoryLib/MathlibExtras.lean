@@ -3,8 +3,10 @@ module
 public import GameTheoryLib.MathlibExtras.Berge
 public import GameTheoryLib.MathlibExtras.Brouwer
 public import GameTheoryLib.MathlibExtras.ConcaveEnvelope
+public import GameTheoryLib.MathlibExtras.ConvexApproximation
 public import GameTheoryLib.MathlibExtras.CoordinateSeparation
 public import GameTheoryLib.MathlibExtras.DiscountedChain
+public import GameTheoryLib.MathlibExtras.DiscountedComparison
 public import GameTheoryLib.MathlibExtras.DiscountedExpectation
 public import GameTheoryLib.MathlibExtras.DiscountedOptimum
 public import GameTheoryLib.MathlibExtras.DiscountedStream
@@ -21,6 +23,7 @@ public import GameTheoryLib.MathlibExtras.Helmholtz
 public import GameTheoryLib.MathlibExtras.Hoeffding
 public import GameTheoryLib.MathlibExtras.KakutaniFan
 public import GameTheoryLib.MathlibExtras.KyFan
+public import GameTheoryLib.MathlibExtras.MarkovLimit
 public import GameTheoryLib.MathlibExtras.MetricProjection
 public import GameTheoryLib.MathlibExtras.MirrorMap
 public import GameTheoryLib.MathlibExtras.Mixture
@@ -36,6 +39,7 @@ public import GameTheoryLib.MathlibExtras.Pseudoinverse
 public import GameTheoryLib.MathlibExtras.QuadraticOptimization
 public import GameTheoryLib.MathlibExtras.RelativeEntropy
 public import GameTheoryLib.MathlibExtras.SchurComplement
+public import GameTheoryLib.MathlibExtras.SignalInterpolation
 public import GameTheoryLib.MathlibExtras.SimplexProduct
 public import GameTheoryLib.MathlibExtras.SimplexProjection
 public import GameTheoryLib.MathlibExtras.SimplexSlice

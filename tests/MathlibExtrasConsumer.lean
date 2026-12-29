@@ -77,6 +77,32 @@ example (p : StdSimplex ℝ ℕ) (f : ℕ → Bool → ℝ) :
 
 end ConcaveEnvelopes
 
+section ConvexApproximation
+
+open Filter Metric Topology
+
+-- At the center every continuous direction works.
+example {ι : Type*} [Fintype ι] (c u : ι → ℝ) :
+    ∀ᶠ p : (ι → ℝ) × ℝ in 𝓝 (c, 0), p.1 ∈ euclideanClosedBall c 1 → 0 ≤ p.2 →
+      p.1 + p.2 • u ∈ euclideanClosedBall c 1 :=
+  eventually_mem_euclideanClosedBall (f := fun _ => u) zero_lt_one continuous_const
+    (fun h => (h rfl).elim)
+
+-- A closed Euclidean ball fits into any given neighborhood in the Pi topology.
+example {ι : Type*} [Fintype ι] {c : ι → ℝ} {K : Set (ι → ℝ)} (h : c ∈ interior K) :
+    ∃ B ∈ 𝓝 c, IsCompact B ∧ Convex ℝ B ∧ B ⊆ K := by
+  obtain ⟨r, hr, hs⟩ := exists_euclideanClosedBall_subset (mem_interior_iff_mem_nhds.mp h)
+  exact ⟨_, euclideanClosedBall_mem_nhds c hr, isCompact_euclideanClosedBall _ _,
+    convex_euclideanClosedBall _ _, hs⟩
+
+example {K : Set ℝ} (hk : IsCompact K) (hc : Convex ℝ K) (hi : (interior K).Nonempty)
+    {s : ℕ → Set ℝ} (hs : ∀ n, s n ⊆ K)
+    (he : ∀ C, IsCompact C → C ⊆ interior K → ∀ᶠ n in atTop, C ⊆ s n) :
+    Tendsto (fun n => hausdorffDist (s n) K) atTop (𝓝 0) :=
+  tendsto_hausdorffDist_of_interior hk hc hi (.of_forall hs) he
+
+end ConvexApproximation
+
 section CoordinateSeparation
 
 variable {ι : Type*} {F : Set (ι → ℝ)} {v : ι → ℝ} (hc : Convex ℝ F) (hv : v ∈ F)
@@ -140,6 +166,29 @@ example {β c : ℝ} (hβ : |β| < 1) (h : ∀ s, |(P s).iConvexComb (discounted
   abs_discountedSum_sub_discountedSum_le hβ (fun y => by rw [iConvexComb_single]; exact h y) s
 
 end DiscountedChains
+
+section DiscountedComparison
+
+open Convexity
+
+variable {X : Type*} {δ M : ℝ} {f g : X → ℝ} (P : X → StdSimplex ℝ X)
+
+example (hδ : δ < 1) (hm : ∀ x, f x ≤ g x + M)
+    (h : ∀ K, (∀ x, f x ≤ g x + K) → ∀ x, f x ≤ g x + δ * K) : f ≤ g :=
+  le_of_discounted_gap hδ ⟨M, hm⟩ h
+
+example (hf : ∀ x, |f x| ≤ M) (n : ℕ) (x : X) : |(nextMean P)^[n] f x| ≤ M :=
+  abs_iterate_nextMean_le P hf n x
+
+example (h₀ : 0 ≤ δ) (h₁ : δ < 1) (hf : ∀ x, |f x| ≤ M) (x : X) :
+    |markovAverage P δ f x| ≤ M :=
+  abs_markovAverage_le h₀ h₁ hf x
+
+example (h₀ : 0 ≤ δ) (h₁ : δ < 1) (hf : ∀ x, |f x| ≤ M) (x : X) :
+    markovAverage P δ f x = (1 - δ) * f x + δ * (P x).iConvexComb (markovAverage P δ f) :=
+  markovAverage_eq h₀ h₁ hf x
+
+end DiscountedComparison
 
 section DiscountedExpectations
 
@@ -466,6 +515,21 @@ example (X : EdgeFlow G) :
 
 end Graph
 
+section MarkovLimits
+
+open Convexity Filter Topology
+
+variable {S : Type*} [Finite S] (P : S → StdSimplex ℝ S) (f : S → ℝ)
+
+example : ∃ g h : S → ℝ, nextMean P g = g ∧ f = h - nextMean P h + g :=
+  exists_harmonic_decomposition P f
+
+example {d : ℕ → ℝ} (hd : Tendsto d atTop (𝓝 1)) (h : ∀ n, d n ∈ Set.Ico (0 : ℝ) 1) :
+    ∃ g : S → ℝ, ∀ s, Tendsto (fun n => markovAverage P (d n) f s) atTop (𝓝 (g s)) :=
+  exists_tendsto_markovAverage P hd h f
+
+end MarkovLimits
+
 section MirrorMaps
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E}
@@ -742,6 +806,35 @@ example {ι : Type*} [Fintype ι] {p x : StdSimplex ℝ ι}
   exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm h₁ (sq_nonneg _)))
 
 end RelativeEntropy
+
+section SignalInterpolation
+
+open Convexity
+
+-- Reading the input without noise permits arbitrary prescribed means.
+example {Y : Type*} [Finite Y] :
+    LinearIndependent ℝ (fun a y : Y => (StdSimplex.single (R := ℝ) a).weights y) :=
+  (linearIndependent_weights_iff (P := fun a => StdSimplex.single a)).mpr
+    fun u => ⟨u, fun a => iConvexComb_single a u⟩
+
+-- A centered target for the first family can leave every mean of the second at zero.
+example {A B Y : Type*} [Finite Y] {p : StdSimplex ℝ A} {q : StdSimplex ℝ B}
+    {P : A → StdSimplex ℝ Y} {Q : B → StdSimplex ℝ Y} {b : B} (hb : b ∈ q.weights.support)
+    (hl : LinearIndependent ℝ (Sum.elim (fun a y => (P a).weights y)
+      (fun j : {j // j ≠ b} => fun y => (Q j).weights y)))
+    (hm : ∀ f : Y → ℝ, (p.iConvexComb fun a => (P a).iConvexComb f) =
+      q.iConvexComb fun j => (Q j).iConvexComb f)
+    {u : A → ℝ} (hu : p.iConvexComb u = 0) :
+    ∃ f : Y → ℝ, (∀ a, (P a).iConvexComb f = u a) ∧ ∀ j, (Q j).iConvexComb f = 0 :=
+  exists_common_iConvexComb hb hl hm (v := fun _ => 0) (hu.trans (iConvexComb_const q 0).symm)
+
+-- The exceptional index can lie in an infinite alphabet.
+example (p : StdSimplex ℝ ℕ) {a : ℕ} (ha : a ∈ p.weights.support)
+    {f : ℕ → ℝ} (he : p.iConvexComb f = 0) (ho : ∀ i, i ≠ a → f i = 0) : f a = 0 :=
+  eq_of_iConvexComb_eq_of_eq_except (g := fun _ => 0) ha
+    (he.trans (iConvexComb_const _ _).symm) ho
+
+end SignalInterpolation
 
 section SimplexProduct
 

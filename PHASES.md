@@ -1765,8 +1765,7 @@ closed form if the share is at most one half.
 ## 10 Discounted repeated games
 
 The [Phase 10 outline](plans/REPEATED_FOLK.md) moves from perfect to imperfect
-public monitoring. Later subphases cover the public monitoring folk theorem
-(10D) and other observation structures (10E).
+public monitoring, then to belief-free equilibria under private monitoring.
 
 ### 10A Pure strategies and Nash reversion
 
@@ -1835,6 +1834,67 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 
 **Plan & Read.** [Implementation plan and proof notes](plans/10C.md).
 `[MS06]` §§7.1–7.4, `[APS90]` and `[Kan92]`.
+
+### 10D Public monitoring folk theorem
+
+- [x] Prove [half-space bounds](GameTheoryLib/Repeated/PublicMonitoring/HalfSpace.lean)
+  for every discount, including with finite public lotteries. The bounding
+  set is compact, convex, feasible and weakly individually rational.
+- [x] Prove [local self-generation and Hausdorff convergence](GameTheoryLib/Repeated/PublicMonitoring/Limit.lean)
+  by [approximation from within](GameTheoryLib/MathlibExtras/ConvexApproximation.lean).
+  Every compact subset of the interior is eventually sustainable without a lottery.
+- [x] Derive [orthogonal transfers from rank](GameTheoryLib/Repeated/PublicMonitoring/Rank.lean)
+  by [interpolating expectations](GameTheoryLib/MathlibExtras/SignalInterpolation.lean).
+  Prove the [stage Nash and mixed minmax versions of the folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean).
+- [x] [Compare pooled and named failures](GameTheoryLib/Examples/Repeated/NoisyPrisonersDilemma.lean)
+  in the noisy prisoners' dilemma. Prove a binary welfare bound for arbitrary
+  mixtures and full pairwise rank for the three-signal refinement.
+
+**Plan & Read.** [Implementation plan and proof notes](plans/10D.md).
+`[MS06]` §§8.1, 8.4, 9.1–9.2 and 9.4, `[FL94]` and `[FLM94]`.
+
+### 10E1 Private monitoring
+
+- [x] Define [joint private experiments and behavioral strategies](GameTheoryLib/Repeated/PrivateMonitoring/Strategies.lean)
+  and [local automata](GameTheoryLib/Repeated/PrivateMonitoring/Automaton.lean)
+  with each player's own action and signal history.
+- [x] Prove [belief-free verification by one-shot deviations](GameTheoryLib/Repeated/PrivateMonitoring/BeliefFree.lean)
+  against arbitrary private strategies. Each player's value is independent
+  of their own state.
+- [x] For two players, prove [strong self-generation](GameTheoryLib/Repeated/PrivateMonitoring/SelfGeneration.lean)
+  and an [exact characterization by bounded sequences of menus](GameTheoryLib/Repeated/PrivateMonitoring/Factorization.lean)
+  without public lotteries.
+- [x] Exhibit a [three-player belief-free plan with a nonproduct payoff range](GameTheoryLib/Examples/Repeated/PrivatePayoffRange.lean)
+  even though every tuple of states is reached with positive probability.
+- [x] Prove [convexification within a regime and comparison of marginal experiments](GameTheoryLib/Repeated/PrivateMonitoring/BlackwellOrder.lean).
+  Holding the marginal laws fixed preserves the two-player payoff set.
+- [x] Solve the full-action regime in a [privately monitored prisoners' dilemma](GameTheoryLib/Examples/Repeated/PrivatePrisonersDilemma.lean).
+  Derive the sharp cutoff, a finite implementation and a partial folk
+  theorem for accurate, possibly correlated reports.
+
+**Plan & Read.** [Implementation and handoff notes](plans/10E1.md).
+`[MS06]` §12.2 and §§14.1–14.2, `[EV02]` §3 and `[EHO05]` §§2–3, 6.
+
+### 10E2 Stochastic-game folk theorems
+
+- [x] Connect [normalized public plans](GameTheoryLib/Repeated/StochasticFolk/Plan.lean)
+  to the stationary values of 5G. Prove [one-shot verification](GameTheoryLib/Repeated/StochasticFolk/Verification.lean)
+  against behavioral deviations and [pure self-generation](GameTheoryLib/Repeated/StochasticFolk/SelfGeneration.lean)
+  indexed by the next physical state.
+- [x] Attain the [pure dynamic minmax](GameTheoryLib/Repeated/StochasticFolk/Minmax.lean)
+  with stationary policies and prove [convergence as patience increases](GameTheoryLib/Repeated/StochasticFolk/SecurityLimit.lean)
+  by [finite Markov chain decomposition](GameTheoryLib/MathlibExtras/MarkovLimit.lean).
+- [x] Use [public stopping rules](GameTheoryLib/Repeated/StochasticFolk/Renewal.lean)
+  and [player-specific punishments](GameTheoryLib/Repeated/StochasticFolk/Punishment.lean)
+  to sustain [stationary targets and targets feasible from every state](GameTheoryLib/Repeated/StochasticFolk/FolkTheorem.lean).
+  Prove the [communicating and irreducible cases](GameTheoryLib/Repeated/StochasticFolk/Communication.lean),
+  including the one-state test for interior targets under irreducibility.
+- [x] In a [stochastic prisoners' dilemma](GameTheoryLib/Examples/Repeated/StochasticPrisonersDilemma.lean),
+  verify a profitable deviation against unconditional cooperation and sustain
+  its payoff in equilibrium for sufficiently high discounts.
+
+**Plan & Read.** [Implementation and handoff notes](plans/10E2.md).
+`[MS06]` §§5.5 and 5.7, especially Propositions 5.7.3–5.7.5 and p. 199.
 
 ---
 
