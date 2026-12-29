@@ -3,7 +3,7 @@ module
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Backward
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Contract
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Defs
-public import GameTheoryLib.Dynamic.Differential.Stochastic.Integral
+public import GameTheoryLib.MathlibExtras.StochasticIntegral
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity

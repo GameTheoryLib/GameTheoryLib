@@ -962,7 +962,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{definition}[Stochastic integral]
   \label{def:stochastic-integral}
-  \lean{GameTheoryLib.StochasticIntegral, GameTheoryLib.StochasticIntegral.bracket, GameTheoryLib.StochasticIntegral.density, GameTheoryLib.StochasticIntegral.law}
+  \lean{GameTheoryLib.MathlibExtras.StochasticIntegral, GameTheoryLib.MathlibExtras.StochasticIntegral.bracket, GameTheoryLib.MathlibExtras.StochasticIntegral.density, GameTheoryLib.MathlibExtras.StochasticIntegral.law}
   \leanok
   A \emph{stochastic integral} on $[0, T]$ consists of a vector space of processes $z$ and a linear map
   $z \mapsto \int z \, dB$ to the random variables. For each $z$, the energy $\int_0^T |z_t|^2 \, dt$ is bounded, and
@@ -975,7 +975,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{theorem}[Girsanov]
   \label{thm:girsanov}
-  \lean{GameTheoryLib.StochasticIntegral.density_mul, GameTheoryLib.StochasticIntegral.shift, GameTheoryLib.StochasticIntegral.integral_eq_zero, GameTheoryLib.StochasticIntegral.integral_law}
+  \lean{GameTheoryLib.MathlibExtras.StochasticIntegral.density_mul, GameTheoryLib.MathlibExtras.StochasticIntegral.shift, GameTheoryLib.MathlibExtras.StochasticIntegral.integral_eq_zero, GameTheoryLib.MathlibExtras.StochasticIntegral.integral_law}
   \leanok
   \uses{def:stochastic-integral}
   Under $\mathbb{P}^\theta$, the map $z \mapsto \int z \, dB - \int_0^T z_t \cdot \theta_t \, dt$ is a stochastic
@@ -992,7 +992,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{theorem}[Step processes]
   \label{thm:step-integral}
-  \lean{GameTheoryLib.GaussianSteps, GameTheoryLib.stepIntegrands, GameTheoryLib.GaussianSteps.lintegral_mul_exp, GameTheoryLib.GaussianSteps.stochasticIntegral, GameTheoryLib.gaussianSteps_brownian}
+  \lean{GameTheoryLib.MathlibExtras.GaussianSteps, GameTheoryLib.MathlibExtras.stepIntegrands, GameTheoryLib.MathlibExtras.GaussianSteps.lintegral_mul_exp, GameTheoryLib.MathlibExtras.GaussianSteps.stochasticIntegral, GameTheoryLib.MathlibExtras.gaussianSteps_brownian}
   \leanok
   \uses{def:stochastic-integral}
   Let $B$ consist of finitely many independent Brownian motions, and let $0 = \tau_0 \le \dots \le \tau_n = T$. The

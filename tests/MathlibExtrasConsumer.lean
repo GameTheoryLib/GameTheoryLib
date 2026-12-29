@@ -1058,6 +1058,29 @@ example : ¬ Summable (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ∧
 
 end StepSizes
 
+section StochasticIntegral
+
+open MeasureTheory
+
+variable {Ω ι : Type*} {mΩ : MeasurableSpace Ω} [Fintype ι] {P : Measure Ω} {T : ℝ}
+  (I : StochasticIntegral P T ι) {z θ : ℝ → Ω → ι → ℝ}
+
+-- Two changes of drift are one change of drift.
+example (hz : z ∈ I.integrands) (hθ : θ ∈ I.integrands) :
+    ∫ ω, (I.shift θ hθ).density z ω ∂I.law θ = ∫ ω, I.density (z + θ) ω ∂P :=
+  ((I.shift θ hθ).integral_exp z hz).trans (I.integral_exp _ (I.integrands.add_mem hz hθ)).symm
+
+-- The mean of a sum of integrals is zero.
+example (hz : z ∈ I.integrands) (hθ : θ ∈ I.integrands) : ∫ ω, I.integral (z - θ) ω ∂P = 0 :=
+  I.integral_eq_zero (I.integrands.sub_mem hz hθ)
+
+-- If the drift is orthogonal to the integrand, it does not change the mean of the integral.
+example (hz : z ∈ I.integrands) (hθ : θ ∈ I.integrands)
+    (h : ∀ t ω, dotProduct (z t ω) (θ t ω) = 0) : ∫ ω, I.integral z ω ∂I.law θ = 0 := by
+  simp [(I.integral_law hz hθ).2, StochasticIntegral.bracket, h]
+
+end StochasticIntegral
+
 section VariationalInequalities
 
 open scoped NNReal RealInnerProductSpace

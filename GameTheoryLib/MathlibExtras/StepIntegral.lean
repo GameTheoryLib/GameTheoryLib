@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Dynamic.Differential.Stochastic.Integral
+public import GameTheoryLib.MathlibExtras.StochasticIntegral
 public import Mathlib.Probability.BrownianMotion.Basic
 public import Mathlib.Probability.Process.Filtration
 
@@ -28,7 +28,7 @@ So the theorem of Girsanov holds for Brownian motion and drifts that change at f
 Reference: Karatzas & Shreve, *Brownian Motion and Stochastic Calculus* (2nd ed., 1991), §§3.2, 3.5.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
 @[expose] public section
 
@@ -338,4 +338,4 @@ end Brownian
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

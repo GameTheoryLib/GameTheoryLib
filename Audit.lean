@@ -267,11 +267,11 @@ run_cmd do
 #print axioms GameTheoryLib.Contract.agent_hacker_values
 
 -- Phase 3 · An interface for the stochastic integral (3J)
-#print axioms GameTheoryLib.StochasticIntegral.shift
-#print axioms GameTheoryLib.StochasticIntegral.integral_eq_zero
-#print axioms GameTheoryLib.StochasticIntegral.integral_law
-#print axioms GameTheoryLib.GaussianSteps.stochasticIntegral
-#print axioms GameTheoryLib.gaussianSteps_brownian
+#print axioms GameTheoryLib.MathlibExtras.StochasticIntegral.shift
+#print axioms GameTheoryLib.MathlibExtras.StochasticIntegral.integral_eq_zero
+#print axioms GameTheoryLib.MathlibExtras.StochasticIntegral.integral_law
+#print axioms GameTheoryLib.MathlibExtras.GaussianSteps.stochasticIntegral
+#print axioms GameTheoryLib.MathlibExtras.gaussianSteps_brownian
 #print axioms GameTheoryLib.ControlledLawGame.expectedCost_eq_of_backwardEquation
 #print axioms GameTheoryLib.ControlledLawGame.saddle_of_backwardEquation
 #print axioms GameTheoryLib.Contract.solvesExponentialBackward_of_integral

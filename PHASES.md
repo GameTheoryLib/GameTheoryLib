@@ -910,7 +910,7 @@ are worth their cost if and only if $p^2\ge 1+\lambda\gamma$. The best rate is a
 ### 3J An interface for the stochastic integral
 
 - [x] **Collect the assumptions in one place.** Mathlib has no stochastic integral yet. The structure
-  [`StochasticIntegral`](GameTheoryLib/Dynamic/Differential/Stochastic/Integral.lean) lists the properties that the library
+  [`StochasticIntegral`](GameTheoryLib/MathlibExtras/StochasticIntegral.lean) lists the properties that the library
   needs. The main one says that stochastic exponentials have the mean one.
   - The theorem of Girsanov follows: with a new drift, the integral minus the drift is a stochastic integral again
     (`StochasticIntegral.shift`).
@@ -921,7 +921,7 @@ are worth their cost if and only if $p^2\ge 1+\lambda\gamma$. The best rate is a
   (`Contract.solvesExponentialBackward_of_integral`) and the formula of Dynkin (`StochasticDifferentialGame.isPlay_of_ito`)
   follow in the same way.
 - [x] **Construct the integral for step processes.** For finitely many independent Brownian motions, and processes that
-  change at the times of a grid, the [integral is a finite sum](GameTheoryLib/Dynamic/Differential/Stochastic/StepIntegral.lean)
+  change at the times of a grid, the [integral is a finite sum](GameTheoryLib/MathlibExtras/StepIntegral.lean)
   (`GaussianSteps.stochasticIntegral`, `gaussianSteps_brownian`). Here, nothing is assumed.
 
 The integral of general processes is not constructed. The formula of Itô and the existence of solutions of backward

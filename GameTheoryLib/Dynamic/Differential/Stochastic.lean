@@ -8,9 +8,7 @@ public import GameTheoryLib.Dynamic.Differential.Stochastic.Brownian
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Contract
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Defs
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Drift
-public import GameTheoryLib.Dynamic.Differential.Stochastic.Integral
 public import GameTheoryLib.Dynamic.Differential.Stochastic.LQ
-public import GameTheoryLib.Dynamic.Differential.Stochastic.StepIntegral
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Verification
 
 /-!

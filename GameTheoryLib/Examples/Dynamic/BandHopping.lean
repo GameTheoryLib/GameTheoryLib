@@ -1,7 +1,7 @@
 module
 
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Drift
-public import GameTheoryLib.Dynamic.Differential.Stochastic.StepIntegral
+public import GameTheoryLib.MathlibExtras.StepIntegral
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases

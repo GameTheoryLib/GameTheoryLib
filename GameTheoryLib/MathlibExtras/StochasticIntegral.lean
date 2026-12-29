@@ -24,9 +24,9 @@ over the time interval from `0` to `T`. There is one main property: the stochast
 each integrand has the mean one. For integrands of bounded energy, this is a case of the theorem of
 Novikov.
 
-This is an interface for the games in this folder. It is not a general theory of stochastic
-integration: it only contains the integral at the time `T`, for integrands of bounded energy. When
-Mathlib has the integral, it gives an element of the structure.
+This is an interface for the games with noise in this library. It is not a general theory of
+stochastic integration: it only contains the integral at the time `T`, for integrands of bounded
+energy. When Mathlib has the integral, it gives an element of the structure.
 
 The structure is not an axiom. A theorem that uses it takes it as an argument, and each construction
 of the integral gives an element of it.
@@ -41,7 +41,7 @@ The other facts follow from this property:
 Reference: Karatzas & Shreve, *Brownian Motion and Stochastic Calculus* (2nd ed., 1991), §§3.2, 3.5.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
 @[expose] public section
 
@@ -325,4 +325,4 @@ end StochasticIntegral
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras
