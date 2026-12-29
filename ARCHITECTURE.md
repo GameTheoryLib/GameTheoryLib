@@ -62,7 +62,7 @@ GameTheoryLib/
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
 │   ├── Brouwer.lean                      Brouwer's fixed-point theorem
 │   ├── BrownianMotion.lean               Stein's lemma & Itô's formula in mean for constant drift
-│   ├── BudgetSet.lean                    splits of a budget & linear functions on them
+│   ├── BudgetSet.lean                    vectors with a bounded sum & linear functions on them
 │   ├── ChangeOfMeasure.lean              martingales after a change of measure
 │   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
 │   ├── CoordinateSeparation.lean         opposite rankings and strict coordinate minima

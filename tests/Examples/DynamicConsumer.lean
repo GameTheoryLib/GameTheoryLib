@@ -44,12 +44,17 @@ end Backup
 section ContinuousBlotto
 
 open BlottoDiffusion in
--- If all battlefields have the same value, then the closest one is the best.
-example {T t : ℝ} (h₀ : 0 < t) (ht : t < T) {y : Fin 2 → ℝ} (hy : |y 0| ≤ |y 1|) :
-    gradient (winValue T fun S => ∑ _ ∈ S, 1) t y 1 ≤
-      gradient (winValue T fun S => ∑ _ ∈ S, 1) t y 0 := by
-  rw [ContinuousBlotto.gradient_le_gradient_iff (fun _ => 1) y h₀ ht fun _ => one_pos]
+-- If all battlefields have the same value, then the closest one is the best, also at the start.
+example {T : ℝ} (hT : 0 < T) {y : Fin 2 → ℝ} (hy : |y 0| ≤ |y 1|) :
+    gradient (winValue T fun S => ∑ _ ∈ S, 1) 0 y 1 ≤
+      gradient (winValue T fun S => ∑ _ ∈ S, 1) 0 y 0 := by
+  rw [ContinuousBlotto.gradient_le_gradient_iff (fun _ => 1) y hT fun _ => one_pos]
   simpa using sq_le_sq.mpr hy
+
+open BlottoDiffusion in
+-- At the start, both candidates have the same chance if nobody leads.
+example : winValue 1 ContinuousBlotto.majority (0, 0) = 1 / 2 :=
+  ContinuousBlotto.winValue_majority one_pos
 
 end ContinuousBlotto
 

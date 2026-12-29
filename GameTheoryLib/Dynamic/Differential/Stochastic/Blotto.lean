@@ -36,21 +36,21 @@ open MathlibExtras Matrix MeasureTheory Set StochasticDifferentialGame
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+namespace BlottoDiffusion
+
 /-- The Blotto game in continuous time. The state contains the resources of the maximizer and of the
 minimizer. The minimizer has the budget `β` and moves the second component. The maximizer has the
 budget `α` and moves the first component. There is one source of noise for every player and
 battlefield.
 
 Reference: Hazzami, thesis (2026), §2.2, in the weak formulation. -/
-def blottoDiffusion (T α β : ℝ) (g : (ι → ℝ) → ℝ) : StochasticDifferentialGame
+def game (T α β : ℝ) (g : (ι → ℝ) → ℝ) : StochasticDifferentialGame
     ((ι → ℝ) × (ι → ℝ)) (budgetSet ι β × budgetSet ι α) ℝ (ι ⊕ ι) where
   horizon := T
   dynamics _ _ a := (a.2, a.1)
   runningCost _ _ _ := 0
   terminalCost x := g (x.1 - x.2)
   diffusion _ _ _ := Sum.elim (fun i => (Pi.single i 1, 0)) fun i => (0, Pi.single i 1)
-
-namespace BlottoDiffusion
 
 /-- The gains from more resources on each battlefield: the derivatives of `w` in space. -/
 noncomputable def gradient (w : ℝ × (ι → ℝ) → ℝ) (t : ℝ) (y : ι → ℝ) (i : ι) : ℝ :=
@@ -132,11 +132,11 @@ private theorem iteratedDeriv_value_snd (x : (ι → ℝ) × (ι → ℝ)) (e : 
 actions. -/
 theorem costRate_eq {x : (ι → ℝ) × (ι → ℝ)} (hw : DifferentiableAt ℝ w (t, x.1 - x.2))
     (a : budgetSet ι β × budgetSet ι α) :
-    (blottoDiffusion T α β g).costRate (value w) t x a = fderiv ℝ w (t, x.1 - x.2) (1, 0) +
+    (game T α β g).costRate (value w) t x a = fderiv ℝ w (t, x.1 - x.2) (1, 0) +
       ∑ i, iteratedDeriv 2 (fun r : ℝ => w (t, x.1 - x.2 + r • Pi.single i 1)) 0 +
         ((a.2 : ι → ℝ) ⬝ᵥ gradient w t (x.1 - x.2) -
           (a.1 : ι → ℝ) ⬝ᵥ gradient w t (x.1 - x.2)) := by
-  simp only [costRate, generator, blottoDiffusion, Fintype.sum_sum_type, Sum.elim_inl,
+  simp only [costRate, generator, game, Fintype.sum_sum_type, Sum.elim_inl,
     Sum.elim_inr, iteratedDeriv_value_fst, iteratedDeriv_value_snd, zero_add]
   rw [fderiv_value hw, fderiv_eq_gradient, sub_dotProduct]
   ring
@@ -152,11 +152,11 @@ noncomputable def rule {α : ℝ} (hα : 0 ≤ α) (w : ℝ × (ι → ℝ) → 
 /-- The rules are a saddle point of the static game at every time and state. The budgets can be
 different. -/
 theorem isSaddlePoint {x : (ι → ℝ) × (ι → ℝ)} (hw : DifferentiableAt ℝ w (t, x.1 - x.2)) :
-    ((blottoDiffusion T α β g).isaacsGame (value w) t x).IsSaddlePoint
+    ((game T α β g).isaacsGame (value w) t x).IsSaddlePoint
       (rule hβ w t x) (rule hα w t x) := by
   intro u v
-  change (blottoDiffusion T α β g).costRate (value w) t x (rule hβ w t x, v) ≤
-    (blottoDiffusion T α β g).costRate (value w) t x (u, rule hα w t x)
+  change (game T α β g).costRate (value w) t x (rule hβ w t x, v) ≤
+    (game T α β g).costRate (value w) t x (u, rule hα w t x)
   rw [costRate_eq hw, costRate_eq hw]
   have h₁ := dotProduct_le_focus v.2 (gradient w t (x.1 - x.2))
   have h₂ := dotProduct_le_focus u.2 (gradient w t (x.1 - x.2))
@@ -167,7 +167,7 @@ theorem isSaddlePoint {x : (ι → ℝ) × (ι → ℝ)} (hw : DifferentiableAt 
 games have the value zero if `w` solves the heat equation. -/
 theorem costRate_rule_eq_zero (hw : SolvesHeat T w) (ht : t ∈ Ioo 0 T)
     (x : (ι → ℝ) × (ι → ℝ)) :
-    (blottoDiffusion T α α g).costRate (value w) t x (rule hα w t x, rule hα w t x) = 0 := by
+    (game T α α g).costRate (value w) t x (rule hα w t x, rule hα w t x) = 0 := by
   rw [costRate_eq (hw.differentiableAt t ht _), hw.heat t ht, sub_self, add_zero]
 
 section Verification
@@ -179,9 +179,9 @@ include hw hT
 /-- With equal budgets, the rule of the minimizer keeps the mean payoff at most at `w`, whatever
 the maximizer does. -/
 theorem expectedCost_le (hs : s ∈ Icc 0 T) {a : ℝ → Ω → budgetSet ι α}
-    (hx : (blottoDiffusion T α α g).IsPlay P (value w) s x
+    (hx : (game T α α g).IsPlay P (value w) s x
       fun t ω => (rule hα w t (x t ω), a t ω)) :
-    (blottoDiffusion T α α g).expectedCost P s x (fun t ω => (rule hα w t (x t ω), a t ω)) ≤
+    (game T α α g).expectedCost P s x (fun t ω => (rule hα w t (x t ω), a t ω)) ≤
       ∫ ω, w (s, (x s ω).1 - (x s ω).2) ∂P :=
   hx.expectedCost_le hs.2 (fun y => (hT (y.1 - y.2)).ge) fun t ht ω =>
     have ht' : t ∈ Ioo 0 T := ⟨hs.1.trans_lt ht.1, ht.2⟩
@@ -191,10 +191,10 @@ theorem expectedCost_le (hs : s ∈ Icc 0 T) {a : ℝ → Ω → budgetSet ι α
 /-- With equal budgets, the rule of the maximizer keeps the mean payoff at least at `w`, whatever
 the minimizer does. -/
 theorem le_expectedCost (hs : s ∈ Icc 0 T) {b : ℝ → Ω → budgetSet ι α}
-    (hx : (blottoDiffusion T α α g).IsPlay P (value w) s x
+    (hx : (game T α α g).IsPlay P (value w) s x
       fun t ω => (b t ω, rule hα w t (x t ω))) :
     ∫ ω, w (s, (x s ω).1 - (x s ω).2) ∂P ≤
-      (blottoDiffusion T α α g).expectedCost P s x fun t ω => (b t ω, rule hα w t (x t ω)) :=
+      (game T α α g).expectedCost P s x fun t ω => (b t ω, rule hα w t (x t ω)) :=
   hx.le_expectedCost hs.2 (fun y => (hT (y.1 - y.2)).le) fun t ht ω =>
     have ht' : t ∈ Ioo 0 T := ⟨hs.1.trans_lt ht.1, ht.2⟩
     (costRate_rule_eq_zero hα hw ht' _).symm.trans_le
@@ -206,9 +206,9 @@ By the two bounds before, no player can do better alone.
 
 Reference: Hazzami, thesis (2026), Theorem 2.3.6. -/
 theorem expectedCost_eq (hs : s ∈ Icc 0 T)
-    (hx : (blottoDiffusion T α α g).IsPlay P (value w) s x
+    (hx : (game T α α g).IsPlay P (value w) s x
       fun t ω => (rule hα w t (x t ω), rule hα w t (x t ω))) :
-    (blottoDiffusion T α α g).expectedCost P s x
+    (game T α α g).expectedCost P s x
       (fun t ω => (rule hα w t (x t ω), rule hα w t (x t ω))) =
         ∫ ω, w (s, (x s ω).1 - (x s ω).2) ∂P :=
   le_antisymm (expectedCost_le hα hw hT hs hx) (le_expectedCost hα hw hT hs hx)
