@@ -120,7 +120,7 @@ theorem cost_le {x w : ℝ → ℝ} (h : game.IsPlay 0 x fun t => (-(2 * x t / (
   ring
 
 /-- The same game as a linear-quadratic game with one coordinate for each player. -/
-@[expose] noncomputable def linearQuadratic : DifferentialLQGame Unit Unit Unit where
+@[expose] noncomputable def linearQuadratic : ZeroSumDifferentialLQGame Unit Unit Unit where
   horizon := 1
   A _ := 0
   B _ := 1

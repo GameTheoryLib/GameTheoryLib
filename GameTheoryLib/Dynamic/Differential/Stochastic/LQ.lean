@@ -20,17 +20,17 @@ not change. The noise only adds a cost that depends on the remaining time. This 
 certainty equivalence.
 -/
 
-namespace GameTheoryLib.DifferentialLQGame
+namespace GameTheoryLib.ZeroSumDifferentialLQGame
 
 @[expose] public section
 
 open Matrix Set
 
 variable {n m k ι : Type*} [Fintype n] [Fintype m] [Fintype k] [Fintype ι]
-  (G : DifferentialLQGame n m k) (γ : ℝ)
+  (G : ZeroSumDifferentialLQGame n m k) (γ : ℝ)
 
 /-- The linear-quadratic game in which each source of noise `i` moves the state along `σ t i`. -/
-def toStochasticGame (σ : ℝ → ι → n → ℝ) :
+def toStochasticDifferentialGame (σ : ℝ → ι → n → ℝ) :
     StochasticDifferentialGame (n → ℝ) ((m → ℝ) × (k → ℝ)) ℝ ι where
   toDifferentialGame := G.toDifferentialGame γ
   diffusion t _ _ := σ t
@@ -62,21 +62,22 @@ variable [DecidableEq m] {G γ} {P : ℝ → Matrix n n ℝ}
 negative cost rate of the noise, and it ends at zero. Then the feedback rules of the game without
 noise solve the equation of Isaacs with noise, and the value is `xᵀ P(t) x + c(t)`.
 
-Reference: Fleming & Soner, *Controlled Markov Processes and Viscosity Solutions* (2nd ed., 2006),
-ch. IV, for a single controller. -/
-theorem IsRiccatiSolution.solvesIsaacs_toStochasticGame (h : G.IsRiccatiSolution γ P)
+Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems*
+(2nd ed.), §4.7.2, Theorems 4.17 and 4.18. For a single controller, see also Fleming & Soner,
+*Controlled Markov Processes and Viscosity Solutions* (2nd ed., 2006), ch. IV. -/
+theorem IsRiccatiSolution.solvesIsaacs_toStochasticDifferentialGame (h : G.IsRiccatiSolution γ P)
     (hγ : γ ≠ 0) (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) {σ : ℝ → ι → n → ℝ} {c : ℝ → ℝ}
     (hcc : ContinuousOn c (Icc 0 G.horizon))
     (hc : ∀ t ∈ Ioo 0 G.horizon, HasDerivAt c (-∑ i, σ t i ⬝ᵥ P t *ᵥ σ t i) t)
     (hcT : c G.horizon = 0) :
-    (G.toStochasticGame γ σ).SolvesIsaacs (fun z => quadraticValue P z + c z.1)
+    (G.toStochasticDifferentialGame γ σ).SolvesIsaacs (fun z => quadraticValue P z + c z.1)
       (G.controller P) (G.disturbance γ P) := by
   have hdet := h.solvesIsaacs hγ hR
   have hn (t : ℝ) (x : n → ℝ) (i : ι) :
       HasDerivAt (deriv fun r : ℝ => quadraticValue P (t, x + r • σ t i) + c t)
         (2 * (σ t i ⬝ᵥ P t *ᵥ σ t i)) 0 := hasDerivAt_deriv_quadratic (P t) x (σ t i) (c t)
   have hrate {t : ℝ} (ht : t ∈ Ioo 0 G.horizon) (x : n → ℝ) (a : (m → ℝ) × (k → ℝ)) :
-      (G.toStochasticGame γ σ).costRate (fun z => quadraticValue P z + c z.1) t x a =
+      (G.toStochasticDifferentialGame γ σ).costRate (fun z => quadraticValue P z + c z.1) t x a =
         (G.toDifferentialGame γ).costRate (quadraticValue P) t x a := by
     have hq := (hdet.differentiableAt t ht x).hasFDerivAt.add
       ((hc t ht).comp_hasFDerivAt (t, x) (f := Prod.fst) hasFDerivAt_fst)
@@ -86,7 +87,7 @@ theorem IsRiccatiSolution.solvesIsaacs_toStochasticGame (h : G.IsRiccatiSolution
       rw [iteratedDeriv_succ, iteratedDeriv_one, (hn t x i).deriv]
     rw [StochasticDifferentialGame.costRate_eq_add, DifferentialGame.costRate,
       DifferentialGame.costRate, hq']
-    simp only [toStochasticGame, hn', ← Finset.mul_sum]
+    simp only [toStochasticDifferentialGame, hn', ← Finset.mul_sum]
     simp
     ring
   refine ⟨⟨⟨hdet.continuousOn.add (hcc.comp continuousOn_fst fun _ hz => hz.1), fun t ht x =>
@@ -101,4 +102,4 @@ theorem IsRiccatiSolution.solvesIsaacs_toStochasticGame (h : G.IsRiccatiSolution
 
 end
 
-end GameTheoryLib.DifferentialLQGame
+end GameTheoryLib.ZeroSumDifferentialLQGame

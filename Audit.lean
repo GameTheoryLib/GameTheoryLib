@@ -229,16 +229,16 @@ run_cmd do
 -- Phase 3 · Differential games (3F)
 #print axioms GameTheoryLib.DifferentialGame.SolvesIsaacs.isFeedbackSaddle
 #print axioms GameTheoryLib.DifferentialGame.isFeedbackNash_of_stageNash
-#print axioms GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.solvesIsaacs
-#print axioms GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.energy_add_terminal_le
-#print axioms GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.integral_output_le
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.solvesIsaacs
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.energy_add_terminal_le
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.hinf_bound
 
 -- Phase 3 · Stochastic differential games (3G)
 #print axioms GameTheoryLib.MathlibExtras.integral_brownian_eq_add
 #print axioms GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs.expectedCost_eq
 #print axioms GameTheoryLib.StochasticDifferentialGame.isPlay_brownian
 #print axioms GameTheoryLib.StochasticDifferentialGame.le_expectedCost_of_stageNash
-#print axioms GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.solvesIsaacs_toStochasticGame
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.solvesIsaacs_toStochasticDifferentialGame
 
 -- Phase 4 · Quadratic games (4A)
 #print axioms GameTheoryLib.MathlibExtras.posDef_schurComplement_right
@@ -618,6 +618,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TugOfWar.solvesIsaacs
 #print axioms GameTheoryLib.Examples.TugOfWar.cost_eq
 #print axioms GameTheoryLib.Examples.NoisyPush.expectedCost_eq
+#print axioms GameTheoryLib.Examples.NoisyTugOfWar.solvesIsaacs
 
 -- Headline worked examples · ExtensiveForm
 #print axioms GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff

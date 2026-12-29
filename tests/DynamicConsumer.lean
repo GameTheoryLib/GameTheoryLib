@@ -22,25 +22,25 @@ example (h : G.SolvesIsaacs V p q) (h' : G.SolvesIsaacs V' p' q') {s : ℝ}
 
 -- The value of a linear-quadratic game at the origin is zero.
 example {n m k : Type*} [Fintype n] [Fintype m] [Fintype k] [DecidableEq m]
-    (G : DifferentialLQGame n m k) {γ : ℝ} {P : ℝ → Matrix n n ℝ} (h : G.IsRiccatiSolution γ P)
+    (G : ZeroSumDifferentialLQGame n m k) {γ : ℝ} {P : ℝ → Matrix n n ℝ} (h : G.IsRiccatiSolution γ P)
     (hγ : γ ≠ 0) (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) (hT : 0 ≤ G.horizon)
     {x : ℝ → n → ℝ} (hx₀ : x 0 = 0) (hx : (G.toDifferentialGame γ).IsPlay 0 x fun t =>
       (G.controller P t (x t), G.disturbance γ P t (x t))) :
     (G.toDifferentialGame γ).cost 0 x
       (fun t => (G.controller P t (x t), G.disturbance γ P t (x t))) = 0 := by
   rw [(h.solvesIsaacs hγ hR).cost_eq ⟨le_rfl, hT⟩ hx]
-  simp [DifferentialLQGame.quadraticValue, hx₀]
+  simp [ZeroSumDifferentialLQGame.quadraticValue, hx₀]
 
 -- From the origin, a disturbance without energy leaves no output.
 example {n m k : Type*} [Fintype n] [Fintype m] [Fintype k] [DecidableEq m]
-    (G : DifferentialLQGame n m k) {γ : ℝ} {P : ℝ → Matrix n n ℝ} (h : G.IsRiccatiSolution γ P)
+    (G : ZeroSumDifferentialLQGame n m k) {γ : ℝ} {P : ℝ → Matrix n n ℝ} (h : G.IsRiccatiSolution γ P)
     (hγ : γ ≠ 0) (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) (hT : 0 ≤ G.horizon)
     {x : ℝ → n → ℝ} (hx₀ : x 0 = 0)
     (hx : (G.toDifferentialGame γ).IsPlay 0 x fun t => (G.controller P t (x t), 0)) :
     (∫ t in (0)..G.horizon, (x t ⬝ᵥ G.Q t *ᵥ x t +
       G.controller P t (x t) ⬝ᵥ G.R t *ᵥ G.controller P t (x t))) +
         x G.horizon ⬝ᵥ G.finalQ *ᵥ x G.horizon ≤ 0 := by
-  simpa using h.integral_output_le hγ hR hT hx hx₀ (by simp)
+  simpa using h.hinf_bound hγ hR hT hx hx₀ (by simp)
 
 -- Two players share the work of moving a point to the origin. Both push with strength
 -- `x / (4 - 3 * t)`, and each one's cost from time `t` is `x ^ 2 / (4 - 3 * t)`.

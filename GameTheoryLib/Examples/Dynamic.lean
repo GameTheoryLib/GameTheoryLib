@@ -4,6 +4,7 @@ public import GameTheoryLib.Examples.Dynamic.BackupPower
 public import GameTheoryLib.Examples.Dynamic.Deadline
 public import GameTheoryLib.Examples.Dynamic.Minimax
 public import GameTheoryLib.Examples.Dynamic.NoisyPush
+public import GameTheoryLib.Examples.Dynamic.NoisyTugOfWar
 public import GameTheoryLib.Examples.Dynamic.ScalarLQ
 public import GameTheoryLib.Examples.Dynamic.ScalarLQNash
 public import GameTheoryLib.Examples.Dynamic.SignCancellation
@@ -15,6 +16,6 @@ public import GameTheoryLib.Examples.Dynamic.TugOfWar
 
 Finite-horizon control benchmarks and counterexamples covering observations,
 minimax move order, feedback Nash equilibria, invariance covers, LQ games,
-a task with a deadline, and two pushing games in continuous
-time, with and without noise.
+a task with a deadline, and pushing games in continuous time,
+with and without noise.
 -/

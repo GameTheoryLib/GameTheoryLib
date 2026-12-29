@@ -68,7 +68,10 @@ structure IsRegular (V : ℝ × X → ℝ) : Prop where
   differentiableAt : ∀ t ∈ Ioo 0 G.horizon, ∀ x, DifferentiableAt ℝ V (t, x)
 
 /-- The running cost plus the rate at which `V` changes if the joint action is `a`. The rate of
-change includes the derivative in time. -/
+change includes the derivative in time.
+
+This is `∂ₜV + H`, the derivative in time plus the Hamiltonian. So it is the residual of the
+Hamilton–Jacobi–Bellman equation, and of the Hamilton–Jacobi–Isaacs equation at a saddle point. -/
 noncomputable def costRate (V : ℝ × X → ℝ) (t : ℝ) (x : X) (a : A) : ℝ :=
   G.runningCost t x a + fderiv ℝ V (t, x) (1, G.dynamics t x a)
 

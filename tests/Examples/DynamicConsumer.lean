@@ -263,9 +263,9 @@ example : game.IsFeedbackSaddle (fun t x => -(2 * x / (3 - t))) (fun t x => x / 
   solvesIsaacs.isFeedbackSaddle
 
 -- The matrix form of the game gives the same value.
-example (t : ℝ) (x : ℝ) : DifferentialLQGame.quadraticValue
+example (t : ℝ) (x : ℝ) : ZeroSumDifferentialLQGame.quadraticValue
     (fun t => (2 / (3 - t)) • (1 : Matrix Unit Unit ℝ)) (t, fun _ => x) = value (t, x) := by
-  simp [DifferentialLQGame.quadraticValue, value, Matrix.smul_mulVec]
+  simp [ZeroSumDifferentialLQGame.quadraticValue, value, Matrix.smul_mulVec]
   ring
 
 -- With `γ² = 2`, the linear rules solve the equation of Isaacs.
@@ -274,24 +274,18 @@ example : (linearQuadratic.toDifferentialGame (Real.sqrt 2)).IsFeedbackSaddle
     (linearQuadratic.disturbance (Real.sqrt 2) fun t => (2 / (3 - t)) • 1) :=
   (isRiccatiSolution.solvesIsaacs (by simp) fun _ _ => Matrix.PosDef.one).isFeedbackSaddle
 
--- Noise with the constant volatility `σ` leaves the rules unchanged and adds `2 σ² log ((3 - t) / 2)`
--- to the value.
-example (σ : ℝ) : (linearQuadratic.toStochasticGame (Real.sqrt 2)
-    fun (_ : ℝ) (_ : Unit) _ => σ).SolvesIsaacs
-      (fun z => DifferentialLQGame.quadraticValue (fun t => (2 / (3 - t)) • 1) z +
-        2 * σ ^ 2 * (Real.log (3 - z.1) - Real.log 2))
-      (linearQuadratic.controller fun t => (2 / (3 - t)) • 1)
-      (linearQuadratic.disturbance (Real.sqrt 2) fun t => (2 / (3 - t)) • 1) := by
-  refine isRiccatiSolution.solvesIsaacs_toStochasticGame (by simp) (fun _ _ => Matrix.PosDef.one)
-    (c := fun t => 2 * σ ^ 2 * (Real.log (3 - t) - Real.log 2)) ?_ (fun t ht => ?_) ?_
-  · refine continuousOn_const.mul (ContinuousOn.sub (ContinuousOn.log (by fun_prop) fun t ht => ?_)
-      continuousOn_const)
-    linarith [show t ≤ 1 from ht.2]
-  · have hne : 3 - t ≠ 0 := by linarith [show t < 1 from ht.2]
-    refine (((((hasDerivAt_id t).const_sub 3).log hne).sub_const _).const_mul _).congr_deriv ?_
-    simp [Matrix.smul_mulVec]
-    ring
-  · norm_num [linearQuadratic]
+-- From `x` at time zero, noise with the volatility `σ` adds `2 σ² log (3 / 2)` to the value.
+example (σ x : ℝ) : NoisyTugOfWar.value σ (0, fun _ => x) =
+    2 / 3 * x ^ 2 + 2 * σ ^ 2 * Real.log (3 / 2) := by
+  simp only [NoisyTugOfWar.value, sub_zero]
+  ring
+
+-- Noise does not help either player: the rules without noise are still a saddle point.
+example (σ : ℝ) {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1) (x : Unit → ℝ) :
+    ((NoisyTugOfWar.game σ).isaacsGame (NoisyTugOfWar.value σ) t x).IsSaddlePoint
+      (linearQuadratic.controller (fun t => (2 / (3 - t)) • 1) t x)
+      (linearQuadratic.disturbance (Real.sqrt 2) (fun t => (2 / (3 - t)) • 1) t x) :=
+  (NoisyTugOfWar.solvesIsaacs σ).isSaddlePoint t ht x
 
 end TugOfWar
 

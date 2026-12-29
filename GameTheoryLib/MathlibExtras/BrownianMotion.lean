@@ -27,6 +27,11 @@ distribution, so no stochastic integral is needed.
 
 The derivatives of `V` may grow like a power of the distance to the origin, because a normal
 variable has all moments. In particular, `V` can be quadratic.
+
+The theorems about paths assume that `B` is a pre-Brownian motion whose paths are all continuous and
+whose values are measurable. `IsBrownianReal` in Mathlib only gives continuity almost surely. With
+continuity everywhere, `B` is jointly measurable in time and in the outcome, which the exchange of
+the two integrals needs.
 -/
 
 namespace GameTheoryLib.MathlibExtras

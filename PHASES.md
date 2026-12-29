@@ -799,8 +799,8 @@ smooth need viscosity solutions, which are not covered.
 opposite directions. The value at time $t$ and position $x$ is $2x^2/(3-t)$.
 
 **Plan & Read.** [Implementation notes](plans/3F.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
-[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BO99]` §§5.3 and 6.5 and `[BB95]` ch. 4.
-Historical: `[Isa65]`.
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BO99]` §§5.3 and 6.5.2
+and `[BB95]` §§4.2.2, 4.3.1 and 4.5.2. Historical: `[Isa65]`.
 
 ### 3G Stochastic differential games
 
@@ -812,7 +812,7 @@ Historical: `[Isa65]`.
     (`SolvesIsaacs.expectedCost_eq`), and there is a version for many players.
   - In [linear-quadratic games](GameTheoryLib/Dynamic/Differential/Stochastic/LQ.lean), noise that does not
     depend on the state or the actions leaves the optimal rules unchanged
-    (`IsRiccatiSolution.solvesIsaacs_toStochasticGame`).
+    (`IsRiccatiSolution.solvesIsaacs_toStochasticDifferentialGame`).
   - [Itô's formula in mean](GameTheoryLib/MathlibExtras/BrownianMotion.lean) is proved for Brownian motion
     with constant drift and volatility, and for functions whose derivatives have polynomial growth, such as
     quadratic values. So [constant actions](GameTheoryLib/Dynamic/Differential/Stochastic/Brownian.lean) lead
@@ -822,10 +822,13 @@ The stochastic integral and solutions of general stochastic differential equatio
 actions that depend on the state, the formula of Dynkin is a hypothesis.
 
 **Example.** Two players [push a noisy point](GameTheoryLib/Examples/Dynamic/NoisyPush.lean). Both push with
-constant strength, and the mean cost from $x_0$ is $x_0 - 1/8$ for every level of noise.
+constant strength, and the mean cost from $x_0$ is $x_0 - 1/8$ for every level of noise. In a
+[noisy tug of war](GameTheoryLib/Examples/Dynamic/NoisyTugOfWar.lean), noise with the volatility $\sigma$
+adds $2\sigma^2 \log((3-t)/2)$ to the value.
 
 **Plan & Read.** [Implementation notes](plans/3G.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
-[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[FS06]` and `[KS91]` §3.3.
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BB95]` §4.7.2,
+`[BO99]` §6.7, `[FS06]` and `[KS91]` §3.3.
 
 ---
 
