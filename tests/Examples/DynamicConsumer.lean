@@ -41,6 +41,22 @@ example : BackupPower.game.costToGo (fun t h => feedback t h.state) 0 start .row
 
 end Backup
 
+section BandHopping
+
+open BandHopping MeasureTheory ProbabilityTheory
+
+-- Jamming one band for sure is not better than the plan that looks at the leader.
+example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
+    {B : Fin 2 → NNReal → Ω → ℝ} (hB : ∀ i, IsPreBrownianReal (B i) P)
+    (hmeas : ∀ i t, Measurable (B i t)) (hind : iIndepFun (fun i ω t => B i t ω) P) (n : ℕ) :
+    (BandHopping.game (rounds hB hmeas hind n) (leader B 3 1)).expectedCost (fun _ _ => 1)
+      (fun t ω => send (a := 3) (b := 1) (by norm_num) (by norm_num) (leader B 3 1 t ω)) =
+        n * (3 / 4) := by
+  rw [expectedCost_leader_send hB hmeas hind _ _ fun _ _ => ⟨measurable_const, fun _ _ => rfl⟩]
+  norm_num
+
+end BandHopping
+
 section ContinuousBlotto
 
 open BlottoDiffusion in
@@ -107,6 +123,16 @@ example {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω} [IsPr
         (fun _ _ => ⟨focus α c, focus_mem_budgetSet hα c⟩)
         (fun _ _ => ⟨focus α c, focus_mem_budgetSet hα c⟩) = 0 := by
   simpa using (LinearBlotto.value hB hmeas hind hτ h₀ n hα hα c).1
+
+-- A player who ignores the changes of the weights cannot gain.
+example {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω} {T α : ℝ}
+    (I : StochasticIntegral P T ι) (hα : 0 ≤ α) {c : ℝ → Ω → ι → ℝ} (hc : c ∈ I.integrands)
+    (a : budgetSet ι α)
+    (h : LinearBlotto.IsStep I (fun t ω => ⟨focus α (c t ω), focus_mem_budgetSet hα _⟩)
+      fun _ _ => a) :
+    (LinearBlotto.game I α α (I.integral c)).expectedCost
+      (fun t ω => ⟨focus α (c t ω), focus_mem_budgetSet hα _⟩) (fun _ _ => a) ≤ 0 :=
+  (LinearBlotto.value_changing_weights I hα hc).2.1 _ h
 
 end LinearBlotto
 

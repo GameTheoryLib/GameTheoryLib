@@ -114,19 +114,6 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasur
 
 end ChangeOfMeasure
 
-section StochasticIntegral
-
-open MeasureTheory
-
--- Two changes of drift are one change of drift.
-example {Ω ι : Type*} {mΩ : MeasurableSpace Ω} [Fintype ι] {P : Measure Ω} {T : ℝ}
-    (I : StochasticIntegral P T ι) {z θ : ℝ → Ω → ι → ℝ} (hz : z ∈ I.integrands)
-    (hθ : θ ∈ I.integrands) :
-    ∫ ω, (I.shift θ hθ).density z ω ∂I.law θ = ∫ ω, I.density (z + θ) ω ∂P :=
-  ((I.shift θ hθ).integral_exp z hz).trans (I.integral_exp _ (I.integrands.add_mem hz hθ)).symm
-
-end StochasticIntegral
-
 section ConcaveEnvelopes
 
 open Convexity

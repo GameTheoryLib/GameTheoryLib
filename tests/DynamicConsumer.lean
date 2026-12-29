@@ -184,6 +184,29 @@ example {B : NNReal → Ω → ℝ} (hB : ProbabilityTheory.IsPreBrownianReal B 
 
 end StochasticDifferential
 
+section StochasticIntegral
+
+open MeasureTheory
+
+variable {Ω ι : Type*} {mΩ : MeasurableSpace Ω} [Fintype ι] {P : Measure Ω} {T : ℝ}
+  (I : StochasticIntegral P T ι) {z θ : ℝ → Ω → ι → ℝ}
+
+-- Two changes of drift are one change of drift.
+example (hz : z ∈ I.integrands) (hθ : θ ∈ I.integrands) :
+    ∫ ω, (I.shift θ hθ).density z ω ∂I.law θ = ∫ ω, I.density (z + θ) ω ∂P :=
+  ((I.shift θ hθ).integral_exp z hz).trans (I.integral_exp _ (I.integrands.add_mem hz hθ)).symm
+
+-- The mean of a sum of integrals is zero.
+example (hz : z ∈ I.integrands) (hθ : θ ∈ I.integrands) : ∫ ω, I.integral (z - θ) ω ∂P = 0 :=
+  I.integral_eq_zero (I.integrands.sub_mem hz hθ)
+
+-- If the drift is orthogonal to the integrand, it does not change the mean of the integral.
+example (hz : z ∈ I.integrands) (hθ : θ ∈ I.integrands)
+    (h : ∀ t ω, dotProduct (z t ω) (θ t ω) = 0) : ∫ ω, I.integral z ω ∂I.law θ = 0 := by
+  simp [(I.integral_law hz hθ).2, StochasticIntegral.bracket, h]
+
+end StochasticIntegral
+
 section ContinuousBlotto
 
 open BlottoDiffusion
@@ -314,6 +337,40 @@ example {Ω U W ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω} {
   have h' := solvesBackward_driftGame (b := fun _ _ (_ : U) (_ : W) => 0) (f := fun _ _ _ _ => 0)
     (u := u) (w := w) h ⟨I.integrands.zero_mem, by simp, by simp⟩
   simpa [staticGame, driftGame] using h'.expectedCost_eq
+
+-- The value of the static games may depend on time.
+example {Ω U W ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω} {T : ℝ}
+    (I : StochasticIntegral P T ι) {b : ℝ → Ω → U → W → ι → ℝ} {f : ℝ → Ω → U → W → ℝ} {g : Ω → ℝ}
+    {H : ℝ → ℝ} {y₀ : ℝ} {z : ℝ → Ω → ι → ℝ} (h : BackwardEquation I g (fun t _ => H t) y₀ z)
+    {p : ℝ → Ω → U} {q : ℝ → Ω → W}
+    (hsaddle : ∀ t ω, ((driftGame I b f g).staticGame
+      (fun t ω u w => dotProduct (z t ω) (b t ω u w)) t ω).IsSaddlePoint (p t ω) (q t ω))
+    (hH : ∀ t ω, f t ω (p t ω) (q t ω) + dotProduct (z t ω) (b t ω (p t ω) (q t ω)) = H t)
+    (hpq : IsAdmissible I b f p q) {w : ℝ → Ω → W} (hpw : IsAdmissible I b f p w) :
+    (driftGame I b f g).expectedCost p w ≤ (driftGame I b f g).expectedCost p q :=
+  (saddle_of_backwardEquation h (fun t _ => hsaddle t) (fun t _ => hH t) hpw hpq).1.trans_eq
+    (expectedCost_eq_of_backwardEquation h (fun t _ => hH t) hpq).symm
+
+-- A reward that is a sure amount plus a stochastic integral, with the premium for its risk. Without
+-- a drift, it is worth the sure amount for the exponential utility.
+example {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω} {T γ y : ℝ}
+    (I : StochasticIntegral P T ι) {z : ℝ → Ω → ι → ℝ} (hγ : 0 ≤ γ) (hz : z ∈ I.integrands) :
+    Contract.SolvesExponentialBackward (I.law 0) γ y
+      (fun ω => y + (I.integral z ω + γ / 2 * StochasticIntegral.bracket T z z ω)) 0 :=
+  Contract.solvesExponentialBackward_of_integral I (C := 0) hγ hz I.integrands.zero_mem
+    aemeasurable_const (by simp) (by simp [StochasticIntegral.bracket])
+
+-- If the value function does not depend on time or state, the formula of Itô has no noise.
+example {Ω X A ι : Type*} [MeasurableSpace Ω] [Fintype ι] [NormedAddCommGroup X]
+    [NormedSpace ℝ X] {P : Measure Ω} [IsFiniteMeasure P]
+    {G : StochasticDifferentialGame X A ℝ ι} (hf : G.runningCost = 0) (hg : G.terminalCost = 0)
+    (I : StochasticIntegral P G.horizon ι) (x : ℝ → Ω → X) (a : ℝ → Ω → A)
+    (hI : I.integral 0 =ᵐ[P] 0) : G.IsPlay P (fun _ => 1) 0 x a := by
+  have hG (t : ℝ) (x : X) (a : A) : G.generator (fun _ => 1) t x a = 0 := by
+    simp [StochasticDifferentialGame.generator, iteratedDeriv_const]
+  exact StochasticDifferentialGame.isPlay_of_ito I I.integrands.zero_mem (by simp [hf])
+    (by simp [hf]) (by simp [hg]) (by simp [hG]) (by simp [hG]) (by simp)
+    (hI.mono fun ω h => by simp [hG, h])
 
 end Drift
 

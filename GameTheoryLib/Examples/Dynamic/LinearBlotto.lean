@@ -1,7 +1,7 @@
 module
 
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Drift
-public import GameTheoryLib.MathlibExtras.StepIntegral
+public import GameTheoryLib.Dynamic.Differential.Stochastic.StepIntegral
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -92,6 +92,37 @@ theorem value (hB : ∀ i, IsPreBrownianReal (B i) P) (hmeas : ∀ i t, Measurab
     (isAdmissible ha) (isAdmissible hb)
   exact ⟨expectedCost_eq_of_backwardEquation hback (fun t _ ω => (hsaddle t ω).2)
     (isAdmissible hpq), fun a ha => (h ha hpq).1, fun b hb => (h hpq hb).2⟩
+
+omit [IsProbabilityMeasure P] in
+/-- **Weights that depend on the past.** Let the weights `c` be any process that is an integrand, so
+they may change with everything that happened before. Both players have the same budget. At each
+time they put everything on a battlefield that has the largest weight now, so they move their budget
+when the weights change. The value is zero. -/
+theorem value_changing_weights {T : ℝ} (I : StochasticIntegral P T ι) (hα : 0 ≤ α)
+    {c : ℝ → Ω → ι → ℝ} (hc : c ∈ I.integrands) :
+    let G := game I α α (I.integral c)
+    let p : ℝ → Ω → budgetSet ι α := fun t ω => ⟨focus α (c t ω), focus_mem_budgetSet hα _⟩
+    G.expectedCost p p = 0 ∧ (∀ a, IsStep I p a → G.expectedCost p a ≤ 0) ∧
+      ∀ b, IsStep I b p → 0 ≤ G.expectedCost b p := by
+  intro G p
+  have hsaddle := isSaddlePoint_blotto G (fun _ _ _ _ => rfl) c hα hα
+  simp only [sub_self, zero_mul, fun t ω x => dotProduct_comm x (c t ω)] at hsaddle
+  have hback : BackwardEquation I (I.integral c) (fun _ _ => 0) 0 c :=
+    { mem_integrands := hc
+      ae_intervalIntegrable := ae_of_all _ fun _ => intervalIntegrable_const
+      aemeasurable := aemeasurable_const
+      exists_abs_le := ⟨0, ae_of_all _ fun _ => by simp⟩
+      terminal_eq := ae_of_all _ fun ω => by simp }
+  have hpp : IsStep I p p := by
+    simp only [IsStep, sub_self]
+    exact I.integrands.zero_mem
+  have h {b a : ℝ → Ω → budgetSet ι α} (ha : IsStep I p a) (hb : IsStep I b p) :=
+    saddle_of_backwardEquation hback (p := p) (q := p)
+      (b := fun _ _ (b : budgetSet ι α) (a : budgetSet ι α) => (a : ι → ℝ) - (b : ι → ℝ))
+      (f := fun _ _ _ _ => 0) (fun t _ ω => (hsaddle t ω).1) (fun t _ ω => (hsaddle t ω).2)
+      (isAdmissible ha) (isAdmissible hb)
+  exact ⟨expectedCost_eq_of_backwardEquation hback (fun t _ ω => (hsaddle t ω).2)
+    (isAdmissible hpp), fun a ha => (h ha hpp).1, fun b hb => (h hpp hb).2⟩
 
 end
 

@@ -24,6 +24,10 @@ over the time interval from `0` to `T`. There is one main property: the stochast
 each integrand has the mean one. For integrands of bounded energy, this is a case of the theorem of
 Novikov.
 
+This is an interface for the games in this folder. It is not a general theory of stochastic
+integration: it only contains the integral at the time `T`, for integrands of bounded energy. When
+Mathlib has the integral, it gives an element of the structure.
+
 The structure is not an axiom. A theorem that uses it takes it as an argument, and each construction
 of the integral gives an element of it.
 
@@ -37,7 +41,7 @@ The other facts follow from this property:
 Reference: Karatzas & Shreve, *Brownian Motion and Stochastic Calculus* (2nd ed., 1991), §§3.2, 3.5.
 -/
 
-namespace GameTheoryLib.MathlibExtras
+namespace GameTheoryLib
 
 @[expose] public section
 
@@ -47,7 +51,7 @@ open scoped ENNReal
 variable {Ω ι : Type*} {mΩ : MeasurableSpace Ω} [Fintype ι]
 
 /-- The integral over time of the product of two processes. -/
-noncomputable def bracket (T : ℝ) (z θ : ℝ → Ω → ι → ℝ) (ω : Ω) : ℝ :=
+noncomputable def StochasticIntegral.bracket (T : ℝ) (z θ : ℝ → Ω → ι → ℝ) (ω : Ω) : ℝ :=
   ∫ t in 0..T, z t ω ⬝ᵥ θ t ω
 
 /-- A stochastic integral over the time from `0` to `T`, for a noise with the directions `ι`. The
@@ -70,11 +74,12 @@ structure StochasticIntegral (P : Measure Ω) (T : ℝ) (ι : Type*) [Fintype ι
   memLp : ∀ z ∈ integrands, ∀ᵐ ω ∂P, ∀ i,
     MemLp (fun t => z t ω i) 2 (volume.restrict (Set.uIoc 0 T))
   /-- The energy is measurable. -/
-  aemeasurable_bracket : ∀ z ∈ integrands, AEMeasurable (bracket T z z) P
+  aemeasurable_bracket : ∀ z ∈ integrands, AEMeasurable (StochasticIntegral.bracket T z z) P
   /-- The energy is bounded. -/
-  bracket_le : ∀ z ∈ integrands, ∃ C, ∀ᵐ ω ∂P, bracket T z z ω ≤ C
+  bracket_le : ∀ z ∈ integrands, ∃ C, ∀ᵐ ω ∂P, StochasticIntegral.bracket T z z ω ≤ C
   /-- The stochastic exponential has the mean one. -/
-  integral_exp : ∀ z ∈ integrands, ∫ ω, Real.exp (integral z ω - bracket T z z ω / 2) ∂P = 1
+  integral_exp : ∀ z ∈ integrands,
+    ∫ ω, Real.exp (integral z ω - StochasticIntegral.bracket T z z ω / 2) ∂P = 1
 
 namespace StochasticIntegral
 
@@ -320,4 +325,4 @@ end StochasticIntegral
 
 end
 
-end GameTheoryLib.MathlibExtras
+end GameTheoryLib

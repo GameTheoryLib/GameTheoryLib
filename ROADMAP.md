@@ -361,10 +361,12 @@ In 3I, a principal pays an agent who can hide their actions. The start of the
 equivalent of the agent. The principal also fears a hacker with an
 [unknown goal](GameTheoryLib/NormalForm/UnknownOpponent.lean), and it is enough to consider all actions of the hacker.
 
-In 3J, one [interface for the stochastic integral](GameTheoryLib/MathlibExtras/StochasticIntegral.lean) replaces the
+In 3J, one [interface for the stochastic integral](GameTheoryLib/Dynamic/Differential/Stochastic/Integral.lean) replaces the
 separate assumptions of 3G–3I, and gives the theorem of Girsanov. It is
-[constructed](GameTheoryLib/MathlibExtras/StepIntegral.lean) for Brownian motion and processes that change at finitely
-many times. The [game theorems](GameTheoryLib/Dynamic/Differential/Stochastic/Drift.lean) hold for every such integral.
+[constructed](GameTheoryLib/Dynamic/Differential/Stochastic/StepIntegral.lean) for Brownian motion and processes that change at finitely
+many times. The [game theorems](GameTheoryLib/Dynamic/Differential/Stochastic/Drift.lean) hold for every such integral. In
+a game between a [transmitter and a jammer](GameTheoryLib/Examples/Dynamic/BandHopping.lean), the best probabilities
+depend on the path of the noise.
 
 In 4A, [`MathlibExtras/SchurComplement`](GameTheoryLib/MathlibExtras/SchurComplement.lean)
 and [`MathlibExtras/QuadraticOptimization`](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean)

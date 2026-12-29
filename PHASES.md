@@ -910,7 +910,7 @@ are worth their cost if and only if $p^2\ge 1+\lambda\gamma$. The best rate is a
 ### 3J An interface for the stochastic integral
 
 - [x] **Collect the assumptions in one place.** Mathlib has no stochastic integral yet. The structure
-  [`StochasticIntegral`](GameTheoryLib/MathlibExtras/StochasticIntegral.lean) lists the properties that the library
+  [`StochasticIntegral`](GameTheoryLib/Dynamic/Differential/Stochastic/Integral.lean) lists the properties that the library
   needs. The main one says that stochastic exponentials have the mean one.
   - The theorem of Girsanov follows: with a new drift, the integral minus the drift is a stochastic integral again
     (`StochasticIntegral.shift`).
@@ -921,14 +921,20 @@ are worth their cost if and only if $p^2\ge 1+\lambda\gamma$. The best rate is a
   (`Contract.solvesExponentialBackward_of_integral`) and the formula of Dynkin (`StochasticDifferentialGame.isPlay_of_ito`)
   follow in the same way.
 - [x] **Construct the integral for step processes.** For finitely many independent Brownian motions, and processes that
-  change at the times of a grid, the [integral is a finite sum](GameTheoryLib/MathlibExtras/StepIntegral.lean)
+  change at the times of a grid, the [integral is a finite sum](GameTheoryLib/Dynamic/Differential/Stochastic/StepIntegral.lean)
   (`GaussianSteps.stochasticIntegral`, `gaussianSteps_brownian`). Here, nothing is assumed.
 
 The integral of general processes is not constructed. The formula of Itô and the existence of solutions of backward
 equations are not proved.
 
-**Example.** In a [Blotto game with a linear payoff](GameTheoryLib/Examples/Dynamic/LinearBlotto.lean) driven by Brownian
-motion, both players put everything on a battlefield with the largest weight.
+**Examples.** Nothing about stochastic calculus is assumed here.
+
+- A [transmitter and a jammer](GameTheoryLib/Examples/Dynamic/BandHopping.lean) randomize between two frequency bands. The
+  band that is ahead stays the good one, so the best probabilities change with the path of a Brownian motion. The value
+  is the time times $ab/(a+b)$, for a good band with the weight $a$ and a bad band with the weight $b$.
+- In a [Blotto game with a linear payoff](GameTheoryLib/Examples/Dynamic/LinearBlotto.lean), both players put everything
+  on a battlefield with the largest weight. With equal budgets, the weights may depend on the past, and the players
+  move their budget when the weights change.
 
 **Plan & Read.** [Implementation notes](plans/3J.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
 [Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[KS91]` §§3.2, 3.5, `[HL95]`.

@@ -962,7 +962,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{definition}[Stochastic integral]
   \label{def:stochastic-integral}
-  \lean{GameTheoryLib.MathlibExtras.StochasticIntegral, GameTheoryLib.MathlibExtras.bracket, GameTheoryLib.MathlibExtras.StochasticIntegral.density, GameTheoryLib.MathlibExtras.StochasticIntegral.law}
+  \lean{GameTheoryLib.StochasticIntegral, GameTheoryLib.StochasticIntegral.bracket, GameTheoryLib.StochasticIntegral.density, GameTheoryLib.StochasticIntegral.law}
   \leanok
   A \emph{stochastic integral} on $[0, T]$ consists of a vector space of processes $z$ and a linear map
   $z \mapsto \int z \, dB$ to the random variables. For each $z$, the energy $\int_0^T |z_t|^2 \, dt$ is bounded, and
@@ -975,7 +975,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{theorem}[Girsanov]
   \label{thm:girsanov}
-  \lean{GameTheoryLib.MathlibExtras.StochasticIntegral.density_mul, GameTheoryLib.MathlibExtras.StochasticIntegral.shift, GameTheoryLib.MathlibExtras.StochasticIntegral.integral_eq_zero, GameTheoryLib.MathlibExtras.StochasticIntegral.integral_law}
+  \lean{GameTheoryLib.StochasticIntegral.density_mul, GameTheoryLib.StochasticIntegral.shift, GameTheoryLib.StochasticIntegral.integral_eq_zero, GameTheoryLib.StochasticIntegral.integral_law}
   \leanok
   \uses{def:stochastic-integral}
   Under $\mathbb{P}^\theta$, the map $z \mapsto \int z \, dB - \int_0^T z_t \cdot \theta_t \, dt$ is a stochastic
@@ -992,7 +992,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{theorem}[Step processes]
   \label{thm:step-integral}
-  \lean{GameTheoryLib.MathlibExtras.GaussianSteps, GameTheoryLib.MathlibExtras.stepIntegrands, GameTheoryLib.MathlibExtras.GaussianSteps.lintegral_mul_exp, GameTheoryLib.MathlibExtras.GaussianSteps.stochasticIntegral, GameTheoryLib.MathlibExtras.gaussianSteps_brownian}
+  \lean{GameTheoryLib.GaussianSteps, GameTheoryLib.stepIntegrands, GameTheoryLib.GaussianSteps.lintegral_mul_exp, GameTheoryLib.GaussianSteps.stochasticIntegral, GameTheoryLib.gaussianSteps_brownian}
   \leanok
   \uses{def:stochastic-integral}
   Let $B$ consist of finitely many independent Brownian motions, and let $0 = \tau_0 \le \dots \le \tau_n = T$. The
@@ -1008,7 +1008,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{theorem}[Actions that choose the drift]
   \label{thm:drift-game}
-  \lean{GameTheoryLib.ControlledLawGame.driftGame, GameTheoryLib.ControlledLawGame.BackwardEquation, GameTheoryLib.ControlledLawGame.solvesBackward_driftGame, GameTheoryLib.ControlledLawGame.expectedCost_eq_of_backwardEquation, GameTheoryLib.ControlledLawGame.saddle_of_backwardEquation, GameTheoryLib.Contract.solvesExponentialBackward_of_integral, GameTheoryLib.StochasticDifferentialGame.isPlay_of_ito, GameTheoryLib.Examples.LinearBlotto.value}
+  \lean{GameTheoryLib.ControlledLawGame.driftGame, GameTheoryLib.ControlledLawGame.BackwardEquation, GameTheoryLib.ControlledLawGame.solvesBackward_driftGame, GameTheoryLib.ControlledLawGame.expectedCost_eq_of_backwardEquation, GameTheoryLib.ControlledLawGame.saddle_of_backwardEquation, GameTheoryLib.Contract.solvesExponentialBackward_of_integral, GameTheoryLib.StochasticDifferentialGame.isPlay_of_ito}
   \leanok
   \uses{thm:girsanov, thm:step-integral, thm:backward-saddle, def:contract}
   Let the actions choose the drift $b_t(u, w)$ of the noise. Assume that the terminal cost is
@@ -1022,4 +1022,26 @@ This chapter develops Phase~3 of GameTheoryLib:
   \leanok
   By Theorem~\ref{thm:girsanov}, the mean of the terminal cost is the mean of
   $y_0 + \int_0^T (z_t \cdot b_t - H_t) \, dt$. Now use Theorem~\ref{thm:backward-saddle}.
+\end{proof}
+
+\begin{proposition}[Two games with a changing sensitivity]
+  \label{prop:changing-sensitivity}
+  \lean{GameTheoryLib.Examples.BandHopping.expectedCost_jam, GameTheoryLib.Examples.BandHopping.expectedCost_send, GameTheoryLib.Examples.BandHopping.expectedCost_leader_jam, GameTheoryLib.Examples.BandHopping.expectedCost_leader_send, GameTheoryLib.Examples.LinearBlotto.value, GameTheoryLib.Examples.LinearBlotto.value_changing_weights}
+  \leanok
+  \uses{thm:drift-game}
+  \begin{enumerate}
+    \item A transmitter uses one of two bands, and a jammer blocks one of them. The observation of each band has the
+          noise of a Brownian motion. The good band has the weight $a > 0$ and the bad one the weight $b > 0$, and which
+          band is good depends on the past. The jammer blocks each band in proportion to its weight, and the
+          transmitter uses it in proportion to the other weight. These plans are a saddle point with the value
+          $T a b / (a + b)$.
+    \item In a Blotto game with equal budgets, let the payoff be $\int c \, dB$ for weights $c$ that depend on the past.
+          Both players put everything on a battlefield with the largest weight $c_t^i$, and the value is $0$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  The weights solve the backward equation, since the value of the static game does not depend on the past. Use
+  Theorem~\ref{thm:drift-game}.
 \end{proof}

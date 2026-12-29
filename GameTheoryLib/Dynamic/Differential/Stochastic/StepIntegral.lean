@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.MathlibExtras.StochasticIntegral
+public import GameTheoryLib.Dynamic.Differential.Stochastic.Integral
 public import Mathlib.Probability.BrownianMotion.Basic
 public import Mathlib.Probability.Process.Filtration
 
@@ -28,7 +28,7 @@ So the theorem of Girsanov holds for Brownian motion and drifts that change at f
 Reference: Karatzas & Shreve, *Brownian Motion and Stochastic Calculus* (2nd ed., 1991), §§3.2, 3.5.
 -/
 
-namespace GameTheoryLib.MathlibExtras
+namespace GameTheoryLib
 
 @[expose] public section
 
@@ -138,10 +138,11 @@ private theorem intervalIntegrable_comp (h : GaussianSteps P τ 𝒢 X)
 
 /-- The energy of a step process is a finite sum. -/
 theorem bracket_eq_sum (h : GaussianSteps P τ 𝒢 X) (hz : z ∈ stepIntegrands τ 𝒢 n ι) (ω : Ω) :
-    bracket (τ n) z z ω =
+    StochasticIntegral.bracket (τ n) z z ω =
       ∑ k ∈ Finset.range n, (τ (k + 1) - τ k) * (z (τ k) ω ⬝ᵥ z (τ k) ω) := by
-  rw [bracket, ← h.zero, ← intervalIntegral.sum_integral_adjacent_intervals (a := τ) fun _ hk =>
-    h.intervalIntegrable_step hz (fun v => v ⬝ᵥ v) ω hk]
+  rw [StochasticIntegral.bracket, ← h.zero,
+    ← intervalIntegral.sum_integral_adjacent_intervals (a := τ) fun _ hk =>
+      h.intervalIntegrable_step hz (fun v => v ⬝ᵥ v) ω hk]
   refine Finset.sum_congr rfl fun k hk => ?_
   rw [intervalIntegral.integral_congr_ae ((h.ae_eq_left hz (Finset.mem_range.mp hk) ω).mono
     fun t h₁ h₂ => by rw [h₁ h₂]), intervalIntegral.integral_const, smul_eq_mul]
@@ -157,7 +158,7 @@ theorem measurable_sum (h : GaussianSteps P τ 𝒢 X) (hz : z ∈ stepIntegrand
 
 /-- The energy of a step process is measurable. -/
 theorem measurable_bracket (h : GaussianSteps P τ 𝒢 X)
-    (hz : z ∈ stepIntegrands τ 𝒢 n ι) : Measurable (bracket (τ n) z z) := by
+    (hz : z ∈ stepIntegrands τ 𝒢 n ι) : Measurable (StochasticIntegral.bracket (τ n) z z) := by
   rw [funext (h.bracket_eq_sum hz)]
   refine Finset.measurable_fun_sum _ fun k hk => ?_
   have h₁ : Measurable (z (τ k)) := (hz k (Finset.mem_range.mp hk)).1.mono (𝒢.le _) le_rfl
@@ -337,4 +338,4 @@ end Brownian
 
 end
 
-end GameTheoryLib.MathlibExtras
+end GameTheoryLib

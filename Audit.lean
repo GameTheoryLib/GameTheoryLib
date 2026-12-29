@@ -267,11 +267,11 @@ run_cmd do
 #print axioms GameTheoryLib.Contract.agent_hacker_values
 
 -- Phase 3 · An interface for the stochastic integral (3J)
-#print axioms GameTheoryLib.MathlibExtras.StochasticIntegral.shift
-#print axioms GameTheoryLib.MathlibExtras.StochasticIntegral.integral_eq_zero
-#print axioms GameTheoryLib.MathlibExtras.StochasticIntegral.integral_law
-#print axioms GameTheoryLib.MathlibExtras.GaussianSteps.stochasticIntegral
-#print axioms GameTheoryLib.MathlibExtras.gaussianSteps_brownian
+#print axioms GameTheoryLib.StochasticIntegral.shift
+#print axioms GameTheoryLib.StochasticIntegral.integral_eq_zero
+#print axioms GameTheoryLib.StochasticIntegral.integral_law
+#print axioms GameTheoryLib.GaussianSteps.stochasticIntegral
+#print axioms GameTheoryLib.gaussianSteps_brownian
 #print axioms GameTheoryLib.ControlledLawGame.expectedCost_eq_of_backwardEquation
 #print axioms GameTheoryLib.ControlledLawGame.saddle_of_backwardEquation
 #print axioms GameTheoryLib.Contract.solvesExponentialBackward_of_integral
@@ -805,11 +805,14 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.InfiniteLine.not_bddAbove_range
 
 -- Headline worked examples · Dynamic
+#print axioms GameTheoryLib.Examples.BandHopping.expectedCost_leader_jam
+#print axioms GameTheoryLib.Examples.BandHopping.expectedCost_leader_send
 #print axioms GameTheoryLib.Examples.ContinuousBlotto.gradient_le_gradient_iff
 #print axioms GameTheoryLib.Examples.ContinuousBlotto.winValue_majority
 #print axioms GameTheoryLib.Examples.HiredDefender.isLUB_rate
 #print axioms GameTheoryLib.Examples.HiredDefender.rate_le
 #print axioms GameTheoryLib.Examples.LinearBlotto.value
+#print axioms GameTheoryLib.Examples.LinearBlotto.value_changing_weights
 #print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop
 #print axioms GameTheoryLib.Examples.Minimax.move_order_gap
 #print axioms GameTheoryLib.Examples.BackupPower.feedback_nash

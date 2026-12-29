@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.Examples.Dynamic.BackupPower
+public import GameTheoryLib.Examples.Dynamic.BandHopping
 public import GameTheoryLib.Examples.Dynamic.ContinuousBlotto
 public import GameTheoryLib.Examples.Dynamic.Deadline
 public import GameTheoryLib.Examples.Dynamic.HiredDefender
@@ -20,5 +21,5 @@ public import GameTheoryLib.Examples.Dynamic.TugOfWar
 Finite-horizon control benchmarks and counterexamples covering observations,
 minimax move order, feedback Nash equilibria, invariance covers, LQ games,
 a task with a deadline, and pushing games in continuous time,
-with and without noise.
+with and without noise, and a transmitter and a jammer on two bands.
 -/

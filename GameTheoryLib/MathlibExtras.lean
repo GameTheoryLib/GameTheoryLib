@@ -50,9 +50,7 @@ public import GameTheoryLib.MathlibExtras.SimplexTracking
 public import GameTheoryLib.MathlibExtras.SmallSupport
 public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.MathlibExtras.StdSimplexPMF
-public import GameTheoryLib.MathlibExtras.StepIntegral
 public import GameTheoryLib.MathlibExtras.StepSizes
-public import GameTheoryLib.MathlibExtras.StochasticIntegral
 public import GameTheoryLib.MathlibExtras.StrongConvexity
 public import GameTheoryLib.MathlibExtras.TrajectoryMeasure
 public import GameTheoryLib.MathlibExtras.VariationalInequality

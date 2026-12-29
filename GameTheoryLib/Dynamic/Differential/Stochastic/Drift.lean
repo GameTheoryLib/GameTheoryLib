@@ -3,7 +3,7 @@ module
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Backward
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Contract
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Defs
-public import GameTheoryLib.MathlibExtras.StochasticIntegral
+public import GameTheoryLib.Dynamic.Differential.Stochastic.Integral
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -89,7 +89,7 @@ theorem solvesBackward_driftGame (h : BackwardEquation I g H y₀ z) (ha : IsAdm
   obtain ⟨hz, hzθ⟩ := I.integral_law h.mem_integrands ha.drift_mem
   have hb := I.integrable_bracket_law ha.drift_mem h.mem_integrands ha.drift_mem
   have hdrift : (fun ω => ∫ t in 0..T, (z t ω ⬝ᵥ θ t ω - H t ω)) =ᵐ[I.law θ]
-      fun ω => bracket T z θ ω - ∫ t in 0..T, H t ω := hac.ae_le <| by
+      fun ω => StochasticIntegral.bracket T z θ ω - ∫ t in 0..T, H t ω := hac.ae_le <| by
     filter_upwards [I.ae_intervalIntegrable h.mem_integrands ha.drift_mem,
       h.ae_intervalIntegrable] with ω h₁ h₂
     exact intervalIntegral.integral_sub h₁ h₂
@@ -148,12 +148,13 @@ theorem Contract.solvesExponentialBackward_of_integral (I : StochasticIntegral P
     {S D : Ω → ℝ} {z θ : ℝ → Ω → ι → ℝ} (hγ : 0 ≤ γ) (hz : z ∈ I.integrands)
     (hθ : θ ∈ I.integrands) (hD : AEMeasurable D P) (hC : ∀ᵐ ω ∂P, -C ≤ D ω)
     (hS : ∀ᵐ ω ∂P, S ω =
-      y + D ω + (I.integral z ω - bracket T z θ ω + γ / 2 * bracket T z z ω)) :
+      y + D ω + (I.integral z ω - StochasticIntegral.bracket T z θ ω +
+        γ / 2 * StochasticIntegral.bracket T z z ω)) :
     Contract.SolvesExponentialBackward (I.law θ) γ y S D := by
   set J := I.shift θ hθ
   have hac := I.law_absolutelyContinuous θ
   have hγz : (-γ) • z ∈ J.integrands := I.integrands.smul_mem (-γ) hz
-  let M : Ω → ℝ := fun ω => J.integral z ω + γ / 2 * bracket T z z ω
+  let M : Ω → ℝ := fun ω => J.integral z ω + γ / 2 * StochasticIntegral.bracket T z z ω
   have hM : (fun ω => Real.exp (-γ * M ω)) =ᵐ[I.law θ] J.density ((-γ) • z) := by
     filter_upwards [J.integral_smul (-γ) z hz] with ω h
     rw [StochasticIntegral.density, h, StochasticIntegral.bracket_smul_smul]
