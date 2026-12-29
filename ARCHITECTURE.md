@@ -102,6 +102,7 @@ GameTheoryLib/
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
 │   ├── SimplexTracking.lean              exact discounted frequencies and uniform tail bounds
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
+│   ├── SphereProjection.lean             the projection of a sphere on a line is uniform
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
 │   ├── StepSizes.lean                    limits along steps with infinite sum
@@ -148,7 +149,11 @@ GameTheoryLib/
 │   │   ├── Minimax.lean                    Sion continuous minimax & von Neumann finite minimax
 │   │   ├── Symmetric.lean                  symmetric games have value zero
 │   │   ├── Blotto.lean                     Colonel Blotto games & uniform marginals
+│   │   ├── BlottoParity.lean               even and odd marginals & different budgets
 │   │   ├── ContinuousBlotto.lean           Blotto games with divisible budgets
+│   │   ├── BlottoTwoFields.lean            two battlefields with different budgets
+│   │   ├── BlottoThreeFields.lean          battlefields with different values
+│   │   ├── GeneralLotto.lean               Lotto games with fixed means
 │   │   ├── Stackelberg.lean                minimizing leader & upper security value
 │   │   ├── Quadratic.lean                  convex–concave quadratic saddles & Schur complements
 │   │   └── StateQuadratic.lean             state-parameterized feedback gains & quadratic value matrices
@@ -511,8 +516,10 @@ Active module flow:
   MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion
   NormalForm/Smoothness + Repeated/NoRegret/CoarseCorrelated ──► Repeated/NoRegret/PriceOfAnarchy
-  NormalForm/ZeroSum/Minimax ──► NormalForm/ZeroSum/Symmetric ──► NormalForm/ZeroSum/Blotto
-  NormalForm/TwoPlayer ──► NormalForm/ZeroSum/ContinuousBlotto
+  NormalForm/ZeroSum/Minimax ──► NormalForm/ZeroSum/Symmetric ──► NormalForm/ZeroSum/Blotto ──► BlottoParity
+  NormalForm/TwoPlayer ──► NormalForm/ZeroSum/ContinuousBlotto ──► BlottoTwoFields
+  MathlibExtras/SphereProjection + NormalForm/ZeroSum/ContinuousBlotto ──► BlottoThreeFields
+  NormalForm/ZeroSum/{BlottoParity, ContinuousBlotto} ──► NormalForm/ZeroSum/GeneralLotto
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}

@@ -593,6 +593,16 @@ example : game.IsOrdinalPotentialGame ℝ ∧ ¬ ∃ σ, game.IsApproxNashEquili
 
 end UnboundedPotential
 
+section SevenAgainstTwo
+
+open SevenAgainstTwo in
+-- The player with seven soldiers wins more than two on average.
+example (p : MixedStrategy (ZeroSumGame.Blotto.Allocation (Fin 3) 2)) :
+    2 < game.expectedCost p mix :=
+  lt_of_lt_of_le (by norm_num) (le_expectedCost p)
+
+end SevenAgainstTwo
+
 section UniformSplit
 
 open MeasureTheory UniformSplit ZeroSumGame.ContinuousBlotto in

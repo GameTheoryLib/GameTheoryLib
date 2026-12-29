@@ -304,6 +304,54 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
   Each number from zero to four appears once on each battlefield, so the marginals are uniform with mean two.
 \end{proof}
 
+\begin{theorem}[Even and odd numbers of soldiers]
+  \label{thm:blotto-parity}
+  \lean{GameTheoryLib.ZeroSumGame.Blotto.HasParityMarginals, GameTheoryLib.ZeroSumGame.Blotto.HasParityMarginals.expectedCost_le, GameTheoryLib.ZeroSumGame.Blotto.HasParityMarginals.isSaddlePoint, GameTheoryLib.ZeroSumGame.Blotto.HasParityMarginals.expectedCost_eq, GameTheoryLib.ZeroSumGame.Blotto.exists_hasParityMarginals, GameTheoryLib.ZeroSumGame.Blotto.exists_hasParityMarginals_even, GameTheoryLib.ZeroSumGame.Blotto.exists_hasParityMarginals_odd, GameTheoryLib.ZeroSumGame.Blotto.exists_isSaddlePoint_of_between, GameTheoryLib.ZeroSumGame.Blotto.exists_marginals_isSaddlePoint, GameTheoryLib.ZeroSumGame.Blotto.exists_forall_expectedCost_le}
+  \leanok
+  \uses{def:blotto, thm:blotto}
+  Let $K \ge 2$ battlefields have value one, and let the budgets be $N$ and $M$. A strategy has \emph{parity
+  marginals} if the number of soldiers on battlefield $i$ is uniform on $1, 3, \dots, 2m + 1$ with probability $w_i$, and
+  uniform on $0, 2, \dots, 2m$ otherwise.
+  \begin{enumerate}
+    \item With parity marginals, the first player loses at most $(M - N)/(m + 1)$ on average. If both players
+          use them with the same $m$, then they are a saddle point.
+    \item Parity marginals exist if $Km < N < K(m + 1)$. For $N = Km$ they exist if $N$ is even, and for
+          $N = K(m + 1)$ if $N + K$ is even~\cite[Proposition~6]{Hart2008}.
+    \item If $Km < N, M < K(m + 1)$, then the value is $(M - N)/(m + 1)$~\cite[Proposition~8]{Hart2008}.
+    \item For all equal budgets, some strategy with uniform or parity marginals is optimal in both
+          roles~\cite[Theorem~7]{Hart2008}.
+    \item Let $N = K' m$ be even, with $2 \le K' \le K$. Then the first player can keep the average loss at or below
+          $K - K' + \frac{K'}{K} \cdot \frac{M - Km}{m + 1}$. The condition $K' \ge 2$ is missing
+          in~\cite[Proposition~10]{Hart2008}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:blotto}
+  Against $y$ soldiers, an even number loses at most $(y - m)/(m + 1)$ on average, and an odd number at most
+  $(y - m - 1)/(m + 1)$. The sum over the battlefields depends only on the budgets. For existence, write the
+  divisions as the rows of a table with constant row sums. Pairs of columns $2t$ and $2(m - t)$ have the sum $2m$, and
+  one more soldier may be added in any column. An odd number of battlefields needs one group of three
+  columns $2(m - t)$, $t + (m + 1) b$ and $t + (m + 1)(1 - b)$, for $b \in \{0, 1\}$. For the last part, choose the
+  $K'$ battlefields at random.
+\end{proof}
+
+\begin{proposition}[Seven soldiers against two]
+  \label{prop:seven-against-two}
+  \lean{GameTheoryLib.Examples.SevenAgainstTwo.le_expectedCost, GameTheoryLib.Examples.SevenAgainstTwo.not_exists_bound}
+  \leanok
+  \uses{def:blotto}
+  On three battlefields of value one, a player with seven soldiers wins at least $7/3$ on average against two
+  soldiers. The bound in the last part of Theorem~\ref{thm:blotto-parity} would be $19/9$ for $K' = 1$ and $m = 2$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Send three soldiers to a random battlefield and two to each of the others. Against $y \le 2$ soldiers, this wins
+  at least $1 - y/3$ on each battlefield.
+\end{proof}
+
 \begin{theorem}[Divisible budgets]
   \label{thm:continuous-blotto}
   \lean{GameTheoryLib.ZeroSumGame.ContinuousBlotto.Split, GameTheoryLib.ZeroSumGame.ContinuousBlotto.game, GameTheoryLib.ZeroSumGame.ContinuousBlotto.meanCost, GameTheoryLib.ZeroSumGame.ContinuousBlotto.measureGame, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.meanCost_le, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.isSaddlePoint, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.meanCost_eq_zero, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.two_mul_le_sum, GameTheoryLib.ZeroSumGame.ContinuousBlotto.exists_hasUniformShares}
@@ -342,4 +390,97 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
   \leanok
   Each battlefield gets at least $1/3$ with the probability $4/9$, by a computation of areas. So its mean loss is at
   least $1 - 2 \cdot 4/9 = 1/9$.
+\end{proof}
+
+\begin{theorem}[Two battlefields]
+  \label{thm:blotto-two}
+  \lean{GameTheoryLib.ZeroSumGame.ContinuousBlotto.exists_isSaddlePoint_two}
+  \leanok
+  \uses{thm:continuous-blotto}
+  Let two battlefields have the values $v_0, v_1 > 0$, and let $0 \le \beta < \alpha$. With
+  $m = \lfloor \alpha / (\alpha - \beta) \rfloor$, the game has a saddle point in mixed strategies, and the first player
+  wins~\cite[Case~I]{GrossWagner1950}
+  \[
+    \frac{v_0^m + v_1^m}{\sum_{k < m} v_0^k v_1^{m - 1 - k}}.
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Let $d = \alpha - \beta$. The first player sends $p + k d$ to battlefield $0$ with a probability proportional to
+  $v_0^k v_1^{m - 1 - k}$, for $k < m$ and a suitable $0 < p < d$. The result of one split on battlefield $1$ cancels with
+  the result of the next split on battlefield $0$, so the sum telescopes. The second player uses $m$ equally spaced
+  splits in the same way.
+\end{proof}
+
+\begin{lemma}[The projection of a sphere]
+  \label{lem:sphere-projection}
+  \lean{GameTheoryLib.MathlibExtras.volume_ball_inter_inner_le}
+  \leanok
+  Let $e$ be a unit vector in three-dimensional Euclidean space, and $-1 \le t \le 1$. The points $x$ of the unit
+  ball with $\langle e, x \rangle \le t |x|$ have the share $(1 + t)/2$ of its volume.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  A linear isometry moves $e$ to the first axis. For $0 < s \le 1$, the part with $x_1 \ge s |x|$ is an integral over
+  discs, and has the volume $\frac{2 \pi}{3} (1 - s)$. Symmetry gives negative $t$, and complements give positive $t$.
+\end{proof}
+
+\begin{theorem}[Battlefields with different values]
+  \label{thm:blotto-three}
+  \lean{GameTheoryLib.ZeroSumGame.ContinuousBlotto.isSaddlePoint_concentrate, GameTheoryLib.ZeroSumGame.ContinuousBlotto.exists_hasUniformShares_three, GameTheoryLib.ZeroSumGame.ContinuousBlotto.exists_isSaddlePoint_three}
+  \leanok
+  \uses{thm:continuous-blotto, lem:sphere-projection}
+  Let both players have the budget $\alpha > 0$.
+  \begin{enumerate}
+    \item If one battlefield is worth at least as much as all others together, then it is optimal to send
+          everything there.
+    \item If the values of three battlefields are the sides of a triangle, then uniform shares
+          exist~\cite[Case~II]{GrossWagner1950}.
+    \item For three battlefields with positive values, some mixed strategy is optimal in both roles.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:continuous-blotto, lem:sphere-projection}
+  For the second part, let $e_i$ be the unit normals of the sides, so that $\sum_i v_i e_i = 0$. For a random
+  direction $\omega$, send $\alpha v_i (1 + \langle e_i, \omega \rangle) / V$ to battlefield $i$. The sum is $\alpha$, and
+  each share is uniform by Lemma~\ref{lem:sphere-projection}.
+\end{proof}
+
+\section{General Lotto games}
+
+\begin{definition}[General Lotto game]
+  \label{def:general-lotto}
+  \lean{GameTheoryLib.ZeroSumGame.Lotto.Law, GameTheoryLib.ZeroSumGame.Lotto.game, GameTheoryLib.ZeroSumGame.Lotto.discreteGame, GameTheoryLib.ZeroSumGame.Lotto.continuousGame}
+  \leanok
+  The players choose probability laws of nonnegative numbers with the means $a$ and $b$. Two independent draws are
+  compared, and the player with the larger number wins one~\cite[\S\S2.2--2.3]{Hart2008}. The numbers are natural
+  numbers or real numbers.
+\end{definition}
+
+\begin{theorem}[Values of General Lotto games]
+  \label{thm:general-lotto}
+  \lean{GameTheoryLib.ZeroSumGame.Lotto.cost_le, GameTheoryLib.ZeroSumGame.Lotto.exists_isSaddlePoint_real, GameTheoryLib.ZeroSumGame.Lotto.exists_isSaddlePoint_natCast, GameTheoryLib.ZeroSumGame.Lotto.exists_isSaddlePoint_of_between, GameTheoryLib.ZeroSumGame.Lotto.exists_isSaddlePoint_of_le}
+  \leanok
+  \uses{def:general-lotto, thm:blotto-parity}
+  Each of the following games has a saddle point, and the first player wins the given amount on
+  average~\cite[Theorems~1--4]{Hart2008}.
+  \begin{enumerate}
+    \item For real numbers and $a \ge b \ge 0$ with $a > 0$: $1 - b/a$.
+    \item For natural numbers, an integer $a \ge 1$, and $0 \le b \le a$: $1 - b/a$.
+    \item For natural numbers and $m \le a, b \le m + 1$ with an integer $m$: $(a - b)/(m + 1)$.
+    \item For natural numbers and $0 \le b \le m \le a \le m + 1$ with an integer $m \ge 1$:
+          $1 - (m + 1 - a) \frac{b}{m} - (a - m) \frac{b}{m + 1}$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:blotto-parity}
+  If a law loses at most $c y + d$ against each number $y$, then it loses at most $c b + d$ against each law with the
+  mean $b$. The optimal laws are mixtures of the point mass at zero with uniform laws on $[0, 2a]$, on even numbers,
+  or on odd numbers.
 \end{proof}

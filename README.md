@@ -85,6 +85,7 @@ Corrections to other papers and books are in the notes on
 [Christodoulou and Koutsoupias (2005)](plans/CK05-errata.md), on the price of
 anarchy,
 [Geist et al. (2022)](plans/GPL22-errata.md), on mean field games,
+[Hart (2008)](plans/Har08-errata.md), on Blotto games,
 [Kamenica and Gentzkow (2011)](plans/KG11-errata.md), on Bayesian persuasion,
 [Leonardos et al. (2022)](plans/LOPP22-errata.md), on Markov potential games,
 [Maschler, Solan and Zamir (2020)](plans/MSZ20-errata.md), on approachability
@@ -128,7 +129,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   dynamics, exact / weighted / ordinal / best-response / pseudo-potential and
   congestion games, smoothness and price of anarchy, concave and monotone
   variational inequalities, harmonic games and Hodge decomposition, quadratic
-  saddles, Sion / von Neumann minimax theorems, and Colonel Blotto games.
+  saddles, Sion / von Neumann minimax theorems, and Colonel Blotto
+  and General Lotto games.
 - **[Dynamic](GameTheoryLib/Dynamic.lean)** (including
   [LQ](GameTheoryLib/Dynamic/LQ.lean)):
   finite-horizon state-space games, causal observations and policy-lifting

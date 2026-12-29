@@ -176,15 +176,20 @@ theorem HasUniformShares.integral_cost_le {μ : Measure (Split ι α)} [IsProbab
         rw [Finset.sum_sub_distrib, ← Finset.mul_sum, y.2.2]
         field_simp
 
+/-- A bound against every split is a bound against every mixed strategy. -/
+theorem meanCost_le_of_forall {μ : Measure (Split ι α)} [IsProbabilityMeasure μ] {c : ℝ}
+    (h : ∀ y : Split ι β, ∫ x, (game value α β).cost x y ∂μ ≤ c)
+    (ν : Measure (Split ι β)) [IsProbabilityMeasure ν] : meanCost value μ ν ≤ c := by
+  rw [meanCost, integral_prod_symm _ (integrable_cost _)]
+  refine (integral_mono (integrable_cost _).integral_prod_right (integrable_const c) h).trans_eq ?_
+  simp
+
 /-- Uniform shares secure the same bound against every mixed strategy. -/
 theorem HasUniformShares.meanCost_le {μ : Measure (Split ι α)} [IsProbabilityMeasure μ]
     (hμ : HasUniformShares value μ) (hα : 0 < α) (hv : ∀ i, 0 < value i)
     (ν : Measure (Split ι β)) [IsProbabilityMeasure ν] :
-    meanCost value μ ν ≤ (∑ i, value i) * ((β - α) / α) := by
-  rw [meanCost, integral_prod_symm _ (integrable_cost _)]
-  refine (integral_mono (integrable_cost _).integral_prod_right (integrable_const _)
-    fun y => hμ.integral_cost_le hα hv y).trans_eq ?_
-  simp
+    meanCost value μ ν ≤ (∑ i, value i) * ((β - α) / α) :=
+  meanCost_le_of_forall (hμ.integral_cost_le hα hv) ν
 
 /-- An exchange of the players changes the sign of the mean cost. -/
 theorem meanCost_swap (μ : Measure (Split ι α)) (ν : Measure (Split ι β)) [SFinite μ] [SFinite ν] :

@@ -50,10 +50,23 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.Blotto.HasUniformMarginals.isSaddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.Blotto.exists_hasUniformMarginals
 #print axioms GameTheoryLib.ZeroSumGame.Blotto.not_exists_isSaddlePoint
+#print axioms GameTheoryLib.ZeroSumGame.Blotto.HasParityMarginals.isSaddlePoint
+#print axioms GameTheoryLib.ZeroSumGame.Blotto.exists_isSaddlePoint_of_between
+#print axioms GameTheoryLib.ZeroSumGame.Blotto.exists_marginals_isSaddlePoint
+#print axioms GameTheoryLib.ZeroSumGame.Blotto.exists_forall_expectedCost_le
 #print axioms GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.isSaddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.meanCost_eq_zero
 #print axioms GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.meanCost_le
 #print axioms GameTheoryLib.ZeroSumGame.ContinuousBlotto.exists_hasUniformShares
+#print axioms GameTheoryLib.ZeroSumGame.ContinuousBlotto.exists_hasUniformShares_three
+#print axioms GameTheoryLib.ZeroSumGame.ContinuousBlotto.exists_isSaddlePoint_three
+#print axioms GameTheoryLib.ZeroSumGame.ContinuousBlotto.exists_isSaddlePoint_two
+#print axioms GameTheoryLib.ZeroSumGame.Lotto.exists_isSaddlePoint_natCast
+#print axioms GameTheoryLib.ZeroSumGame.Lotto.exists_isSaddlePoint_of_between
+#print axioms GameTheoryLib.ZeroSumGame.Lotto.exists_isSaddlePoint_of_le
+#print axioms GameTheoryLib.ZeroSumGame.Lotto.exists_isSaddlePoint_real
+#print axioms GameTheoryLib.MathlibExtras.volume_ball_inter_inner_le
+#print axioms GameTheoryLib.Examples.SevenAgainstTwo.not_exists_bound
 
 -- Phase 2 · Static non-zero-sum games (2A–2J)
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges

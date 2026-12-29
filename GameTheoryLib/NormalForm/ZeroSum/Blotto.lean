@@ -169,7 +169,7 @@ section Construction
 variable (m : ℕ)
 
 /-- Rows of permutations of `0, …, 2 m` whose columns all have the same sum. -/
-private def Balanced (K : ℕ) : Prop :=
+def Balanced (K : ℕ) : Prop :=
   ∃ s : Fin K → Fin (2 * m + 1) → Fin (2 * m + 1), (∀ k, Function.Injective (s k)) ∧
     ∀ t, ∑ k, (s k t : ℕ) = K * m
 
@@ -214,7 +214,8 @@ private theorem balanced_three : Balanced m 3 := by
     simp [b, c]
     split_ifs <;> omega
 
-private theorem balanced : ∀ K, Balanced m (K + 2)
+/-- Balanced rows exist for two or more battlefields. -/
+theorem balanced : ∀ K, Balanced m (K + 2)
   | 0 => Balanced.add_two ⟨Fin.elim0, fun k => k.elim0, fun _ => by simp⟩
   | 1 => balanced_three m
   | K + 2 => (balanced K).add_two
