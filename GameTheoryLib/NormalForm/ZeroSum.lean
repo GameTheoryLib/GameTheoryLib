@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.NormalForm.ZeroSum.Blotto
+public import GameTheoryLib.NormalForm.ZeroSum.ContinuousBlotto
 public import GameTheoryLib.NormalForm.ZeroSum.Minimax
 public import GameTheoryLib.NormalForm.ZeroSum.MixedStrategy
 public import GameTheoryLib.NormalForm.ZeroSum.Quadratic

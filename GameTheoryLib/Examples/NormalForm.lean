@@ -27,6 +27,7 @@ public import GameTheoryLib.Examples.NormalForm.SquareRootLoss
 public import GameTheoryLib.Examples.NormalForm.Stackelberg
 public import GameTheoryLib.Examples.NormalForm.TwoRoute
 public import GameTheoryLib.Examples.NormalForm.UnboundedPotential
+public import GameTheoryLib.Examples.NormalForm.UniformSplit
 public import GameTheoryLib.Examples.NormalForm.WeightedPrisonersDilemma
 
 /-!

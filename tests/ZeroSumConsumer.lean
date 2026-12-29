@@ -152,6 +152,26 @@ example (x : Allocation (Fin 4) 5) :
 
 end Blotto
 
+section ContinuousBlotto
+
+open MeasureTheory ZeroSumGame.ContinuousBlotto
+
+-- With five battlefields and equal budgets, some strategy loses nothing on average.
+example : ∃ μ : Measure (Split (Fin 5) 1), ∀ ν : Measure (Split (Fin 5) 1),
+    IsProbabilityMeasure ν → meanCost (fun _ => 1) μ ν ≤ 0 := by
+  obtain ⟨μ, hμ, h⟩ := exists_hasUniformShares (ι := Fin 5) one_pos one_pos
+  exact ⟨μ, (h.saddle h one_pos fun _ => one_pos).2.1⟩
+
+-- With twice the budget of the other player, uniform shares win half of the total value.
+example {ι : Type*} [Fintype ι] {μ : Measure (Split ι 2)} [IsProbabilityMeasure μ]
+    (hμ : HasUniformShares (fun _ => 1) μ) (y : Split ι 1) :
+    ∫ x, (game (fun _ => 1) 2 1).cost x y ∂μ ≤ -(Fintype.card ι / 2) := by
+  refine (hμ.integral_cost_le two_pos (fun _ => one_pos) y).trans_eq ?_
+  simp
+  ring
+
+end ContinuousBlotto
+
 section Minimax
 
 variable {U : Type u} {W : Type v}

@@ -6,7 +6,8 @@ interchangeability (\leanmod{GameTheoryLib.NormalForm.ZeroSum.SaddlePoint}), mix
 support optimality (\leanmod{GameTheoryLib.NormalForm.ZeroSum.MixedStrategy}), Sion's and
 von~Neumann's minimax theorems (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Minimax}), symmetric
 games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto games
-(\leanmod{GameTheoryLib.NormalForm.ZeroSum.Blotto}).
+(\leanmod{GameTheoryLib.NormalForm.ZeroSum.Blotto},
+\leanmod{GameTheoryLib.NormalForm.ZeroSum.ContinuousBlotto}).
 
 \section{Pure saddle points and security values}
 
@@ -301,4 +302,42 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
   \leanok
   \uses{thm:blotto}
   Each number from zero to four appears once on each battlefield, so the marginals are uniform with mean two.
+\end{proof}
+
+\begin{theorem}[Divisible budgets]
+  \label{thm:continuous-blotto}
+  \lean{GameTheoryLib.ZeroSumGame.ContinuousBlotto.Split, GameTheoryLib.ZeroSumGame.ContinuousBlotto.game, GameTheoryLib.ZeroSumGame.ContinuousBlotto.meanCost, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.meanCost_le, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.saddle, GameTheoryLib.ZeroSumGame.ContinuousBlotto.exists_hasUniformShares}
+  \leanok
+  \uses{def:blotto}
+  Let the budgets $\alpha$ and $\beta$ be split into real numbers, and let battlefield $i$ have the value
+  $v_i > 0$, with the sum $V$. A mixed strategy is a probability measure on the splits. It has \emph{uniform
+  shares} if the budget on each battlefield $i$ is uniform on $[0, 2 \alpha v_i / V]$.
+  \begin{enumerate}
+    \item Uniform shares lose at most $V (\beta - \alpha) / \alpha$ on average. For $\alpha = \beta$, two strategies
+          with uniform shares are a saddle point with the value zero~\cite{GrossWagner1950}.
+    \item If all $v_i$ are equal and there are at least two battlefields, then uniform shares exist.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  With $b_i = 2 \alpha v_i / V$, the mean loss on battlefield $i$ against $y_i$ is at most
+  $v_i (2 y_i / b_i - 1) = V y_i / \alpha - v_i$. The sum of this is $V (\beta - \alpha) / \alpha$. For existence, let
+  $u$ be uniform on $[0, 1]$. Use the shares $u$ and $1 - u$ for pairs, and
+  three functions of $u$ with the sum $3/2$ for one group of three.
+\end{proof}
+
+\begin{proposition}[The uniform law on all splits]
+  \label{prop:uniform-split}
+  \lean{GameTheoryLib.Examples.UniformSplit.uniformLaw_third_le, GameTheoryLib.Examples.UniformSplit.one_third_le_integral_cost}
+  \leanok
+  \uses{thm:continuous-blotto}
+  Let both players split one unit among three battlefields of value one. The uniform law on all splits loses at
+  least $1/3$ on average against the split $(1/3, 1/3, 1/3)$, so it is not optimal.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Each battlefield gets at least $1/3$ with the probability $4/9$, by a computation of areas. So its mean loss is at
+  least $1 - 2 \cdot 4/9 = 1/9$.
 \end{proof}

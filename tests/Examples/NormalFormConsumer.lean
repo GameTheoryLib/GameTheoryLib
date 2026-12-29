@@ -593,6 +593,16 @@ example : game.IsOrdinalPotentialGame ℝ ∧ ¬ ∃ σ, game.IsApproxNashEquili
 
 end UnboundedPotential
 
+section UniformSplit
+
+open MeasureTheory UniformSplit ZeroSumGame.ContinuousBlotto in
+-- The uniform law on all splits does not have uniform shares.
+example : ¬HasUniformShares (fun _ => 1) uniformLaw := fun h => by
+  have := one_third_le_integral_cost.trans (h.integral_cost_le one_pos (fun _ => one_pos) evenSplit)
+  norm_num at this
+
+end UniformSplit
+
 section WeightedPrisonersDilemma
 
 open Examples.PotentialPrisonersDilemma Examples.WeightedPrisonersDilemma
