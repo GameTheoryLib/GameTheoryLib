@@ -145,7 +145,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   static decentralized teams with Radner optimality, statistical experiments
   with Blackwell garbling comparison for Bayes and minimax risk, Bayesian
   persuasion and cheap talk, channel capacity with jamming games,
-  and Shannon's source and channel coding theorems.
+  Shannon's source and channel coding theorems, and persuasion over a
+  noisy channel.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),

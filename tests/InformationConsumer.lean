@@ -107,6 +107,35 @@ example (P : Experiment Ω S) : ∃ q : S → StdSimplex ℝ Ω, (μ.iConvexComb
   obtain ⟨q, hq⟩ := exists_isPosterior μ P
   exact ⟨q, hq.iConvexComb_eq⟩
 
+-- Without a channel, or with a constant one, the sender gets at most the value without information.
+example {X Y : Type*} [Fintype Y] (W : Experiment X Y) (hW : W.capacity = 0) {μ : StdSimplex ℝ Ω}
+    {n k : ℕ} [NeZero n] (σ : Experiment (Fin n → Ω) (Fin k → X)) {δ : (Fin k → Y) → Fin n → A}
+    (hδ : (G.copies n).IsOptimalRule (independentProduct fun _ => μ)
+      (σ.postprocess (W.blockChannel k)) δ) :
+    (G.copies n).expectedSenderPayoff (independentProduct fun _ => μ)
+      (σ.postprocess (W.blockChannel k)) δ ≤ G.limitedValue μ 0 := by
+  simpa [hW] using G.expectedSenderPayoff_copies_le W σ hδ
+
+-- A limit on the information never helps the sender.
+example (μ : StdSimplex ℝ Ω) : G.limitedValue μ 1 ≤ concaveEnvelope G.senderValue μ :=
+  (G.limitedValue_mono zero_le_one one_le_two).trans
+    (G.limitedValue_le_concaveEnvelope zero_le_two)
+
+-- If each copy has its own use of the channel, a signal with less entropy than the capacity is enough.
+example {X Y : Type*} [Finite S] [Fintype Y] (W : Experiment X Y) {μ : StdSimplex ℝ Ω}
+    {P : Experiment Ω S} {δ : S → A}
+    (hδ : ∀ s a, a ≠ δ s → (μ.iConvexComb fun ω => (P ω).weights s * G.receiverPayoff ω a) <
+      μ.iConvexComb fun ω => (P ω).weights s * G.receiverPayoff ω (δ s))
+    (h : entropy (μ.iConvexComb P) < W.capacity) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∃ σ : Experiment (Fin n → Ω) (Fin n → X), ∀ τ,
+      (G.copies n).IsOptimalRule (independentProduct fun _ => μ)
+        (σ.postprocess (W.blockChannel n)) τ →
+      G.expectedSenderPayoff μ P δ - 1 / 100 ≤ (G.copies n).expectedSenderPayoff
+        (independentProduct fun _ => μ) (σ.postprocess (W.blockChannel n)) τ :=
+  G.eventually_exists_forall_isOptimalRule hδ W (k := id) (r := 1)
+    (tendsto_const_nhds.congr' <| (Filter.eventually_ne_atTop 0).mono fun n hn =>
+      (div_self (Nat.cast_ne_zero.mpr hn)).symm) (by rwa [one_mul]) (by norm_num)
+
 end Communication
 
 section Teams

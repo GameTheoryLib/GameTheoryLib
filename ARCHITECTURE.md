@@ -215,6 +215,7 @@ GameTheoryLib/
 │   ├── Communication.lean              (umbrella)
 │   └── Communication/                    strategic communication (Phase 5E)
 │       ├── Persuasion.lean                 PersuasionGame, optimal experiments & their value
+│       ├── LimitedPersuasion.lean          persuasion over a noisy channel & Shannon's codes (5J)
 │       └── CheapTalk.lean                  equilibria without commitment & babbling
 ├── Repeated.lean                       (umbrella)
 ├── Repeated/                           stochastic games and repeated play
@@ -441,6 +442,7 @@ Active module flow:
   Information/Channels/MutualInformation + MathlibExtras/LawOfLargeNumbers ──► Information/Coding/Channel
   Information/Coding/Channel + Information/Channels/Jamming ──► Information/Coding/RandomJammer
   MathlibExtras/{ConcaveEnvelope, SmallSupport} + Information/Experiments/Posterior ──► Information/Communication/Persuasion
+  Information/Coding/{Channel, Source} + Information/Communication/Persuasion ──► Information/Communication/LimitedPersuasion
   Information/Experiments/Blackwell + Information/Communication/Persuasion ──► Information/Communication/CheapTalk
   NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn

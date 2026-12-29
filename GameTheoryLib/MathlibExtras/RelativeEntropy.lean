@@ -187,6 +187,48 @@ theorem relEntropy_independentProduct {κ : Type*} [Fintype κ] [DecidableEq κ]
   rw [independentProduct_weights, independentProduct_weights, ← Finset.prod_div_distrib,
     log_prod fun i _ => (div_pos (hy i) (h i _ (hy i))).ne']
 
+/-- Compare a law on a product with independent draws from the laws `v i`. The relative entropies of
+the coordinates add up to at most the relative entropy of the whole law. -/
+theorem sum_relEntropy_map_le_relEntropy {κ : Type*} [Fintype κ] [DecidableEq κ] {Y : κ → Type*}
+    [∀ i, Fintype (Y i)] (p : StdSimplex ℝ (∀ i, Y i)) {v : ∀ i, StdSimplex ℝ (Y i)}
+    (h : ∀ y, 0 < p.weights y → ∀ i, 0 < (v i).weights (y i)) :
+    ∑ i, relEntropy (p.map fun y => y i) (v i) ≤ relEntropy p (independentProduct v) := by
+  let m (i : κ) : StdSimplex ℝ (Y i) := p.map fun y => y i
+  have hm (y : ∀ i, Y i) (hy : 0 < p.weights y) (i : κ) : 0 < (m i).weights (y i) := by
+    have hsum : (m i).weights (y i) =
+        p.iConvexComb fun z => (StdSimplex.single (R := ℝ) (z i)).weights (y i) := by
+      rw [← iConvexComb_weights_single]
+      exact iConvexComb_map _ _ _
+    rw [hsum, iConvexComb_eq_univ_sum]
+    exact Finset.sum_pos' (fun z _ => mul_nonneg (p.weights_nonneg z) (StdSimplex.weights_nonneg _))
+      ⟨y, Finset.mem_univ y, by simpa using hy⟩
+  have hprod (w : ∀ i, StdSimplex ℝ (Y i)) (y : ∀ i, Y i) (hw : ∀ i, 0 < (w i).weights (y i)) :
+      0 < (independentProduct w).weights y := by
+    rw [independentProduct_weights]
+    exact Finset.prod_pos fun i _ => hw i
+  have hE (i : κ) : relEntropy (m i) (v i) = p.iConvexComb fun y =>
+      log ((m i).weights (y i) / (v i).weights (y i)) := by
+    rw [relEntropy, ← iConvexComb_eq_univ_sum (m i) fun y =>
+      log ((m i).weights y / (v i).weights y)]
+    exact iConvexComb_map _ _ _
+  have h₀ := relEntropy_nonneg (p := p) (x := independentProduct m) fun y hy =>
+    hprod m y (hm y hy)
+  rw [relEntropy, ← iConvexComb_eq_univ_sum p fun y =>
+    log (p.weights y / (independentProduct m).weights y)] at h₀
+  change ∑ i, relEntropy (m i) (v i) ≤ _
+  rw [relEntropy, ← iConvexComb_eq_univ_sum p fun y =>
+    log (p.weights y / (independentProduct v).weights y)]
+  simp only [hE]
+  rw [← iConvexComb_finsetSum, ← sub_nonneg, ← iConvexComb_sub]
+  refine h₀.trans_eq (iConvexComb_congr fun y hy => ?_)
+  have hy : 0 < p.weights y := (p.weights_nonneg y).lt_of_ne' hy
+  rw [log_div hy.ne' (hprod m y (hm y hy)).ne', log_div hy.ne' (hprod v y (h y hy)).ne',
+    independentProduct_weights, independentProduct_weights,
+    log_prod fun i _ => (hm y hy i).ne', log_prod fun i _ => (h y hy i).ne',
+    Finset.sum_congr rfl fun i _ => log_div (hm y hy i).ne' (h y hy i).ne',
+    Finset.sum_sub_distrib]
+  ring
+
 end
 
 end GameTheoryLib.MathlibExtras

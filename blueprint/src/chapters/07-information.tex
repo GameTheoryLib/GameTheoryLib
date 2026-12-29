@@ -16,7 +16,8 @@ statistical channels and information design govern optimality and equilibrium.
         jammer have optimal strategies for the mutual information.
   \item \textbf{Coding theorems (Phase~5J).}
         \leanmod{GameTheoryLib.Information.Coding} proves Shannon's source and
-        channel coding theorems.
+        channel coding theorems. They decide what a sender can gain from persuasion
+        over a noisy channel.
   \item \textbf{Strategic communication (Phase~5E).}
         \leanmod{GameTheoryLib.Information.Communication} finds the value of Bayesian
         persuasion and compares it with finite cheap talk.
@@ -561,4 +562,61 @@ cheap talk) uses payoff-maximizing form.
   In~(1), the linear function $2p$ lies above $\hat{u}$, and the investigation attains it. In~(2),
   compare the squared distances in each state and after each message. In~(3), a linear function lies
   above $\hat{u}$ and is equal to it at the prior.
+\end{proof}
+
+\section{Persuasion over a noisy channel}
+
+\begin{definition}[Limited value]
+  \label{def:limited-persuasion}
+  \lean{GameTheoryLib.PersuasionGame.copies, GameTheoryLib.PersuasionGame.limitedValue, GameTheoryLib.PersuasionGame.iConvexComb_le_limitedValue, GameTheoryLib.PersuasionGame.limitedValue_mono, GameTheoryLib.PersuasionGame.limitedValue_le_concaveEnvelope, GameTheoryLib.PersuasionGame.entropy_sub_iConvexComb_entropy}
+  \leanok
+  \uses{def:bayesian-persuasion, thm:source-coding}
+  Take a persuasion game with prior $\mu$ and the value $\hat{u}(\nu)$ of the sender at the belief $\nu$.
+  For $c \ge 0$, let $V(\mu, c)$ be the largest $\sum_m \lambda_m \hat{u}(\nu_m)$ over all splittings
+  $\sum_m \lambda_m \nu_m = \mu$ with $H(\mu) - \sum_m \lambda_m H(\nu_m) \le c$~\cite[Definition~2.4]{LeTreustTomala2019}.
+  In $n$ copies of the game, the states are independent draws from $\mu$, and payoffs are averages.
+\end{definition}
+
+\begin{theorem}[Persuasion with limited capacity]
+  \label{thm:limited-persuasion}
+  \lean{GameTheoryLib.PersuasionGame.expectedSenderPayoff_copies_le, GameTheoryLib.PersuasionGame.expectedSenderPayoff_copies_le_mutualInfo, GameTheoryLib.PersuasionGame.expectedSenderPayoff_sub_le, GameTheoryLib.PersuasionGame.eventually_exists_forall_isOptimalRule}
+  \leanok
+  \uses{def:limited-persuasion, thm:source-coding, thm:channel-coding}
+  The sender sees the states of $n$ copies and uses the channel $W$ $k$ times.
+  \begin{enumerate}
+    \item If the receiver best responds, the sender gets at most $V(\mu, \tfrac{k}{n} C(W))$ per copy, for
+          every $n$ and $k$.
+    \item In one copy, let an experiment with the law of signals $q$ give the sender $v$, and let the
+          receiver have only one best action after each signal. Let $k_n / n \to r$ and $H(q) < r\, C(W)$. Then for
+          every $\varepsilon > 0$ and large $n$, some strategy gives the sender at least $v - \varepsilon$ per
+          copy, for every best response of the receiver.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  For~(1), the output gives a belief about each state. The average over the copies is a splitting of $\mu$. Since the
+  states are independent, the falls in entropy add up to at most the information about all states, which
+  is at most $k\, C(W)$ by data processing. For~(2), draw the signals, compress them, and send them with a
+  channel code. If the receiver followed the decoder, they would lose almost nothing compared with the
+  true signals. Their best response is at least as good. Each deviation from the recommended action costs them a fixed
+  amount, so they deviate in few copies.
+\end{proof}
+
+\begin{proposition}[A firm presents its projects]
+  \label{prop:project-approval}
+  \lean{GameTheoryLib.Examples.ProjectApproval.senderValue_eq, GameTheoryLib.Examples.ProjectApproval.concaveEnvelope_le, GameTheoryLib.Examples.ProjectApproval.limitedValue_le, GameTheoryLib.Examples.ProjectApproval.approvals_le, GameTheoryLib.Examples.ProjectApproval.eventually_le_approvals, GameTheoryLib.Examples.ProjectApproval.isOptimalRule_jointMessage, GameTheoryLib.Examples.ProjectApproval.expectedSenderPayoff_jointMessage}
+  \leanok
+  \uses{thm:limited-persuasion}
+  Each project is good with probability $1/2$. Investors gain $1$ from a good project and lose $7$ from a
+  bad one, and the firm wants many approvals~\cite[\S 1.1]{LeTreustTomala2019}. Without a limit, at most
+  $4/7$ of the projects are approved. With at most half a bit per project, the bound is $13/25$. With more
+  than one bit per project, the firm comes as close as it wants to $4/7$ for many projects. One joint message
+  about two projects gets $1/3$ of them approved.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Compare all beliefs with $1/9$. A belief of at least $7/8$ has a large relative entropy with respect to
+  it, so few projects can have such a belief if little information is sent.
 \end{proof}

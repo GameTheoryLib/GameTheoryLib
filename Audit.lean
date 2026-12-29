@@ -400,6 +400,8 @@ run_cmd do
 #print axioms GameTheoryLib.Coding.entropy_le_iConvexComb_length_mul_log
 #print axioms GameTheoryLib.Coding.eventually_le_errorProb_of_lt_entropy
 #print axioms GameTheoryLib.Coding.isGLB_isSourceRate
+#print axioms GameTheoryLib.PersuasionGame.eventually_exists_forall_isOptimalRule
+#print axioms GameTheoryLib.PersuasionGame.expectedSenderPayoff_copies_le
 
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq
@@ -815,6 +817,9 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_of_reveals
 #print axioms GameTheoryLib.Examples.BitFlipJammer.value_lt_capacity
 #print axioms GameTheoryLib.Examples.PrefixCode.length_word_le
+#print axioms GameTheoryLib.Examples.ProjectApproval.approvals_le
+#print axioms GameTheoryLib.Examples.ProjectApproval.eventually_le_approvals
+#print axioms GameTheoryLib.Examples.ProjectApproval.expectedSenderPayoff_jointMessage
 
 -- Headline worked examples · Repeated
 #print axioms GameTheoryLib.Examples.CournotCollusion.collusion_iff

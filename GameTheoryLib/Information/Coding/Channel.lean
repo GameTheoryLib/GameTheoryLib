@@ -268,6 +268,40 @@ theorem iConvexComb_blockChannel (W : Experiment X Y) (p : StdSimplex ℝ X) (n 
 
 variable [Fintype Y] (W : Experiment X Y)
 
+/-- With `n` uses of a channel, the capacity is at most `n` times as large.
+
+Reference: Cover & Thomas, *Elements of Information Theory* (2nd ed., 2006), Lemma 7.9.2. -/
+theorem capacity_blockChannel_le (n : ℕ) : (W.blockChannel n).capacity ≤ n * W.capacity := by
+  refine Real.iSup_le (fun p => ?_) (mul_nonneg n.cast_nonneg W.capacity_nonneg)
+  let m (i : Fin n) : StdSimplex ℝ X := p.map fun x => x i
+  have hm {x : Fin n → X} (hx : x ∈ p.weights.support) (i : Fin n) (y : Y)
+      (h : 0 < (W (x i)).weights y) : 0 < ((m i).iConvexComb W).weights y := by
+    rw [show (m i).iConvexComb W = p.iConvexComb fun x => W (x i) from iConvexComb_map _ _ _]
+    exact weights_iConvexComb_pos (f := fun x : Fin n → X => W (x i)) hx h
+  calc (W.blockChannel n).mutualInfo p
+      ≤ p.iConvexComb fun x => relEntropy (W.blockChannel n x)
+          (independentProduct fun i => (m i).iConvexComb W) := by
+        refine mutualInfo_le_iConvexComb_relEntropy _ p fun y hy => ?_
+        rw [independentProduct_weights]
+        obtain ⟨x, hx, hxy⟩ : ∃ x ∈ p.weights.support, 0 < (W.blockChannel n x).weights y := by
+          by_contra! h
+          rw [weights_iConvexComb_apply] at hy
+          exact absurd ((iConvexComb_mono h).trans_eq (iConvexComb_const p 0)) (not_le.mpr hy)
+        rw [blockChannel, independentProduct_weights] at hxy
+        exact Finset.prod_pos fun i _ => hm hx i _ (((W _).weights_nonneg _).lt_of_ne'
+          (Finset.prod_ne_zero_iff.mp hxy.ne' i (Finset.mem_univ i)))
+    _ = ∑ i, W.mutualInfo (m i) := by
+        simp only [mutualInfo]
+        have (i : Fin n) : ((m i).iConvexComb fun x => relEntropy (W x) ((m i).iConvexComb W)) =
+            p.iConvexComb fun x => relEntropy (W (x i)) ((m i).iConvexComb W) :=
+          iConvexComb_map _ _ _
+        simp only [this]
+        rw [← iConvexComb_finsetSum]
+        refine iConvexComb_congr fun x hx => ?_
+        exact relEntropy_independentProduct (hm (Finsupp.mem_support_iff.mpr hx))
+    _ ≤ ∑ _ : Fin n, W.capacity := Finset.sum_le_sum fun i _ => W.mutualInfo_le_capacity _
+    _ = n * W.capacity := by simp
+
 /-- **Channel coding, weak converse.** For `n` uses of a channel with capacity `C`, a code for `K`
 messages with an average probability of error `ε` satisfies `(1 - ε) log K ≤ n C + log 2`.
 

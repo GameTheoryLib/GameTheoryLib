@@ -476,7 +476,11 @@ for the [compression of a source](GameTheoryLib/Information/Coding/Source.lean),
 largest rate for [messages over a noisy channel](GameTheoryLib/Information/Coding/Channel.lean). So the
 value of a jamming game is the largest rate that a [random jammer](GameTheoryLib/Information/Coding/RandomJammer.lean)
 must allow. A [code for three letters](GameTheoryLib/Examples/Information/PrefixCode.lean) reaches the
-entropy exactly.
+entropy exactly. The theorems also decide a game. A sender who
+[persuades over a noisy channel](GameTheoryLib/Information/Communication/LimitedPersuasion.lean) gains at
+most what the capacity allows, and the codes show what they can reach, although the receiver only follows
+their own interest. A [firm with many projects](GameTheoryLib/Examples/Information/ProjectApproval.lean) is
+the example.
 
 In 5F, [dual averaging](GameTheoryLib/Repeated/NoRegret/DualAveraging.lean) has bounded
 regret for any strongly convex regularizer, and

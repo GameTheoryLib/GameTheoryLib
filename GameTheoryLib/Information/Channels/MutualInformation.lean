@@ -162,6 +162,23 @@ theorem mutualInfo_le_capacity : W.mutualInfo p ≤ W.capacity :=
 /-- The capacity is not negative. -/
 theorem capacity_nonneg : 0 ≤ W.capacity := Real.iSup_nonneg W.mutualInfo_nonneg
 
+/-- **Data processing.** Encode a random message `t` with the kernel `σ`, and send the result over
+the channel `W`. The output says at most as much about `t` as about the input of the channel.
+
+Reference: Cover & Thomas, *Elements of Information Theory* (2nd ed., 2006), Theorem 2.8.1. -/
+theorem mutualInfo_postprocess_le {T : Type*} (σ : Experiment T X) (r : StdSimplex ℝ T) :
+    (σ.postprocess W).mutualInfo r ≤ W.mutualInfo (r.iConvexComb σ) := by
+  have h : r.iConvexComb (σ.postprocess W) = (r.iConvexComb σ).iConvexComb W :=
+    iConvexComb_assoc r σ W
+  rw [mutualInfo, h]
+  refine (iConvexComb_mono fun t ht => ?_).trans_eq (iConvexComb_assoc r σ fun x =>
+    relEntropy (W x) ((r.iConvexComb σ).iConvexComb W))
+  have := relEntropy_iConvexComb_le (σ t) (p := W)
+    (x := fun _ => (r.iConvexComb σ).iConvexComb W) fun x hx _ => weights_iConvexComb_pos <|
+      Finsupp.mem_support_iff.mpr (weights_iConvexComb_pos ht
+        (((σ t).weights_nonneg x).lt_of_ne' (Finsupp.mem_support_iff.mp hx))).ne'
+  rwa [iConvexComb_const] at this
+
 section Finite
 
 variable [Finite X]

@@ -1279,14 +1279,28 @@ capacity of $\log 2$ nats with either fixed action. With a fair coin they leave 
   - [Jamming](GameTheoryLib/Information/Coding/RandomJammer.lean): some jamming law makes the value of the
     game the largest rate (`JammingGame.exists_isLUB_isChannelRate`).
 
+- [x] **Persuade over a noisy channel.** A sender plays many copies of a
+  [persuasion game](GameTheoryLib/Information/Communication/LimitedPersuasion.lean) at once and can use
+  the channel only a limited number of times.
+  - For every number of copies, the payoff per copy is at most the best splitting of the prior that
+    reveals no more than the capacity per copy (`PersuasionGame.expectedSenderPayoff_copies_le`).
+  - If the entropy of the signals is less than the capacity per copy, the source code and the channel code
+    give the sender almost the payoff of the signals, against every best response of the receiver
+    (`PersuasionGame.eventually_exists_forall_isOptimalRule`).
+
+The paper `[LTT19]` proves that the upper bound is reached for many copies. This needs lossy source coding,
+which is not in the library.
+
 The jammer draws each action independently from one law that both ends of the channel know. An adversary
 with memory, or with a law that is not known, is not covered.
 
 **Example.** For [three letters](GameTheoryLib/Examples/Information/PrefixCode.lean) with probabilities
-$1/2$, $1/4$ and $1/4$, the words `0`, `10` and `11` have the least average length.
+$1/2$, $1/4$ and $1/4$, the words `0`, `10` and `11` have the least average length. A firm
+[presents its projects](GameTheoryLib/Examples/Information/ProjectApproval.lean) to investors. With half a
+bit per project, at most $13/25$ of them are approved. With more than one bit, codes reach almost $4/7$.
 
 **Plan and reading.** [Implementation notes](plans/5J.md) · [Consumer tests](tests/InformationConsumer.lean) ·
-[Blueprint §7.4](blueprint/src/chapters/07-information.tex) · `[PW25]` chs. 11, 17, 18 and 19 and `[CT06]` ch. 5.
+[Blueprint §7.4](blueprint/src/chapters/07-information.tex) · `[PW25]` chs. 11, 17, 18 and 19, `[CT06]` ch. 5 and `[LTT19]`.
 
 ## 6 Extensive-form games
 
