@@ -45,7 +45,7 @@ noncomputable def battleLoss (x y : ℝ) : ℝ := if x < y then 1 else if y < x 
 /-- The Blotto game with the divisible budgets `α` and `β`. The first player pays the value of each
 battlefield that they lose, and receives the value of each battlefield that they win.
 
-Reference: Gross & Wagner, *A continuous Colonel Blotto game* (1950). -/
+Reference: Gross & Wagner, *A continuous Colonel Blotto game* (1950), p. 1. -/
 noncomputable def game {ι : Type*} [Fintype ι] (value : ι → ℝ) (α β : ℝ) :
     ZeroSumGame (Split ι α) (Split ι β) ℝ where
   cost x y := ∑ i, value i * battleLoss (x.1 i) (y.1 i)
@@ -197,7 +197,8 @@ theorem meanCost_swap (μ : Measure (Split ι α)) (ν : Measure (Split ι β)) 
 /-- **Optimal strategies with equal budgets.** If `μ` and `ν` have uniform shares, then they are a
 saddle point in mixed strategies.
 
-Reference: Gross & Wagner, *A continuous Colonel Blotto game* (1950). -/
+Reference: Gross & Wagner, *A continuous Colonel Blotto game* (1950), pp. 5–7. They verify
+this for three battlefields, and the same proof works for any number. -/
 theorem HasUniformShares.isSaddlePoint {μ ν : ProbabilityMeasure (Split ι α)}
     (hμ : HasUniformShares value (μ : Measure (Split ι α)))
     (hν : HasUniformShares value (ν : Measure (Split ι α))) (hα : 0 < α) (hv : ∀ i, 0 < value i) :
@@ -334,7 +335,10 @@ private theorem exists_isShare : ∀ n : ℕ, n ≠ 1 → ∃ f : Fin n → ℝ 
 
 /-- **Uniform shares exist.** If all battlefields have the same value and there are at least two of
 them, then some mixed strategy has uniform shares. So it is optimal,
-by `HasUniformShares.isSaddlePoint`. -/
+by `HasUniformShares.isSaddlePoint`.
+
+Reference: Gross & Wagner, *A continuous Colonel Blotto game* (1950), Case III, with another
+strategy: a random point on a hemisphere over a regular polygon. -/
 theorem exists_hasUniformShares [Nontrivial ι] {v : ℝ} (hv : v ≠ 0) (hα : 0 < α) :
     ∃ μ : Measure (Split ι α), IsProbabilityMeasure μ ∧ HasUniformShares (fun _ => v) μ := by
   have hcard : 1 < Fintype.card ι := Fintype.one_lt_card
