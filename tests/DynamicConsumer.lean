@@ -211,6 +211,25 @@ example {Ω : Type*} [MeasurableSpace Ω] {ι : Type*} [Fintype ι] {α β y₀ 
 
 end ContinuousBlotto
 
+section Contracts
+
+open Contract MeasureTheory
+
+-- A sure payment is its own certainty equivalent.
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] (γ y : ℝ) :
+    exponentialUtility P γ (fun _ => y) = -Real.exp (-γ * y) :=
+  SolvesBackward.exponentialUtility_eq (D := 0)
+    ⟨integrable_const _, fun _ => 0, by simp, by simp⟩ (by simp)
+
+-- An agent whose contract does not react to the resources gains nothing from any effort.
+example {ι : Type*} [Fintype ι] {γ α : ℝ} {a : ι → ℝ} (ha : a ∈ MathlibExtras.budgetSet ι α)
+    (b : ι → ℝ) : agentRate γ α 0 a b ≤ α := by
+  refine (agentRate_le_focus ha 0 b).trans ?_
+  rw [agentRate_focus]
+  rcases isEmpty_or_nonempty ι <;> simp
+
+end Contracts
+
 section FutureSelves
 
 open Convexity FutureSelvesGame

@@ -5,6 +5,7 @@ public import GameTheoryLib.Dynamic.Differential.Stochastic.Basic
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Blotto
 public import GameTheoryLib.Dynamic.Differential.Stochastic.BlottoValue
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Brownian
+public import GameTheoryLib.Dynamic.Differential.Stochastic.Contract
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Defs
 public import GameTheoryLib.Dynamic.Differential.Stochastic.LQ
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Verification

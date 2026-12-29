@@ -885,3 +885,74 @@ This chapter develops Phase~3 of GameTheoryLib:
   The mean cost is $y_0$ plus the mean of $\int (\ell + h - H) \, dt$. The integrand has the right sign if one
   player uses the saddle action.
 \end{proof}
+
+\section{Contracts in continuous time}
+
+\begin{definition}[Contract for a hidden action]
+  \label{def:contract}
+  \lean{GameTheoryLib.Contract.exponentialUtility, GameTheoryLib.Contract.SolvesBackward, GameTheoryLib.Contract.agentRate, GameTheoryLib.Contract.reward, GameTheoryLib.Contract.principalRate}
+  \leanok
+  \uses{thm:backward-saddle}
+  An agent uses a budget $\alpha$ on battlefields and keeps the rest. A contract pays $\xi$ at the end. The agent
+  has the utility $-e^{-\gamma s}$ for the total reward $s = \xi + \int_0^T (\alpha - \sum_i a_i) \, dt$. For the
+  sensitivity $z$ and the action $b$ of a hacker, let
+  \[
+    f(a) = z \cdot (a - b) + \alpha - \sum_i a_i - \tfrac{\gamma}{2} |z|^2.
+  \]
+  The reward solves the \emph{backward equation} with the start $y$ if $s = y + D + M$, where $D$ is the integral
+  of $f(a) - \max f$, and $e^{-\gamma M}$ has the mean one~\cite[Chapter~3]{Hazzami2026}.
+\end{definition}
+
+\begin{theorem}[Agent and hacker]
+  \label{thm:agent-hacker}
+  \lean{GameTheoryLib.Contract.SolvesBackward.exponentialUtility_le, GameTheoryLib.Contract.SolvesBackward.exponentialUtility_eq, GameTheoryLib.Contract.agentRate_le_focus, GameTheoryLib.Contract.agent_hacker_equilibrium}
+  \leanok
+  \uses{def:contract}
+  The rate $f$ is largest if the whole budget is on a battlefield with the largest $z_i$, if $z_i > 1$, and if the
+  agent keeps everything otherwise. This does not depend on $b$. If the backward equations of the contracts of the
+  agent and of the hacker hold, then this rule and the rule of
+  Theorem~\ref{thm:backward-saddle} for the hacker are an equilibrium. The utility of the agent is
+  $-e^{-\gamma y}$~\cite[Lemma~3.3.1 and Proposition~3.3.6]{Hazzami2026}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Since $D \le 0$, the utility is at most $-e^{-\gamma y} \, \mathbb{E} \, e^{-\gamma M} = -e^{-\gamma y}$, with
+  equality if $D = 0$.
+\end{proof}
+
+\begin{theorem}[Unknown goals]
+  \label{thm:unknown-goal}
+  \lean{GameTheoryLib.TwoPlayerGame.bestReplies, GameTheoryLib.TwoPlayerGame.exists_isNashEquilibrium_iff, GameTheoryLib.TwoPlayerGame.iInf_isNashEquilibrium_eq}
+  \leanok
+  \uses{def:nash-eq}
+  Let the second player have an unknown goal from a family that contains indifference. Then the infimum of
+  $J(a, b)$ over all goals and all Nash equilibria is the infimum over all $b$ and all best replies $a$ to $b$. This
+  is~\cite[Proposition~3.4.6]{Hazzami2026}, without the assumption that a worst goal exists.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  In an equilibrium, $a$ is a best reply to $b$. Conversely, such a pair is an equilibrium if the second player is
+  indifferent.
+\end{proof}
+
+\begin{theorem}[The rate of the principal]
+  \label{thm:principal-rate}
+  \lean{GameTheoryLib.Contract.principalRate_focus_le, GameTheoryLib.Contract.principalRate_focus, GameTheoryLib.Contract.mul_sub_sq_le, GameTheoryLib.Contract.mul_sub_sq_eq, GameTheoryLib.Examples.HiredDefender.rate_le, GameTheoryLib.Examples.HiredDefender.incentives_iff}
+  \leanok
+  \uses{thm:agent-hacker}
+  Let $p$ be the gains of the principal, let $c$ be the cost of the budget, and let $a$ be the best action of the
+  agent for the sensitivity $z$. Against the worst hacker with the budget $\beta$, the rate of the principal is
+  \[
+    a \cdot (p - \mathbf{1}) + \alpha - \beta \max(0, \max_i (p_i - z_i)) - \tfrac{\gamma}{2} |z|^2 - c(\alpha).
+  \]
+  With one battlefield, no hacker and $c(\alpha) = \lambda \alpha^2 / 2$, incentives are worth their cost if and only if
+  $p^2 \ge 1 + \lambda \gamma$~\cite[Proposition~3.5.17]{Hazzami2026}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The hacker solves a linear problem on the budget set. In the example, compare the rates for $z \le 1$ and for
+  $z > 1$.
+\end{proof}

@@ -15,7 +15,7 @@ proved results.
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2I | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
-| [3. Dynamic games & information](#3-dynamic-games) | 3A–3H | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
+| [3. Dynamic games & information](#3-dynamic-games) | 3A–3I | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
@@ -857,6 +857,27 @@ least as good as $j$ if and only if $y_i^2-y_j^2\le 4(T-t)\log(\lambda_i/\lambda
 
 **Plan & Read.** [Implementation notes](plans/3H.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
 [Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[Haz26]` chapter 2, `[HL95]`.
+
+### 3I Contracts in continuous time
+
+- [x] **Give incentives to an agent who can hide their actions.** A principal pays an agent to
+  [defend battlefields](GameTheoryLib/Dynamic/Differential/Stochastic/Contract.lean) against a hacker. The agent
+  has an exponential utility, and can keep a part of the budget.
+  - If the backward equation of the contract holds, then its start is the certainty equivalent of the agent
+    (`Contract.SolvesBackward.exponentialUtility_eq`). The agent works only on a battlefield where the contract
+    pays more than one per unit (`Contract.agentRate_le_focus`).
+  - These rules are an equilibrium between the agent and the hacker (`Contract.agent_hacker_equilibrium`).
+- [x] **Handle an opponent with an unknown goal.** The worst case over all goals of the hacker and all equilibria is
+  the [worst case over all actions](GameTheoryLib/NormalForm/UnknownOpponent.lean) of the hacker
+  (`TwoPlayerGame.iInf_isNashEquilibrium_eq`).
+
+That all contracts can be written with a backward equation is not proved.
+
+**Example.** For [one battlefield](GameTheoryLib/Examples/Dynamic/HiredDefender.lean) without a hacker, incentives
+are worth their cost if and only if $p^2\ge 1+\lambda\gamma$.
+
+**Plan & Read.** [Implementation notes](plans/3I.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[Haz26]` chapter 3.
 
 ---
 

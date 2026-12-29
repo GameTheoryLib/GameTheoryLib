@@ -68,6 +68,14 @@ example {p : ℕ → Bool → Bool} (hp : game.IsEquilibrium p) :
 
 end Deadline
 
+section HiredDefender
+
+-- If the principal earns two and the parameters are one, then incentives are worth their cost.
+example : (1 : ℝ) / (2 * 1) ≤ 2 ^ 2 / (2 * 1) - 1 / 2 :=
+  (HiredDefender.incentives_iff one_pos).mpr (by norm_num)
+
+end HiredDefender
+
 section Information
 
 open DynamicGame SignCancellation

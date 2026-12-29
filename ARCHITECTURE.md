@@ -115,6 +115,7 @@ GameTheoryLib/
 │   ├── Smoothness.lean                   smooth games & price of anarchy bounds
 │   ├── Stackelberg.lean                  leader–follower commitment, tie-breaking & value bounds
 │   ├── ConcaveVI.lean                    Hilbert-space concave games & variational inequalities
+│   ├── UnknownOpponent.lean              worst case over the goals of the second player
 │   ├── VariationalStability.lean         stable sets, Nash equilibria & concave potentials
 │   ├── Potential.lean                  (umbrella)
 │   ├── Potential/                        potential and congestion games (Phases 2A, 2E–2H, 8C)
@@ -179,7 +180,8 @@ GameTheoryLib/
 │   │       ├── Brownian.lean                 Brownian motion with drift is a play
 │   │       ├── Blotto.lean                   Blotto games in continuous time & the heat equation (Phase 3H)
 │   │       ├── BlottoValue.lean              explicit values for payoffs of the battlefields won
-│   │       └── Backward.lean                 games with controlled laws & backward equations
+│   │       ├── Backward.lean                 games with controlled laws & backward equations
+│   │       └── Contract.lean                 contracts for a hidden action & exponential utility (Phase 3I)
 │   ├── FutureSelves.lean               (umbrella)
 │   ├── FutureSelves/                     games against future selves (Phase 3E)
 │   │   ├── Defs.lean                       FutureSelvesGame, costs of each self & agent game
@@ -374,6 +376,8 @@ Active module flow:
   MathlibExtras/BudgetSet + Dynamic/Differential/Stochastic/Verification ──► Dynamic/Differential/Stochastic/Blotto
       ──► Dynamic/Differential/Stochastic/BlottoValue
   MathlibExtras/BudgetSet + NormalForm/TwoPlayer ──► Dynamic/Differential/Stochastic/Backward
+      ──► Dynamic/Differential/Stochastic/Contract
+  NormalForm/TwoPlayer ──► NormalForm/UnknownOpponent
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
   MathlibExtras/MonotoneVI ──► NormalForm/ConcaveVI
   MathlibExtras/MetricProjection ──► MathlibExtras/Brouwer

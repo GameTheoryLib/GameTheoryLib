@@ -250,6 +250,13 @@ run_cmd do
 #print axioms GameTheoryLib.ControlledLawGame.saddle_of_solvesBackward
 #print axioms GameTheoryLib.ControlledLawGame.isSaddlePoint_blotto
 
+-- Phase 3 · Contracts in continuous time (3I)
+#print axioms GameTheoryLib.TwoPlayerGame.iInf_isNashEquilibrium_eq
+#print axioms GameTheoryLib.Contract.SolvesBackward.exponentialUtility_le
+#print axioms GameTheoryLib.Contract.agentRate_le_focus
+#print axioms GameTheoryLib.Contract.principalRate_focus_le
+#print axioms GameTheoryLib.Contract.agent_hacker_equilibrium
+
 -- Phase 4 · Quadratic games (4A)
 #print axioms GameTheoryLib.MathlibExtras.posDef_schurComplement_right
 #print axioms GameTheoryLib.MathlibExtras.isUnit_fromBlocks_neg
@@ -611,6 +618,7 @@ run_cmd do
 -- Headline worked examples · Dynamic
 #print axioms GameTheoryLib.Examples.ContinuousBlotto.gradient_le_gradient_iff
 #print axioms GameTheoryLib.Examples.ContinuousBlotto.winValue_majority
+#print axioms GameTheoryLib.Examples.HiredDefender.rate_le
 #print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop
 #print axioms GameTheoryLib.Examples.Minimax.move_order_gap
 #print axioms GameTheoryLib.Examples.BackupPower.feedback_nash

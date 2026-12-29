@@ -585,3 +585,14 @@ example {r : N → ℝ} {S : Set (PiLp 2 V)} (hr : ∀ i, 0 < r i) (hv : ∀ i, 
     (ConstrainedGame.isNashEquilibrium_iff_mem_of_isVariationallyStable hr hv hd hS _).mpr hp⟩
 
 end VariationalStability
+
+section UnknownOpponent
+
+-- The first player wants to match the second player. If the goal of the second player is unknown,
+-- then every pair of equal actions can be an equilibrium.
+example (b : Bool) : ∃ c : Bool → ℕ, (TwoPlayerGame.mk (fun a b : Bool => if a = b then 1 else 0)
+    fun _ b => c b).toStrategicGame.IsNashEquilibrium (TwoPlayerGame.profile _ b b) :=
+  (TwoPlayerGame.exists_isNashEquilibrium_iff (v := fun (c : Bool → ℕ) _ b => c b)
+    ⟨0, fun _ _ _ => le_rfl⟩ b b).mpr fun a' => by cases a' <;> cases b <;> simp
+
+end UnknownOpponent

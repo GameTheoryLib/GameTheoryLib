@@ -3,6 +3,7 @@ module
 public import GameTheoryLib.Examples.Dynamic.BackupPower
 public import GameTheoryLib.Examples.Dynamic.ContinuousBlotto
 public import GameTheoryLib.Examples.Dynamic.Deadline
+public import GameTheoryLib.Examples.Dynamic.HiredDefender
 public import GameTheoryLib.Examples.Dynamic.Minimax
 public import GameTheoryLib.Examples.Dynamic.NoisyPush
 public import GameTheoryLib.Examples.Dynamic.NoisyTugOfWar
