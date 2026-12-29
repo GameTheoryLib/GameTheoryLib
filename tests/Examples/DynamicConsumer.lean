@@ -79,6 +79,18 @@ section HiredDefender
 example : (1 : ℝ) / (2 * 1) ≤ 2 ^ 2 / (2 * 1) - 1 / 2 :=
   (HiredDefender.incentives_iff one_pos).mpr (by norm_num)
 
+-- In this case, no contract is better than `3 / 2`, and this number cannot be improved.
+example : IsLUB {r | ∃ α z, 0 ≤ α ∧ HiredDefender.rate 1 1 2 α z = r} (3 / 2) := by
+  convert HiredDefender.isLUB_rate (γ := 1) (lam := 1) (p := 2) one_pos zero_le_one zero_le_two
+  norm_num
+
+-- If the principal earns less than one, then it is best to pay no incentives.
+example {α : ℝ} (hα : 0 ≤ α) (z : ℝ) :
+    HiredDefender.rate 1 1 (1 / 2) α z ≤ HiredDefender.rate 1 1 (1 / 2) (1 / 1) 0 := by
+  refine (HiredDefender.rate_le one_pos zero_le_one (by norm_num) hα z).trans ?_
+  rw [HiredDefender.rate_without_incentives one_pos]
+  norm_num
+
 end HiredDefender
 
 section Information

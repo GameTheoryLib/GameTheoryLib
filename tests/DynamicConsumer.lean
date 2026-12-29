@@ -255,7 +255,7 @@ open Contract MeasureTheory
 -- A sure payment is its own certainty equivalent.
 example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] (γ y : ℝ) :
     exponentialUtility P γ (fun _ => y) = -Real.exp (-γ * y) :=
-  SolvesBackward.exponentialUtility_eq (D := 0)
+  SolvesExponentialBackward.exponentialUtility_eq (D := 0)
     ⟨integrable_const _, fun _ => 0, by simp, by simp⟩ (by simp)
 
 -- An agent whose contract does not react to the resources gains nothing from any effort.
@@ -264,6 +264,38 @@ example {ι : Type*} [Fintype ι] {γ α : ℝ} {a : ι → ℝ} (ha : a ∈ Mat
   refine (agentRate_le_focus ha 0 b).trans ?_
   rw [agentRate_focus]
   rcases isEmpty_or_nonempty ι <;> simp
+
+-- A sure loss lowers the utility.
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {γ y d : ℝ}
+    (hγ : 0 ≤ γ) (hd : d ≤ 0) : exponentialUtility P γ (fun _ => y + d) ≤ -Real.exp (-γ * y) :=
+  SolvesExponentialBackward.exponentialUtility_le (D := fun _ => d)
+    ⟨integrable_const _, fun _ => 0, by simp, by simp⟩ hγ (.of_forall fun _ => hd)
+
+-- A lower bound for the rate of the principal, against every hacker with the budget `β`.
+example {ι : Type*} [Fintype ι] {α β γ : ℝ} (c : ℝ → ℝ) (p z : ι → ℝ) {b : ι → ℝ}
+    (hb : b ∈ MathlibExtras.budgetSet ι β) :
+    MathlibExtras.focus α (z - 1) ⬝ᵥ (p - 1) + α - β * max 0 (⨆ i, (p i - z i)) -
+      γ / 2 * (z ⬝ᵥ z) - c α ≤ principalRate γ c p α z b :=
+  (principalRate_focus c p z).symm.trans_le (principalRate_focus_le c p z hb)
+
+-- If the contract of the agent ignores the resources, then the agent keeps the budget, and no use of
+-- the budget is worth more than the start of the backward equation.
+example {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {γ β y₁ y₂ : ℝ}
+    (G : ControlledLawGame Ω (MathlibExtras.budgetSet ι β) (ι → ℝ)) (hT : 0 ≤ G.horizon)
+    (hG : ∀ t ω b a, G.runningCost t ω b a = 0) (hγ : 0 ≤ γ) (hβ : 0 ≤ β) {α : ℝ → Ω → ℝ}
+    {ξ : Ω → ℝ} {z' : ℝ → Ω → ι → ℝ} {a : ℝ → Ω → ι → ℝ}
+    (ha : ∀ t ω, a t ω ∈ MathlibExtras.budgetSet ι (α t ω))
+    (hagent : ∀ (q : ℝ → Ω → MathlibExtras.budgetSet ι β) (a' : ℝ → Ω → ι → ℝ), SolvesExponentialBackward (G.law q a') γ y₁ (reward G.horizon α ξ a')
+      fun ω => ∫ t in 0..G.horizon, (agentRate γ (α t ω) (0 : ι → ℝ) (a' t ω) (q t ω) -
+        agentRate γ (α t ω) (0 : ι → ℝ) (MathlibExtras.focus (α t ω) (0 - 1)) (q t ω)))
+    (hhacker : ∀ (q : ℝ → Ω → MathlibExtras.budgetSet ι β) p b', G.SolvesBackward (fun t ω b a => (a - (b : ι → ℝ)) ⬝ᵥ z' t ω)
+      (fun t ω => (p t ω - (q t ω : ι → ℝ)) ⬝ᵥ z' t ω) y₂ b' p) :
+    ∃ q, exponentialUtility (G.law q a) γ (reward G.horizon α ξ a) ≤ -Real.exp (-γ * y₁) :=
+  ⟨fun t ω => ⟨_, MathlibExtras.focus_mem_budgetSet hβ (z' t ω)⟩,
+    (agent_hacker_equilibrium G hT hG hγ hβ (z := 0) (b := fun _ _ => ⟨0,
+      MathlibExtras.zero_mem_budgetSet hβ⟩) ha rfl rfl (fun a' _ => hagent _ a')
+        fun b' _ => hhacker _ _ b').1.trans_eq
+      (agent_hacker_values G hT hG (z := 0) (hagent _ _) (hhacker _ _ _)).1⟩
 
 end Contracts
 

@@ -252,10 +252,11 @@ run_cmd do
 
 -- Phase 3 · Contracts in continuous time (3I)
 #print axioms GameTheoryLib.TwoPlayerGame.iInf_isNashEquilibrium_eq
-#print axioms GameTheoryLib.Contract.SolvesBackward.exponentialUtility_le
+#print axioms GameTheoryLib.Contract.SolvesExponentialBackward.exponentialUtility_le
 #print axioms GameTheoryLib.Contract.agentRate_le_focus
 #print axioms GameTheoryLib.Contract.principalRate_focus_le
 #print axioms GameTheoryLib.Contract.agent_hacker_equilibrium
+#print axioms GameTheoryLib.Contract.agent_hacker_values
 
 -- Phase 4 · Quadratic games (4A)
 #print axioms GameTheoryLib.MathlibExtras.posDef_schurComplement_right
@@ -687,6 +688,7 @@ run_cmd do
 -- Headline worked examples · Dynamic
 #print axioms GameTheoryLib.Examples.ContinuousBlotto.gradient_le_gradient_iff
 #print axioms GameTheoryLib.Examples.ContinuousBlotto.winValue_majority
+#print axioms GameTheoryLib.Examples.HiredDefender.isLUB_rate
 #print axioms GameTheoryLib.Examples.HiredDefender.rate_le
 #print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop
 #print axioms GameTheoryLib.Examples.Minimax.move_order_gap

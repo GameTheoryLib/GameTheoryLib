@@ -890,7 +890,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{definition}[Contract for a hidden action]
   \label{def:contract}
-  \lean{GameTheoryLib.Contract.exponentialUtility, GameTheoryLib.Contract.SolvesBackward, GameTheoryLib.Contract.agentRate, GameTheoryLib.Contract.reward, GameTheoryLib.Contract.principalRate}
+  \lean{GameTheoryLib.Contract.exponentialUtility, GameTheoryLib.Contract.SolvesExponentialBackward, GameTheoryLib.Contract.agentRate, GameTheoryLib.Contract.reward, GameTheoryLib.Contract.principalRate}
   \leanok
   \uses{thm:backward-saddle}
   An agent uses a budget $\alpha$ on battlefields and keeps the rest. A contract pays $\xi$ at the end. The agent
@@ -905,7 +905,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{theorem}[Agent and hacker]
   \label{thm:agent-hacker}
-  \lean{GameTheoryLib.Contract.SolvesBackward.exponentialUtility_le, GameTheoryLib.Contract.SolvesBackward.exponentialUtility_eq, GameTheoryLib.Contract.agentRate_le_focus, GameTheoryLib.Contract.agent_hacker_equilibrium}
+  \lean{GameTheoryLib.Contract.SolvesExponentialBackward.exponentialUtility_le, GameTheoryLib.Contract.SolvesExponentialBackward.exponentialUtility_eq, GameTheoryLib.Contract.agentRate_le_focus, GameTheoryLib.Contract.agent_hacker_equilibrium, GameTheoryLib.Contract.agent_hacker_values}
   \leanok
   \uses{def:contract}
   The rate $f$ is largest if the whole budget is on a battlefield with the largest $z_i$, if $z_i > 1$, and if the
@@ -939,7 +939,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{theorem}[The rate of the principal]
   \label{thm:principal-rate}
-  \lean{GameTheoryLib.Contract.principalRate_focus_le, GameTheoryLib.Contract.principalRate_focus, GameTheoryLib.Contract.mul_sub_sq_le, GameTheoryLib.Contract.mul_sub_sq_eq, GameTheoryLib.Examples.HiredDefender.rate_le, GameTheoryLib.Examples.HiredDefender.incentives_iff}
+  \lean{GameTheoryLib.Contract.principalRate_focus_le, GameTheoryLib.Contract.principalRate_focus, GameTheoryLib.Contract.mul_sub_sq_le, GameTheoryLib.Contract.mul_sub_sq_eq, GameTheoryLib.Examples.HiredDefender.rate_le, GameTheoryLib.Examples.HiredDefender.isLUB_rate, GameTheoryLib.Examples.HiredDefender.incentives_iff}
   \leanok
   \uses{thm:agent-hacker}
   Let $p$ be the gains of the principal, let $c$ be the cost of the budget, and let $a$ be the best action of the
@@ -948,7 +948,8 @@ This chapter develops Phase~3 of GameTheoryLib:
     a \cdot (p - \mathbf{1}) + \alpha - \beta \max(0, \max_i (p_i - z_i)) - \tfrac{\gamma}{2} |z|^2 - c(\alpha).
   \]
   With one battlefield, no hacker and $c(\alpha) = \lambda \alpha^2 / 2$, incentives are worth their cost if and only if
-  $p^2 \ge 1 + \lambda \gamma$~\cite[Proposition~3.5.17]{Hazzami2026}.
+  $p^2 \ge 1 + \lambda \gamma$~\cite[Proposition~3.5.17]{Hazzami2026}. The supremum of the rate is
+  $\max(1 / (2\lambda), p^2 / (2\lambda) - \gamma / 2)$.
 \end{theorem}
 
 \begin{proof}

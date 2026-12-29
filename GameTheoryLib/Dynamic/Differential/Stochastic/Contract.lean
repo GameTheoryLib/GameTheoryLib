@@ -44,7 +44,7 @@ noncomputable def exponentialUtility (P : Measure Ω) (γ : ℝ) (S : Ω → ℝ
 /-- The backward equation for a reward `S`, for one pair of actions. The reward is a sure amount
 `y`, plus the total loss or gain `D` in the static problems, plus a rest `M`. The rest is worth
 nothing: `exp (-γ M)` has the mean one. -/
-structure SolvesBackward (P : Measure Ω) (γ y : ℝ) (S D : Ω → ℝ) : Prop where
+structure SolvesExponentialBackward (P : Measure Ω) (γ y : ℝ) (S D : Ω → ℝ) : Prop where
   /-- The utility has a mean. -/
   integrable : Integrable (fun ω => Real.exp (-γ * S ω)) P
   /-- The decomposition of the reward. -/
@@ -56,8 +56,8 @@ private theorem integral_exp_add {M : Ω → ℝ} (hM : ∫ ω, Real.exp (-γ * 
 
 /-- If the actions are never better than the static optimum, then the utility is at most the utility
 of the sure amount `y`. -/
-theorem SolvesBackward.exponentialUtility_le (h : SolvesBackward P γ y S D) (hγ : 0 ≤ γ)
-    (hD : ∀ᵐ ω ∂P, D ω ≤ 0) : exponentialUtility P γ S ≤ -Real.exp (-γ * y) := by
+theorem SolvesExponentialBackward.exponentialUtility_le (h : SolvesExponentialBackward P γ y S D)
+    (hγ : 0 ≤ γ) (hD : ∀ᵐ ω ∂P, D ω ≤ 0) : exponentialUtility P γ S ≤ -Real.exp (-γ * y) := by
   obtain ⟨M, hM, hS⟩ := h.exists_eq
   have hMi : Integrable (fun ω => Real.exp (-γ * M ω)) P :=
     not_not.mp fun hn => one_ne_zero (hM.symm.trans (integral_undef hn))
@@ -69,7 +69,7 @@ theorem SolvesBackward.exponentialUtility_le (h : SolvesBackward P γ y S D) (h�
 
 /-- If the actions are always optimal in the static problems, then the utility is the utility of the
 sure amount `y`. So `y` is the certainty equivalent of the reward. -/
-theorem SolvesBackward.exponentialUtility_eq (h : SolvesBackward P γ y S D)
+theorem SolvesExponentialBackward.exponentialUtility_eq (h : SolvesExponentialBackward P γ y S D)
     (hD : ∀ᵐ ω ∂P, D ω = 0) : exponentialUtility P γ S = -Real.exp (-γ * y) := by
   obtain ⟨M, hM, hS⟩ := h.exists_eq
   rw [← integral_exp_add hM]
@@ -165,8 +165,7 @@ noncomputable def reward (T : ℝ) (α : ℝ → Ω → ℝ) (ξ : Ω → ℝ) (
 
 /-- **Equilibrium of the agent and the hacker.** The contract of the agent has the sensitivity `z`,
 and the contract of the hacker, who minimizes, has the sensitivity `z'`. Then the agent follows
-`focus α (z - 1)`, and the hacker follows `focus β z'`. No player gains by another choice. The
-certainty equivalent of the agent is `y₁`, and the mean payment of the hacker is `y₂`.
+`focus α (z - 1)`, and the hacker follows `focus β z'`. No player gains by another choice.
 
 The hypotheses are the backward equations of the two contracts for the pairs of actions in the
 statement. The hacker is the first player of the game `G`, and `G.terminalCost` is the contract of
@@ -180,7 +179,7 @@ theorem agent_hacker_equilibrium (G : ControlledLawGame Ω (budgetSet ι β) (ι
     (hp : p = fun t ω => focus (α t ω) (z t ω - 1))
     (hq : q = fun t ω => ⟨focus β (z' t ω), focus_mem_budgetSet hβ _⟩)
     -- The backward equation for the agent, with and without a deviation.
-    (hagent : ∀ a' ∈ ({a, p} : Set (ℝ → Ω → ι → ℝ)), SolvesBackward (G.law q a') γ y₁
+    (hagent : ∀ a' ∈ ({a, p} : Set (ℝ → Ω → ι → ℝ)), SolvesExponentialBackward (G.law q a') γ y₁
       (reward G.horizon α ξ a') fun ω => ∫ t in 0..G.horizon,
         (agentRate γ (α t ω) (z t ω) (a' t ω) (q t ω) -
           agentRate γ (α t ω) (z t ω) (p t ω) (q t ω)))
@@ -188,30 +187,41 @@ theorem agent_hacker_equilibrium (G : ControlledLawGame Ω (budgetSet ι β) (ι
     (hhacker : ∀ b' ∈ ({b, q} : Set (ℝ → Ω → budgetSet ι β)), G.SolvesBackward
       (fun t ω b a => (a - (b : ι → ℝ)) ⬝ᵥ z' t ω)
       (fun t ω => (p t ω - (q t ω : ι → ℝ)) ⬝ᵥ z' t ω) y₂ b' p) :
-    (exponentialUtility (G.law q a) γ (reward G.horizon α ξ a) ≤
+    exponentialUtility (G.law q a) γ (reward G.horizon α ξ a) ≤
         exponentialUtility (G.law q p) γ (reward G.horizon α ξ p) ∧
-      exponentialUtility (G.law q p) γ (reward G.horizon α ξ p) = -Real.exp (-γ * y₁)) ∧
-    G.expectedCost q p ≤ G.expectedCost b p ∧ G.expectedCost q p = y₂ := by
-  have h₁ := (hagent p (by simp)).exponentialUtility_eq (by simp)
-  have h₂ : G.expectedCost q p = y₂ :=
-    le_antisymm
-      ((hhacker q (by simp)).expectedCost_le hT fun t _ ω => by
-        simp [ControlledLawGame.staticGame, hG])
-      ((hhacker q (by simp)).le_expectedCost hT fun t _ ω => by
-        simp [ControlledLawGame.staticGame, hG])
-  refine ⟨⟨?_, h₁⟩, ?_, h₂⟩
-  · rw [h₁]
+      G.expectedCost q p ≤ G.expectedCost b p := by
+  constructor
+  · rw [(hagent p (by simp)).exponentialUtility_eq (by simp)]
     refine (hagent a (by simp)).exponentialUtility_le hγ (ae_of_all _ fun ω => ?_)
     rw [← neg_nonneg, ← intervalIntegral.integral_neg]
     refine intervalIntegral.integral_nonneg hT fun t _ => ?_
     have := agentRate_le_focus (γ := γ) (ha t ω) (z t ω) (q t ω)
     simp only [hp]
     linarith
-  · rw [h₂]
+  · rw [(hhacker q (by simp)).expectedCost_eq_start hT fun t _ ω => by
+      simp [ControlledLawGame.staticGame, hG]]
     refine (hhacker b (by simp)).le_expectedCost hT fun t _ ω => ?_
     have := dotProduct_le_focus (b t ω).2 (z' t ω)
     simp only [ControlledLawGame.staticGame, hG, hq, sub_dotProduct, zero_add]
     linarith
+
+/-- **Values of the agent and the hacker.** If both players follow their rules `p` and `q`, then the
+certainty equivalent of the agent is `y₁`, the start of the backward equation of their contract. The
+mean payment of the hacker is `y₂`. Only the backward equations for `p` and `q` are necessary.
+
+Reference: Hazzami, thesis (2026), Proposition 3.3.6. -/
+theorem agent_hacker_values (G : ControlledLawGame Ω (budgetSet ι β) (ι → ℝ))
+    (hT : 0 ≤ G.horizon) (hG : ∀ t ω b a, G.runningCost t ω b a = 0) {α : ℝ → Ω → ℝ} {ξ : Ω → ℝ}
+    {z z' : ℝ → Ω → ι → ℝ} {p : ℝ → Ω → ι → ℝ} {q : ℝ → Ω → budgetSet ι β}
+    (hagent : SolvesExponentialBackward (G.law q p) γ y₁ (reward G.horizon α ξ p) fun ω =>
+      ∫ t in 0..G.horizon, (agentRate γ (α t ω) (z t ω) (p t ω) (q t ω) -
+        agentRate γ (α t ω) (z t ω) (p t ω) (q t ω)))
+    (hhacker : G.SolvesBackward (fun t ω b a => (a - (b : ι → ℝ)) ⬝ᵥ z' t ω)
+      (fun t ω => (p t ω - (q t ω : ι → ℝ)) ⬝ᵥ z' t ω) y₂ q p) :
+    exponentialUtility (G.law q p) γ (reward G.horizon α ξ p) = -Real.exp (-γ * y₁) ∧
+      G.expectedCost q p = y₂ :=
+  ⟨hagent.exponentialUtility_eq (by simp), hhacker.expectedCost_eq_start hT fun t _ ω => by
+    simp [ControlledLawGame.staticGame, hG]⟩
 
 end Dynamic
 
