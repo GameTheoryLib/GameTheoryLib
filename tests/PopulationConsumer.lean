@@ -7,6 +7,19 @@ open scoped Topology
 
 variable {A : Type*} {x p : StdSimplex ℝ A}
 
+section Entropic
+
+open MeasureTheory
+
+-- If payoffs ignore the state, then the Gibbs measure is an equilibrium, also if they jump.
+example {X : Type*} [MeasurableSpace X] {ρ : Measure X} [IsProbabilityMeasure ρ] {f : X → ℝ}
+    (hf : Measurable f) (hb : ∃ C, ∀ x, |f x| ≤ C) {μ : ProbabilityMeasure X}
+    (hμ : (μ : Measure X) = ρ.tilted fun x => f x / 2) :
+    (ContinuumPopulationGame.mk fun _ => f).IsEntropicEquilibrium ρ 2 μ :=
+  (ContinuumPopulationGame.isEntropicEquilibrium_iff two_pos hf hb).mpr hμ
+
+end Entropic
+
 section Equilibrium
 
 -- If all actions always earn the same, then every state is a Nash equilibrium.

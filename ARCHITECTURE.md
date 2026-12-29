@@ -73,6 +73,7 @@ GameTheoryLib/
 │   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
 │   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
 │   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
+│   ├── GibbsVariational.lean             Gibbs measures maximize payoff minus divergence
 │   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │   ├── KakutaniFan.lean                  Kakutani–Fan–Glicksberg & Schauder–Tychonoff fixed points
 │   ├── KyFan.lean                        Ky Fan's inequality & VIs without monotonicity
@@ -295,8 +296,10 @@ GameTheoryLib/
 │   ├── Defs.lean                         PopulationGame, Nash equilibrium & random-matching payoffs
 │   ├── Dominance.lean                    dominated actions & iterated elimination
 │   ├── Equilibrium.lean                  existence of Nash equilibria for continuous payoffs
+│   ├── Entropic.lean                     continuum of actions with an entropy cost
 │   ├── Existence.lean                    global solutions of the replicator dynamics, uniqueness
 │   ├── NormalForm.lean                   random-matching equilibrium bridge to symmetric two-player games
+│   ├── RankReward.lean                   rewards for ranks, mean-field Blotto games
 │   ├── Replicator.lean                   replicator dynamics, rest points & limits
 │   └── Stability.lean                    evolutionary stability & contractive games
 │
@@ -438,6 +441,7 @@ Active module flow:
   MathlibExtras/{EmpiricalLaw, StdSimplex} ──► Population/Defs ──► Population/{Stability, Replicator}
   NormalForm/MixedStrategy + Population/Defs ──► Population/NormalForm
   MathlibExtras/SimplexProduct + Population/Defs ──► Population/Equilibrium
+  MathlibExtras/{GibbsVariational, ProbabilityMeasureFixedPoint} ──► Population/Entropic ──► Population/RankReward
   MathlibExtras/GlobalSolution + Population/Replicator ──► Population/Existence
   MathlibExtras/MonotoneVI + Population/Stability ──► Population/Contractive
   MathlibExtras/RelativeEntropy ──► Population/Replicator ──► Population/Dominance

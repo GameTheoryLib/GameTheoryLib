@@ -261,6 +261,17 @@ example (hK : Convex ℝ K) (l : E →ₗ[ℝ] ℝ)
 
 end FrankWolfe
 
+section GibbsVariational
+
+open InformationTheory MeasureTheory in
+-- Only the reference measure itself has divergence zero.
+example {X : Type*} [MeasurableSpace X] {ρ ν : Measure X} [IsProbabilityMeasure ρ]
+    [IsProbabilityMeasure ν] (hν : klDiv ν ρ ≠ ⊤) (h : (klDiv ν ρ).toReal = 0) : ν = ρ := by
+  have := eq_tilted_of_le hν (integrable_const (0 : ℝ)) (integrable_const _) (by simp [h])
+  simpa using this
+
+end GibbsVariational
+
 section GlobalSolutions
 
 -- A Lipschitz function with values in `[-1, 1]` has an integral curve for all nonnegative times.

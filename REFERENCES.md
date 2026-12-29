@@ -135,6 +135,7 @@ statements, and notation in `GameTheoryLib`.
 
 | Key | Role | Source | Scope |
 |---|---|---|---|
+| `[Haz26]` | Working thesis | Mohamed Amine Hazzami, *Generalizations of the Blotto Game: From Stochastic Differential Games to Infinite-Population Games*, doctoral thesis, Université de Lorraine (2026), [tel-05661048](https://theses.hal.science/tel-05661048) | Mean-field Blotto games with an entropy cost, §§4.5–4.6 (`Population/Entropic`, `Population/RankReward`, Phase 9D). Theorem 4.5.6 is proved here under a weaker continuity assumption, which the Blotto payoffs satisfy. |
 | `[San15]` | Survey chapter | William H. Sandholm, *"Population Games and Deterministic Evolutionary Dynamics"*, *Handbook of Game Theory with Economic Applications* 4, ch. 13, 703–778 (2015) | Population games, evolutionary stability & contractive games, §§13.2.1 and 13.7.1–13.7.4, and existence of equilibria, Theorem 13.1 (`Population/Defs`, `Population/Equilibrium`, `Population/Stability`, `Population/Contractive`, Phase 9A); replicator dynamics, Theorems 13.3 and 13.10, Lemma 13.1 and §§13.5.1.3, 13.7.5.1 and 13.8.1 (`Population/Replicator`, `Population/Existence`, `Population/Dominance`, `Population/Convergence`, Phase 9B). See the [errata and proof notes](plans/San15-errata.md). |
 
 *(Supplementary reference used for early worked examples and intuition: `[LaV06]` Steven M. LaValle, *Planning Algorithms*, Cambridge University Press, 2006, §9.3.)*

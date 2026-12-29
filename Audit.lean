@@ -483,7 +483,7 @@ run_cmd do
 #print axioms GameTheoryLib.CoalitionalGame.finite_setOf_isReducedWeights
 #print axioms GameTheoryLib.CoalitionalGame.core_nonempty_iff_forall_isReducedWeights
 
--- Phase 9 · Population games (9A–9B)
+-- Phase 9 · Population games (9A–9B, 9D)
 #print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_matching_iff
 #print axioms GameTheoryLib.PopulationGame.exists_isNashEquilibrium
 #print axioms GameTheoryLib.PopulationGame.isEvolutionarilyStable_iff_hasInvasionBarrier
@@ -509,6 +509,13 @@ run_cmd do
 #print axioms GameTheoryLib.PopulationGame.IsEvolutionarilyStable.eventually_tendsto
 #print axioms GameTheoryLib.PopulationGame.IsStrictlyContractive.exists_forall_tendsto
 #print axioms GameTheoryLib.PopulationGame.IsLipschitz.isNashEquilibrium_of_forall_mem
+#print axioms GameTheoryLib.MathlibExtras.integral_sub_toReal_klDiv_le
+#print axioms GameTheoryLib.MathlibExtras.eq_tilted_of_le
+#print axioms GameTheoryLib.ContinuumPopulationGame.isEntropicEquilibrium_iff
+#print axioms GameTheoryLib.ContinuumPopulationGame.exists_isEntropicEquilibrium
+#print axioms GameTheoryLib.ContinuumPopulationGame.isEntropicEquilibrium_rankReward
+#print axioms GameTheoryLib.ContinuumPopulationGame.exists_isEntropicEquilibrium_rankReward
+#print axioms GameTheoryLib.ContinuumPopulationGame.IsEntropicEquilibrium.exists_threshold
 
 -- Phase 10A · Pure discounted games and Nash reversion
 #print axioms GameTheoryLib.MathlibExtras.discounted_tsum_le
@@ -711,6 +718,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.RootPayoffs.isNashEquilibrium_state
 #print axioms GameTheoryLib.Examples.RootPayoffs.groupPayoff_lt_of_eq
 #print axioms GameTheoryLib.Examples.RootPayoffs.not_isEvolutionarilyStable_state
+#print axioms GameTheoryLib.Examples.TwoBattlefields.isEntropicEquilibrium
 #print axioms GameTheoryLib.Examples.TwoRounds.tendsto_two
 
 -- Published paper maps and separately numbered companion results
