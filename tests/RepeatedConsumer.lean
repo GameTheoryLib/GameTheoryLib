@@ -525,3 +525,221 @@ example (G : TwoPlayerGame (Fin 2) (Fin 2) ℝ) (h : G.IsNondegenerate) :
   h.hasFictitiousPlayProperty
 
 end FictitiousPlay
+
+section Discounted
+
+variable {N : Type*} (G : RepeatedGame N) (σ : G.Profile) (i : N)
+
+-- The Bellman identity still applies after an arbitrary public history.
+example {t : ℕ} (h : G.History t) (hb : G.BoundedPayoff i) :
+    G.payoffAt G.discount (G.continuation σ h) i =
+      (1 - G.discount) * G.stage.payoff (G.action σ h) i +
+        G.discount * G.payoffAt G.discount
+          (G.continuation σ (Fin.snoc h (G.action σ h))) i := by
+  rw [G.payoffAt_eq G.discount_nonneg G.discount_lt_one hb,
+    G.outcome_zero, G.action_continuation, Fin.append_elim0, G.continuation_snoc]
+  rfl
+
+example {δ ε : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) (hε : 0 < ε) (hb : G.BoundedPayoff i) :
+    ∃ T : ℕ, ∀ x y : ℕ → G.stage.Profile, (∀ n < T, x n = y n) →
+      |G.pathPayoff δ x i - G.pathPayoff δ y i| < ε :=
+  G.continuousAtInfinity h₀ h₁ hb hε
+
+variable [DecidableEq N] {a p : G.stage.Profile}
+
+-- At a zero discount only the prescribed current action matters.
+example (hb : G.BoundedPayoff i) (h : G.IsOptimalAt 0 σ i) {t : ℕ} (k : G.History t)
+    (x : G.stage.strategy i) :
+    G.stage.payoff (StrategicGame.deviate (G.action σ k) i x) i ≤
+      G.stage.payoff (G.action σ k) i := by
+  have hdev := (G.isOptimalAt_iff_noOneShotGain le_rfl zero_lt_one hb σ).mp h t k x
+  rw [G.payoffAt_eq le_rfl zero_lt_one hb (G.continuation σ k)] at hdev
+  simpa [Function.comp_def] using hdev
+
+example [Finite G.stage.Profile] :
+    G.IsSubgamePerfect σ ↔ ∀ j, G.NoOneShotGain G.discount σ j :=
+  G.isSubgamePerfect_iff_noOneShotGain G.boundedPayoff_of_finite σ
+
+-- Even a departure by several players leads to the same permanent punishment.
+example {t : ℕ} (h : G.History t) (j : Fin t) (hx : h j ≠ a) (n : ℕ) :
+    G.outcome (G.continuation (G.nashReversion a p) h) n = p := by
+  have hbad : ¬ ∀ k, h k = a := fun hc => hx (hc j)
+  rw [G.outcome_continuation_nashReversion, ite_eq_right hbad]
+
+-- A player with only one action cannot trigger reversion, even if they prefer it.
+example (hb : G.BoundedPayoff i) (hp : G.stage.IsNashEquilibrium p)
+    [Subsingleton (G.stage.strategy i)] :
+    G.IsOptimalAt G.discount (G.nashReversion a p) i :=
+  (G.isOptimalAt_nashReversion_iff_of_ne G.discount_nonneg G.discount_lt_one hb hp).mpr
+    fun x hx => (hx (Subsingleton.elim x (a i))).elim
+
+example (hb : ∀ j, G.BoundedPayoff j) (hp : G.stage.IsNashEquilibrium p)
+    (hg : ∀ j, G.stage.payoff p j ≤ G.stage.payoff a j)
+    (h : ∀ j (x : G.stage.strategy j),
+      (1 - G.discount) * G.stage.payoff (StrategicGame.deviate a j x) j +
+        G.discount * G.stage.payoff p j ≤ G.stage.payoff a j) :
+    G.IsSubgamePerfect (G.nashReversion a p) :=
+  (G.isSubgamePerfect_nashReversion_iff hb hp hg).mpr h
+
+-- Player-specific thresholds require no common discount or finite player type.
+example (hb : ∀ j, G.BoundedPayoff j) (hp : G.stage.IsNashEquilibrium p)
+    (hg : ∀ j, G.stage.payoff p j < G.stage.payoff a j)
+    {β d : N → ℝ} (h₀ : ∀ j, 0 ≤ β j) (h₁ : ∀ j, β j < 1)
+    (hd : ∀ j, IsLUB (G.deviationPayoffs a j) (d j))
+    (h : ∀ j, (d j - G.stage.payoff a j) / (d j - G.stage.payoff p j) ≤ β j) :
+    G.IsOptimalAt (β i) (G.nashReversion a p) i :=
+  (G.nashReversion_iff_thresholds h₀ h₁ hb hp hg hd).mpr h i
+
+-- The cutoff works inclusively, including when there are no players.
+example [Finite N] (S : StrategicGame N ℝ) {a p : S.Profile}
+    (hb : ∀ j, ∃ M : ℝ, ∀ b, |S.payoff b j| ≤ M) (hp : S.IsNashEquilibrium p)
+    (hg : ∀ j, S.payoff p j < S.payoff a j) :
+    ∃ H : RepeatedGame N, H.stage = S ∧ ∃ τ, H.IsSubgamePerfect τ := by
+  obtain ⟨δ, hδ, h⟩ := RepeatedGame.friedman S hb hp hg
+  exact ⟨⟨S, δ, hδ.1, hδ.2⟩, rfl, _, h δ hδ.1 hδ.2 le_rfl⟩
+
+section PenalCodes
+
+open RepeatedGame
+
+variable (hb : ∀ j, G.BoundedPayoff j) (y : ℕ → G.stage.Profile)
+  (q : N → ℕ → G.stage.Profile)
+
+example {W : Type*} (A : G.Automaton W) (w : W) {n : ℕ} (h : G.History n) (k : ℕ) :
+    G.outcome (G.continuation (A.profile w) h) k = A.output (A.run (A.state w h) k) := by
+  rw [A.continuation_profile, A.outcome_profile]
+
+-- An actual change restarts the corresponding path, regardless of earlier deviations.
+example (x : G.stage.strategy i) (hx : x ≠ a i) :
+    G.respond a (StrategicGame.deviate a i x) y q = q i :=
+  G.respond_deviate a y q hx
+
+include hb
+
+-- On a singleton set of promises, self-generation reduces to repeating a Nash profile.
+example (ha : G.stage.IsNashEquilibrium a) : G.stage.payoff a ∈ G.spePayoffs := by
+  have hw (j : N) : ∃ M : ℝ, ∀ v ∈ ({G.stage.payoff a} : Set (N → ℝ)), |v j| ≤ M :=
+    ⟨|G.stage.payoff a j|, by simp⟩
+  refine G.selfGeneration hb hw ?_ (Set.mem_singleton _)
+  rintro _ rfl
+  refine ⟨a, fun _ => ⟨_, rfl⟩, fun j => ?_, fun j x => ?_⟩
+  · dsimp
+    ring
+  · dsimp
+    linarith only [mul_le_mul_of_nonneg_left (ha j x) (sub_nonneg.mpr G.discount_lt_one.le)]
+
+example (hσ : G.IsSubgamePerfect σ) (t : ℕ) :
+    G.Decomposable G.spePayoffs (G.tailPayoff (G.outcome σ) t) := by
+  obtain ⟨τ, hτ, he⟩ := hσ.tail t
+  exact G.decomposable_of_mem_spePayoffs hb
+    ⟨τ, hτ, congrArg (G.pathPayoff G.discount) he⟩
+
+example (hσ : G.IsSubgamePerfect σ) : G.stage.pureMinmax i ≤ G.payoffAt G.discount σ i :=
+  pureMinmax_le_of_mem_spePayoffs hb ⟨σ, hσ, rfl⟩ i
+
+example (hy : G.Deters y q) (hq : ∀ j, G.Deters (q j) q) :
+    G.pathPayoff G.discount y ∈ G.spePayoffs :=
+  ⟨_, G.isSubgamePerfect_simpleProfile y q hb hy hq,
+    congrArg (G.pathPayoff G.discount) (G.outcome_simpleProfile y q)⟩
+
+example (hp : G.IsOptimalPenalCode q) :
+    G.Deters y q ↔ ∃ τ, G.IsSubgamePerfect τ ∧ G.outcome τ = y :=
+  (hp.simpleProfile_iff_deters hb y).symm.trans (hp.supports_iff hb y)
+
+-- A one-period punishment is a prefix of weight one minus the discount.
+example : G.pathPayoff G.discount (punishmentPath a 1 y) i =
+    (1 - G.discount) * G.stage.payoff a i + G.discount * G.pathPayoff G.discount y i := by
+  simpa only [pow_one] using pathPayoff_punishmentPath (G := G) a 1 y i (hb i)
+
+omit hb
+
+variable [∀ j, TopologicalSpace (G.stage.strategy j)] [∀ j, CompactSpace (G.stage.strategy j)]
+  (hc : Continuous G.stage.payoff)
+
+include hc
+
+-- Compactness does not require existence. A single equilibrium supplies that separately.
+example : IsCompact G.spePayoffs := G.isCompact_spePayoffs hc
+
+example (hσ : G.IsSubgamePerfect σ) :
+    ∃ p, G.IsOptimalPenalCode p ∧ G.IsSubgamePerfect (G.simpleProfile (G.outcome σ) p) := by
+  obtain ⟨p, hp⟩ := exists_isOptimalPenalCode (G := G) hc ⟨_, σ, hσ, rfl⟩
+  exact ⟨p, hp, (hp.supports_iff (G.stage.boundedPayoff_of_continuous hc) _).mpr ⟨σ, hσ, rfl⟩⟩
+
+example (h : ∃ τ, G.IsSubgamePerfect τ ∧ G.outcome τ = y) :
+    ∃ p, G.IsSubgamePerfect (G.simpleProfile y p) :=
+  (exists_simpleProfile_iff (G := G) hc y).mpr h
+
+example [Nonempty G.stage.Profile] :
+    ∃ b, G.stage.IsBestResponse b i (b i) ∧ G.stage.payoff b i = G.stage.pureMinmax i :=
+  StrategicGame.exists_isPureMinmax (S := G.stage) hc i
+
+end PenalCodes
+
+section PureFolk
+
+open RepeatedGame Filter
+open scoped Topology
+
+variable (S : StrategicGame N ℝ) (v : N → ℝ) (hb : ∀ j, ∃ M : ℝ, ∀ b, |S.payoff b j| ≤ M)
+
+-- Exact realization needs no global stage bounds.
+example [Finite N] (hd : 0 < G.discount)
+    (hn : (Nat.card N + (1 : ℝ)) * (1 - G.discount) ≤ 1) (hv : v ∈ G.stage.feasiblePayoffs) :
+    ∃ y, G.pathPayoff G.discount y = v := by
+  obtain ⟨y, hy, _⟩ := G.exists_tracking_path hd hn hv
+  exact ⟨y, hy⟩
+
+include hb
+
+-- The two-player theorem preserves constant play when the target is pure.
+example (hn : Nat.card N = 2) (b : S.Profile) (hv : S.payoff b ∈ S.pureIR) :
+    ∀ᶠ δ in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ δ) (h₁ : δ < 1),
+      let H := S.repeated δ h₀ h₁
+      ∃ τ, H.IsSubgamePerfect τ ∧ H.outcome τ = fun _ => b := by
+  filter_upwards [eventually_supportsAbove_two hn hb hv] with δ h h₀ h₁ H
+  obtain ⟨p, hp⟩ := h h₀ h₁
+  exact ⟨_, hp.constant (a := b) le_rfl, H.outcome_simpleProfile _ p⟩
+
+variable [Finite N]
+
+example {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ δ in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ δ) (h₁ : δ < 1),
+      let H := S.repeated δ h₀ h₁
+      ∀ z ∈ S.feasiblePayoffs, ∃ y, H.pathPayoff δ y = z ∧ ∀ t j, |H.tailPayoff y t j - z j| < ε :=
+  eventually_exists_path S hb hε
+
+example (b : S.Profile) (hne : S.IsNashEquilibrium b)
+    (hv : v ∈ S.feasiblePayoffs) (h : ∀ i, S.payoff b i < v i) : S.IsPatientSPEPayoff v :=
+  friedman_feasible S hb hne hv h
+
+example (hv : v ∈ S.feasiblePayoffs) (hp : AllowsPlayerSpecificPunishments S.pureIR v) :
+    S.IsPatientSPEPayoff v :=
+  pureFolk_of_playerSpecific hb hv hp
+
+example (hv : v ∈ S.pureIR) (hne : S.NonEquivalentUtilities) :
+    ∃ δ₀ ∈ Set.Ico (0 : ℝ) 1, ∀ (δ : ℝ) (h₀ : 0 ≤ δ) (h₁ : δ < 1), δ₀ ≤ δ →
+      v ∈ (S.repeated δ h₀ h₁).spePayoffs :=
+  (pureFolk_of_neu hb hne hv).exists_cutoff
+
+-- The textbook's interior assumption on the rational region implies the
+-- weaker assumption on the feasible hull. No lower-boundary exclusion.
+example (hv : v ∈ S.pureIR) (hi : (interior S.pureIR).Nonempty) : S.IsPatientSPEPayoff v :=
+  pureFolk_of_interior hb (hi.mono (interior_mono (Set.sep_subset _ _))) hv
+
+-- The same length works at every sufficiently high discount and for all
+-- targets that dominate the diagonal of the reward table.
+example (a : N → S.Profile) (w : N → N → ℝ) (hw : ∀ i, w i ∈ S.feasiblePayoffs)
+    (hd : ∀ i, ∃ d < w i i, ∀ x, S.payoff (StrategicGame.deviate (a i) i x) i ≤ d)
+    (hmin : ∀ i j, w i i ≤ w j i) (hs : ∀ i j, a j = a i ∨ w i i < w j i) :
+    ∃ L : ℕ, ∀ᶠ δ in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ δ) (h₁ : δ < 1),
+      ∃ r : N → ℕ → S.Profile, (S.repeated δ h₀ h₁).SupportsAbove
+        (fun j => punishmentPath (a j) L (r j)) (fun i => w i i) := by
+  obtain ⟨L, hL⟩ := exists_fixed_punishment_length hb a w hw hd hmin hs
+  refine ⟨L, ?_⟩
+  filter_upwards [hL] with δ h h₀ h₁
+  exact (h h₀ h₁).imp fun _ hr => hr.2
+
+end PureFolk
+
+end Discounted
