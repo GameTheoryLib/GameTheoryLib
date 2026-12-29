@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.Dynamic.BinaryTree
 public import GameTheoryLib.Dynamic.Defs
 public import GameTheoryLib.Dynamic.FeedbackNash
 public import GameTheoryLib.Dynamic.Guarantees
@@ -15,5 +16,5 @@ public import GameTheoryLib.Dynamic.Reachability
 
 Finite-horizon games with causal observations, worst-case guarantees, minimax DP,
 feedback Nash equilibria, zero-sum and coupled LQ Riccati equations, controlled
-invariance, reachability, and invariance covers.
+invariance, reachability, invariance covers, and games for the drift of a random walk.
 -/

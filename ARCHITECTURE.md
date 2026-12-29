@@ -169,6 +169,10 @@ GameTheoryLib/
 │
 ├── Dynamic.lean                        (umbrella)
 ├── Dynamic/                            state-space multi-stage & control games
+│   ├── BinaryTree.lean                 (umbrella)
+│   ├── BinaryTree/                       random walks with a controlled drift (Phase 3K)
+│   │   ├── Basic.lean                      density, backward equations & comparison
+│   │   └── Game.lean                       TreeGame, saddle points & values
 │   ├── Defs.lean                         DynamicGame, History, JointRule, trajectory, totalCost, costToGo
 │   ├── Observation.lean                  causal observations, policies & refinement decoders
 │   ├── Invariance.lean                   stationary controlledPre, IsControlledInvariant, safetySet, reachSet (`Invariance` ns)
@@ -508,6 +512,7 @@ Active module flow:
   MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion
   NormalForm/Smoothness + Repeated/NoRegret/CoarseCorrelated ──► Repeated/NoRegret/PriceOfAnarchy
+  NormalForm/TwoPlayer + Dynamic/BinaryTree/Basic ──► Dynamic/BinaryTree/Game
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}

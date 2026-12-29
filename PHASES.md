@@ -15,7 +15,7 @@ proved results.
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2J | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
-| [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
+| [3. Dynamic games & information](#3-dynamic-games) | 3A–3D, 3K | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
@@ -780,6 +780,34 @@ via $u=-x$. Both signs stay safe at every horizon, but the controller cannot for
 a safe visit to the other sign (`reachSet_singleton`).
 
 **Plan & Read.** [Implementation plan](plans/3D.md). `[BM15]` chs. 4–5 and `[TRZ19]` §§4.1 and 6.2.
+
+### 3K Random walks with a controlled drift
+
+- [x] **Solve games in which the actions change the probabilities.** Before each coin, two players see the path and choose
+  the [mean of the coin](GameTheoryLib/Dynamic/BinaryTree/Game.lean). A backward equation reduces the game to one
+  static game for each path. If the static games have saddle points, then the whole game has one, and the value is the
+  solution at the start (`BinaryTree.TreeGame.IsDriver.exists_isSaddlePoint`).
+- [x] **Prove the tools without assumptions.** The noise is a [random walk](GameTheoryLib/Dynamic/BinaryTree/Basic.lean)
+  with finitely many steps, so the integral is a finite sum.
+  - A coin with a drift has the same means as a fair coin with a density. This is the theorem of Girsanov
+    (`BinaryTree.density_mul_mean`). It writes the cost of a game as a sum over all paths
+    (`BinaryTree.TreeGame.expectedCost_eq_sum`).
+  - A backward equation has exactly one solution (`BinaryTree.existsUnique_backward`).
+  - A larger driver gives a larger solution (`BinaryTree.backwardValue_mono`). So larger costs give a larger value of the
+    game (`BinaryTree.TreeGame.IsDriver.backwardValue_mono`).
+
+**Example.** A transmitter has some slots to deliver a file, and a [jammer](GameTheoryLib/Examples/Dynamic/PacketJammer.lean)
+blocks slots. Both pay for their energy. The best probabilities depend on the packets that arrived so far
+(`isSaddlePoint`). After enough packets, no one uses energy any more (`stake_eq_zero`). `two_slots` gives the numbers for
+one packet in two slots.
+
+There is one coin for each step. The limit for small steps is not studied. These games are not a case of
+[`DynamicGame`](GameTheoryLib/Dynamic/Defs.lean), where the next state is not random. The
+[stochastic games](GameTheoryLib/Repeated/Stochastic/Defs.lean) of Phase 5A have a random state, but they are discounted and
+have no last step.
+
+**Plan & Read.** [Implementation notes](plans/3K.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[CE10]`, `[HL95]` and `[LTL10]`.
 
 ---
 
