@@ -42,7 +42,8 @@ noncomputable def battleLoss (x y : ℕ) : ℝ := if x < y then 1 else if y < x 
 /-- The Colonel Blotto game with budgets `N` and `M`. The first player pays the value of each
 battlefield that they lose, and receives the value of each battlefield that they win.
 
-Reference: Hart, *Discrete Colonel Blotto and General Lotto games* (2008). -/
+Reference: Hart, *Discrete Colonel Blotto and General Lotto games* (2008), §2.1. There the payoff
+is divided by the number of battlefields, and all of them have the value one. -/
 noncomputable def game {ι : Type*} [Fintype ι] (value : ι → ℝ) (N M : ℕ) :
     ZeroSumGame (Allocation ι N) (Allocation ι M) ℝ where
   cost x y := ∑ i, value i * battleLoss (x.1 i) (y.1 i)
@@ -98,7 +99,8 @@ def HasUniformMarginals {N : ℕ} (p : MixedStrategy (Allocation ι N)) (m : ℕ
 /-- A strategy with uniform marginals secures a bound that only depends on the budget of the other
 player. If their average number of soldiers is at most `m`, then the bound is at most zero.
 
-Reference: Hart, *Discrete Colonel Blotto and General Lotto games* (2008). -/
+Reference: Hart, *Discrete Colonel Blotto and General Lotto games* (2008), inequalities
+(2) and (3). -/
 theorem HasUniformMarginals.expectedCost_le {N M m : ℕ} {p : MixedStrategy (Allocation ι N)}
     (hp : HasUniformMarginals p m) (q : MixedStrategy (Allocation ι M)) :
     (game (fun _ => 1) N M).expectedCost p q ≤
@@ -150,7 +152,8 @@ theorem HasUniformMarginals.card_mul_eq {N m : ℕ} {p : MixedStrategy (Allocati
 /-- **Optimal strategies.** With equal budgets, all strategies with uniform marginals are optimal,
 and the value is zero. The budget is then `m` soldiers per battlefield, by `card_mul_eq`.
 
-Reference: Hart, *Discrete Colonel Blotto and General Lotto games* (2008). -/
+Reference: Hart, *Discrete Colonel Blotto and General Lotto games* (2008), §4 and
+Theorem 2 (i). -/
 theorem HasUniformMarginals.isSaddlePoint {N m : ℕ}
     {p q : MixedStrategy (Allocation ι N)} (hp : HasUniformMarginals p m)
     (hq : HasUniformMarginals q m) :
@@ -219,7 +222,8 @@ private theorem balanced : ∀ K, Balanced m (K + 2)
 /-- **Existence of optimal strategies.** With `m` soldiers per battlefield and at least two
 battlefields, some strategy has uniform marginals. It draws one of `2 m + 1` divisions.
 
-Reference: Hart, *Discrete Colonel Blotto and General Lotto games* (2008). -/
+Reference: Hart, *Discrete Colonel Blotto and General Lotto games* (2008). Proposition 6 has other
+strategies, which only use even numbers or only odd numbers of soldiers. -/
 theorem exists_hasUniformMarginals {N : ℕ} (hι : 2 ≤ Fintype.card ι)
     (hN : Fintype.card ι * m = N) :
     ∃ p : MixedStrategy (Allocation ι N), HasUniformMarginals p m := by

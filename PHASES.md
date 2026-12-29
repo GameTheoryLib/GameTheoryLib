@@ -182,7 +182,7 @@ real-valued budgets are not covered.
 **Example.** For [six soldiers on three battlefields](GameTheoryLib/Examples/NormalForm/SixSoldiers.lean), five
 divisions with equal probability are optimal.
 
-**Plan & Read.** [Implementation notes](plans/1D.md) · `[Har08]` and `[BO99]` §2.9.
+**Plan & Read.** [Implementation notes](plans/1D.md) · `[Har08]` §§2–4 and `[BO99]` §2.9.
 
 ---
 
