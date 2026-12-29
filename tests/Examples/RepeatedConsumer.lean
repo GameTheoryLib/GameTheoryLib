@@ -1,4 +1,4 @@
-import GameTheoryLib
+import GameTheoryLib.Repeated
 import GameTheoryLib.Examples.Repeated
 import Mathlib.Tactic.NormNum
 
@@ -27,6 +27,32 @@ example (b : Set.Ico (0 : ℝ) 1) (μ : Convexity.StdSimplex ℝ Unit) (t : ℕ)
     CoordinationPlay.value_uniform_lt b true⟩
 
 end CoordinationPlay
+
+section CournotCollusion
+
+open CournotCollusion
+
+example {N : Type*} [Fintype N] [DecidableEq N] {capacity : N → ℝ} {a b c δ : ℝ}
+    (hn : 2 ≤ Fintype.card N) (hb : 0 < b) (hca : c < a)
+    (hc : ∀ i, bestOutput a b c (Fintype.card N) ≤ capacity i) (h₀ : 0 ≤ δ) (h₁ : δ < 1) :
+    (repeated a b c capacity h₀ h₁).IsSubgamePerfect (collusion h₀ h₁ hn hb hca hc) ↔
+      (Fintype.card N + 1 : ℝ) ^ 2 / ((Fintype.card N + 1 : ℝ) ^ 2 + 4 * Fintype.card N) ≤ δ :=
+  collusion_iff hn hb hca hc h₀ h₁
+
+-- With demand intercept eight and unit slope, capacity three just fits a best deviation.
+example :
+    let h₀ : (0 : ℝ) ≤ 9 / 17 := by norm_num
+    let h₁ : (9 : ℝ) / 17 < 1 := by norm_num
+    let cap : Fin 2 → ℝ := fun _ => 3
+    let hc : ∀ i, bestOutput 8 1 0 (Fintype.card (Fin 2)) ≤ cap i := by
+      intro i
+      norm_num [bestOutput, cap]
+    (repeated 8 1 0 cap h₀ h₁).IsSubgamePerfect
+      (collusion h₀ h₁ (by decide) one_pos (by norm_num) hc) := by
+  intro h₀ h₁ cap hc
+  exact (duopoly_iff h₀ h₁ one_pos (by norm_num) hc).mpr le_rfl
+
+end CournotCollusion
 
 section CournotLearning
 
@@ -163,6 +189,83 @@ example (p : Convexity.StdSimplex ℝ (Fin 2)) (hp : p.weights 0 = 1 / 4) :
 
 end HiddenState
 
+section MinimaxVsNashReversion
+
+open MinimaxVsNashReversion
+
+example : two.IsNashEquilibrium (fun _ => true) :=
+  (PotentialPrisonersDilemma.isNashEquilibrium_iff
+    (by norm_num : (0 : ℝ) < 1) (by norm_num : (2 : ℝ) < 4) _).mpr rfl
+
+-- A pure minmax of one leaves room beneath the unique Nash payoff of four.
+example (p : two.Profile) (hp : two.IsNashEquilibrium p) (i : Bool) :
+    two.pureMinmax i < 2 ∧ 2 < two.payoff p i := by
+  rw [two_pureMinmax, two_nash_payoff hp]
+  norm_num
+
+example : (fun _ => (2 : ℝ)) ∈ two.pureIR := two_target_mem
+
+example : ∃ δ₀ ∈ Set.Ico (0 : ℝ) 1, ∀ (δ : ℝ) (h₀ : 0 ≤ δ) (h₁ : δ < 1), δ₀ ≤ δ →
+    (fun _ => (2 : ℝ)) ∈ (two.repeated δ h₀ h₁).spePayoffs :=
+  two_target_patient.exists_cutoff
+
+example (p : two.Profile) (hp : two.IsNashEquilibrium p) (y : ℕ → two.Profile)
+    (hy : (two.repeated (3 / 4) (by norm_num) (by norm_num)).pathPayoff (3 / 4) y false = 2) :
+    let H := two.repeated (3 / 4) (by norm_num) (by norm_num)
+    ¬H.IsSubgamePerfect (H.simpleProfile y (fun _ _ => p)) :=
+  two_no_reversion _ _ (by norm_num) hp y hy
+
+-- In a coordination game, matching pays one or two and mismatching pays zero.
+-- A genuine change gives 0 now and 2 thereafter. Charging the same switch to
+-- an unchanged action would incorrectly give 1 now and 2 thereafter.
+example :
+    let H := RepeatedPrisonersDilemma.repeated 0 1 2 0 (δ := 1 / 2) (by norm_num) (by norm_num)
+    let y : ℕ → H.stage.Profile := fun _ _ => false
+    let p : Bool → ℕ → H.stage.Profile := fun _ _ _ => true
+    H.IsSubgamePerfect (H.simpleProfile y p) ∧ ¬H.Deters y p := by
+  intro H y p
+  let : Finite H.stage.Profile := inferInstanceAs (Finite (Bool → Bool))
+  have ht (b : Bool) (t : ℕ) (i : Bool) :
+      H.tailPayoff (fun _ _ => b) t i = if b then 2 else 1 := by
+    exact (discountedAverage_const H.discount_nonneg H.discount_lt_one
+      (H.stage.payoff (fun _ => b) i)).trans (by cases b <;> cases i <;> rfl)
+  have hp (i : Bool) : H.pathPayoff H.discount (p i) i = 2 := ht true 0 i
+  have hd : H.discount = 1 / 2 := rfl
+  constructor
+  · apply (H.isSubgamePerfect_simpleProfile_iff y p H.boundedPayoff_of_finite).mpr
+    intro j t _ i x hx
+    have hzero : H.stage.payoff (StrategicGame.deviate (j.elim y p t) i x) i = 0 := by
+      change Bool at x
+      cases j <;> cases i <;> cases x <;> first | rfl | exact (hx rfl).elim
+    rw [hzero, hp, hd]
+    cases j <;> norm_num [Option.elim, y, p, ht]
+  · intro h
+    specialize h 0 false false
+    rw [hp, hd, StrategicGame.deviate_eq_self, show H.stage.payoff (y 0) false = 1 from rfl] at h
+    norm_num [y, ht] at h
+
+-- The unanimity example violates the utility hypothesis.
+example : ¬three.NonEquivalentUtilities := by
+  intro h
+  apply h 0 1 (by decide)
+  exact ⟨0, 1, zero_lt_one, fun a => by simp⟩
+
+-- Blocking a given player is possible, but someone can always force unanimity.
+example (a : three.Profile) : ∃ i x,
+    three.pureMinmax i < three.payoff (StrategicGame.deviate a i x) i := by
+  obtain ⟨i, x, hx⟩ := three_can_match a
+  exact ⟨i, x, by rw [three_pureMinmax, hx]; norm_num⟩
+
+example {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) {v : Fin 3 → ℝ}
+    (hv : v ∈ (three.repeated δ h₀ h₁).spePayoffs) (i : Fin 3) : 1 / 4 ≤ v i :=
+  le_trans (by norm_num) (three_spe_lower_bound h₀ h₁ hv i)
+
+example {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) :
+    ¬ (three.pureIR ⊆ (three.repeated δ h₀ h₁).spePayoffs) :=
+  fun h => (three_counterexample h₀ h₁).2 (h (three_counterexample h₀ h₁).1)
+
+end MinimaxVsNashReversion
+
 section OneMistake
 
 open Convexity GameTheoryLib.Examples GameTheoryLib.StochasticGame
@@ -236,6 +339,26 @@ example : ¬ PlanarTargets.game.IsApproachable (PlanarTargets.target (2 / 3)) :=
   norm_num
 
 end PlanarTargets
+
+section PrisonersDilemma
+
+open RepeatedPrisonersDilemma
+
+-- The threshold is inclusive and every lower discount fails.
+example {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) (h : δ < 1 / 2) :
+    ¬ (repeated 5 3 1 0 h₀ h₁).IsSubgamePerfect (grimTrigger 5 3 1 0 h₀ h₁) := by
+  rw [grimTrigger_iff h₀ h₁ (by norm_num) (by norm_num) (by norm_num)]
+  norm_num at h ⊢
+  exact h
+
+example :
+    let h₀ : (0 : ℝ) ≤ 1 / 2 := by norm_num
+    let h₁ : (1 : ℝ) / 2 < 1 := by norm_num
+    (repeated 5 3 1 0 h₀ h₁).IsSubgamePerfect (grimTrigger 5 3 1 0 h₀ h₁) := by
+  intro h₀ h₁
+  exact (grimTrigger_iff h₀ h₁ (by norm_num) (by norm_num) (by norm_num)).mpr (by norm_num)
+
+end PrisonersDilemma
 
 section RepeatedMatchingPennies
 
