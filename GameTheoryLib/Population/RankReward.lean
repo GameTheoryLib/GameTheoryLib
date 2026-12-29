@@ -3,9 +3,7 @@ module
 public import GameTheoryLib.Population.Entropic
 public import Mathlib.MeasureTheory.Measure.Real
 
-import GameTheoryLib.MathlibExtras.StdSimplex
 import Mathlib.MeasureTheory.Measure.Portmanteau
-import Mathlib.Order.Interval.Set.OrdConnected
 import Mathlib.Probability.CDF
 import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Order.IntermediateValue
@@ -34,7 +32,7 @@ namespace GameTheoryLib
 
 @[expose] public section
 
-open Filter MathlibExtras MeasureTheory Set
+open Filter MeasureTheory Set
 open scoped Topology
 
 namespace ContinuumPopulationGame
@@ -120,6 +118,7 @@ theorem payoff_rankReward_ae_eq (hc : ∀ i, Measurable (c i)) (hρ : ∀ i t, �
       fun y (hy : c i y ≤ q i) => hy.trans hle
     exact (hq i).symm.trans_le (measureReal_mono hsub)
 
+/-- The payoff is measurable as a function of the action. -/
 theorem measurable_payoff_rankReward (hc : ∀ i, Measurable (c i)) (μ : ProbabilityMeasure X) :
     Measurable ((rankReward c v α).payoff μ) := by
   refine Finset.measurable_sum _ fun i _ => Measurable.ite ?_ measurable_const measurable_const
@@ -127,8 +126,22 @@ theorem measurable_payoff_rankReward (hc : ∀ i, Measurable (c i)) (μ : Probab
     fun s t h => measureReal_mono fun y (hy : c i y ≤ s) => hy.trans h
   exact measurableSet_le measurable_const (hF.measurable.comp (hc i))
 
+/-- No payoff is larger than the sum of the absolute values of the battlefields. -/
 theorem abs_payoff_rankReward_le (μ : ProbabilityMeasure X) (x : X) :
     |(rankReward c v α).payoff μ x| ≤ ∑ i, |v i| := by
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+  split_ifs <;> simp
+
+/-- The payoff for given thresholds is measurable. -/
+theorem measurable_thresholdReward (hc : ∀ i, Measurable (c i)) :
+    Measurable (thresholdReward c v q) :=
+  Finset.measurable_sum _ fun i _ =>
+    Measurable.ite (measurableSet_le measurable_const (hc i)) measurable_const measurable_const
+
+omit [MeasurableSpace X] in
+/-- No payoff for given thresholds is larger than the sum of the absolute values of the
+battlefields. -/
+theorem abs_thresholdReward_le (x : X) : |thresholdReward c v q x| ≤ ∑ i, |v i| := by
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
   split_ifs <;> simp
 
@@ -143,11 +156,8 @@ theorem isEntropicEquilibrium_rankReward (hη : 0 < η) (hc : ∀ i, Measurable 
     (hμ : (μ : Measure X) = ρ.tilted fun x => thresholdReward c v q x / η)
     (hq : ∀ i, (μ : Measure X).real {x | c i x ≤ q i} = α i) :
     (rankReward c v α).IsEntropicEquilibrium ρ η μ := by
-  have hm : Measurable (thresholdReward c v q) := Finset.measurable_sum _ fun i _ =>
-    Measurable.ite (measurableSet_le measurable_const (hc i)) measurable_const measurable_const
-  have hb (x : X) : |thresholdReward c v q x| ≤ ∑ i, |v i| := by
-    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-    split_ifs <;> simp
+  have hm : Measurable (thresholdReward c v q) := measurable_thresholdReward hc
+  have hb (x : X) : |thresholdReward c v q x| ≤ ∑ i, |v i| := abs_thresholdReward_le x
   have hac : ρ ≪ (μ : Measure X) := by
     rw [hμ]
     refine absolutelyContinuous_tilted (.of_bound (hm.div_const η).exp.aestronglyMeasurable

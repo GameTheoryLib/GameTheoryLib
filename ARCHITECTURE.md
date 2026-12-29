@@ -75,8 +75,8 @@ GameTheoryLib/
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
 │   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
-│   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── GibbsVariational.lean             Gibbs measures maximize payoff minus divergence
+│   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │   ├── KakutaniFan.lean                  Kakutani–Fan–Glicksberg & Schauder–Tychonoff fixed points
 │   ├── KyFan.lean                        Ky Fan's inequality & VIs without monotonicity
@@ -324,8 +324,8 @@ GameTheoryLib/
 │   ├── Convergence.lean                  stable states attract the replicator dynamics
 │   ├── Defs.lean                         PopulationGame, Nash equilibrium & random-matching payoffs
 │   ├── Dominance.lean                    dominated actions & iterated elimination
-│   ├── Equilibrium.lean                  existence of Nash equilibria for continuous payoffs
 │   ├── Entropic.lean                     continuum of actions with an entropy cost
+│   ├── Equilibrium.lean                  existence of Nash equilibria for continuous payoffs
 │   ├── Existence.lean                    global solutions of the replicator dynamics, uniqueness
 │   ├── NormalForm.lean                   random-matching equilibrium bridge to symmetric two-player games
 │   ├── RankReward.lean                   rewards for ranks, mean-field Blotto games

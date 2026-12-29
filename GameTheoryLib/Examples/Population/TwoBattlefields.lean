@@ -33,15 +33,29 @@ def effort (i : Fin 2) (x : I) : ℝ := if i = 0 then x else 1 - x
 noncomputable def threshold (α η : ℝ) : ℝ :=
   α * exp (1 / η) / (1 + 2 * α * (exp (1 / η) - 1))
 
+/-- The effort on a battlefield is a measurable function of the split. -/
 theorem measurable_effort (i : Fin 2) : Measurable (effort i) := by
   unfold effort
   split_ifs <;> fun_prop
 
+/-- The uniform measure gives no weight to a single level of effort. -/
 theorem volume_effort_eq (i : Fin 2) (t : ℝ) : volume {x | effort i x = t} = 0 := by
   refine Set.Subsingleton.measure_zero (fun x hx y hy => Subtype.ext ?_) _
   have h : effort i x = effort i y := hx.trans hy.symm
   unfold effort at h
   split_ifs at h <;> linarith
+
+/-- The distribution of the splits in equilibrium, for `0 < α ≤ 1 / 2` and `0 < η`. It is the Gibbs
+measure for the common threshold. -/
+noncomputable def equilibrium (α η : ℝ) : ProbabilityMeasure I :=
+  ⟨volume.tilted fun x => thresholdReward effort (fun _ => 1) (fun _ => threshold α η) x / η, by
+    refine isProbabilityMeasure_tilted (.of_bound (C := exp (2 / |η|))
+      ((measurable_thresholdReward measurable_effort).div_const η).exp.aestronglyMeasurable
+      (.of_forall fun x => ?_))
+    rw [norm_eq_abs, abs_exp, exp_le_exp]
+    refine (le_abs_self _).trans ?_
+    rw [abs_div]
+    exact div_le_div_of_nonneg_right ((abs_thresholdReward_le x).trans (by simp)) (abs_nonneg η)⟩
 
 variable {α η : ℝ}
 
@@ -61,13 +75,14 @@ private theorem volume_real_effort_le {q : ℝ} (h₀ : 0 ≤ q) (h₁ : q ≤ 1
     rw [h, measureReal_def, unitInterval.volume_Ici]
     simp [h₀]
 
-/-- The Gibbs measure for the common threshold is an equilibrium.
+/-- The distribution `equilibrium α η` is an equilibrium.
 
 Reference: Hazzami, thesis (2026), Proposition 4.6.8, for `α ≤ 1 / 2`. -/
-theorem isEntropicEquilibrium (hη : 0 < η) (h₀ : 0 < α) (h₁ : α ≤ 1 / 2)
-    {μ : ProbabilityMeasure I} (hμ : (μ : Measure I) = volume.tilted fun x =>
-      thresholdReward effort (fun _ => 1) (fun _ => threshold α η) x / η) :
-    (rankReward effort (fun _ => 1) fun _ => α).IsEntropicEquilibrium volume η μ := by
+theorem isEntropicEquilibrium (hη : 0 < η) (h₀ : 0 < α) (h₁ : α ≤ 1 / 2) :
+    (rankReward effort (fun _ => 1) fun _ => α).IsEntropicEquilibrium volume η
+      (equilibrium α η) := by
+  have hμ : (equilibrium α η : Measure I) = volume.tilted fun x =>
+    thresholdReward effort (fun _ => 1) (fun _ => threshold α η) x / η := rfl
   set a := exp (1 / η) with ha
   have ha₁ : 1 < a := one_lt_exp_iff.mpr (by positivity)
   have hD : 0 < 1 + 2 * α * (a - 1) := by

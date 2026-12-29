@@ -18,6 +18,25 @@ example {X : Type*} [MeasurableSpace X] {ρ : Measure X} [IsProbabilityMeasure �
     (ContinuumPopulationGame.mk fun _ => f).IsEntropicEquilibrium ρ 2 μ :=
   (ContinuumPopulationGame.isEntropicEquilibrium_iff two_pos hf hb).mpr hμ
 
+-- Members of a population who want to be far from the mean action have an equilibrium.
+example {ρ : Measure (Set.Icc (0 : ℝ) 1)} [IsProbabilityMeasure ρ] :
+    ∃ μ, (ContinuumPopulationGame.mk fun μ (x : Set.Icc (0 : ℝ) 1) => |(x : ℝ) - ∫ y, (y : ℝ)
+      ∂(μ : Measure (Set.Icc (0 : ℝ) 1))|).IsEntropicEquilibrium ρ 1 μ := by
+  have hmem (μ : ProbabilityMeasure (Set.Icc (0 : ℝ) 1)) :
+      ∫ y, (y : ℝ) ∂(μ : Measure (Set.Icc (0 : ℝ) 1)) ∈ Set.Icc (0 : ℝ) 1 := by
+    have hint : Integrable (fun y : Set.Icc (0 : ℝ) 1 => (y : ℝ)) (μ : Measure _) :=
+      .of_bound (C := 1) (by fun_prop) (.of_forall fun y => by
+        rw [Real.norm_eq_abs, abs_of_nonneg y.2.1]; exact y.2.2)
+    refine ⟨integral_nonneg fun y => y.2.1, ?_⟩
+    simpa using integral_mono hint (integrable_const 1) fun y => y.2.2
+  refine ContinuumPopulationGame.exists_isEntropicEquilibrium one_pos
+    (fun μ => by fun_prop) ⟨1, fun μ x => ?_⟩ fun μ _ => .of_forall fun x => ?_
+  · rw [abs_abs, abs_le]
+    constructor <;> linarith [x.2.1, x.2.2, (hmem μ).1, (hmem μ).2]
+  · exact (continuous_const.sub (ProbabilityMeasure.continuous_integral_boundedContinuousFunction
+      (BoundedContinuousFunction.mkOfCompact
+        ⟨fun y : Set.Icc (0 : ℝ) 1 => (y : ℝ), continuous_subtype_val⟩))).abs.continuousAt
+
 end Entropic
 
 section Equilibrium
@@ -40,6 +59,24 @@ example [Finite A] [Nonempty A] (u : A → A → ℝ) : ∃ x : MixedStrategy A,
   exact ⟨x, isNashEquilibrium_matching_iff.mp hx⟩
 
 end Equilibrium
+
+section RankReward
+
+open MeasureTheory
+
+variable {X ι : Type*} [MeasurableSpace X] [Fintype ι] {ρ : Measure X} [IsProbabilityMeasure ρ]
+  {c : ι → X → ℝ} {v α : ι → ℝ}
+
+-- A distribution is an equilibrium if and only if it is a Gibbs measure for some thresholds.
+example (hc : ∀ i, Measurable (c i)) (hρ : ∀ i t, ρ {x | c i x = t} = 0)
+    (hα : ∀ i, α i ∈ Set.Ioo 0 1) (μ : ProbabilityMeasure X) :
+    (ContinuumPopulationGame.rankReward c v α).IsEntropicEquilibrium ρ 1 μ ↔
+      ∃ q, (∀ i, (μ : Measure X).real {x | c i x ≤ q i} = α i) ∧ (μ : Measure X) =
+        ρ.tilted fun x => ContinuumPopulationGame.thresholdReward c v q x / 1 :=
+  ⟨ContinuumPopulationGame.IsEntropicEquilibrium.exists_threshold one_pos hc hρ hα, fun ⟨_, hq, hμ⟩ =>
+    ContinuumPopulationGame.isEntropicEquilibrium_rankReward one_pos hc hρ hμ hq⟩
+
+end RankReward
 
 section Stability
 

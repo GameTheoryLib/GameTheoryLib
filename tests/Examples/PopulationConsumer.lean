@@ -84,6 +84,12 @@ example (α : Fin 2 → ℝ) : ∃ μ, (ContinuumPopulationGame.rankReward TwoBa
     (fun i => by unfold TwoBattlefields.effort; split_ifs <;> fun_prop)
     TwoBattlefields.volume_effort_eq
 
+open MeasureTheory in
+-- The equilibrium exists as a measure, not only as a formula.
+example : (ContinuumPopulationGame.rankReward TwoBattlefields.effort (fun _ => 1) fun _ =>
+    1 / 3).IsEntropicEquilibrium volume 1 (TwoBattlefields.equilibrium (1 / 3) 1) :=
+  TwoBattlefields.isEntropicEquilibrium one_pos (by norm_num) (by norm_num)
+
 -- If one half of the population has to be reached, then the threshold is one half.
 example : TwoBattlefields.threshold (1 / 2) 1 = 1 / 2 := by
   unfold TwoBattlefields.threshold
