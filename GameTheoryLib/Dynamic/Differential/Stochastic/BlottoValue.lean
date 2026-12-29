@@ -185,6 +185,21 @@ private theorem IsHeatFactor.one_sub {T : ℝ} {f : ℝ → ℝ → ℝ} (h : Is
   · rw [hd, deriv_const_sub, deriv.fun_neg]
     linear_combination -h.heat t ht y
 
+omit [Fintype ι] [DecidableEq ι] in
+private theorem differentiableAt_factor [Finite ι] {T t : ℝ} {f : ℝ → ℝ → ℝ} (hf : IsHeatFactor T f)
+    (ht : t < T) (y : ι → ℝ) (i : ι) :
+    DifferentiableAt ℝ (fun z : ℝ × (ι → ℝ) => f z.1 (z.2 i)) (t, y) :=
+  have := Fintype.ofFinite ι
+  (hf.diff t ht (y i)).comp (t, y) (f := fun z : ℝ × (ι → ℝ) => (z.1, z.2 i)) (by fun_prop)
+
+omit [DecidableEq ι] in
+private theorem differentiableAt_prod {T t : ℝ} {F : ι → ℝ → ℝ → ℝ}
+    (hF : ∀ i, IsHeatFactor T (F i)) (ht : t < T) (y : ι → ℝ) :
+    DifferentiableAt ℝ (fun z : ℝ × (ι → ℝ) => ∏ i, F i z.1 (z.2 i)) (t, y) := by
+  classical
+  exact (HasFDerivAt.finsetProd fun i _ =>
+    (differentiableAt_factor (hF i) ht y i).hasFDerivAt).differentiableAt
+
 /-- A product of one-dimensional solutions solves the heat equation. -/
 private theorem solvesHeat_prod {T : ℝ} {F : ι → ℝ → ℝ → ℝ} (hF : ∀ i, IsHeatFactor T (F i)) :
     SolvesHeat T fun z : ℝ × (ι → ℝ) => ∏ i, F i z.1 (z.2 i) := by
@@ -202,13 +217,7 @@ private theorem solvesHeat_prod {T : ℝ} {F : ι → ℝ → ℝ → ℝ} (hF :
         fun r => deriv (F i t) (y i + r) * ∏ j ∈ univ.erase i, F j t (y j) := by
     funext r
     rw [deriv_mul_const_field, deriv_comp_const_add]
-  have hd (t : ℝ) (ht : t < T) (y : ι → ℝ) (i : ι) :
-      DifferentiableAt ℝ (fun z : ℝ × (ι → ℝ) => F i z.1 (z.2 i)) (t, y) :=
-    ((hF i).diff t ht (y i)).comp (t, y) (f := fun z : ℝ × (ι → ℝ) => (z.1, z.2 i)) (by fun_prop)
-  have hD (t : ℝ) (ht : t < T) (y : ι → ℝ) :
-      DifferentiableAt ℝ (fun z : ℝ × (ι → ℝ) => ∏ i, F i z.1 (z.2 i)) (t, y) :=
-    (HasFDerivAt.finsetProd fun i _ => (hd t ht y i).hasFDerivAt).differentiableAt
-  refine ⟨fun t ht y => hD t ht.2 y, fun t ht y i => ?_, fun t ht y => ?_⟩
+  refine ⟨fun t ht y => differentiableAt_prod hF ht.2 y, fun t ht y i => ?_, fun t ht y => ?_⟩
   · simp only [hline, hderiv]
     refine DifferentiableAt.mul_const ?_ _
     exact DifferentiableAt.comp (0 : ℝ) (by simpa using (hF i).diff₂ t ht.2 (y i))
@@ -217,11 +226,12 @@ private theorem solvesHeat_prod {T : ℝ} {F : ι → ℝ → ℝ → ℝ} (hF :
         ∑ i, (∏ j ∈ univ.erase i, F j t (y j)) * deriv (fun τ => F i τ (y i)) t := by
       have h₁ : HasDerivAt (fun τ : ℝ => (τ, y)) ((1 : ℝ), (0 : ι → ℝ)) t :=
         (hasDerivAt_id t).prodMk (hasDerivAt_const t y)
-      have h₂ := (hD t ht.2 y).hasFDerivAt.comp_hasDerivAt t h₁
+      have h₂ := (differentiableAt_prod hF ht.2 y).hasFDerivAt.comp_hasDerivAt t h₁
       have h₃ : HasDerivAt (fun τ => ∏ i, F i τ (y i))
           (∑ i, (∏ j ∈ univ.erase i, F j t (y j)) • deriv (fun τ => F i τ (y i)) t) t := by
         refine HasDerivAt.fun_finsetProd fun i _ => ?_
-        exact (((hd t ht.2 y i).hasFDerivAt.comp_hasDerivAt t h₁).differentiableAt).hasDerivAt
+        exact (((differentiableAt_factor (hF i) ht.2 y i).hasFDerivAt.comp_hasDerivAt t
+          h₁).differentiableAt).hasDerivAt
       exact h₂.unique h₃
     have hspace (i : ι) : iteratedDeriv 2
         (fun r : ℝ => ∏ j, F j t ((y + r • (Pi.single i 1 : ι → ℝ)) j)) 0 =
@@ -269,18 +279,25 @@ theorem SolvesHeat.sum {κ : Type*} {T : ℝ} (s : Finset κ) (c : κ → ℝ)
     refine sum_eq_zero fun k hk => ?_
     rw [← mul_sum, ← mul_add, (hw k hk).heat t ht y, mul_zero]
 
+omit [Fintype ι] in
+private theorem isHeatFactor_ite (T : ℝ) (S : Finset ι) (i : ι) : IsHeatFactor T fun t y =>
+    if i ∈ S then winProb T t y else 1 - winProb T t y := by
+  by_cases hi : i ∈ S
+  · simpa only [hi, ite_true] using isHeatFactor_winProb T
+  · simpa only [hi, ite_false] using (isHeatFactor_winProb T).one_sub
+
+/-- The mean payoff without actions is differentiable at all times before the end. -/
+theorem differentiableAt_winValue {T t : ℝ} (ht : t < T) (ψ : Finset ι → ℝ) (y : ι → ℝ) :
+    DifferentiableAt ℝ (winValue T ψ) (t, y) :=
+  DifferentiableAt.fun_sum fun S _ =>
+    (differentiableAt_prod (isHeatFactor_ite T S) ht y).const_mul (ψ S)
+
 /-- **An explicit solution of the heat equation.** The mean payoff without actions solves the
 backward heat equation, for every function `ψ` of the set of battlefields won.
 
 Reference: Hazzami, thesis (2026), §2.4. -/
-theorem solvesHeat_winValue (T : ℝ) (ψ : Finset ι → ℝ) : SolvesHeat T (winValue T ψ) := by
-  refine SolvesHeat.sum univ ψ fun S _ => ?_
-  have h (i : ι) : IsHeatFactor T fun t y =>
-      if i ∈ S then winProb T t y else 1 - winProb T t y := by
-    by_cases hi : i ∈ S
-    · simpa only [hi, ite_true] using isHeatFactor_winProb T
-    · simpa only [hi, ite_false] using (isHeatFactor_winProb T).one_sub
-  exact solvesHeat_prod h
+theorem solvesHeat_winValue (T : ℝ) (ψ : Finset ι → ℝ) : SolvesHeat T (winValue T ψ) :=
+  SolvesHeat.sum univ ψ fun S _ => solvesHeat_prod (isHeatFactor_ite T S)
 
 /-- At the end, the value is the payoff. -/
 theorem winValue_self (T : ℝ) (ψ : Finset ι → ℝ) (y : ι → ℝ) :
@@ -323,7 +340,7 @@ level zero, times the mean of the gain `ψ (S ∪ {i}) - ψ S`, where `S` is the
 battlefields won. With equal budgets, both players use the battlefield with the largest gain.
 
 Reference: Hazzami, thesis (2026), §2.4. -/
-theorem gradient_winValue {T t : ℝ} (h₀ : 0 < t) (ht : t < T) (ψ : Finset ι → ℝ) (y : ι → ℝ)
+theorem gradient_winValue {T t : ℝ} (ht : t < T) (ψ : Finset ι → ℝ) (y : ι → ℝ)
     (i : ι) :
     gradient (winValue T ψ) t y i =
       gaussianPDFReal 0 1 (y i / √(2 * (T - t))) / √(2 * (T - t)) *
@@ -336,7 +353,7 @@ theorem gradient_winValue {T t : ℝ} (h₀ : 0 < t) (ht : t < T) (ψ : Finset �
     exact (hasDerivAt_const (0 : ℝ) t).prodMk h
   have hw : HasFDerivAt (winValue T ψ) (fderiv ℝ (winValue T ψ) (t, y))
       (t, y + (0 : ℝ) • (Pi.single i 1 : ι → ℝ)) := by
-    simpa using ((solvesHeat_winValue T ψ).differentiableAt t ⟨h₀, ht⟩ y).hasFDerivAt
+    simpa using (differentiableAt_winValue ht ψ y).hasFDerivAt
   have h₁ := hw.comp_hasDerivAt 0 hline
   have h₂ : winValue T ψ ∘ (fun r : ℝ => (t, y + r • (Pi.single i 1 : ι → ℝ))) = fun r =>
       ∑ S ∈ (univ.erase i).powerset, (ψ S + (ψ (insert i S) - ψ S) * winProb T t (y i + r)) *

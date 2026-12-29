@@ -19,7 +19,7 @@ It is important that `Λ` is a martingale. A stochastic exponential can fail thi
 less mass.
 
 Reference: Karatzas & Shreve, *Brownian Motion and Stochastic Calculus* (2nd ed., 1991), §3.5,
-Lemma 5.3.
+Lemma 3.5.3. The statements were not compared with the book.
 -/
 
 namespace GameTheoryLib.MathlibExtras
@@ -63,30 +63,32 @@ theorem setIntegral_withDensity_martingale (hΛ : Martingale Λ ℱ P) (h₀ : �
 the martingale property under the measure with the density `Λ T`, until time `T`. -/
 theorem condExp_withDensity_martingale (hΛ : Martingale Λ ℱ P) (h₀ : ∀ ω, 0 ≤ Λ T ω)
     (hΛM : Martingale (fun t ω => Λ t ω * M t ω) ℱ P) (hst : s ≤ t) (ht : t ≤ T)
-    (hM : ∀ r, StronglyMeasurable[ℱ r] (M r))
-    (hMi : ∀ r ≤ T, Integrable (M r) (P.withDensity fun ω => ENNReal.ofReal (Λ T ω))) :
+    (hM : StronglyAdapted ℱ M)
+    (hMs : Integrable (M s) (P.withDensity fun ω => ENNReal.ofReal (Λ T ω)))
+    (hMt : Integrable (M t) (P.withDensity fun ω => ENNReal.ofReal (Λ T ω))) :
     (P.withDensity fun ω => ENNReal.ofReal (Λ T ω))[M t | ℱ s]
       =ᵐ[P.withDensity fun ω => ENNReal.ofReal (Λ T ω)] M s := by
   have : IsFiniteMeasure (P.withDensity fun ω => ENNReal.ofReal (Λ T ω)) :=
     isFiniteMeasure_withDensity_ofReal (hΛ.integrable T).2
-  refine (ae_eq_condExp_of_forall_setIntegral_eq (ℱ.le s) (hMi t ht)
-    (fun _ _ _ => (hMi s (hst.trans ht)).integrableOn) (fun A hA _ => ?_)
+  refine (ae_eq_condExp_of_forall_setIntegral_eq (ℱ.le s) hMt
+    (fun _ _ _ => hMs.integrableOn) (fun A hA _ => ?_)
     (hM s).aestronglyMeasurable).symm
-  rw [setIntegral_withDensity_martingale hΛ h₀ (hst.trans ht) (hM s) (hMi s (hst.trans ht)) hA,
-    setIntegral_withDensity_martingale hΛ h₀ ht (hM t) (hMi t ht) (ℱ.mono hst A hA)]
+  rw [setIntegral_withDensity_martingale hΛ h₀ (hst.trans ht) (hM s) hMs hA,
+    setIntegral_withDensity_martingale hΛ h₀ ht (hM t) hMt (ℱ.mono hst A hA)]
   exact hΛM.setIntegral_eq hst hA
 
 /-- The mean of `M` under the measure with the density `Λ T` does not change until time `T`. -/
 theorem integral_withDensity_martingale (hΛ : Martingale Λ ℱ P) (h₀ : ∀ ω, 0 ≤ Λ T ω)
     (hΛM : Martingale (fun t ω => Λ t ω * M t ω) ℱ P) (hst : s ≤ t) (ht : t ≤ T)
-    (hM : ∀ r, StronglyMeasurable[ℱ r] (M r))
-    (hMi : ∀ r ≤ T, Integrable (M r) (P.withDensity fun ω => ENNReal.ofReal (Λ T ω))) :
+    (hM : StronglyAdapted ℱ M)
+    (hMs : Integrable (M s) (P.withDensity fun ω => ENNReal.ofReal (Λ T ω)))
+    (hMt : Integrable (M t) (P.withDensity fun ω => ENNReal.ofReal (Λ T ω))) :
     ∫ ω, M t ω ∂P.withDensity (fun ω => ENNReal.ofReal (Λ T ω)) =
       ∫ ω, M s ω ∂P.withDensity fun ω => ENNReal.ofReal (Λ T ω) := by
   have : IsFiniteMeasure (P.withDensity fun ω => ENNReal.ofReal (Λ T ω)) :=
     isFiniteMeasure_withDensity_ofReal (hΛ.integrable T).2
   rw [← integral_condExp (ℱ.le s)]
-  exact integral_congr_ae (condExp_withDensity_martingale hΛ h₀ hΛM hst ht hM hMi)
+  exact integral_congr_ae (condExp_withDensity_martingale hΛ h₀ hΛM hst ht hM hMs hMt)
 
 end
 

@@ -189,10 +189,34 @@ section ContinuousBlotto
 open BlottoDiffusion
 
 -- A player who gets the same payoff for every result has the same value at all times.
-example {ι : Type*} [Fintype ι] [DecidableEq ι] {T t : ℝ} (h₀ : 0 < t) (ht : t < T) (c : ℝ)
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {T t : ℝ} (ht : t < T) (c : ℝ)
     (y : ι → ℝ) : gradient (winValue T fun _ => c) t y = 0 := by
   funext i
-  simp [gradient_winValue h₀ ht]
+  simp [gradient_winValue ht]
+
+-- For different budgets, the rules are still a saddle point of the static games, also at time zero.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {T α β : ℝ} (hT : 0 < T) (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (ψ : Finset ι → ℝ) (x : (ι → ℝ) × (ι → ℝ)) :
+    ((BlottoDiffusion.game T α β (winPayoff ψ)).isaacsGame (value (winValue T ψ)) 0 x).IsSaddlePoint
+      (rule hβ (winValue T ψ) 0 x) (rule hα (winValue T ψ) 0 x) :=
+  isSaddlePoint hα hβ (differentiableAt_winValue hT ψ _)
+
+open MeasureTheory in
+-- The mean payoff under the rules is the explicit value.
+example {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [DecidableEq ι] {P : Measure Ω} {T α : ℝ}
+    (hT : 0 ≤ T) (hα : 0 ≤ α) (ψ : Finset ι → ℝ) {x : ℝ → Ω → (ι → ℝ) × (ι → ℝ)}
+    (hx : (BlottoDiffusion.game T α α (winPayoff ψ)).IsPlay P (value (winValue T ψ)) 0 x fun t ω =>
+      (rule hα (winValue T ψ) t (x t ω), rule hα (winValue T ψ) t (x t ω))) :
+    (BlottoDiffusion.game T α α (winPayoff ψ)).expectedCost P 0 x (fun t ω =>
+      (rule hα (winValue T ψ) t (x t ω), rule hα (winValue T ψ) t (x t ω))) =
+        ∫ ω, winValue T ψ (0, (x 0 ω).1 - (x 0 ω).2) ∂P :=
+  expectedCost_eq hα (solvesHeat_winValue T ψ) (winValue_self T ψ) ⟨le_rfl, hT⟩ hx
+
+open Filter Topology in
+-- A player who leads everywhere close to the end gets the payoff for all battlefields.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] (T : ℝ) (ψ : Finset ι → ℝ) :
+    Tendsto (fun t => winValue T ψ (t, fun _ => 1)) (𝓝[<] T) (𝓝 (ψ Finset.univ)) := by
+  simpa [winPayoff] using tendsto_winValue T ψ (y := fun _ => 1) fun _ => one_ne_zero
 
 open MeasureTheory in
 -- With a larger budget, the maximizer gets at least the start value of the backward equation.
@@ -208,6 +232,19 @@ example {Ω : Type*} [MeasurableSpace Ω] {ι : Type*} [Fintype ι] {α β y₀ 
   h.le_expectedCost hT fun t _ ω =>
     have hs := G.isSaddlePoint_blotto hG Z hα hβ t ω
     hs.2.symm.trans_le (hs.1 (b t ω) ⟨_, MathlibExtras.focus_mem_budgetSet hα _⟩)
+
+open MeasureTheory in
+-- With equal budgets, the start value of a martingale is the value of the game.
+example {Ω : Type*} [MeasurableSpace Ω] {ι : Type*} [Fintype ι] {α y₀ : ℝ} (hα : 0 ≤ α)
+    (G : ControlledLawGame Ω (MathlibExtras.budgetSet ι α) (MathlibExtras.budgetSet ι α))
+    (hG : ∀ t ω b a, G.runningCost t ω b a = 0) (hT : 0 ≤ G.horizon) (Z : ℝ → Ω → ι → ℝ)
+    (h : ∀ b a, G.SolvesBackward (fun t ω b a => ((a : ι → ℝ) - (b : ι → ℝ)) ⬝ᵥ Z t ω)
+      (fun _ _ => 0) y₀ b a) (b a : ℝ → Ω → MathlibExtras.budgetSet ι α) :
+    G.expectedCost (fun t ω => ⟨_, MathlibExtras.focus_mem_budgetSet hα (Z t ω)⟩) a ≤ y₀ ∧
+      y₀ ≤ G.expectedCost b fun t ω => ⟨_, MathlibExtras.focus_mem_budgetSet hα (Z t ω)⟩ :=
+  ControlledLawGame.saddle_of_solvesBackward hT
+    (fun t _ ω => (G.isSaddlePoint_blotto hG Z hα hα t ω).1)
+    (fun t _ ω => (G.isSaddlePoint_blotto hG Z hα hα t ω).2.trans (by simp)) (h _ a) (h b _)
 
 end ContinuousBlotto
 
