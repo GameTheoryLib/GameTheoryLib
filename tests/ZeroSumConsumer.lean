@@ -159,8 +159,8 @@ open MeasureTheory ZeroSumGame.ContinuousBlotto
 -- With five battlefields and equal budgets, some strategy loses nothing on average.
 example : ∃ μ : Measure (Split (Fin 5) 1), ∀ ν : Measure (Split (Fin 5) 1),
     IsProbabilityMeasure ν → meanCost (fun _ => 1) μ ν ≤ 0 := by
-  obtain ⟨μ, hμ, h⟩ := exists_hasUniformShares (ι := Fin 5) one_pos one_pos
-  exact ⟨μ, (h.saddle h one_pos fun _ => one_pos).2.1⟩
+  obtain ⟨μ, hμ, h⟩ := exists_hasUniformShares (ι := Fin 5) one_ne_zero one_pos
+  exact ⟨μ, fun ν _ => by simpa using h.meanCost_le one_pos (fun _ => one_pos) ν⟩
 
 -- With twice the budget of the other player, uniform shares win half of the total value.
 example {ι : Type*} [Fintype ι] {μ : Measure (Split ι 2)} [IsProbabilityMeasure μ]
@@ -169,6 +169,23 @@ example {ι : Type*} [Fintype ι] {μ : Measure (Split ι 2)} [IsProbabilityMeas
   refine (hμ.integral_cost_le two_pos (fun _ => one_pos) y).trans_eq ?_
   simp
   ring
+
+-- Equal battlefields: the game has a saddle point with the same strategy for both players.
+example {ι : Type*} [Fintype ι] [Nontrivial ι] :
+    ∃ μ, (measureGame (fun _ : ι => 1) 1 1).IsSaddlePoint μ μ := by
+  obtain ⟨μ, hprob, h⟩ := exists_hasUniformShares (ι := ι) one_ne_zero one_pos
+  exact ⟨⟨μ, hprob⟩, HasUniformShares.isSaddlePoint h h one_pos fun _ => one_pos⟩
+
+-- Nobody has an advantage if both players use the same strategy, also if it is not optimal.
+example {ι : Type*} [Fintype ι] (value : ι → ℝ) (μ : Measure (Split ι 1)) [IsProbabilityMeasure μ] :
+    meanCost value μ μ = 0 := by
+  linarith [meanCost_swap (value := value) μ μ]
+
+-- If one of three battlefields has more value than the others together, no strategy has uniform shares.
+example (μ : Measure (Split (Fin 3) 1)) [IsProbabilityMeasure μ] :
+    ¬HasUniformShares ![3, 1, 1] μ := fun h => by
+  have := h.two_mul_le_sum one_pos (by simp [Fin.sum_univ_three]; norm_num) 0
+  norm_num [Fin.sum_univ_three] at this
 
 end ContinuousBlotto
 

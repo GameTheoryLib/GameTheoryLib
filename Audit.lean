@@ -50,8 +50,9 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.Blotto.HasUniformMarginals.isSaddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.Blotto.exists_hasUniformMarginals
 #print axioms GameTheoryLib.ZeroSumGame.Blotto.not_exists_isSaddlePoint
+#print axioms GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.isSaddlePoint
+#print axioms GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.meanCost_eq_zero
 #print axioms GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.meanCost_le
-#print axioms GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.saddle
 #print axioms GameTheoryLib.ZeroSumGame.ContinuousBlotto.exists_hasUniformShares
 
 -- Phase 2 · Static non-zero-sum games (2A–2I)

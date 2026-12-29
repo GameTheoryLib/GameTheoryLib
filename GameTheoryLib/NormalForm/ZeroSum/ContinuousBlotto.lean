@@ -2,6 +2,7 @@ module
 
 public import GameTheoryLib.NormalForm.TwoPlayer
 public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
@@ -49,16 +50,19 @@ noncomputable def game {ι : Type*} [Fintype ι] (value : ι → ℝ) (α β : �
     ZeroSumGame (Split ι α) (Split ι β) ℝ where
   cost x y := ∑ i, value i * battleLoss (x.1 i) (y.1 i)
 
+/-- An exchange of the players changes the sign of the loss on a battlefield. -/
 theorem battleLoss_swap (x y : ℝ) : battleLoss x y = -battleLoss y x := by
   rcases lt_trichotomy x y with h | h | h
   · simp [battleLoss, h, h.not_gt]
   · simp [battleLoss, h]
   · simp [battleLoss, h, h.not_gt]
 
+/-- The loss on a battlefield is at most one. -/
 theorem abs_battleLoss_le (x y : ℝ) : |battleLoss x y| ≤ 1 := by
   unfold battleLoss
   split_ifs <;> simp
 
+/-- The loss on a battlefield is measurable if both budgets there are. -/
 theorem measurable_battleLoss {X : Type*} [MeasurableSpace X] {f g : X → ℝ} (hf : Measurable f)
     (hg : Measurable g) : Measurable fun x => battleLoss (f x) (g x) :=
   Measurable.ite (measurableSet_lt hf hg) measurable_const
@@ -71,10 +75,31 @@ variable {ι : Type*} [Fintype ι] {value : ι → ℝ} {α β : ℝ}
 noncomputable def meanCost (value : ι → ℝ) (μ : Measure (Split ι α)) (ν : Measure (Split ι β)) :
     ℝ := ∫ z, (game value α β).cost z.1 z.2 ∂μ.prod ν
 
-/-- The budget on battlefield `i` is uniform on the interval from zero to `2 α vᵢ / V`. -/
+/-- The game with probability measures on the splits as mixed strategies. -/
+noncomputable def measureGame (value : ι → ℝ) (α β : ℝ) :
+    ZeroSumGame (ProbabilityMeasure (Split ι α)) (ProbabilityMeasure (Split ι β)) ℝ where
+  cost μ ν := meanCost value (μ : Measure (Split ι α)) (ν : Measure (Split ι β))
+
+/-- The budget on battlefield `i` is uniform on the interval from zero to `2 α vᵢ / V`. No
+battlefield can get more than the budget `α`. So this is only possible if no battlefield has more
+than half of the total value, see `HasUniformShares.two_mul_le_sum`. -/
 def HasUniformShares (value : ι → ℝ) (μ : Measure (Split ι α)) : Prop :=
   ∀ i, ∀ t ∈ Icc 0 (2 * α * value i / ∑ j, value j),
     μ.real {x | x.1 i ≤ t} = t / (2 * α * value i / ∑ j, value j)
+
+/-- With uniform shares, no battlefield has more than half of the total value. -/
+theorem HasUniformShares.two_mul_le_sum {μ : Measure (Split ι α)} [IsProbabilityMeasure μ]
+    (hμ : HasUniformShares value μ) (hα : 0 < α) (hV : 0 < ∑ j, value j) (i : ι) :
+    2 * value i ≤ ∑ j, value j := by
+  by_contra! h
+  have hb : α < 2 * α * value i / ∑ j, value j := by
+    rw [lt_div_iff₀ hV]
+    linarith [mul_lt_mul_of_pos_left h hα]
+  have huniv : {x : Split ι α | x.1 i ≤ α} = univ := eq_univ_of_forall fun x =>
+    (Finset.single_le_sum (fun j _ => x.2.1 j) (Finset.mem_univ i)).trans_eq x.2.2
+  have h₁ := hμ i α ⟨hα.le, hb.le⟩
+  rw [huniv, probReal_univ, eq_div_iff (hα.trans hb).ne'] at h₁
+  linarith
 
 private theorem measurable_cost : Measurable fun z : Split ι α × Split ι β =>
     (game value α β).cost z.1 z.2 := by
@@ -90,6 +115,12 @@ private theorem integrable_cost (μ : Measure (Split ι α × Split ι β)) [IsF
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
   rw [abs_mul]
   exact mul_le_of_le_one_right (abs_nonneg _) (abs_battleLoss_le _ _)
+
+/-- The mean loss against a fixed split. -/
+theorem meanCost_dirac (μ : Measure (Split ι α)) [SFinite μ] (y : Split ι β) :
+    meanCost value μ (Measure.dirac y) = ∫ x, (game value α β).cost x y ∂μ := by
+  rw [meanCost, Measure.prod_dirac,
+    integral_map (by fun_prop) measurable_cost.aestronglyMeasurable]
 
 private theorem integral_battleLoss_le (μ : Measure (Split ι α)) [IsProbabilityMeasure μ] (i : ι)
     (y : ℝ) : ∫ x, battleLoss (x.1 i) y ∂μ ≤ 2 * μ.real {x | x.1 i ≤ y} - 1 := by
@@ -164,21 +195,29 @@ theorem meanCost_swap (μ : Measure (Split ι α)) (ν : Measure (Split ι β)) 
   exact Finset.sum_congr rfl fun i _ => by rw [battleLoss_swap]; rfl
 
 /-- **Optimal strategies with equal budgets.** If `μ` and `ν` have uniform shares, then they are a
-saddle point in mixed strategies, and the value is zero.
+saddle point in mixed strategies.
 
 Reference: Gross & Wagner, *A continuous Colonel Blotto game* (1950). -/
-theorem HasUniformShares.saddle {μ ν : Measure (Split ι α)} [IsProbabilityMeasure μ]
-    [IsProbabilityMeasure ν] (hμ : HasUniformShares value μ) (hν : HasUniformShares value ν)
-    (hα : 0 < α) (hv : ∀ i, 0 < value i) :
-    meanCost value μ ν = 0 ∧
-      (∀ ν' : Measure (Split ι α), IsProbabilityMeasure ν' → meanCost value μ ν' ≤ 0) ∧
-      ∀ μ' : Measure (Split ι α), IsProbabilityMeasure μ' → 0 ≤ meanCost value μ' ν := by
-  have h₁ (ν' : Measure (Split ι α)) (_ : IsProbabilityMeasure ν') : meanCost value μ ν' ≤ 0 := by
-    simpa using hμ.meanCost_le hα hv ν'
-  have h₂ (μ' : Measure (Split ι α)) (_ : IsProbabilityMeasure μ') : 0 ≤ meanCost value μ' ν := by
+theorem HasUniformShares.isSaddlePoint {μ ν : ProbabilityMeasure (Split ι α)}
+    (hμ : HasUniformShares value (μ : Measure (Split ι α)))
+    (hν : HasUniformShares value (ν : Measure (Split ι α))) (hα : 0 < α) (hv : ∀ i, 0 < value i) :
+    (measureGame value α α).IsSaddlePoint μ ν := by
+  intro μ' ν'
+  have h₁ : meanCost value (μ : Measure (Split ι α)) (ν' : Measure (Split ι α)) ≤ 0 := by
+    simpa using hμ.meanCost_le hα hv (ν' : Measure (Split ι α))
+  have h₂ : 0 ≤ meanCost value (μ' : Measure (Split ι α)) (ν : Measure (Split ι α)) := by
     rw [meanCost_swap, neg_nonneg]
-    simpa using hν.meanCost_le hα hv μ'
-  exact ⟨le_antisymm (h₁ ν ‹_›) (h₂ μ ‹_›), h₁, h₂⟩
+    simpa using hν.meanCost_le hα hv (μ' : Measure (Split ι α))
+  exact h₁.trans h₂
+
+/-- With equal budgets, the value of the game is zero: this is the mean loss if both players have
+uniform shares. -/
+theorem HasUniformShares.meanCost_eq_zero {μ ν : Measure (Split ι α)} [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure ν] (hμ : HasUniformShares value μ) (hν : HasUniformShares value ν)
+    (hα : 0 < α) (hv : ∀ i, 0 < value i) : meanCost value μ ν = 0 := by
+  refine le_antisymm (by simpa using hμ.meanCost_le hα hv ν) ?_
+  rw [meanCost_swap, neg_nonneg]
+  simpa using hν.meanCost_le hα hv μ
 
 section Existence
 
@@ -294,9 +333,9 @@ private theorem exists_isShare : ∀ n : ℕ, n ≠ 1 → ∃ f : Fin n → ℝ 
   | n + 4, _ => ⟨_, isShare_pair (exists_isShare (n + 2) (by omega)).choose_spec⟩
 
 /-- **Uniform shares exist.** If all battlefields have the same value and there are at least two of
-them, then some mixed strategy has uniform shares. So it is optimal, by `HasUniformShares.saddle`.
--/
-theorem exists_hasUniformShares [Nontrivial ι] {v : ℝ} (hv : 0 < v) (hα : 0 < α) :
+them, then some mixed strategy has uniform shares. So it is optimal,
+by `HasUniformShares.isSaddlePoint`. -/
+theorem exists_hasUniformShares [Nontrivial ι] {v : ℝ} (hv : v ≠ 0) (hα : 0 < α) :
     ∃ μ : Measure (Split ι α), IsProbabilityMeasure μ ∧ HasUniformShares (fun _ => v) μ := by
   have hcard : 1 < Fintype.card ι := Fintype.one_lt_card
   have hn : (0 : ℝ) < Fintype.card ι := by exact_mod_cast zero_lt_one.trans hcard

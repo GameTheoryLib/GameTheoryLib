@@ -601,6 +601,16 @@ example : ¬HasUniformShares (fun _ => 1) uniformLaw := fun h => by
   have := one_third_le_integral_cost.trans (h.integral_cost_le one_pos (fun _ => one_pos) evenSplit)
   norm_num at this
 
+open MeasureTheory UniformSplit ZeroSumGame.ContinuousBlotto in
+-- The uniform law on all splits is not part of any saddle point.
+example (ν : ProbabilityMeasure (Split (Fin 3) 1)) :
+    ¬(measureGame (fun _ => 1) 1 1).IsSaddlePoint ⟨uniformLaw, inferInstance⟩ ν := fun h => by
+  have h₁ : meanCost (fun _ => 1) uniformLaw (Measure.dirac evenSplit) ≤
+      meanCost (fun _ => 1) (ν : Measure (Split (Fin 3) 1)) (ν : Measure (Split (Fin 3) 1)) :=
+    h ν ⟨Measure.dirac evenSplit, inferInstance⟩
+  linarith [one_third_le_meanCost, meanCost_swap (value := fun _ => 1)
+    (ν : Measure (Split (Fin 3) 1)) (ν : Measure (Split (Fin 3) 1))]
+
 end UniformSplit
 
 section WeightedPrisonersDilemma

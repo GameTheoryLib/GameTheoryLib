@@ -188,7 +188,7 @@ divisions with equal probability are optimal.
 - [x] **Solve Blotto games with real-valued budgets.** A mixed strategy is a probability measure on the
   [splits of the budget](GameTheoryLib/NormalForm/ZeroSum/ContinuousBlotto.lean) $\alpha$.
   - Let battlefield $i$ have the value $v_i$, and let $V$ be the sum of all values. A strategy is optimal against an
-    equal budget if the share of each battlefield is uniform on $[0,2\alpha v_i/V]$ (`HasUniformShares.saddle`).
+    equal budget if the share of each battlefield is uniform on $[0,2\alpha v_i/V]$ (`HasUniformShares.isSaddlePoint`).
     Against the budget $\beta$, it loses at most $V(\beta-\alpha)/\alpha$ on average (`HasUniformShares.meanCost_le`).
   - For two or more battlefields of the same value, such strategies exist (`exists_hasUniformShares`).
 

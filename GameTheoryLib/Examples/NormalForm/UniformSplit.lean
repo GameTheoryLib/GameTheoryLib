@@ -23,6 +23,9 @@ battlefields on average, and the uniform law on all splits is not optimal.
 
 An optimal strategy needs uniform shares on each battlefield. Such a strategy exists, and it loses
 nothing on average.
+
+Theorem 1.3.4 of the thesis of Hazzami (2026) states that the uniform law on all splits is optimal.
+This example is a counterexample.
 -/
 
 namespace GameTheoryLib.Examples.UniformSplit
@@ -183,6 +186,12 @@ theorem one_third_le_integral_cost :
   simp only [hcost]
   rw [integral_finsetSum _ fun i _ => hint i, Fin.sum_univ_three]
   linarith [hone 0, hone 1, hone 2]
+
+/-- The same bound for mixed strategies: the value of the game is zero, but the uniform law loses at
+least `1 / 3` against the strategy that always plays the even split. -/
+theorem one_third_le_meanCost :
+    1 / 3 ≤ meanCost (fun _ => 1) uniformLaw (Measure.dirac evenSplit) :=
+  one_third_le_integral_cost.trans_eq (meanCost_dirac uniformLaw evenSplit).symm
 
 end
 
