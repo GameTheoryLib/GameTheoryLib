@@ -37,8 +37,8 @@ open Matrix Set MathlibExtras
 /-- Linear dynamics and quadratic weights in continuous time. All coefficients may depend on time.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems*
-(2nd ed.), ch. 4. -/
-structure DifferentialLQGame (n m k : Type*) where
+(2nd ed.), §4.2.2. -/
+structure ZeroSumDifferentialLQGame (n m k : Type*) where
   /-- The time at which the game ends. -/
   horizon : ℝ
   /-- The effect of the state on its velocity. -/
@@ -54,10 +54,10 @@ structure DifferentialLQGame (n m k : Type*) where
   /-- The weights of the final state. -/
   finalQ : Matrix n n ℝ
 
-namespace DifferentialLQGame
+namespace ZeroSumDifferentialLQGame
 
 variable {n m k : Type*} [Fintype n] [Fintype m] [Fintype k]
-  (G : DifferentialLQGame n m k) (γ : ℝ)
+  (G : ZeroSumDifferentialLQGame n m k) (γ : ℝ)
 
 /-- The zero-sum differential game in which the energy of the disturbance has the weight `γ²`. -/
 def toDifferentialGame : DifferentialGame (n → ℝ) ((m → ℝ) × (k → ℝ)) ℝ where
@@ -72,7 +72,8 @@ variable [DecidableEq m]
 until the end, and symmetry is part of the definition.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems*
-(2nd ed.), ch. 4. -/
+(2nd ed.), §4.2.2, Theorem 4.2. The book has the factor `1 / 2` in the cost and in the value, with
+the same Riccati equation and rules. -/
 structure IsRiccatiSolution (P : ℝ → Matrix n n ℝ) : Prop where
   /-- The solution is continuous on the whole horizon. -/
   continuousOn : ∀ i j, ContinuousOn (fun t => P t i j) (Icc 0 G.horizon)
@@ -142,7 +143,8 @@ variable {G γ} {P : ℝ → Matrix n n ℝ}
 depends on how far the actions are from the feedback rules.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems*
-(2nd ed.), ch. 4. -/
+(2nd ed.), §4.2.2, Theorem 4.2. The book has the factor `1 / 2` in the cost and in the value, with
+the same Riccati equation and rules. -/
 theorem IsRiccatiSolution.costRate_eq (h : G.IsRiccatiSolution γ P) (hγ : γ ≠ 0)
     (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) {t : ℝ} (ht : t ∈ Ioo 0 G.horizon)
     (x : n → ℝ) (u : m → ℝ) (w : k → ℝ) :
@@ -193,7 +195,8 @@ whole horizon gives linear feedback rules that solve the equation of Isaacs, and
 quadratic.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems*
-(2nd ed.), ch. 4. -/
+(2nd ed.), §4.2.2, Theorem 4.2. The book has the factor `1 / 2` in the cost and in the value, with
+the same Riccati equation and rules. -/
 theorem IsRiccatiSolution.solvesIsaacs (h : G.IsRiccatiSolution γ P) (hγ : γ ≠ 0)
     (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) :
     (G.toDifferentialGame γ).SolvesIsaacs (quadraticValue P) (G.controller P)
@@ -233,7 +236,7 @@ The path needs a right derivative at each interior time. So this covers disturba
 but not every square-integrable disturbance.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems*
-(2nd ed.), ch. 4. -/
+(2nd ed.), §4.5.2. -/
 theorem IsRiccatiSolution.energy_add_terminal_le (h : G.IsRiccatiSolution γ P) (hγ : γ ≠ 0)
     (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) (hT : 0 ≤ G.horizon)
     {x : ℝ → n → ℝ} {w : ℝ → k → ℝ}
@@ -256,8 +259,8 @@ with the weight of the final state, at or below `γ²` times the energy of the d
 is the same as in `energy_add_terminal_le`.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems*
-(2nd ed.), ch. 4. -/
-theorem IsRiccatiSolution.integral_output_le (h : G.IsRiccatiSolution γ P) (hγ : γ ≠ 0)
+(2nd ed.), §4.3.1, Theorem 4.5. -/
+theorem IsRiccatiSolution.hinf_bound (h : G.IsRiccatiSolution γ P) (hγ : γ ≠ 0)
     (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) (hT : 0 ≤ G.horizon)
     {x : ℝ → n → ℝ} {w : ℝ → k → ℝ}
     (hx : (G.toDifferentialGame γ).IsPlay 0 x fun t => (G.controller P t (x t), w t))
@@ -268,7 +271,7 @@ theorem IsRiccatiSolution.integral_output_le (h : G.IsRiccatiSolution γ P) (hγ
       x G.horizon ⬝ᵥ G.finalQ *ᵥ x G.horizon ≤ γ ^ 2 * ∫ t in (0)..G.horizon, w t ⬝ᵥ w t := by
   simpa [hx₀] using h.energy_add_terminal_le hγ hR hT hx hw
 
-end DifferentialLQGame
+end ZeroSumDifferentialLQGame
 
 end
 

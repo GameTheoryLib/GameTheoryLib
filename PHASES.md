@@ -798,8 +798,8 @@ smooth need viscosity solutions, which are not covered.
 opposite directions. The value at time $t$ and position $x$ is $2x^2/(3-t)$.
 
 **Plan & Read.** [Implementation notes](plans/3F.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
-[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BO99]` §§5.3 and 6.5 and `[BB95]` ch. 4.
-Historical: `[Isa65]`.
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BO99]` §§5.3 and 6.5.2
+and `[BB95]` §§4.2.2, 4.3.1 and 4.5.2. Historical: `[Isa65]`.
 
 ---
 

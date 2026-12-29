@@ -247,9 +247,9 @@ example : game.IsFeedbackSaddle (fun t x => -(2 * x / (3 - t))) (fun t x => x / 
   solvesIsaacs.isFeedbackSaddle
 
 -- The matrix form of the game gives the same value.
-example (t : ℝ) (x : ℝ) : DifferentialLQGame.quadraticValue
+example (t : ℝ) (x : ℝ) : ZeroSumDifferentialLQGame.quadraticValue
     (fun t => (2 / (3 - t)) • (1 : Matrix Unit Unit ℝ)) (t, fun _ => x) = value (t, x) := by
-  simp [DifferentialLQGame.quadraticValue, value, Matrix.smul_mulVec]
+  simp [ZeroSumDifferentialLQGame.quadraticValue, value, Matrix.smul_mulVec]
   ring
 
 -- With `γ² = 2`, the linear rules solve the equation of Isaacs.

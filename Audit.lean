@@ -229,9 +229,9 @@ run_cmd do
 -- Phase 3 · Differential games (3F)
 #print axioms GameTheoryLib.DifferentialGame.SolvesIsaacs.isFeedbackSaddle
 #print axioms GameTheoryLib.DifferentialGame.isFeedbackNash_of_stageNash
-#print axioms GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.solvesIsaacs
-#print axioms GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.energy_add_terminal_le
-#print axioms GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.integral_output_le
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.solvesIsaacs
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.energy_add_terminal_le
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.hinf_bound
 
 -- Phase 4 · Quadratic games (4A)
 #print axioms GameTheoryLib.MathlibExtras.posDef_schurComplement_right

@@ -33,7 +33,8 @@ def playerGame {A : Type*} (G : DifferentialGame X A (N → ℝ)) (i : N) : Diff
 /-- The static game at time `t` and state `x`, in which player `i` pays the cost rate of `V i`. It
 uses the dual order, so that a larger payoff is a smaller cost.
 
-Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5. -/
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5.2,
+Theorem 6.16. -/
 noncomputable def stageGame (V : N → ℝ × X → ℝ) (t : ℝ) (x : X) : StrategicGame N ℝᵒᵈ where
   strategy := A
   payoff a i := toDual ((G.playerGame i).costRate (V i) t x a)
@@ -46,7 +47,8 @@ player can reduce their cost with other actions while the others keep their rule
 Only plays that exist are compared. The definition does not ask that `p` has a play, so rules
 without any play satisfy it trivially. Existence has to be shown for the rules at hand.
 
-Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5. -/
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5.2,
+Definition 6.6. -/
 def IsFeedbackNash (p : ℝ → X → ∀ i, A i) : Prop :=
   ∀ s ∈ Icc 0 G.horizon, ∀ (i : N) (x y : ℝ → X) (d : ℝ → A i), x s = y s →
     (G.playerGame i).IsPlay s x (fun t => p t (x t)) →
@@ -72,7 +74,8 @@ theorem cost_eq_of_costRate_eq_zero {i : N} (hV : (G.playerGame i).IsRegular (V 
 Hamilton–Jacobi–Bellman equations of the players. The theorem compares the plays that exist, and
 does not prove that the rules have one.
 
-Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5. -/
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §6.5.2,
+Theorem 6.16. -/
 theorem isFeedbackNash_of_stageNash (hV : ∀ i, (G.playerGame i).IsRegular (V i))
     (hT : ∀ i y, V i (G.horizon, y) = G.terminalCost y i)
     (h₀ : ∀ i, ∀ t ∈ Ioo 0 G.horizon, ∀ y, (G.playerGame i).costRate (V i) t y (p t y) = 0)

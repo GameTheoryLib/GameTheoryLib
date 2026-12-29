@@ -679,9 +679,10 @@ This chapter develops Phase~3 of GameTheoryLib:
   \[
     H_V(t, x, a) = \ell(t, x, a) + \partial_t V(t, x) + \partial_x V(t, x) f(t, x, a).
   \]
+  It is the derivative in time plus the Hamiltonian.
   With a minimizer $u$ and a maximizer $w$, the function $V$ solves the \emph{equation of Isaacs} if
   $V(T, \cdot) = g$ and, for all $t$ and $x$, the static game $H_V(t, x, (u, w))$ has a saddle point of
-  value zero~\cite{BasarOlsder1999}.
+  value zero~\cite[\S6.5.2, Corollary~6.6]{BasarOlsder1999}.
 
   A feedback saddle or a feedback Nash equilibrium compares the plays that exist. The definitions do
   not ask that the rules have a play.
@@ -714,7 +715,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{theorem}[Linear-quadratic differential games]
   \label{thm:differential-lq}
-  \lean{GameTheoryLib.DifferentialLQGame, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.costRate_eq, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.solvesIsaacs, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.energy_add_terminal_le, GameTheoryLib.DifferentialLQGame.IsRiccatiSolution.integral_output_le, GameTheoryLib.Examples.TugOfWar.isRiccatiSolution}
+  \lean{GameTheoryLib.ZeroSumDifferentialLQGame, GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution, GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.costRate_eq, GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.solvesIsaacs, GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.energy_add_terminal_le, GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.hinf_bound, GameTheoryLib.Examples.TugOfWar.isRiccatiSolution}
   \leanok
   \uses{thm:isaacs-verification}
   Let $\dot{x} = Ax + Bu + Dw$ with the cost $\int (x^\top Q x + u^\top R u - \gamma^2 |w|^2)\,dt +
@@ -729,8 +730,8 @@ This chapter develops Phase~3 of GameTheoryLib:
     \int (x^\top Q x + u^\top R u)\,dt + x(T)^\top Q_T\, x(T) \le
       \gamma^2 \int |w|^2\,dt + x(0)^\top P(0)\, x(0),
   \]
-  and the last term is zero from the origin~\cite{BasarBernhard1995}. The path needs a right derivative
-  at each time $0 < t < T$, so not every square-integrable $w$ is covered.
+  and the last term is zero from the origin~\cite[Theorems~4.2 and~4.5]{BasarBernhard1995}. The path needs a
+  right derivative at each time $0 < t < T$, so not every square-integrable $w$ is covered.
 \end{theorem}
 
 \begin{proof}
