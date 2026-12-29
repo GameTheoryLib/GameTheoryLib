@@ -1248,7 +1248,7 @@ the informed player reaches it by ignoring the state. For $c\le0$ it is zero, an
 
 - [x] **Prove that jamming games have a saddle point.** A sender picks the law of the input of a finite
   channel, and a jammer picks a random action that changes the channel. The payoff of the sender is the
-  [mutual information](GameTheoryLib/Information/Channels/MutualInformation.lean) between input and output.
+  [mutual information](GameTheoryLib/MathlibExtras/MutualInformation.lean) between input and output.
   - Mutual information is concave in the law of the input and convex in the channel
     (`iConvexComb_mutualInfo_le`, `mutualInfo_iConvexComb_le`).
   - Hence the [game](GameTheoryLib/Information/Channels/Jamming.lean) has a saddle point

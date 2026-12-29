@@ -1,6 +1,5 @@
 module
 
-public import GameTheoryLib.Information.Experiments.Defs
 public import GameTheoryLib.MathlibExtras.RelativeEntropy
 
 import GameTheoryLib.MathlibExtras.StdSimplex
@@ -21,29 +20,29 @@ chooses the input and an adversary who chooses the channel have a minimax theore
 Logarithms are natural, so information is in nats.
 -/
 
-namespace GameTheoryLib.Experiment
+namespace GameTheoryLib.MathlibExtras
 
 public section
 
-open Convexity MathlibExtras Real
+open Convexity Real
 
 variable {X Y : Type*} [Fintype Y]
 
 /-- The mutual information in nats between the input of a channel, drawn from `p`, and its output.
 
 Reference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §3.1. -/
-@[expose] noncomputable def mutualInfo (W : Experiment X Y) (p : StdSimplex ℝ X) : ℝ :=
+@[expose] noncomputable def mutualInfo (W : X → StdSimplex ℝ Y) (p : StdSimplex ℝ X) : ℝ :=
   p.iConvexComb fun x => relEntropy (W x) (p.iConvexComb W)
 
 /-- The capacity in nats: the largest mutual information over all laws of the input.
 
 Reference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §5.2. -/
-@[expose] noncomputable def capacity (W : Experiment X Y) : ℝ := ⨆ p, W.mutualInfo p
+@[expose] noncomputable def capacity (W : X → StdSimplex ℝ Y) : ℝ := ⨆ p, mutualInfo W p
 
-variable (W : Experiment X Y) (p : StdSimplex ℝ X)
+variable (W : X → StdSimplex ℝ Y) (p : StdSimplex ℝ X)
 
 /-- Mutual information is not negative. -/
-theorem mutualInfo_nonneg : 0 ≤ W.mutualInfo p := by
+theorem mutualInfo_nonneg : 0 ≤ mutualInfo W p := by
   rw [mutualInfo, iConvexComb_eq_sum]
   exact Finset.sum_nonneg fun x hx => mul_nonneg (p.weights_nonneg x)
     (relEntropy_nonneg fun _ => weights_iConvexComb_pos hx)
@@ -53,7 +52,7 @@ theorem mutualInfo_const (r : StdSimplex ℝ Y) : mutualInfo (fun _ : X => r) p 
   simp only [mutualInfo, iConvexComb_const, relEntropy_self]
 
 /-- Mutual information is a difference of two entropies. -/
-theorem mutualInfo_eq_sub : W.mutualInfo p =
+theorem mutualInfo_eq_sub : mutualInfo W p =
     (p.iConvexComb fun x => ∑ y, (W x).weights y * log ((W x).weights y)) -
       ∑ y, (p.iConvexComb W).weights y * log ((p.iConvexComb W).weights y) := by
   have h : ∑ y, (p.iConvexComb W).weights y * log ((p.iConvexComb W).weights y) =
@@ -77,7 +76,7 @@ golden formula. -/
 theorem iConvexComb_relEntropy_eq {v : StdSimplex ℝ Y}
     (hv : ∀ y, 0 < (p.iConvexComb W).weights y → 0 < v.weights y) :
     (p.iConvexComb fun x => relEntropy (W x) v) =
-      W.mutualInfo p + relEntropy (p.iConvexComb W) v := by
+      mutualInfo W p + relEntropy (p.iConvexComb W) v := by
   have h : relEntropy (p.iConvexComb W) v = p.iConvexComb fun x =>
       ∑ y, (W x).weights y * log ((p.iConvexComb W).weights y / v.weights y) := by
     rw [iConvexComb_finsetSum]
@@ -98,7 +97,7 @@ theorem iConvexComb_relEntropy_eq {v : StdSimplex ℝ Y}
 /-- Among all distributions of the output, the true one is the closest to the channel on average. -/
 theorem mutualInfo_le_iConvexComb_relEntropy {v : StdSimplex ℝ Y}
     (hv : ∀ y, 0 < (p.iConvexComb W).weights y → 0 < v.weights y) :
-    W.mutualInfo p ≤ p.iConvexComb fun x => relEntropy (W x) v := by
+    mutualInfo W p ≤ p.iConvexComb fun x => relEntropy (W x) v := by
   rw [iConvexComb_relEntropy_eq W p hv]
   exact le_add_of_nonneg_right (relEntropy_nonneg hv)
 
@@ -106,7 +105,7 @@ theorem mutualInfo_le_iConvexComb_relEntropy {v : StdSimplex ℝ Y}
 
 Reference: Cover & Thomas, *Elements of Information Theory* (2nd ed., 2006), Theorem 2.7.4. -/
 theorem iConvexComb_mutualInfo_le {κ : Type*} (r : StdSimplex ℝ κ) (p : κ → StdSimplex ℝ X) :
-    (r.iConvexComb fun k => W.mutualInfo (p k)) ≤ W.mutualInfo (r.iConvexComb p) := by
+    (r.iConvexComb fun k => mutualInfo W (p k)) ≤ mutualInfo W (r.iConvexComb p) := by
   rw [mutualInfo, ← iConvexComb_assoc]
   refine iConvexComb_mono fun k hk => mutualInfo_le_iConvexComb_relEntropy W (p k) fun y hy => ?_
   rw [← iConvexComb_assoc]
@@ -115,10 +114,10 @@ theorem iConvexComb_mutualInfo_le {κ : Type*} (r : StdSimplex ℝ κ) (p : κ �
 /-- Mutual information is convex in the channel.
 
 Reference: Cover & Thomas, *Elements of Information Theory* (2nd ed., 2006), Theorem 2.7.4. -/
-theorem mutualInfo_iConvexComb_le {κ : Type*} (r : StdSimplex ℝ κ) (W : κ → Experiment X Y)
+theorem mutualInfo_iConvexComb_le {κ : Type*} (r : StdSimplex ℝ κ) (W : κ → X → StdSimplex ℝ Y)
     (p : StdSimplex ℝ X) :
     mutualInfo (fun x => r.iConvexComb fun k => W k x) p ≤
-      r.iConvexComb fun k => (W k).mutualInfo p := by
+      r.iConvexComb fun k => mutualInfo (W k) p := by
   simp only [mutualInfo]
   rw [iConvexComb_comm r p]
   refine iConvexComb_mono fun x hx => ?_
@@ -129,7 +128,7 @@ theorem mutualInfo_iConvexComb_le {κ : Type*} (r : StdSimplex ℝ κ) (W : κ �
 
 Reference: Cover & Thomas, *Elements of Information Theory* (2nd ed., 2006), §§2.6
 and 7.3. -/
-theorem mutualInfo_le_log_card : W.mutualInfo p ≤ log (Fintype.card Y) := by
+theorem mutualInfo_le_log_card : mutualInfo W p ≤ log (Fintype.card Y) := by
   obtain ⟨x, hx⟩ := p.weights.support_nonempty_iff.mpr p.weights_ne_zero
   obtain ⟨y, hy⟩ := (W x).weights.support_nonempty_iff.mpr (W x).weights_ne_zero
   have : Nonempty Y := ⟨y⟩
@@ -152,25 +151,25 @@ theorem mutualInfo_le_log_card : W.mutualInfo p ≤ log (Fintype.card Y) := by
         rw [← Finset.sum_mul, StdSimplex.total_of_fintype, one_mul]
 
 /-- The mutual informations of a channel are bounded. -/
-theorem bddAbove_range_mutualInfo : BddAbove (Set.range W.mutualInfo) :=
-  ⟨log (Fintype.card Y), Set.forall_mem_range.mpr W.mutualInfo_le_log_card⟩
+theorem bddAbove_range_mutualInfo : BddAbove (Set.range (mutualInfo W)) :=
+  ⟨log (Fintype.card Y), Set.forall_mem_range.mpr (mutualInfo_le_log_card W)⟩
 
 /-- No law of the input gives more information than the capacity. -/
-theorem mutualInfo_le_capacity : W.mutualInfo p ≤ W.capacity :=
-  le_ciSup W.bddAbove_range_mutualInfo p
+theorem mutualInfo_le_capacity : mutualInfo W p ≤ capacity W :=
+  le_ciSup (bddAbove_range_mutualInfo W) p
 
 /-- The capacity is not negative. -/
-theorem capacity_nonneg : 0 ≤ W.capacity := Real.iSup_nonneg W.mutualInfo_nonneg
+theorem capacity_nonneg : 0 ≤ capacity W := Real.iSup_nonneg (mutualInfo_nonneg W)
 
 section Finite
 
 variable [Finite X]
 
 /-- Mutual information is continuous in the law of the input and the channel together. -/
-theorem continuous_mutualInfo {T : Type*} [TopologicalSpace T] {W : T → Experiment X Y}
+theorem continuous_mutualInfo {T : Type*} [TopologicalSpace T] {W : T → X → StdSimplex ℝ Y}
     {p : T → StdSimplex ℝ X} (hW : ∀ x y, Continuous fun t => (W t x).weights y)
     (hp : ∀ x, Continuous fun t => (p t).weights x) :
-    Continuous fun t => (W t).mutualInfo (p t) := by
+    Continuous fun t => mutualInfo (W t) (p t) := by
   let := Fintype.ofFinite X
   simp only [mutualInfo_eq_sub, weights_iConvexComb_apply, iConvexComb_eq_univ_sum]
   refine (continuous_finsetSum _ fun x _ => (hp x).mul (continuous_finsetSum _ fun y _ =>
@@ -178,17 +177,17 @@ theorem continuous_mutualInfo {T : Type*} [TopologicalSpace T] {W : T → Experi
       continuous_mul_log.comp (continuous_finsetSum _ fun x _ => (hp x).mul (hW x y)))
 
 /-- For a fixed channel, mutual information is continuous in the law of the input. -/
-theorem continuous_mutualInfo_right : Continuous W.mutualInfo :=
+theorem continuous_mutualInfo_right : Continuous (mutualInfo W) :=
   continuous_mutualInfo (fun _ _ => continuous_const) (StdSimplex.continuous_weights_apply ℝ)
 
 /-- Some law of the input attains the capacity. -/
-theorem exists_mutualInfo_eq_capacity [Nonempty X] : ∃ p, W.mutualInfo p = W.capacity := by
+theorem exists_mutualInfo_eq_capacity [Nonempty X] : ∃ p, mutualInfo W p = capacity W := by
   obtain ⟨p, -, hp⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty
-    W.continuous_mutualInfo_right.continuousOn
-  exact ⟨p, le_antisymm (W.mutualInfo_le_capacity p) (ciSup_le fun q => hp (Set.mem_univ q))⟩
+    (continuous_mutualInfo_right W).continuousOn
+  exact ⟨p, le_antisymm (mutualInfo_le_capacity W p) (ciSup_le fun q => hp (Set.mem_univ q))⟩
 
 end Finite
 
 end
 
-end GameTheoryLib.Experiment
+end GameTheoryLib.MathlibExtras

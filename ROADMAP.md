@@ -466,7 +466,7 @@ this value. A [prosecutor](GameTheoryLib/Examples/Information/Prosecutor.lean) c
 probability of a conviction.
 
 In 5I, a sender and a [jammer](GameTheoryLib/Information/Channels/Jamming.lean) play a zero-sum game with
-the [mutual information](GameTheoryLib/Information/Channels/MutualInformation.lean) of a finite channel as
+the [mutual information](GameTheoryLib/MathlibExtras/MutualInformation.lean) of a finite channel as
 payoff. It has a saddle point, so the sender can guarantee the smallest capacity that the jammer can
 enforce. A [jammer who flips bits](GameTheoryLib/Examples/Information/BitFlipJammer.lean) has to
 randomize to stop the transmission.

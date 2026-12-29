@@ -387,8 +387,8 @@ run_cmd do
 
 -- Phase 5I · Channel capacity and jamming
 #print axioms GameTheoryLib.MathlibExtras.sum_mul_log_sum_div_sum_le
-#print axioms GameTheoryLib.Experiment.iConvexComb_mutualInfo_le
-#print axioms GameTheoryLib.Experiment.mutualInfo_iConvexComb_le
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_mutualInfo_le
+#print axioms GameTheoryLib.MathlibExtras.mutualInfo_iConvexComb_le
 #print axioms GameTheoryLib.JammingGame.exists_isSaddlePoint
 #print axioms GameTheoryLib.JammingGame.iSup_iInf_mutualInfo_eq_value
 

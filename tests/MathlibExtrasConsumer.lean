@@ -638,6 +638,16 @@ example (δ : unitInterval) :
 
 end MultiAffine
 
+section MutualInformation
+
+open Convexity
+
+-- The capacity is not negative, because mutual information is not negative.
+example {X Y : Type*} [Fintype Y] (W : X → StdSimplex ℝ Y) (p : StdSimplex ℝ X) : 0 ≤ capacity W :=
+  (mutualInfo_nonneg W p).trans (mutualInfo_le_capacity W p)
+
+end MutualInformation
+
 section PartialUniqueness
 
 open scoped RealInnerProductSpace

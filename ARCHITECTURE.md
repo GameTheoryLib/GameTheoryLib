@@ -87,6 +87,7 @@ GameTheoryLib/
 │   ├── Mixture.lean                      mixtures of two laws as paths in the simplex
 │   ├── MonotoneVI.lean                   Minty's lemma & monotone existence on compact sets
 │   ├── MultiAffine.lean                  first-order expansion of averages over players
+│   ├── MutualInformation.lean            mutual information, concavity, convexity & channel capacity
 │   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
 │   ├── ProbabilityMeasureFixedPoint.lean fixed points & maximizers for probability measures
@@ -202,8 +203,7 @@ GameTheoryLib/
 │   │   ├── Posterior.lean                  Bayes' rule & splittings of the prior
 │   │   └── Blackwell.lean                  simulation, risk-set inclusion and optimal risks
 │   ├── Channels.lean                   (umbrella)
-│   ├── Channels/                         channel capacity (Phase 5I)
-│   │   ├── MutualInformation.lean          mutual information, concavity, convexity & capacity
+│   ├── Channels/                         games over a channel (Phase 5I)
 │   │   └── Jamming.lean                    JammingGame, saddle point & value
 │   ├── Communication.lean              (umbrella)
 │   └── Communication/                    strategic communication (Phase 5E)
@@ -426,8 +426,8 @@ Active module flow:
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
-  MathlibExtras/RelativeEntropy + Information/Experiments/Defs ──► Information/Channels/MutualInformation
-  Information/Channels/MutualInformation + NormalForm/ZeroSum/Minimax ──► Information/Channels/Jamming
+  MathlibExtras/RelativeEntropy ──► MathlibExtras/MutualInformation
+  {MathlibExtras/MutualInformation, NormalForm/ZeroSum/Minimax} + Information/Experiments/Defs ──► Information/Channels/Jamming
   MathlibExtras/{ConcaveEnvelope, SmallSupport} + Information/Experiments/Posterior ──► Information/Communication/Persuasion
   Information/Experiments/Blackwell + Information/Communication/Persuasion ──► Information/Communication/CheapTalk
   NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm

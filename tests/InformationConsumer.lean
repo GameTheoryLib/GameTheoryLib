@@ -5,26 +5,23 @@ open GameTheoryLib
 
 section Channels
 
-open Convexity Experiment
+open Convexity Experiment MathlibExtras
 
 variable {X J Y : Type*} [Finite X] [Nonempty X] [Finite J] [Nonempty J] [Fintype Y]
   (G : JammingGame X J Y)
 
 -- The sender has a law of the input that guarantees the value against every jamming law.
-example : ∃ p, ∀ q, G.value ≤ (G.averageChannel q).mutualInfo p := by
+example : ∃ p, ∀ q, G.value ≤ mutualInfo (G.averageChannel q) p := by
   obtain ⟨q, p, h⟩ := G.exists_isSaddlePoint
   exact ⟨p, fun q' => (JammingGame.value_eq_of_isSaddlePoint h).trans_le (h q' p)⟩
 
 -- The jammer has one jamming law that keeps every sender at or below the value.
-example : ∃ q, ∀ p, (G.averageChannel q).mutualInfo p ≤ G.value := by
+example : ∃ q, ∀ p, mutualInfo (G.averageChannel q) p ≤ G.value := by
   obtain ⟨q, p, h⟩ := G.exists_isSaddlePoint
   exact ⟨q, fun p' => (h q p').trans_eq (JammingGame.value_eq_of_isSaddlePoint h).symm⟩
 
-example (W : Experiment X Y) (p : StdSimplex ℝ X) : 0 ≤ W.capacity :=
-  (W.mutualInfo_nonneg p).trans (W.mutualInfo_le_capacity p)
-
 -- A fixed jamming action is never better for the jammer, for infinite sets of actions too.
-example {X J : Type*} (G : JammingGame X J Y) (j : J) : G.value ≤ (G.channel j).capacity :=
+example {X J : Type*} (G : JammingGame X J Y) (j : J) : G.value ≤ capacity (G.channel j) :=
   G.value_le_capacity j
 
 end Channels
