@@ -72,8 +72,7 @@ variable [DecidableEq m]
 until the end, and symmetry is part of the definition.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems*
-(2nd ed.), §4.2.2, Theorem 4.2. The book has the factor `1 / 2` in the cost and in the value, with
-the same Riccati equation and rules. -/
+(2nd ed.), §4.2.2, Theorem 4.2. In the book, the weight of the control is the identity. -/
 structure IsRiccatiSolution (P : ℝ → Matrix n n ℝ) : Prop where
   /-- The solution is continuous on the whole horizon. -/
   continuousOn : ∀ i j, ContinuousOn (fun t => P t i j) (Icc 0 G.horizon)
@@ -143,8 +142,7 @@ variable {G γ} {P : ℝ → Matrix n n ℝ}
 depends on how far the actions are from the feedback rules.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems*
-(2nd ed.), §4.2.2, Theorem 4.2. The book has the factor `1 / 2` in the cost and in the value, with
-the same Riccati equation and rules. -/
+(2nd ed.), §4.2.2, Theorem 4.2. In the book, the weight of the control is the identity. -/
 theorem IsRiccatiSolution.costRate_eq (h : G.IsRiccatiSolution γ P) (hγ : γ ≠ 0)
     (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) {t : ℝ} (ht : t ∈ Ioo 0 G.horizon)
     (x : n → ℝ) (u : m → ℝ) (w : k → ℝ) :
@@ -195,8 +193,7 @@ whole horizon gives linear feedback rules that solve the equation of Isaacs, and
 quadratic.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems*
-(2nd ed.), §4.2.2, Theorem 4.2. The book has the factor `1 / 2` in the cost and in the value, with
-the same Riccati equation and rules. -/
+(2nd ed.), §4.2.2, Theorem 4.2. In the book, the weight of the control is the identity. -/
 theorem IsRiccatiSolution.solvesIsaacs (h : G.IsRiccatiSolution γ P) (hγ : γ ≠ 0)
     (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) :
     (G.toDifferentialGame γ).SolvesIsaacs (quadraticValue P) (G.controller P)

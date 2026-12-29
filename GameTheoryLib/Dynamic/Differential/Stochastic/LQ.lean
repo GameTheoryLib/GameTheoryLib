@@ -63,7 +63,7 @@ negative cost rate of the noise, and it ends at zero. Then the feedback rules of
 noise solve the equation of Isaacs with noise, and the value is `xᵀ P(t) x + c(t)`.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems*
-(2nd ed.), §4.7.2, Theorems 4.17 and 4.18. For a single controller, see also Fleming & Soner,
+(2nd ed.), §4.7, Theorems 4.17 and 4.18. For a single controller, see also Fleming & Soner,
 *Controlled Markov Processes and Viscosity Solutions* (2nd ed., 2006), ch. IV. -/
 theorem IsRiccatiSolution.solvesIsaacs_toStochasticDifferentialGame (h : G.IsRiccatiSolution γ P)
     (hγ : γ ≠ 0) (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) {σ : ℝ → ι → n → ℝ} {c : ℝ → ℝ}
