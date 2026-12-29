@@ -24,7 +24,7 @@ variable {U C : Type*}
 
 /-- An exchange of the roles changes the sign of the cost.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed., 2020), chs. 4–5. -/
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §2.9, Problem 9. -/
 def IsSymmetric [Neg C] (G : ZeroSumGame U U C) : Prop := ∀ u w, G.cost u w = -G.cost w u
 
 section Pure
@@ -73,7 +73,7 @@ theorem IsSymmetric.mixedExtension (h : G.IsSymmetric) : G.mixedExtension.IsSymm
 
 /-- In a finite symmetric game, some mixed strategy secures zero in both roles.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed., 2020), chs. 4–5. -/
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §2.9, Problem 9. -/
 theorem IsSymmetric.exists_mixed_saddlePoint [Finite U] [Nonempty U] (h : G.IsSymmetric) :
     ∃ p, G.mixedExtension.IsSaddlePoint p p ∧ G.expectedCost p p = 0 := by
   obtain ⟨p, q, hpq⟩ := G.exists_mixed_saddlePoint

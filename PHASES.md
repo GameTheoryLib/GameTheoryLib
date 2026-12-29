@@ -182,7 +182,7 @@ are not covered.
 **Example.** For [six soldiers on three battlefields](GameTheoryLib/Examples/NormalForm/SixSoldiers.lean), five
 divisions with equal probability are optimal.
 
-**Plan & Read.** [Implementation notes](plans/1D.md) · `[Har08]` and `[MSZ20]` chs. 4–5.
+**Plan & Read.** [Implementation notes](plans/1D.md) · `[Har08]` and `[BO99]` §2.9.
 
 ### 1E Blotto games with divisible budgets
 
