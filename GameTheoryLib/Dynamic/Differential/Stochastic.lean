@@ -1,6 +1,9 @@
 module
 
+public import GameTheoryLib.Dynamic.Differential.Stochastic.Backward
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Basic
+public import GameTheoryLib.Dynamic.Differential.Stochastic.Blotto
+public import GameTheoryLib.Dynamic.Differential.Stochastic.BlottoValue
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Brownian
 public import GameTheoryLib.Dynamic.Differential.Stochastic.Defs
 public import GameTheoryLib.Dynamic.Differential.Stochastic.LQ

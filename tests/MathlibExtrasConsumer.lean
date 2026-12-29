@@ -48,6 +48,31 @@ example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {B : NNReal → Ω �
 
 end BrownianMotion
 
+section BudgetSet
+
+-- Nobody can earn more than the budget times the largest price.
+example {ι : Type*} [Fintype ι] {α : ℝ} (hα : 0 ≤ α) {x z : ι → ℝ} (hx : x ∈ budgetSet ι α)
+    (hz : ∀ i, z i ≤ 1) : x ⬝ᵥ z ≤ α := by
+  refine (dotProduct_le_focus hx z).trans ?_
+  rw [focus_dotProduct]
+  exact mul_le_of_le_one_right hα (max_le zero_le_one (Real.iSup_le hz zero_le_one))
+
+end BudgetSet
+
+section ChangeOfMeasure
+
+open MeasureTheory
+
+-- If the density is one, then a martingale keeps its mean.
+example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P]
+    {ℱ : Filtration ℕ mΩ} {M : ℕ → Ω → ℝ} (hM : Martingale M ℱ P) (n : ℕ) :
+    ∫ ω, M n ω ∂P = ∫ ω, M 0 ω ∂P := by
+  simpa using integral_withDensity_martingale (Λ := fun _ _ => 1) (T := n)
+    (martingale_const ℱ P 1) (fun _ => zero_le_one) (by simpa using hM) (Nat.zero_le n) le_rfl
+    hM.stronglyAdapted (fun r _ => by simpa using hM.integrable r)
+
+end ChangeOfMeasure
+
 section ConcaveEnvelopes
 
 open Convexity

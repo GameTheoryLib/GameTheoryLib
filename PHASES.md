@@ -15,7 +15,7 @@ proved results.
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2I | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
-| [3. Dynamic games & information](#3-dynamic-games) | 3A–3G | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
+| [3. Dynamic games & information](#3-dynamic-games) | 3A–3H | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
@@ -829,6 +829,34 @@ adds $2\sigma^2 \log((3-t)/2)$ to the value.
 **Plan & Read.** [Implementation notes](plans/3G.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
 [Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BB95]` §4.7.2,
 `[BO99]` §6.7, `[FS06]` and `[KS91]` §3.3.
+
+### 3H Blotto games in continuous time
+
+- [x] **Find the value and optimal rules.** Two players [split a budget](GameTheoryLib/Dynamic/Differential/Stochastic/Blotto.lean)
+  over battlefields at every moment, and noise moves the resources. The payoff depends on the differences at the end.
+  - In the static games, both players put everything on a battlefield with the largest gain
+    (`BlottoDiffusion.isSaddlePoint`). With equal budgets, the actions cancel. So the value is the solution of the
+    backward heat equation (`BlottoDiffusion.expectedCost_eq`).
+  - If the payoff depends on the set of battlefields won, then the
+    [value is explicit](GameTheoryLib/Dynamic/Differential/Stochastic/BlottoValue.lean)
+    (`BlottoDiffusion.solvesHeat_winValue`). The gain on a battlefield is a mean of the differences that it makes
+    (`BlottoDiffusion.gradient_winValue`). This includes elections, and networks in which a player keeps the
+    edges that they win.
+- [x] **Use backward equations.** If the actions choose the law of the paths, and costs depend on the whole path, then
+  a [backward equation](GameTheoryLib/Dynamic/Differential/Stochastic/Backward.lean) replaces the equation of Isaacs.
+  Saddle points of the static games give a saddle point of the whole game
+  (`ControlledLawGame.saddle_of_solvesBackward`). This covers Blotto games with different budgets
+  (`ControlledLawGame.isSaddlePoint_blotto`).
+  - A process stays a martingale [after a change of measure](GameTheoryLib/MathlibExtras/ChangeOfMeasure.lean) if its
+    product with the density is a martingale (`condExp_withDensity_martingale`).
+
+That solutions of backward equations exist is not proved. This needs the stochastic integral.
+
+**Example.** With [weighted battlefields](GameTheoryLib/Examples/Dynamic/ContinuousBlotto.lean), battlefield $i$ is at
+least as good as $j$ if and only if $y_i^2-y_j^2\le 4(T-t)\log(\lambda_i/\lambda_j)$.
+
+**Plan & Read.** [Implementation notes](plans/3H.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[Haz26]` chapter 2, `[HL95]`.
 
 ---
 

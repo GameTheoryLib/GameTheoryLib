@@ -803,3 +803,85 @@ This chapter develops Phase~3 of GameTheoryLib:
   $V(t, x_0 + ct + \sigma \sqrt{t} Z)$ in $t$. The factor $Z$ becomes a derivative after integration by
   parts. Then integrate over time and exchange the integrals.
 \end{proof}
+
+\section{Blotto games in continuous time}
+
+\begin{definition}[Blotto game with noise]
+  \label{def:blotto-diffusion}
+  \lean{GameTheoryLib.MathlibExtras.budgetSet, GameTheoryLib.blottoDiffusion, GameTheoryLib.BlottoDiffusion.SolvesHeat, GameTheoryLib.BlottoDiffusion.rule}
+  \leanok
+  \uses{def:stochastic-differential-game}
+  There are finitely many battlefields. At every moment, the maximizer chooses $a \ge 0$ with
+  $\sum_i a_i \le \alpha$, and the minimizer chooses $b \ge 0$ with $\sum_i b_i \le \beta$. The resources move
+  by $dX^1 = a \, dt + dW^1$ and $dX^2 = b \, dt + dW^2$. The payoff is $g(X^1_T - X^2_T)$. For a
+  function $w(t, y)$, the rule of a player puts the whole budget on a battlefield with the largest
+  derivative $\partial_i w(t, X^1 - X^2)$, if it is positive~\cite[Chapter~2]{Hazzami2026}.
+\end{definition}
+
+\begin{theorem}[Equal budgets and the heat equation]
+  \label{thm:blotto-heat}
+  \lean{GameTheoryLib.MathlibExtras.dotProduct_le_focus, GameTheoryLib.BlottoDiffusion.isSaddlePoint, GameTheoryLib.BlottoDiffusion.expectedCost_le, GameTheoryLib.BlottoDiffusion.le_expectedCost, GameTheoryLib.BlottoDiffusion.expectedCost_eq}
+  \leanok
+  \uses{def:blotto-diffusion}
+  Let $\alpha = \beta$, let $\partial_t w + \Delta w = 0$ for $0 < t < T$, and let $w(T, \cdot) = g$. If both
+  players use their rules, then the mean payoff from time $s$ is the mean of $w(s, X^1_s - X^2_s)$. A player
+  who deviates alone does not get more~\cite[Theorem~2.3.6]{Hazzami2026}. The formula of Dynkin for $w$ is a
+  hypothesis.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:stochastic-verification}
+  The cost rate is $\partial_t w + \Delta w + (a - b) \cdot \nabla w$. The rules are a saddle point of the last
+  term. With equal budgets, it is zero under the rules.
+\end{proof}
+
+\begin{theorem}[Explicit values]
+  \label{thm:blotto-value}
+  \lean{GameTheoryLib.BlottoDiffusion.winProb, GameTheoryLib.BlottoDiffusion.winValue, GameTheoryLib.BlottoDiffusion.solvesHeat_winValue, GameTheoryLib.BlottoDiffusion.winValue_self, GameTheoryLib.BlottoDiffusion.tendsto_winValue, GameTheoryLib.BlottoDiffusion.gradient_winValue, GameTheoryLib.Examples.ContinuousBlotto.gradient_le_gradient_iff, GameTheoryLib.Examples.ContinuousBlotto.winValue_majority}
+  \leanok
+  \uses{thm:blotto-heat}
+  Let $g(y) = \psi(\{i : y_i > 0\})$ and $p_i = \Phi(y_i / \sqrt{2(T - t)})$.
+  \begin{enumerate}
+    \item The function $w(t, y) = \sum_S \psi(S) \prod_{i \in S} p_i \prod_{i \notin S} (1 - p_i)$ solves the
+          backward heat equation. It converges to $g(y)$ as $t \to T$ if no $y_i$ is zero.
+    \item With $\varphi = \Phi'$ and $\sigma = \sqrt{2(T - t)}$,
+          \[
+            \partial_i w = \frac{\varphi(y_i / \sigma)}{\sigma} \sum_{S \not\ni i}
+              (\psi(S \cup \{i\}) - \psi(S)) \prod_{j \in S} p_j \prod_{j \notin S \cup \{i\}} (1 - p_j).
+          \]
+    \item If $\psi(S) = \sum_{i \in S} \lambda_i$ with $\lambda_i > 0$, then $\partial_j w \le \partial_i w$ if and only if
+          $y_i^2 - y_j^2 \le 4 (T - t) \log(\lambda_i / \lambda_j)$.
+    \item If the maximizer needs two of three battlefields and $y = 0$, then $w = 1/2$.
+  \end{enumerate}
+  See~\cite[Section~2.4]{Hazzami2026}. There, the formula for elections does not have the factors $1 - p_i$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Each $p_i$ and each $1 - p_i$ solves the heat equation in one dimension. So products over $i$ and
+  sums of them are solutions. For the derivative, split the sets into those with and without $i$.
+\end{proof}
+
+\begin{theorem}[Backward equations]
+  \label{thm:backward-saddle}
+  \lean{GameTheoryLib.ControlledLawGame, GameTheoryLib.ControlledLawGame.SolvesBackward, GameTheoryLib.ControlledLawGame.saddle_of_solvesBackward, GameTheoryLib.ControlledLawGame.isSaddlePoint_blotto, GameTheoryLib.MathlibExtras.condExp_withDensity_martingale}
+  \leanok
+  \uses{def:blotto-diffusion}
+  Let the actions $u, w$ choose the law $P^{u,w}$ of the outcome $\omega$, with the cost
+  $\int_0^T \ell(t, \omega, u, w) \, dt + \xi(\omega)$. Suppose that for some $y_0$, $H$ and $h$, and for all
+  pairs of actions below,
+  \[
+    \mathbb{E}^{u,w}\, \xi = y_0 + \mathbb{E}^{u,w} \int_0^T (h(t, \omega, u, w) - H(t, \omega)) \, dt.
+  \]
+  If $(p, q)$ is a saddle point of the static games $\ell + h$ with the value $H$, then it is a saddle point of
+  the whole game with the value $y_0$~\cite{HamadeneLepeltier1995}. For Blotto games with different budgets, let
+  $h = (a - b) \cdot Z$. Then the static games have the value
+  $(\alpha - \beta) \max(0, \max_i Z_i)$~\cite[Section~2.5]{Hazzami2026}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The mean cost is $y_0$ plus the mean of $\int (\ell + h - H) \, dt$. The integrand has the right sign if one
+  player uses the saddle action.
+\end{proof}

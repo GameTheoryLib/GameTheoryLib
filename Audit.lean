@@ -240,6 +240,16 @@ run_cmd do
 #print axioms GameTheoryLib.StochasticDifferentialGame.le_expectedCost_of_stageNash
 #print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.solvesIsaacs_toStochasticDifferentialGame
 
+-- Phase 3 · Blotto games in continuous time & backward equations (3H)
+#print axioms GameTheoryLib.MathlibExtras.condExp_withDensity_martingale
+#print axioms GameTheoryLib.BlottoDiffusion.isSaddlePoint
+#print axioms GameTheoryLib.BlottoDiffusion.expectedCost_eq
+#print axioms GameTheoryLib.BlottoDiffusion.solvesHeat_winValue
+#print axioms GameTheoryLib.BlottoDiffusion.gradient_winValue
+#print axioms GameTheoryLib.BlottoDiffusion.tendsto_winValue
+#print axioms GameTheoryLib.ControlledLawGame.saddle_of_solvesBackward
+#print axioms GameTheoryLib.ControlledLawGame.isSaddlePoint_blotto
+
 -- Phase 4 · Quadratic games (4A)
 #print axioms GameTheoryLib.MathlibExtras.posDef_schurComplement_right
 #print axioms GameTheoryLib.MathlibExtras.isUnit_fromBlocks_neg
@@ -599,6 +609,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.InfiniteLine.not_bddAbove_range
 
 -- Headline worked examples · Dynamic
+#print axioms GameTheoryLib.Examples.ContinuousBlotto.gradient_le_gradient_iff
+#print axioms GameTheoryLib.Examples.ContinuousBlotto.winValue_majority
 #print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop
 #print axioms GameTheoryLib.Examples.Minimax.move_order_gap
 #print axioms GameTheoryLib.Examples.BackupPower.feedback_nash

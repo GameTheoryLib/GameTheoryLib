@@ -344,6 +344,12 @@ hold for mean costs. In [linear-quadratic games](GameTheoryLib/Dynamic/Different
 noise does not change the optimal rules. [Itô's formula in mean](GameTheoryLib/MathlibExtras/BrownianMotion.lean)
 is proved for Brownian motion with drift, and gives an [example](GameTheoryLib/Examples/Dynamic/NoisyPush.lean).
 
+In 3H, two players split a budget over battlefields at every moment. With equal budgets, the value of this
+[Blotto game](GameTheoryLib/Dynamic/Differential/Stochastic/Blotto.lean) solves the heat equation. It is
+[explicit](GameTheoryLib/Dynamic/Differential/Stochastic/BlottoValue.lean) if the payoff depends on the set of
+battlefields won. For different budgets, and for costs that depend on the whole path, a
+[backward equation](GameTheoryLib/Dynamic/Differential/Stochastic/Backward.lean) gives saddle points.
+
 In 4A, [`MathlibExtras/SchurComplement`](GameTheoryLib/MathlibExtras/SchurComplement.lean)
 and [`MathlibExtras/QuadraticOptimization`](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean)
 provide `IsUnit`-based Schur-complement block inverses, positive definiteness of
@@ -652,7 +658,8 @@ with $n\ge2$ firms and enough capacity for the best deviation.
   solutions, and pursuit games that end when a target is reached (`[Isa65]`, `[BO99]`).
 - **Stochastic calculus.** After [3G](PHASES.md#3g-stochastic-differential-games), add the Itô integral and
   solutions of stochastic differential equations. Then feedback rules that depend on the state lead to plays
-  (`[KS91]`).
+  (`[KS91]`). Also prove that backward equations have solutions, which [3H](PHASES.md#3h-blotto-games-in-continuous-time)
+  assumes.
 - **Channel capacity and jamming.** After comparison of experiments in
   [5D](PHASES.md#5d-information-theoretic-games), develop finite-channel
   relative entropy, information radius, and adversarial channel models (`[PW25]`).

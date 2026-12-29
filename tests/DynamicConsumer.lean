@@ -184,6 +184,33 @@ example {B : NNReal → Ω → ℝ} (hB : ProbabilityTheory.IsPreBrownianReal B 
 
 end StochasticDifferential
 
+section ContinuousBlotto
+
+open BlottoDiffusion
+
+-- A player who gets the same payoff for every result has the same value at all times.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {T t : ℝ} (h₀ : 0 < t) (ht : t < T) (c : ℝ)
+    (y : ι → ℝ) : gradient (winValue T fun _ => c) t y = 0 := by
+  funext i
+  simp [gradient_winValue h₀ ht]
+
+open MeasureTheory in
+-- With a larger budget, the maximizer gets at least the start value of the backward equation.
+example {Ω : Type*} [MeasurableSpace Ω] {ι : Type*} [Fintype ι] {α β y₀ : ℝ} (hα : 0 ≤ α)
+    (hβ : 0 ≤ β) (G : ControlledLawGame Ω (MathlibExtras.budgetSet ι β) (MathlibExtras.budgetSet ι α))
+    (hG : ∀ t ω b a, G.runningCost t ω b a = 0) (hT : 0 ≤ G.horizon) (Z : ℝ → Ω → ι → ℝ)
+    (b : ℝ → Ω → MathlibExtras.budgetSet ι β)
+    (h : G.SolvesBackward (fun t ω b a => ((a : ι → ℝ) - (b : ι → ℝ)) ⬝ᵥ Z t ω)
+      (fun t ω => (α - β) * max 0 (⨆ i, Z t ω i)) y₀ b
+      fun t ω => ⟨MathlibExtras.focus α (Z t ω), MathlibExtras.focus_mem_budgetSet hα _⟩) :
+    y₀ ≤ G.expectedCost b
+      fun t ω => ⟨MathlibExtras.focus α (Z t ω), MathlibExtras.focus_mem_budgetSet hα _⟩ :=
+  h.le_expectedCost hT fun t _ ω =>
+    have hs := G.isSaddlePoint_blotto hG Z hα hβ t ω
+    hs.2.symm.trans_le (hs.1 (b t ω) ⟨_, MathlibExtras.focus_mem_budgetSet hα _⟩)
+
+end ContinuousBlotto
+
 section FutureSelves
 
 open Convexity FutureSelvesGame

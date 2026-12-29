@@ -41,6 +41,18 @@ example : BackupPower.game.costToGo (fun t h => feedback t h.state) 0 start .row
 
 end Backup
 
+section ContinuousBlotto
+
+open BlottoDiffusion in
+-- If all battlefields have the same value, then the closest one is the best.
+example {T t : ℝ} (h₀ : 0 < t) (ht : t < T) {y : Fin 2 → ℝ} (hy : |y 0| ≤ |y 1|) :
+    gradient (winValue T fun S => ∑ _ ∈ S, 1) t y 1 ≤
+      gradient (winValue T fun S => ∑ _ ∈ S, 1) t y 0 := by
+  rw [ContinuousBlotto.gradient_le_gradient_iff (fun _ => 1) y h₀ ht fun _ => one_pos]
+  simpa using sq_le_sq.mpr hy
+
+end ContinuousBlotto
+
 section Deadline
 
 open GameTheoryLib.Examples.Deadline FutureSelvesGame
