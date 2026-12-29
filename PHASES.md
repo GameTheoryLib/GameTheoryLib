@@ -784,17 +784,17 @@ a safe visit to the other sign (`reachSet_singleton`).
 ### 3K Random walks with a controlled drift
 
 - [x] **Solve games in which the actions change the probabilities.** Before each coin, two players see the path and choose
-  the [mean of the coin](GameTheoryLib/Dynamic/BinaryTree/Game.lean). A backward equation reduces the game to one
+  the [mean of the coin](GameTheoryLib/Dynamic/TreeGame.lean). A backward equation reduces the game to one
   static game for each path. If the static games have saddle points, then the whole game has one, and the value is the
-  solution at the start (`BinaryTree.TreeGame.IsDriver.exists_isSaddlePoint`).
-- [x] **Prove the tools without assumptions.** The noise is a [random walk](GameTheoryLib/Dynamic/BinaryTree/Basic.lean)
+  solution at the start (`TreeGame.IsDriver.exists_isSaddlePoint`).
+- [x] **Prove the tools without assumptions.** The noise is a [random walk](GameTheoryLib/MathlibExtras/BinaryTree.lean)
   with finitely many steps, so the integral is a finite sum.
   - A coin with a drift has the same means as a fair coin with a density. This is the theorem of Girsanov
     (`BinaryTree.density_mul_mean`). It writes the cost of a game as a sum over all paths
-    (`BinaryTree.TreeGame.expectedCost_eq_sum`).
+    (`TreeGame.expectedCost_eq_sum`).
   - A backward equation has exactly one solution (`BinaryTree.existsUnique_backward`).
   - A larger driver gives a larger solution (`BinaryTree.backwardValue_mono`). So larger costs give a larger value of the
-    game (`BinaryTree.TreeGame.IsDriver.backwardValue_mono`).
+    game (`TreeGame.IsDriver.backwardValue_mono`).
 
 **Example.** A transmitter has some slots to deliver a file, and a [jammer](GameTheoryLib/Examples/Dynamic/PacketJammer.lean)
 blocks slots. Both pay for their energy. The best probabilities depend on the packets that arrived so far

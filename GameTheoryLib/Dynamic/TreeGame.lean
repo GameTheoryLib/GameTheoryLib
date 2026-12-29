@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Dynamic.BinaryTree.Basic
+public import GameTheoryLib.MathlibExtras.BinaryTree
 public import GameTheoryLib.NormalForm.TwoPlayer
 
 import Mathlib.Tactic.Linarith
@@ -27,9 +27,11 @@ discrete version of Hamadène & Lepeltier, *Zero-sum stochastic differential gam
 equations*, Systems & Control Letters 24 (1995), pp. 259–263.
 -/
 
-namespace GameTheoryLib.BinaryTree
+namespace GameTheoryLib
 
 @[expose] public section
+
+open MathlibExtras.BinaryTree
 
 /-- A zero-sum game on the tree. The first player minimizes the cost. Before each coin, both players
 choose actions, which can depend on the path. The actions choose the drift of the coin. -/
@@ -43,12 +45,12 @@ structure TreeGame (U W : Type*) where
   /-- The drift of a coin is between `-1` and `1`. -/
   abs_drift_le : ∀ h u w, |drift h u w| ≤ 1
 
+namespace TreeGame
+
 /-- The sum of the costs `c` along a path. -/
 def pathCost (c : List Bool → ℝ) : List Bool → ℝ
   | [] => 0
   | _ :: h => pathCost c h + c h
-
-namespace TreeGame
 
 variable {U W : Type*} (G : TreeGame U W)
 
@@ -192,10 +194,10 @@ theorem IsDriver.backwardValue_mono (hH : G.IsDriver H) {G' : TreeGame U W}
     {H' : List Bool → ℝ → ℝ} (hle : ∀ h z, H h z ≤ H' h z)
     (hξ : ∀ h, G.terminalCost h ≤ G'.terminalCost h) (n : ℕ) (h : List Bool) :
     backwardValue H G.terminalCost n h ≤ backwardValue H' G'.terminalCost n h :=
-  BinaryTree.backwardValue_mono hle hξ hH.abs_sub_le n h
+  MathlibExtras.BinaryTree.backwardValue_mono hle hξ hH.abs_sub_le n h
 
 end TreeGame
 
 end
 
-end GameTheoryLib.BinaryTree
+end GameTheoryLib

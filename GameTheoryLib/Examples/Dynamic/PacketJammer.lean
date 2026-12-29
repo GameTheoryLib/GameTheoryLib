@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Dynamic.BinaryTree.Game
+public import GameTheoryLib.Dynamic.TreeGame
 public import Mathlib.Algebra.Order.Interval.Set.Instances
 
 import Mathlib.Tactic.FieldSimp
@@ -36,7 +36,7 @@ namespace GameTheoryLib.Examples.PacketJammer
 
 @[expose] public section
 
-open GameTheoryLib.BinaryTree Set
+open MathlibExtras.BinaryTree Set
 
 variable {e j : ℝ}
 

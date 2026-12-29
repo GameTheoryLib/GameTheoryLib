@@ -26,7 +26,7 @@ Reference: Cohen & Elliott, *A general theory of finite state backward stochasti
 equations*, Stochastic Processes and their Applications 120 (2010), pp. 442–466.
 -/
 
-namespace GameTheoryLib.BinaryTree
+namespace GameTheoryLib.MathlibExtras.BinaryTree
 
 @[expose] public section
 
@@ -168,4 +168,4 @@ theorem backwardValue_mono {H H' : List Bool → ℝ → ℝ} {ξ ξ' : List Boo
 
 end
 
-end GameTheoryLib.BinaryTree
+end GameTheoryLib.MathlibExtras.BinaryTree

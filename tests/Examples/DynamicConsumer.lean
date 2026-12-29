@@ -167,7 +167,7 @@ end MoveOrder
 
 section PacketJammer
 
-open BinaryTree PacketJammer
+open MathlibExtras.BinaryTree PacketJammer
 
 -- If a packet is worth less than its energy, nothing is sent and nothing is blocked.
 example : (send one_pos 1 (1 / 4) : ℝ) = 0 ∧ (jam one_pos 1 (1 / 4) : ℝ) = 0 := by

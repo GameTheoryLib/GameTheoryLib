@@ -1,6 +1,5 @@
 module
 
-public import GameTheoryLib.Dynamic.BinaryTree
 public import GameTheoryLib.Dynamic.Defs
 public import GameTheoryLib.Dynamic.FeedbackNash
 public import GameTheoryLib.Dynamic.Guarantees
@@ -10,6 +9,7 @@ public import GameTheoryLib.Dynamic.LQ
 public import GameTheoryLib.Dynamic.Minimax
 public import GameTheoryLib.Dynamic.Observation
 public import GameTheoryLib.Dynamic.Reachability
+public import GameTheoryLib.Dynamic.TreeGame
 
 /-!
 # Dynamic games

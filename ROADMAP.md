@@ -333,9 +333,9 @@ and reusing the code [keeps every trajectory](GameTheoryLib/Dynamic/Reachability
 In the [integer sign example](GameTheoryLib/Examples/Dynamic/SignInvariance.lean),
 one message fails and two suffice.
 
-In 3K, two players choose the drift of a [random walk](GameTheoryLib/Dynamic/BinaryTree/Game.lean). A backward equation
+In 3K, two players choose the drift of a [random walk](GameTheoryLib/Dynamic/TreeGame.lean). A backward equation
 gives the value and a saddle point. The [theorem of Girsanov, the existence of solutions and the comparison
-theorem](GameTheoryLib/Dynamic/BinaryTree/Basic.lean) are proved without assumptions, because all sums are finite.
+theorem](GameTheoryLib/MathlibExtras/BinaryTree.lean) are proved without assumptions, because all sums are finite.
 In the [example](GameTheoryLib/Examples/Dynamic/PacketJammer.lean), a transmitter and a jammer pay for their energy.
 
 In 4A, [`MathlibExtras/SchurComplement`](GameTheoryLib/MathlibExtras/SchurComplement.lean)

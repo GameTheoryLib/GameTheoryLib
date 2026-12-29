@@ -4,43 +4,9 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 open GameTheoryLib DynamicGame Invariance
 
-section BinaryTree
+section TreeGames
 
-open BinaryTree
-
--- Without a driver, the solution of the backward equation is the mean of the terminal value.
-example (ξ : List Bool → ℝ) (n : ℕ) (h : List Bool) :
-    backwardValue (fun _ _ => 0) ξ n h = mean 0 n ξ h := by
-  induction n generalizing h with
-  | zero => rfl
-  | succ n ih => rw [backwardValue, mean, ih, ih, Pi.zero_apply]; ring
-
--- Without a driver, the value of the last position of the random walk is the first position.
-example : backwardValue (fun _ _ => 0) (fun h => (h.map step).sum) 2 [] = 0 := by
-  simp [backwardValue, step]
-
--- With the density, fair coins give the mean of a coin that has a drift.
-example (c : ℝ) : mean 0 1 (fun h => density (fun _ => c) h * (h.map step).sum) [] = c := by
-  rw [← density_mul_mean]
-  simp only [density, mean, step, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-    ite_true, Bool.false_eq_true, ite_false]
-  ring
-
--- Two solutions of the same backward equation have the same value.
-example {H : List Bool → ℝ → ℝ} {ξ : List Bool → ℝ} {Y Z Y' Z' : ℕ → List Bool → ℝ}
-    (h : SolvesBackward H ξ Y Z) (h' : SolvesBackward H ξ Y' Z') : Y = Y' :=
-  congrArg Prod.fst ((existsUnique_backward H ξ).unique (y₁ := (Y, Z)) (y₂ := (Y', Z')) h h')
-
--- The best drift between `-1` and `1` gives more than fair coins.
-example (ξ : List Bool → ℝ) (n : ℕ) (h : List Bool) :
-    backwardValue (fun _ _ => 0) ξ n h ≤ backwardValue (fun _ z => |z|) ξ n h :=
-  backwardValue_mono (fun _ z => abs_nonneg z) (fun _ => le_rfl) (fun _ z z' => by simp) n h
-
--- The comparison theorem needs its condition. With a fast driver, a larger terminal value can give
--- a smaller solution.
-example : backwardValue (fun _ z => -3 * z) (fun h => if h = [true] then 1 else 0) 1 [] <
-    backwardValue (fun _ z => -3 * z) (fun _ => 0) 1 [] := by
-  norm_num [backwardValue]
+open MathlibExtras.BinaryTree
 
 /-- Both players push the coins, with the same strength. -/
 private noncomputable def pushGame (ξ : List Bool → ℝ) : TreeGame Bool Bool where
@@ -66,7 +32,7 @@ example (ξ : List Bool → ℝ) (N : ℕ) : ∃ p q, ((pushGame ξ).toZeroSumGa
 example (ξ : List Bool → ℝ) :
     (pushGame ξ).expectedCost 1 (fun _ => false) (fun _ => true) = ξ [true] := by
   rw [TreeGame.expectedCost_eq_sum]
-  simp [pushGame, pathCost, density, step, ← (Equiv.funUnique (Fin 1) Bool).symm.sum_comp]
+  simp [pushGame, TreeGame.pathCost, density, step, ← (Equiv.funUnique (Fin 1) Bool).symm.sum_comp]
   ring
 
 -- A larger cost at the end gives a larger value.
@@ -74,7 +40,7 @@ example {ξ ξ' : List Bool → ℝ} (h : ∀ k, ξ k ≤ ξ' k) (N : ℕ) :
     backwardValue (fun _ _ => 0) ξ N [] ≤ backwardValue (fun _ _ => 0) ξ' N [] :=
   (pushGame_isDriver ξ).backwardValue_mono (G' := pushGame ξ') (fun _ _ => le_rfl) h N []
 
-end BinaryTree
+end TreeGames
 
 section Trajectories
 

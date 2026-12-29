@@ -229,14 +229,14 @@ run_cmd do
 #print axioms GameTheoryLib.Invariance.canMaintainWith_iff_cover
 
 -- Phase 3 · Random walks with a controlled drift (3K)
-#print axioms GameTheoryLib.BinaryTree.density_mul_mean
-#print axioms GameTheoryLib.BinaryTree.existsUnique_backward
-#print axioms GameTheoryLib.BinaryTree.backwardValue_mono
-#print axioms GameTheoryLib.BinaryTree.TreeGame.expectedCost_eq_sum
-#print axioms GameTheoryLib.BinaryTree.TreeGame.isSaddlePoint_of_solvesBackward
-#print axioms GameTheoryLib.BinaryTree.TreeGame.expectedCost_eq_of_solvesBackward
-#print axioms GameTheoryLib.BinaryTree.TreeGame.IsDriver.exists_isSaddlePoint
-#print axioms GameTheoryLib.BinaryTree.TreeGame.IsDriver.backwardValue_mono
+#print axioms GameTheoryLib.MathlibExtras.BinaryTree.density_mul_mean
+#print axioms GameTheoryLib.MathlibExtras.BinaryTree.existsUnique_backward
+#print axioms GameTheoryLib.MathlibExtras.BinaryTree.backwardValue_mono
+#print axioms GameTheoryLib.TreeGame.expectedCost_eq_sum
+#print axioms GameTheoryLib.TreeGame.isSaddlePoint_of_solvesBackward
+#print axioms GameTheoryLib.TreeGame.expectedCost_eq_of_solvesBackward
+#print axioms GameTheoryLib.TreeGame.IsDriver.exists_isSaddlePoint
+#print axioms GameTheoryLib.TreeGame.IsDriver.backwardValue_mono
 
 -- Phase 4 · Quadratic games (4A)
 #print axioms GameTheoryLib.MathlibExtras.posDef_schurComplement_right

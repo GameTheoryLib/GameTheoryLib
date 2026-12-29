@@ -627,7 +627,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{theorem}[Girsanov for random walks]
   \label{thm:tree-girsanov}
-  \lean{GameTheoryLib.BinaryTree.mean, GameTheoryLib.BinaryTree.density, GameTheoryLib.BinaryTree.mean_zero_eq_sum, GameTheoryLib.BinaryTree.density_mul_mean, GameTheoryLib.BinaryTree.mean_density}
+  \lean{GameTheoryLib.MathlibExtras.BinaryTree.mean, GameTheoryLib.MathlibExtras.BinaryTree.density, GameTheoryLib.MathlibExtras.BinaryTree.mean_zero_eq_sum, GameTheoryLib.MathlibExtras.BinaryTree.density_mul_mean, GameTheoryLib.MathlibExtras.BinaryTree.mean_density}
   \leanok
   Let each coin give $1$ or $-1$, and let the mean $\theta$ of the next coin depend on the path. Then the mean of $X$
   is the average over all paths of $X \prod_k (1 + \varepsilon_k \theta_k)$.
@@ -640,7 +640,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{theorem}[Backward equations]
   \label{thm:tree-backward}
-  \lean{GameTheoryLib.BinaryTree.SolvesBackward, GameTheoryLib.BinaryTree.backwardValue, GameTheoryLib.BinaryTree.solvesBackward_backwardValue, GameTheoryLib.BinaryTree.existsUnique_backward, GameTheoryLib.BinaryTree.backwardValue_mono}
+  \lean{GameTheoryLib.MathlibExtras.BinaryTree.SolvesBackward, GameTheoryLib.MathlibExtras.BinaryTree.backwardValue, GameTheoryLib.MathlibExtras.BinaryTree.solvesBackward_backwardValue, GameTheoryLib.MathlibExtras.BinaryTree.existsUnique_backward, GameTheoryLib.MathlibExtras.BinaryTree.backwardValue_mono}
   \leanok
   For each terminal value and each driver $H$, there is exactly one pair $(Y, Z)$ with
   $Y_{k+1} = Y_k - H_k(Z_k) + \varepsilon_k Z_k$ and the given value at the end. If
@@ -656,7 +656,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{theorem}[Games on a tree]
   \label{thm:tree-saddle}
-  \lean{GameTheoryLib.BinaryTree.TreeGame, GameTheoryLib.BinaryTree.TreeGame.expectedCost, GameTheoryLib.BinaryTree.TreeGame.expectedCost_eq_sum, GameTheoryLib.BinaryTree.TreeGame.staticGame, GameTheoryLib.BinaryTree.TreeGame.toZeroSumGame, GameTheoryLib.BinaryTree.TreeGame.isSaddlePoint_of_solvesBackward, GameTheoryLib.BinaryTree.TreeGame.expectedCost_eq_of_solvesBackward, GameTheoryLib.BinaryTree.TreeGame.IsDriver.exists_isSaddlePoint, GameTheoryLib.BinaryTree.TreeGame.IsDriver.backwardValue_mono}
+  \lean{GameTheoryLib.TreeGame, GameTheoryLib.TreeGame.expectedCost, GameTheoryLib.TreeGame.expectedCost_eq_sum, GameTheoryLib.TreeGame.staticGame, GameTheoryLib.TreeGame.toZeroSumGame, GameTheoryLib.TreeGame.isSaddlePoint_of_solvesBackward, GameTheoryLib.TreeGame.expectedCost_eq_of_solvesBackward, GameTheoryLib.TreeGame.IsDriver.exists_isSaddlePoint, GameTheoryLib.TreeGame.IsDriver.backwardValue_mono}
   \leanok
   \uses{thm:tree-girsanov, thm:tree-backward, def:saddle-point}
   Let the actions choose the mean $b_k(u, w) \in [-1, 1]$ of the next coin. Assume that the static games with the costs
