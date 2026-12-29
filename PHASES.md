@@ -852,7 +852,7 @@ constant strength, and the mean cost from $x_0$ is $x_0 - 1/8$ for every level o
 adds $2\sigma^2 \log((3-t)/2)$ to the value.
 
 **Plan & Read.** [Implementation notes](plans/3G.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
-[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BB95]` §4.7.2,
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BB95]` §4.7,
 `[BO99]` §6.7, `[FS06]` and `[KS91]` §3.3.
 
 ---
