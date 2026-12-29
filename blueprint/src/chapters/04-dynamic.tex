@@ -694,7 +694,7 @@ This chapter develops Phase~3 of GameTheoryLib:
   \leanok
   \uses{def:differential-game, def:nash-eq, def:saddle-point}
   Let $V$ be continuous, and differentiable for $0 < t < T$. The statements are about the plays that
-  exist. For given rules, existence is a separate question, answered here only for the example.
+  exist. Theorem~\ref{thm:differential-lq-existence} gives conditions for existence.
   \begin{enumerate}
     \item If $V$ solves the equation of Isaacs, then the saddle actions as feedback rules are a saddle
           point of the differential game, and the cost is $V$.
@@ -738,4 +738,34 @@ This chapter develops Phase~3 of GameTheoryLib:
   \leanok
   Completing two squares gives the cost rate $|u + R^{-1} B^\top P x|_R^2 - \gamma^2 |w - \gamma^{-2}
   D^\top P x|^2$.
+\end{proof}
+
+\begin{theorem}[Existence of plays and of Riccati solutions]
+  \label{thm:differential-lq-existence}
+  \lean{GameTheoryLib.DifferentialGame.exists_isPlay, GameTheoryLib.ZeroSumDifferentialLQGame.exists_isPlay_linear, GameTheoryLib.ZeroSumDifferentialLQGame.exists_isRiccatiSolution, GameTheoryLib.ZeroSumDifferentialLQGame.eventually_exists_isRiccatiSolution, GameTheoryLib.ZeroSumDifferentialLQGame.eventually_exists_isFeedbackSaddle, GameTheoryLib.ZeroSumDifferentialLQGame.eventually_exists_attenuation}
+  \leanok
+  \uses{thm:differential-lq}
+  If the velocity under a rule is Lipschitz in the state and continuous in time, and the running cost
+  under the rule is continuous, then the rule has a play from every
+  state~\cite[Theorem~5.1]{BasarOlsder1999}.
+
+  In the linear-quadratic game, let all coefficients be continuous, $R$ positive definite, and $Q$ and
+  $Q_T$ positive semidefinite.
+  \begin{enumerate}
+    \item If $B R^{-1} B^\top - \gamma^{-2} D D^\top$ is positive semidefinite at all times, then the
+          Riccati equation has a positive semidefinite solution on
+          $[0, T]$~\cite[Remark~6.21]{BasarOlsder1999}.
+    \item The same is true for all large $\gamma$~\cite[Theorem~6.19]{BasarOlsder1999}. So the game has a
+          feedback saddle whose rules have plays, and the controller attenuates every continuous
+          disturbance.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Let $S = B R^{-1} B^\top - \gamma^{-2} D D^\top$. In reversed time, solve $\dot{U} = S V - A U$ and
+  $\dot{V} = Q U + A^\top V$ with $U = I$ and $V = Q_T$ at the start. Then $P = V U^{-1}$ as long as $U$ is
+  invertible. If $S$ is positive semidefinite, then $(Uz)^\top V z$ cannot decrease. If $Uz$ were zero at
+  some time, then $S V z$ would be zero until then, so $Uz$ would solve $\dot{y} = -A y$, and $z = 0$. For
+  large $\gamma$, the solution $U$ is close to the one without a disturbance, so it is still invertible.
 \end{proof}

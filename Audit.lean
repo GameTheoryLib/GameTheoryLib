@@ -240,6 +240,11 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.solvesIsaacs
 #print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.energy_add_terminal_le
 #print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.hinf_bound
+#print axioms GameTheoryLib.DifferentialGame.exists_isPlay
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.exists_isRiccatiSolution
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.eventually_exists_isRiccatiSolution
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.eventually_exists_isFeedbackSaddle
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.eventually_exists_attenuation
 
 -- Phase 4 · Quadratic games (4A)
 #print axioms GameTheoryLib.MathlibExtras.posDef_schurComplement_right

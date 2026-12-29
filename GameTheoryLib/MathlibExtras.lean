@@ -22,6 +22,7 @@ public import GameTheoryLib.MathlibExtras.Helmholtz
 public import GameTheoryLib.MathlibExtras.Hoeffding
 public import GameTheoryLib.MathlibExtras.KakutaniFan
 public import GameTheoryLib.MathlibExtras.KyFan
+public import GameTheoryLib.MathlibExtras.LipschitzODE
 public import GameTheoryLib.MathlibExtras.MarkovLimit
 public import GameTheoryLib.MathlibExtras.MetricProjection
 public import GameTheoryLib.MathlibExtras.MirrorMap
@@ -37,6 +38,7 @@ public import GameTheoryLib.MathlibExtras.Projection
 public import GameTheoryLib.MathlibExtras.Pseudoinverse
 public import GameTheoryLib.MathlibExtras.QuadraticOptimization
 public import GameTheoryLib.MathlibExtras.RelativeEntropy
+public import GameTheoryLib.MathlibExtras.Riccati
 public import GameTheoryLib.MathlibExtras.SchurComplement
 public import GameTheoryLib.MathlibExtras.SignalInterpolation
 public import GameTheoryLib.MathlibExtras.SimplexProduct

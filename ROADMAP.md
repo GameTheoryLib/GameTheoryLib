@@ -343,7 +343,8 @@ In 3F, time is continuous. A smooth solution of the
 [equation of Isaacs](GameTheoryLib/Dynamic/Differential/Isaacs.lean) gives optimal feedback rules for both
 players, and coupled equations give a [feedback Nash equilibrium](GameTheoryLib/Dynamic/Differential/FeedbackNash.lean)
 of many players. [Linear-quadratic games](GameTheoryLib/Dynamic/Differential/LQ.lean) reduce to a Riccati
-differential equation. A [tug of war](GameTheoryLib/Examples/Dynamic/TugOfWar.lean) has an explicit solution.
+differential equation, which [has a solution](GameTheoryLib/Dynamic/Differential/LQExistence.lean) if the
+effect of the disturbance is costly enough. A [tug of war](GameTheoryLib/Examples/Dynamic/TugOfWar.lean) has an explicit solution.
 
 In 4A, [`MathlibExtras/SchurComplement`](GameTheoryLib/MathlibExtras/SchurComplement.lean)
 and [`MathlibExtras/QuadraticOptimization`](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean)

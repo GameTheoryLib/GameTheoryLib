@@ -81,6 +81,7 @@ GameTheoryLib/
 │   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │   ├── KakutaniFan.lean                  Kakutani–Fan–Glicksberg & Schauder–Tychonoff fixed points
 │   ├── KyFan.lean                        Ky Fan's inequality & VIs without monotonicity
+│   ├── LipschitzODE.lean                 differential equations on a whole interval
 │   ├── MarkovLimit.lean                  harmonic decomposition and limits of finite Markov rewards
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
@@ -95,6 +96,7 @@ GameTheoryLib/
 │   ├── Projection.lean                   nearest point characterization of a subspace projection
 │   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
+│   ├── Riccati.lean                      existence for the Riccati differential equation
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── SignalInterpolation.lean          interpolation under independent probability rows
 │   ├── SimplexProjection.lean            nearest law to a vector on a finite set
@@ -179,7 +181,9 @@ GameTheoryLib/
 │   │   ├── Basic.lean                      bounds on the cost of a play
 │   │   ├── Isaacs.lean                     Hamilton–Jacobi–Isaacs equation & feedback saddles
 │   │   ├── FeedbackNash.lean               coupled Hamilton–Jacobi–Bellman equations
-│   │   └── LQ.lean                         Riccati differential equation & disturbance attenuation
+│   │   ├── Trajectory.lean                 plays under Lipschitz feedback rules
+│   │   ├── LQ.lean                         Riccati differential equation & disturbance attenuation
+│   │   └── LQExistence.lean                Riccati solutions, saddles & plays exist
 │   ├── FutureSelves.lean               (umbrella)
 │   ├── FutureSelves/                     games against future selves (Phase 3E)
 │   │   ├── Defs.lean                       FutureSelvesGame, costs of each self & agent game
@@ -418,6 +422,9 @@ Active module flow:
   Dynamic/Differential/Defs ──► Dynamic/Differential/Basic
   Dynamic/Differential/Basic + NormalForm/TwoPlayer ──► Dynamic/Differential/Isaacs
   Dynamic/Differential/Isaacs + MathlibExtras/QuadraticOptimization ──► Dynamic/Differential/LQ
+  MathlibExtras/LipschitzODE + Dynamic/Differential/Defs ──► Dynamic/Differential/Trajectory
+  MathlibExtras/LipschitzODE ──► MathlibExtras/Riccati
+  MathlibExtras/Riccati + Dynamic/Differential/{LQ, Trajectory} ──► Dynamic/Differential/LQExistence
   Dynamic/Differential/Basic + NormalForm/Basic ──► Dynamic/Differential/FeedbackNash
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
   MathlibExtras/MonotoneVI ──► NormalForm/ConcaveVI
