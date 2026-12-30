@@ -92,7 +92,7 @@ and references.
 |---|---|---|
 | **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/{Observation,Invariance,InvariantCover}`), add directory umbrellas, and update checks/docs/blueprint | **Done** |
 | [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
-| [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, the price of anarchy, existence of Nash equilibria, and continuous games | **Proved** · 2A–2J |
+| [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, the price of anarchy, existence of Nash equilibria, continuous games, and monotone best responses | **Proved** · 2A–2K |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted and undiscounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5H, 5K |
@@ -221,6 +221,13 @@ In 2J, every game with compact metrizable action spaces and continuous payoffs h
 are probability measures. The proof uses Ky Fan's inequality in infinite dimension. This inequality also gives
 the fixed-point theorems of [Kakutani–Fan–Glicksberg and Schauder–Tychonoff](GameTheoryLib/MathlibExtras/KakutaniFan.lean).
 [Berge's maximum theorem](GameTheoryLib/MathlibExtras/Berge.lean) shows how best responses depend on parameters.
+
+In 2K, monotone best responses replace concavity. A [supermodular game](GameTheoryLib/NormalForm/Supermodular.lean)
+has a greatest and a least pure equilibrium. If best responses are monotone and scale by less than their argument,
+there is [at most one equilibrium](GameTheoryLib/NormalForm/StandardBestResponse.lean), and best-response play
+converges to it. Both apply to wireless networks, where users choose their
+[transmit powers](GameTheoryLib/Examples/NormalForm/PowerControl.lean) or
+[split a power budget](GameTheoryLib/Examples/NormalForm/PowerAllocation.lean) over channels.
 
 In 2D, [`PayoffSpace`](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean)
 and [`FlowGraph`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean) equip
@@ -363,7 +370,8 @@ concavity at every step. It derives invertibility of $\Lambda_t$,
 positive semidefinite value matrices and explicit linear feedback gains.
 [Verification](GameTheoryLib/Dynamic/LQ/ZeroSum/Verification.lean) proves a saddle
 after every history and bounds output plus terminal energy by
-$`\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0`$. The
+$`\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0`$. The strict concavity
+[holds](GameTheoryLib/Dynamic/LQ/ZeroSum/Existence.lean) for all large $\gamma$. The
 [two-stage scalar example](GameTheoryLib/Examples/Dynamic/ScalarLQ.lean) has
 sharp gain $\sqrt{1+\sqrt{2}/2}$ including terminal energy. The boundary
 saddle survives zero first-stage disturbance curvature. Below the threshold
@@ -379,7 +387,9 @@ give the unique Nash action pair in each continuation game.
 gives both quadratic costs and rules out profitable history-dependent
 unilateral deviations after every history. In the [scalar example](GameTheoryLib/Examples/Dynamic/ScalarLQNash.lean),
 effort prices $(1,2)$ give controls $(-2x/5,-x/5)$ and costs
-$(8x^2/25,6x^2/25)$. The [4C plan](plans/4C.md) records the conventions.
+$(8x^2/25,6x^2/25)$. For positive semidefinite costs, the recursion is
+[solvable](GameTheoryLib/Dynamic/LQ/Nash/Existence.lean) if the state is a scalar, if the two
+costs are equal, or if effort is expensive enough. The [4C plan](plans/4C.md) records the conventions.
 
 In 4D, [static teams](GameTheoryLib/Information/Teams/Defs.lean) minimize
 a common cost under private signals. [Radner optimality](GameTheoryLib/Information/Teams/Radner.lean)
@@ -460,7 +470,9 @@ assigns a finitely supported signal law to each state. A decision maker can
 simulate a garbling before applying any randomized rule, recovering its
 entire action law. [Blackwell comparison](GameTheoryLib/Information/Experiments/Blackwell.lean)
 therefore orders the attainable risk sets, optimal Bayes risks and minimax
-risks. For a [binary symmetric sensor](GameTheoryLib/Examples/Information/BinarySensor.lean)
+risks. With finitely many states and signals, the
+[converse](GameTheoryLib/Information/Experiments/BlackwellConverse.lean) holds: an
+experiment that is at least as good for every loss can simulate the other. For a [binary symmetric sensor](GameTheoryLib/Examples/Information/BinarySensor.lean)
 with equal priors and zero-one loss, both optimal errors equal the crossover
 probability up to one half. Two successive one-quarter flips give error $3/8$.
 
@@ -718,6 +730,10 @@ Both values approach $11/4$, while the pure minmax approaches $1/4$.
 
 ### Further Directions
 
+- **Optimization foundations.** [Farkas' lemma and linear programming duality](GameTheoryLib/MathlibExtras/LinearProgramming.lean),
+  [Lagrangian duality under Slater's condition](GameTheoryLib/MathlibExtras/ConvexDuality.lean), and the
+  [KKT theorem](GameTheoryLib/MathlibExtras/KKT.lean) are proved. Use them for games with shared
+  constraints and for power allocation.
 - **Equilibrium dynamics.** Bound the length of a strictly improving best-reply
   path to the unique survivor in a dominance-solvable game. Study order
   independence under strict dominance and give a weak-dominance counterexample.

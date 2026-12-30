@@ -86,6 +86,8 @@ Corrections to other papers and books are in the notes on
 anarchy,
 [Geist et al. (2022)](plans/GPL22-errata.md), on mean field games,
 [Kamenica and Gentzkow (2011)](plans/KG11-errata.md), on Bayesian persuasion,
+[Lasaulce and Tembine (2011)](plans/LT11-errata.md), on power control and
+submodular games,
 [Leonardos et al. (2022)](plans/LOPP22-errata.md), on Markov potential games,
 [Maschler, Solan and Zamir (2020)](plans/MSZ20-errata.md), on approachability
 and incomplete information,
@@ -134,7 +136,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   finite-horizon state-space games, causal observations and policy-lifting
   refinements, worst-case guarantees, minimax dynamic programming, feedback
   Nash verification, controlled invariance, reachability, invariance covers,
-  and zero-sum / coupled non-zero-sum LQ Riccati feedback laws.
+  and zero-sum / coupled non-zero-sum LQ Riccati feedback laws, with
+  solvability conditions.
 - **[ExtensiveForm](GameTheoryLib/ExtensiveForm.lean)** (including
   [ZeroSum](GameTheoryLib/ExtensiveForm/ZeroSum.lean)):
   finite game trees with chance moves and information sets, normal-form
@@ -143,7 +146,7 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   bridge to feedback Nash.
 - **[Information](GameTheoryLib/Information.lean)**:
   static decentralized teams with Radner optimality and statistical experiments
-  with Blackwell garbling comparison for Bayes and minimax risk.
+  with Blackwell garbling comparison for Bayes and minimax risk, and its converse.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),
