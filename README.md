@@ -162,7 +162,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   belief-free equilibria under private monitoring, two-player strong
   self-generation and comparison of marginal experiments,
   discounted zero-sum stochastic games
-  (Shapley contraction and stationary mixed saddles), values of stationary
+  (Shapley contraction and stationary mixed saddles), the uniform value of
+  zero-sum stochastic games without discounting, values of stationary
   policies with any number of players, deterministic Nash policies and a rate
   for independent gradient play in Markov potential games, pure self-generation
   and folk theorems for communicating stochastic games, finite-time Hedge

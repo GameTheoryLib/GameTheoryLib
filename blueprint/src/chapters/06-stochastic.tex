@@ -10,6 +10,9 @@ learning in the \texttt{Repeated/} pillar.
         \leanmod{GameTheoryLib.Repeated.Stochastic.Shapley} proves the Bellman contraction.
         \leanmod{GameTheoryLib.Repeated.Stochastic.Optimality} verifies stationary play
         against all behavioral opponents.
+  \item \textbf{No discounting (Phase~5I).}
+        \leanmod{GameTheoryLib.Repeated.Stochastic.Undiscounted} proves that finite
+        zero-sum stochastic games have a uniform value.
   \item \textbf{Any number of players (Phase~5G).}
         \leanmod{GameTheoryLib.Repeated.Stochastic.NPlayer} defines values of
         stationary policies through one-step equations and expectations over paths. It
@@ -252,6 +255,146 @@ strategic communication (Phase~5E), both in
   continuation when $\beta>1/2$. This exceeds the exit cost, so any strategy
   securing the value must exit on its first move. The actions chosen at the
   absorbing state do not affect the cost.
+\end{proof}
+
+\section{Zero-sum stochastic games without discounting}
+\label{sec:undiscounted}
+
+For $0 < \lambda \le 1$, let $v_\lambda(s)$ be the \emph{normalized value}, that is the value of the
+stochastic game in which stage $n$ has the weight $\lambda(1-\lambda)^n$. It is $\lambda$ times the
+value of Theorem~\ref{thm:shapley-value} for $\beta = 1 - \lambda$. The players now care about the
+average cost of long games.
+
+\begin{lemma}[The value of a matrix game is a ratio of determinants]
+  \label{lem:matrix-value}
+  \lean{GameTheoryLib.MatrixGame.IsValue, GameTheoryLib.MatrixGame.IsValue.unique, GameTheoryLib.MatrixGame.isValue_of_isSaddlePoint, GameTheoryLib.MatrixGame.exists_isValue, GameTheoryLib.MatrixGame.IsValue.exists_mul_denominator_eq}
+  \leanok
+  \uses{thm:von-neumann}
+  For finite action sets $U$ and $W$ there are finitely many pairs of matrices, whose entries are
+  zeros, signs and entries of the cost matrix $M$, such that the value of every $M$ is
+  $N/D$ for one of the pairs, where $N$ and $D \neq 0$ are their
+  determinants~\cite{ShapleySnow1950}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:von-neumann}
+  The optimal mixtures of the minimizer are the solutions $x$ of the inequalities $x_u \ge 0$ and
+  $\sum_u x_u M_{uw} \le v$ with $\sum_u x_u = 1$. Take one for which as many of the inequalities as
+  possible are equalities. If these equalities did not determine $(x, v)$, one could move along a
+  line of solutions until one more inequality becomes an equality. So some square subsystem is
+  invertible, and Cramer's rule gives $v$.
+\end{proof}
+
+\begin{lemma}[Polynomial equation for the discounted value]
+  \label{lem:value-polynomial}
+  \lean{GameTheoryLib.StochasticValue.IsDiscountedValue, GameTheoryLib.StochasticValue.gameMatrix, GameTheoryLib.StochasticValue.isValue_gameMatrix_zero, GameTheoryLib.StochasticValue.exists_polynomial}
+  \leanok
+  \uses{lem:matrix-value}
+  For every state $k$ there is a nonzero polynomial $P$ in two variables with
+  $P(\lambda, v_\lambda(k)) = 0$ for all $0 < \lambda \le 1$, where $v_\lambda$ solves the normalized
+  Shapley equations.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:matrix-value}
+  Let the players choose one action for every state in advance, $i \in U^S$ and $j \in W^S$. Let
+  $A(i,j) = 1 - (1-\lambda) Q(i,j)$, where $Q(i,j)$ is the transition matrix, and replace column $k$
+  of $A(i,j)$ by $\lambda c(i,j) - z A_k(i,j)$. The matrix game of these determinants has the value
+  zero at $z = v_\lambda(k)$~\cite{AttiaOliuBarton2019}, because a determinant is affine in each row
+  and products of the optimal mixtures of the states are optimal. The value of this matrix game is
+  continuous and strictly decreasing in $z$, so it is not zero at any other $z$. By
+  Lemma~\ref{lem:matrix-value}, it is $N/D$ for one of finitely many pairs of polynomials in
+  $(\lambda, z)$. Let $P$ be the product of all $N \neq 0$. As $z \to v_\lambda(k)$ with
+  $z \neq v_\lambda(k)$, one pair with $N \neq 0$ occurs infinitely often, and the value tends to
+  zero. So this $N$ is zero at $(\lambda, v_\lambda(k))$.
+\end{proof}
+
+\begin{theorem}[The normalized values converge]
+  \label{thm:value-limit}
+  \lean{GameTheoryLib.MathlibExtras.exists_abs_sub_le_mul_rpow, GameTheoryLib.ZeroSumStochasticGame.normalizedValue, GameTheoryLib.ZeroSumStochasticGame.limitValue, GameTheoryLib.ZeroSumStochasticGame.exists_abs_normalizedValue_sub_le, GameTheoryLib.ZeroSumStochasticGame.tendsto_normalizedValue}
+  \leanok
+  \uses{lem:shapley-contraction}
+  There are $v_0 \in \R^S$, $C$ and $0 < a \le 1$ with
+  $|v_\lambda(s) - v_0(s)| \le C \lambda^a$ for all $s$ and all
+  $0 < \lambda \le 1$~\cite{BewleyKohlberg1976},~\cite[\S 4]{Mertens2002}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:value-polynomial}
+  The map $\lambda \mapsto v_\lambda(s)$ is bounded and continuous. Divide $P$ by powers of $\lambda$
+  until $p(z) = P(0, z)$ is not zero. Then $|p(v_\lambda(s))| \le K \lambda$. So the distance from
+  $v_\lambda(s)$ to the nearest complex root of $p$ is at most $C\lambda^{1/\deg p}$, and by continuity this
+  is the same root for all small $\lambda$.
+\end{proof}
+
+\begin{definition}[Uniform value]
+  \label{def:uniform-value}
+  \lean{GameTheoryLib.ZeroSumStochasticGame.averageCost, GameTheoryLib.ZeroSumStochasticGame.IsUniformValue, GameTheoryLib.ZeroSumStochasticGame.IsUniformValue.unique}
+  \leanok
+  \uses{def:stochastic-game}
+  Let $\gamma_n(s; \sigma, \tau)$ be the expected average cost of the first $n$ stages. The vector $v$
+  is the \emph{uniform value} if for every $\varepsilon > 0$ there are $\sigma$, $\tau$ and $N$ with
+  \[
+    \gamma_n(s; \sigma, \tau') \le v(s) + \varepsilon
+    \quad\text{and}\quad
+    \gamma_n(s; \sigma', \tau) \ge v(s) - \varepsilon
+    \qquad\text{for all } n \ge N,\ s,\ \sigma',\ \tau'.
+  \]
+  There is at most one uniform value.
+\end{definition}
+
+\begin{theorem}[Mertens and Neyman]
+  \label{thm:mertens-neyman}
+  \lean{GameTheoryLib.AdaptiveRate.exists_rate, GameTheoryLib.ZeroSumStochasticGame.isUniformValue_limitValue, GameTheoryLib.ZeroSumStochasticGame.IsUniformValue.eq_limitValue}
+  \leanok
+  \uses{def:uniform-value, thm:value-limit}
+  Every finite zero-sum stochastic game has a uniform value, and it is
+  $v_0 = \lim_{\lambda \to 0} v_\lambda$~\cite{MertensNeyman1981},~\cite[Theorem~5.1]{Mertens2002}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:trajectory-measure, thm:value-limit}
+  Take the side of the maximizer. They keep a statistic $x \ge M$ and play blocks of about
+  $x^{1 - a/2}$ stages, with an optimal stationary strategy for the rate $\lambda(x) = x^{-1-a/2}$. Let
+  $w_t = c(s_t,u_t,w_t) - v_0(s_{t+1}) + 5\eta$. After the block, the sum $b$ of the $w_t$ is added to
+  $x$, and $x$ is raised to $M$ if it is lower. Let $T(x) = \int_x^\infty \lambda$. Within a block with
+  $m$ completed stages, put
+  \[
+    \Phi = v_{\lambda(x)}(s_t) + \lambda(x)\, b - T(x) - 4\eta\,\lambda(x)\, m .
+  \]
+  The Shapley equation for $\lambda(x)$ shows that $\E\Phi$ does not fall within a block. At the end of
+  a block, $|v_{\lambda(x)} - v_{\lambda(x')}| \le C\lambda(x)^a + C\lambda(x')^a$ is small against
+  $\lambda(x)$ times the length, by the choice of the exponents, and $T$ is convex. So $\E\Phi$ does not
+  fall there either, and it grows by a fixed amount for every unit by which $x$ is raised to $M$. As
+  $\Phi$ is close to $v_0$, this gives $\E v_0(s_t) \ge v_0(s_0) - 4\eta$ and bounds the expected sum of
+  all raises. Since $x + b \ge 0$, the sum of the $w_t$ is bounded from below, up to these raises. So the
+  expected average of the costs is at least $v_0(s_0) - 10\eta$ for all large $n$. The minimizer uses
+  the same argument for the negative costs.
+\end{proof}
+
+\begin{proposition}[The Big Match]
+  \label{prop:big-match}
+  \lean{GameTheoryLib.Examples.BigMatch.game, GameTheoryLib.Examples.BigMatch.normalizedValue_eq, GameTheoryLib.Examples.BigMatch.isUniformValue, GameTheoryLib.Examples.BigMatch.stationary_fails}
+  \leanok
+  \uses{def:uniform-value}
+  Two players repeat matching pennies for the payoffs $\pm 1$ until the maximizer chooses \emph{stop}. The
+  payoff of that stage is then repeated forever. The uniform value is
+  zero~\cite{BlackwellFerguson1968},~\cite[\S 2]{Mertens2002}. But for every stationary strategy of the
+  maximizer and every $\varepsilon > 0$, the minimizer has an answer with average payoff at most
+  $-1 + \varepsilon$ in all long games.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:mertens-neyman}
+  The values $0$, $1$ and $-1$ of the three states solve the Shapley equations for every $\lambda$. So the
+  first claim follows from Theorem~\ref{thm:mertens-neyman}. Let the maximizer stop with probability $x$ at
+  every stage. If $x = 0$, then the minimizer never matches \emph{continue}. If $x > 0$, then they always
+  match \emph{continue}. The match stops after $1/x$ stages on average, with the payoff $-1$ forever.
 \end{proof}
 
 \section{Stochastic games with any number of players}

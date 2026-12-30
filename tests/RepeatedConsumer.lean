@@ -99,6 +99,16 @@ example : ∃ (p : S → MixedStrategy U) (q : S → MixedStrategy W),
   obtain ⟨p, q, h⟩ := G.exists_stationary_saddle
   exact ⟨p, q, h s⟩
 
+-- One strategy of the minimizer is almost optimal in every long game.
+example {ε : ℝ} (hε : 0 < ε) : ∃ (σ : Strategy S U W U) (N : ℕ), ∀ n ≥ N, ∀ s τ,
+    G.averageCost s σ τ n ≤ G.limitValue s + ε := by
+  obtain ⟨σ, _, N, h⟩ := G.isUniformValue_limitValue ε hε
+  exact ⟨σ, N, fun n hn s => (h n hn s).1⟩
+
+-- Two uniform values agree.
+example {v v' : S → ℝ} (h : G.IsUniformValue v) (h' : G.IsUniformValue v') : v = v' :=
+  h.unique h'
+
 end ArbitraryGame
 
 section Bounds

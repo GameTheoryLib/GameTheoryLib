@@ -6,6 +6,19 @@ open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples
 
 -- Keep sections sorted alphabetically by topic.
 
+section BigMatch
+
+open GameTheoryLib.Examples GameTheoryLib.ZeroSumStochasticGame
+
+-- No stationary strategy of the maximizer secures more than `-1/2`, but the value is zero.
+example (q : SignType → GameTheoryLib.MixedStrategy Bool) :
+    BigMatch.game.limitValue 0 = 0 ∧ ∃ σ n,
+      BigMatch.game.averageCost 0 σ (stationary q) n ≤ -1 / 2 := by
+  obtain ⟨σ, N, h⟩ := BigMatch.stationary_fails q (ε := 1 / 2) (by norm_num)
+  exact ⟨by simp [← BigMatch.isUniformValue.eq_limitValue], σ, N, (h N le_rfl).trans (by norm_num)⟩
+
+end BigMatch
+
 section CoordinationPlay
 
 open GameTheoryLib.Examples GameTheoryLib.StochasticGame

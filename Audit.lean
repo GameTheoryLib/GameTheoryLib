@@ -282,6 +282,19 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumStochasticGame.stationary_guarantees
 #print axioms GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle
 
+-- Phase 5I · Undiscounted stochastic games
+#print axioms GameTheoryLib.MatrixGame.IsValue.exists_mul_denominator_eq
+#print axioms GameTheoryLib.MathlibExtras.exists_abs_sub_le_mul_rpow
+#print axioms GameTheoryLib.StochasticValue.isValue_gameMatrix_zero
+#print axioms GameTheoryLib.StochasticValue.exists_polynomial
+#print axioms GameTheoryLib.ZeroSumStochasticGame.normalizedValue_eq_of_isDiscountedValue
+#print axioms GameTheoryLib.ZeroSumStochasticGame.exists_abs_normalizedValue_sub_le
+#print axioms GameTheoryLib.ZeroSumStochasticGame.tendsto_normalizedValue
+#print axioms GameTheoryLib.AdaptiveRate.exists_rate
+#print axioms GameTheoryLib.ZeroSumStochasticGame.integral_sum_stage_le
+#print axioms GameTheoryLib.ZeroSumStochasticGame.IsUniformValue.unique
+#print axioms GameTheoryLib.ZeroSumStochasticGame.isUniformValue_limitValue
+
 -- Phase 5B · Approachability
 #print axioms GameTheoryLib.VectorGame.IsResponsive.exists_iConvexComb_le
 #print axioms GameTheoryLib.VectorGame.isResponsive_iff_forall_halfspace
@@ -857,6 +870,9 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TwoState.value_eq
 #print axioms GameTheoryLib.Examples.TwoState.exit_beats_greedy
 #print axioms GameTheoryLib.Examples.TwoState.optimal_first_move
+#print axioms GameTheoryLib.Examples.BigMatch.normalizedValue_eq
+#print axioms GameTheoryLib.Examples.BigMatch.isUniformValue
+#print axioms GameTheoryLib.Examples.BigMatch.stationary_fails
 #print axioms GameTheoryLib.Examples.OpposingStates.value_of_fair
 #print axioms GameTheoryLib.Examples.OpposingStates.not_exists_isMarkovPotential
 #print axioms GameTheoryLib.Examples.OneMistake.isUnitBallStationary

@@ -89,6 +89,7 @@ GameTheoryLib/
 │   ├── MultiAffine.lean                  first-order expansion of averages over players
 │   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
+│   ├── PolynomialBranch.lean             limits of continuous roots of a polynomial in two variables
 │   ├── ProbabilityMeasureFixedPoint.lean fixed points & maximizers for probability measures
 │   ├── ProductLaw.lean                   changing the factors of a product law
 │   ├── ProductMeasure.lean               changing one factor of a product measure
@@ -146,6 +147,7 @@ GameTheoryLib/
 │   │   ├── SaddlePoint.lean                pure saddles, security values & interchangeability
 │   │   ├── MixedStrategy.lean              expected cost, mixedExtension & support optimality
 │   │   ├── Minimax.lean                    Sion continuous minimax & von Neumann finite minimax
+│   │   ├── MatrixValue.lean                the value of a matrix game as a ratio of determinants
 │   │   ├── Stackelberg.lean                minimizing leader & upper security value
 │   │   ├── Quadratic.lean                  convex–concave quadratic saddles & Schur complements
 │   │   └── StateQuadratic.lean             state-parameterized feedback gains & quadratic value matrices
@@ -265,11 +267,15 @@ GameTheoryLib/
 │   │   ├── Factorization.lean              product menus, stationary converse and dated characterization
 │   │   └── BlackwellOrder.lean             convexification and marginal experiment comparison
 │   ├── Stochastic.lean                 (umbrella)
-│   ├── Stochastic/                       discounted stochastic games (zero-sum: Phase 5A)
+│   ├── Stochastic/                       stochastic games (zero-sum: Phases 5A and 5I)
 │   │   ├── Defs.lean                       ZeroSumStochasticGame, behavioral strategies and auxiliary games
 │   │   ├── Shapley.lean                    Bellman contraction and unique fixed point
 │   │   ├── Discounted.lean                 path measures, discounted costs and truncation bounds
 │   │   ├── Optimality.lean                 verification and stationary mixed saddles
+│   │   ├── Determinant.lean                the discounted value as a root of a polynomial
+│   │   ├── Asymptotic.lean                 limit of the normalized values, with a power rate
+│   │   ├── AdaptiveRate.lean               discount rates that depend on the past payoffs
+│   │   ├── Undiscounted.lean               average costs and the uniform value
 │   │   ├── NPlayer.lean                    (umbrella)
 │   │   └── NPlayer/                        any number of payoff-maximizing players (Phase 5G)
 │   │       ├── Defs.lean                     StochasticGame, stationary policies and auxiliary games
@@ -460,6 +466,10 @@ Active module flow:
   NormalForm/ZeroSum/Minimax ──► Repeated/Stochastic/Shapley ──► Repeated/Stochastic/Optimality
   MathlibExtras/StdSimplexPMF ──► MathlibExtras/{TrajectoryMeasure, Hoeffding}
   MathlibExtras/TrajectoryMeasure ──► Repeated/Stochastic/Discounted ──► Repeated/Stochastic/Optimality
+  NormalForm/ZeroSum/Minimax ──► NormalForm/ZeroSum/MatrixValue ──► Repeated/Stochastic/Determinant
+  MathlibExtras/PolynomialBranch + Repeated/Stochastic/{Determinant, Shapley} ──► Repeated/Stochastic/Asymptotic
+  MathlibExtras/TrajectoryMeasure ──► Repeated/Stochastic/AdaptiveRate
+  Repeated/Stochastic/{Asymptotic, AdaptiveRate, Discounted} ──► Repeated/Stochastic/Undiscounted
   MathlibExtras/StdSimplex ──► MathlibExtras/DiscountedSum
   MathlibExtras/{DiscountedSum, TrajectoryMeasure} ──► MathlibExtras/DiscountedChain
   NormalForm/MixedStrategy ──► Repeated/Stochastic/NPlayer/Defs
