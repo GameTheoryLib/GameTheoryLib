@@ -549,6 +549,21 @@ example : IsMinOn id {x : ℝ | x ^ 2 ≤ 0} 0 ∧ HasDerivAt (fun x : ℝ => x 
 
 end KKT
 
+section LazyChains
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Nontrivial E]
+
+-- For a fair coin between staying and moving, the bound is one over the square root of the time.
+example {Q : E →L[ℝ] E} (hQ : ‖Q‖ ≤ 1) (n : ℕ) :
+    ‖((1 / 2 : ℝ) • 1 + (1 - 1 / 2 : ℝ) • Q) ^ (n + 1) -
+      ((1 / 2 : ℝ) • 1 + (1 - 1 / 2 : ℝ) • Q) ^ n‖ ≤ √(1 / (n + 1)) := by
+  refine (norm_lazy_pow_succ_sub_le hQ (by norm_num) (by norm_num) n).trans_eq ?_
+  congr 1
+  field_simp
+  norm_num
+
+end LazyChains
+
 section LinearPrograms
 
 open Matrix
@@ -1015,6 +1030,17 @@ example : ¬ ∃ x, Function.IsFixedPt (fun (y : Unit → ℝ≥0) (_ : Unit) =>
   linarith [(x ()).coe_nonneg]
 
 end StandardFunction
+
+section StationaryLaws
+
+open Convexity
+
+-- Every row of a finite Markov chain can be used, so there is a stationary law.
+example {A : Type*} [Finite A] [Nonempty A] (P : A → StdSimplex ℝ A) :
+    ∃ p : StdSimplex ℝ A, p.iConvexComb P = p :=
+  exists_iConvexComb_eq_self P
+
+end StationaryLaws
 
 section StdSimplex
 

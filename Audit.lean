@@ -467,6 +467,20 @@ run_cmd do
 #print axioms GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_actionLaw
 #print axioms GameTheoryLib.StrategicGame.isBayesianEquilibrium_recommendation_iff
 
+-- Phase 5M · Regret matching
+#print axioms GameTheoryLib.MathlibExtras.norm_lazy_pow_succ_sub_le
+#print axioms GameTheoryLib.MathlibExtras.norm_productOp_pow_le
+#print axioms GameTheoryLib.MathlibExtras.abs_integral_sub_frozen_le
+#print axioms GameTheoryLib.MathlibExtras.OrthantDrift.ae_tendsto_of_integral_energy_le
+#print axioms GameTheoryLib.StrategicGame.IsRegretMatching.integral_energy_le
+#print axioms GameTheoryLib.StrategicGame.IsRegretMatching.ae_tendsto
+#print axioms GameTheoryLib.StrategicGame.IsSwitchRegretMatching.ae_tendsto
+#print axioms GameTheoryLib.StrategicGame.tendsto_infDist_correlatedWeights
+#print axioms GameTheoryLib.StrategicGame.ae_tendsto_infDist_of_isSwitchRegretMatching
+#print axioms GameTheoryLib.StrategicGame.exists_integral_energy_le_of_isInertialMatching
+#print axioms GameTheoryLib.StrategicGame.ae_tendsto_infDist_of_isInertialMatching
+#print axioms GameTheoryLib.Examples.PenniesMatching.ae_tendsto_weights
+
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq
 #print axioms GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff

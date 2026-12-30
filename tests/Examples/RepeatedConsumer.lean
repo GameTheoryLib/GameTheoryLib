@@ -420,6 +420,24 @@ example (b : Set.Ico (0 : ℝ) 1) (hb : 0 < b.val) :
 
 end OpposingStates
 
+section PenniesMatching
+
+open Convexity Filter GameTheoryLib.Examples.PenniesMatching Topology
+
+-- A correlated equilibrium of matching pennies never predicts the winner.
+example (μ : StdSimplex ℝ game.Profile) (h : game.IsCorrelatedEquilibrium μ) :
+    μ.weights (pair false false) + μ.weights (pair true true) = 1 / 2 := by
+  rw [(isCorrelatedEquilibrium_iff μ).mp h, (isCorrelatedEquilibrium_iff μ).mp h]
+  norm_num
+
+-- Both players can learn this equilibrium.
+example : ∃ σ : ∀ i, game.PlayStrategy i, ∀ᵐ x ∂game.playLaw σ,
+    Tendsto (fun n => (game.empiricalPlay x n).weights (pair true true)) atTop (𝓝 (1 / 4)) := by
+  obtain ⟨σ, hσ⟩ := exists_isInertialMatching
+  exact ⟨σ, (ae_tendsto_weights hσ).mono fun _ h => h _⟩
+
+end PenniesMatching
+
 section PlanarTargets
 
 open VectorGame

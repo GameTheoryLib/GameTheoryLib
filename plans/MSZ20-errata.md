@@ -3,7 +3,7 @@
 These are GameTheoryLib's working notes on Maschler, Solan & Zamir, *Game
 Theory*, 2nd edition, Cambridge University Press (2020). “Proved” refers to the
 Lean statement or counterexample. Numbers and pages follow the printed book.
-Only §§9.4 and 14.1–14.7 and the exercises that these notes and the Lean files cite were read with these notes in
+Only §§9.4 and 14.1–14.8 and the exercises that these notes and the Lean files cite were read with these notes in
 mind, for the Lean formalizations of [Bayesian games](5L.md), of [approachability](5B.md) and of
 [repeated games with incomplete information](5H.md).
 

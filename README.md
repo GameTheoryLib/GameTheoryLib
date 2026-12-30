@@ -172,7 +172,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   for independent gradient play in Markov potential games, pure self-generation
   and folk theorems for communicating stochastic games, finite-time Hedge
   and dual averaging regret bounds, coarse correlated and zero-sum empirical
-  play, price of anarchy under no-regret play, convergence of dual averaging
+  play, price of anarchy under no-regret play, regret matching and its
+  convergence to correlated equilibria, convergence of dual averaging
   and fictitious play in games, Blackwell's approachability theorem for convex
   targets and for B-sets, and the theorem of Aumann and Maschler on repeated
   games with one informed player.
