@@ -550,7 +550,7 @@ run_cmd do
 #print axioms GameTheoryLib.MeanFieldGame.isEquilibrium_of_forall_actionValue_le
 #print axioms GameTheoryLib.MeanFieldGame.exists_isEquilibrium
 
--- Phase 8 · Coalitional games (8A–8E)
+-- Phase 8 · Coalitional games (8A–8F)
 #print axioms GameTheoryLib.CoalitionalGame.core_subset_imputations
 #print axioms GameTheoryLib.CoalitionalGame.imputations_nonempty_iff
 #print axioms GameTheoryLib.CoalitionalGame.convex_core
@@ -578,6 +578,16 @@ run_cmd do
 #print axioms GameTheoryLib.CoalitionalGame.core_nonempty_iff_isBalanced
 #print axioms GameTheoryLib.CoalitionalGame.finite_setOf_isReducedWeights
 #print axioms GameTheoryLib.CoalitionalGame.core_nonempty_iff_forall_isReducedWeights
+#print axioms GameTheoryLib.CoalitionalGame.existsUnique_mem_nucleolus
+#print axioms GameTheoryLib.CoalitionalGame.existsUnique_mem_prenucleolus
+#print axioms GameTheoryLib.CoalitionalGame.nucleolus_eq_prenucleolus
+#print axioms GameTheoryLib.CoalitionalGame.isBalancedCollection_iff
+#print axioms GameTheoryLib.CoalitionalGame.mem_prenucleolus_iff
+#print axioms GameTheoryLib.CoalitionalGame.IsNullPlayer.eq_zero_of_mem_nucleolus
+#print axioms GameTheoryLib.CoalitionalGame.nucleolus_eq_prenucleolus_of_forall
+#print axioms GameTheoryLib.CoalitionalGame.mem_nucleolus_bankruptcy_iff
+#print axioms GameTheoryLib.CoalitionalGame.exists_mem_nucleolus_bankruptcy_of_le
+#print axioms GameTheoryLib.CoalitionalGame.exists_mem_nucleolus_bankruptcy_of_ge
 
 -- Phase 9 · Population games (9A–9B)
 #print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_matching_iff
@@ -1031,6 +1041,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.PairGame.notMem_core_of_neg
 #print axioms GameTheoryLib.Examples.SquareGame.proportional_mem_core
 #print axioms GameTheoryLib.Examples.SquareGame.worth_add_worth_eq
+#print axioms GameTheoryLib.Examples.Glove.nucleolus_eq
+#print axioms GameTheoryLib.Examples.Talmud.nucleolus_200
 
 -- Headline worked examples · Population
 #print axioms GameTheoryLib.Examples.CrowdedBar.not_isNashEquilibrium

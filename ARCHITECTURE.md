@@ -112,6 +112,7 @@ GameTheoryLib/
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
 │   ├── SimplexTracking.lean              exact discounted frequencies and uniform tail bounds
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
+│   ├── SortedValues.lean                 values in decreasing order, compared lexicographically
 │   ├── StandardFunction.lean             monotone scalable maps, unique fixed points & convergence
 │   ├── StationaryLaw.lean                stationary laws and balanced flows on finite sets
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
@@ -385,13 +386,16 @@ GameTheoryLib/
 ├── Coalitional.lean                    (umbrella)
 ├── Coalitional/                        games with transferable utility
 │   ├── Balanced.lean                     balanced weights & the Bondareva–Shapley theorem
+│   ├── Bankruptcy.lean                   the contested garment rule & the nucleolus
 │   ├── Convex.lean                       convex games & their cores
 │   ├── Core.lean                         imputations, the core, convexity & compactness
 │   ├── Defs.lean                         CoalitionalGame & the module of games
 │   ├── Dividend.lean                     dividends & unanimity games
 │   ├── Domination.lean                   undominated imputations & stable sets
 │   ├── HartMasColell.lean                Hart–Mas-Colell potential of a coalition
+│   ├── Kohlberg.lean                     the prenucleolus by balanced collections, null players
 │   ├── MarginalVector.lean               orders of the players & the Shapley value as an average
+│   ├── Nucleolus.lean                    lexicographically smallest excesses, existence & uniqueness
 │   ├── PotentialGames.lean               Shapley values & exact potential games
 │   ├── ShapleyAxioms.lean                the four axioms characterize the Shapley value
 │   └── ShapleyValue.lean                 values of a game & its subgames, efficiency
@@ -598,6 +602,8 @@ Active module flow:
   Coalitional/ShapleyAxioms ──► Coalitional/MarginalVector
   Coalitional/{Domination, MarginalVector} ──► Coalitional/Convex
   NormalForm/ZeroSum/Minimax + Coalitional/Core ──► Coalitional/Balanced
+  MathlibExtras/SortedValues + Coalitional/MarginalVector ──► Coalitional/Nucleolus
+  MathlibExtras/LinearProgramming + Coalitional/{Balanced, Nucleolus} ──► Coalitional/Kohlberg ──► Coalitional/Bankruptcy
   MathlibExtras/{EmpiricalLaw, StdSimplex} ──► Population/Defs ──► Population/{Stability, Replicator}
   NormalForm/MixedStrategy + Population/Defs ──► Population/NormalForm
   MathlibExtras/SimplexProduct + Population/Defs ──► Population/Equilibrium

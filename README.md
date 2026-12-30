@@ -188,7 +188,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   games with transferable utility and the module they form, imputations, the
   core, domination, the Shapley value with its axioms and the potential of Hart
   and Mas-Colell, exact potential games as games whose payoffs are Shapley
-  values, convex games, and the Bondareva–Shapley theorem.
+  values, convex games, the Bondareva–Shapley theorem, the nucleolus with
+  Kohlberg's theorem, and the bankruptcy rule of the Talmud.
 - **[Population](GameTheoryLib/Population.lean)**:
   games in large populations, existence of Nash equilibria, evolutionarily stable states and their
   characterizations, equilibria of contractive games, and the replicator dynamics

@@ -20,7 +20,7 @@ proved results.
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H, 5K–5M | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
-| [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
+| [8. Coalitional games](#8-coalitional-games) | 8A–8F | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9B | Which population states are stable, and does the population reach them? | `Population/` |
 | [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
 
@@ -1844,6 +1844,32 @@ if and only if $a+b+c\le2$ and $a,b,c\le1$.
 **Plan & Read.** [Implementation plan](plans/8.md#8e-balanced-games). `[MSZ20]` §18.3, Theorems 18.14
 and 18.19, `[Sha67]` §3 and Theorems 1 and 2, `[Bon63]` Theorem 2.1. Small mistakes in the last two are
 in the notes on [Shapley](plans/Sha67-errata.md) and [Bondareva](plans/Bon63-errata.md).
+
+### 8F Nucleolus
+
+- [x] **Find the fairest division by comparing complaints.** At a payoff vector $x$, a coalition $S$ has the excess
+  $v(S)-x(S)$.
+  - The [nucleolus](GameTheoryLib/Coalitional/Nucleolus.lean) first makes the largest excess as small as possible, then
+    the second largest, and so on. If there are imputations, exactly one is the nucleolus (`existsUnique_mem_nucleolus`).
+    If the core is not empty, the nucleolus is in the core (`nucleolus_eq_prenucleolus`).
+  - The prenucleolus also allows vectors that are not imputations. An efficient vector is the prenucleolus if and only if
+    the coalitions with an excess of at least $a$ form a balanced collection for every $a$, unless there are none. This is
+    [Kohlberg's theorem](GameTheoryLib/Coalitional/Kohlberg.lean) (`mem_prenucleolus_iff`).
+  - An estate $E$ is divided among creditors with the claims $d_i$. A coalition is worth what remains after the claims of
+    all others. A division is the nucleolus of this game if and only if every two creditors divide what they receive
+    together by the [contested garment rule](GameTheoryLib/Coalitional/Bankruptcy.lean)
+    (`mem_nucleolus_bankruptcy_iff`). If $`E\le\frac12\sum_id_i`$, it pays $`\min(d_i/2,l)`$ to creditor $i$, for
+    some $l$.
+
+Players with the same role receive the same payoff, and null players receive nothing. If every player adds at least their
+own worth to every coalition, the nucleolus is the prenucleolus.
+
+**Examples.** Three widows claim $100$, $200$ and $300$. The [Talmud](GameTheoryLib/Examples/Coalitional/Talmud.lean)
+divides an estate of $200$ as $(50,75,75)$, and this is the nucleolus. In the
+[glove game](GameTheoryLib/Examples/Coalitional/Glove.lean), the nucleolus is $(1,0,0)$.
+
+**Plan & Read.** [Implementation plan](plans/8.md#8f-nucleolus). `[MSZ20]` §§21.1–21.5 and 21.8 (historical: `[Sch69]`,
+`[Koh71]`, `[AM85]`).
 
 ---
 

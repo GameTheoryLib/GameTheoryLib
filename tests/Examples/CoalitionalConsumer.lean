@@ -96,6 +96,20 @@ example : (SquareGame.game ![1, 2, 3, (4 : ℚ)]).worth {0, 1} +
 
 end SquareGame
 
+section Talmud
+
+-- The first two widows divide their 125 as two people divide a garment.
+example : contestedGarment (50 + 75) 100 200 = 50 := by norm_num [contestedGarment]
+
+-- The division of 200 is neither equal nor proportional.
+example : ![200 / 3, 200 / 3, 200 / 3] ∉ (Talmud.game 200 (by norm_num)).nucleolus := by
+  rw [Talmud.nucleolus_200, Set.mem_singleton_iff]
+  intro h
+  have := congrFun h 0
+  norm_num at this
+
+end Talmud
+
 section Undominated
 
 -- The core can be smaller than the set of undominated imputations.

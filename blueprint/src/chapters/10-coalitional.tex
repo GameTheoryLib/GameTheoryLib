@@ -9,7 +9,9 @@ The Shapley value is in \leanmod{GameTheoryLib.Coalitional.ShapleyValue} and
 \leanmod{GameTheoryLib.Coalitional.ShapleyAxioms}, and its link to exact potential games in
 \leanmod{GameTheoryLib.Coalitional.PotentialGames}. Convex games are in
 \leanmod{GameTheoryLib.Coalitional.MarginalVector} and \leanmod{GameTheoryLib.Coalitional.Convex}, and
-balanced games in \leanmod{GameTheoryLib.Coalitional.Balanced}.
+balanced games in \leanmod{GameTheoryLib.Coalitional.Balanced}. The nucleolus is in
+\leanmod{GameTheoryLib.Coalitional.Nucleolus} and \leanmod{GameTheoryLib.Coalitional.Kohlberg}, and
+bankruptcy problems are in \leanmod{GameTheoryLib.Coalitional.Bankruptcy}.
 
 \section{Imputations and the core}
 
@@ -544,4 +546,186 @@ balanced games in \leanmod{GameTheoryLib.Coalitional.Balanced}.
   Add the inequalities of the pairs. Conversely, let $d = \max(c, 0)$. The vector
   $(1 - d, \min(d, 1 - b), \max(0, b + d - 1))$ is in the core. In \cite[\S3]{Shapley1967} the vector
   has $c$ in place of $d$, which fails for $c < 0$.
+\end{proof}
+
+\section{The nucleolus}
+
+\begin{definition}[Nucleolus and prenucleolus]
+  \label{def:nucleolus}
+  \lean{GameTheoryLib.MathlibExtras.sortedValues, GameTheoryLib.CoalitionalGame.excess, GameTheoryLib.CoalitionalGame.nucleolusOn, GameTheoryLib.CoalitionalGame.preimputations, GameTheoryLib.CoalitionalGame.nucleolus, GameTheoryLib.CoalitionalGame.prenucleolus}
+  \leanok
+  \uses{def:core}
+  Let $N$ be finite. The \emph{excess} of a coalition $S$ at a payoff vector $x$ is $v(S) - x(S)$. Write the
+  excesses of all coalitions in decreasing order. The \emph{nucleolus} consists of the imputations for which
+  this list is lexicographically smallest. The \emph{prenucleolus} is defined in the same way for all vectors
+  with $x(N) = v(N)$~\cite[Definitions~21.4 and~21.6]{MaschlerSolanZamir2020}. The definition goes back
+  to~\cite{Schmeidler1969}.
+\end{definition}
+
+\begin{theorem}[Existence and uniqueness]
+  \label{thm:nucleolus-unique}
+  \lean{GameTheoryLib.MathlibExtras.eq_of_sortedValues_le_midpoint, GameTheoryLib.MathlibExtras.exists_forall_sortedValues_le, GameTheoryLib.CoalitionalGame.nucleolusOn_subsingleton, GameTheoryLib.CoalitionalGame.nucleolusOn_nonempty, GameTheoryLib.CoalitionalGame.existsUnique_mem_nucleolus, GameTheoryLib.CoalitionalGame.existsUnique_mem_prenucleolus}
+  \leanok
+  \uses{def:nucleolus}
+  Let the payoffs be real. The prenucleolus consists of one vector. If there is an imputation, the nucleolus
+  consists of one vector~\cite[Corollary~21.14]{MaschlerSolanZamir2020}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The sum of the $k$ largest excesses is a continuous convex function of $x$. Only vectors whose
+  excesses are at most the largest excess at some fixed vector matter, and they form a compact set. Minimize the
+  sums for $k = 1, 2, \dots$ one after the other. If two vectors have the same smallest list, then the list of
+  their midpoint is not smaller. So both have equal excesses, and then they are equal.
+\end{proof}
+
+\begin{theorem}[Core and symmetry]
+  \label{thm:nucleolus-core}
+  \lean{GameTheoryLib.CoalitionalGame.mem_core_of_mem_prenucleolus, GameTheoryLib.CoalitionalGame.nucleolus_eq_prenucleolus, GameTheoryLib.CoalitionalGame.AreInterchangeable.eq_of_mem_nucleolus, GameTheoryLib.CoalitionalGame.AreInterchangeable.eq_of_mem_prenucleolus}
+  \leanok
+  \uses{def:nucleolus, def:core}
+  \begin{enumerate}
+    \item If the core is not empty, then the nucleolus is the prenucleolus, and it lies in the
+          core~\cite[Theorem~21.20]{MaschlerSolanZamir2020}.
+    \item If $v(S \cup \{i\}) = v(S \cup \{j\})$ for all $S$ without $i$ and $j$, then these two players
+          receive the same payoff in the nucleolus and in the
+          prenucleolus~\cite[Theorem~21.17]{MaschlerSolanZamir2020}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:nucleolus-unique}
+  At a vector in the core, no excess is positive. So this also holds at the prenucleolus. If two
+  players are interchangeable, exchanging their payoffs does not change the list of excesses. Then use
+  uniqueness.
+\end{proof}
+
+\begin{lemma}[Balanced collections and transfers]
+  \label{lem:balanced-tight}
+  \lean{GameTheoryLib.CoalitionalGame.IsBalancedCollection, GameTheoryLib.CoalitionalGame.isBalancedCollection_iff}
+  \leanok
+  \uses{def:balanced-game}
+  Call a collection $D$ of coalitions \emph{balanced} if some balanced weights are positive exactly on $D$. Let $D$
+  contain a nonempty coalition. Then $D$ is balanced if and only if every $y$ with $y(N) = 0$ and $y(S) \ge 0$
+  for all $S \in D$ satisfies $y(S) = 0$ for all $S \in D$~\cite[Theorem~21.25]{MaschlerSolanZamir2020}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:balanced-collection}
+  If $D$ is balanced, then $\sum_{S \in D} w_S y(S) = y(N) = 0$, and no term is negative. Conversely, by
+  Farkas' lemma there are $l_S \ge 0$ and $c$ with $\sum_{S \in D} (1 + l_S) y(S) = c\, y(N)$ for all $y$. The
+  weights $(1 + l_S)/c$ are balanced.
+\end{proof}
+
+\begin{theorem}[Kohlberg]
+  \label{thm:kohlberg}
+  \lean{GameTheoryLib.CoalitionalGame.excessLevel, GameTheoryLib.CoalitionalGame.mem_prenucleolus_iff}
+  \leanok
+  \uses{def:nucleolus, lem:balanced-tight}
+  A vector $x$ with $x(N) = v(N)$ is the prenucleolus if and only if, for every $a$, the nonempty coalitions with
+  an excess of at least $a$ form a balanced collection or an empty
+  one~\cite[Theorem~21.29]{MaschlerSolanZamir2020}, \cite{Kohlberg1971}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Suppose that $y(N) = 0$ and $y(S) \ge 0$ for all these coalitions. If one of the numbers is positive, then
+  $x + \varepsilon y$ has a smaller list of excesses for small $\varepsilon > 0$. Conversely, let $z$ be
+  another efficient vector. Among the coalitions whose excesses at $x$ and $z$ differ, let $a$ be the largest
+  excess at $x$. By Lemma~\ref{lem:balanced-tight} for $y = z - x$, some coalition with the excess $a$ at $x$ has
+  a larger one at $z$. The larger excesses at $x$ are the same at $z$. So $z$ has a larger list.
+\end{proof}
+
+\begin{theorem}[Null players and 0-monotonic games]
+  \label{thm:nucleolus-null}
+  \lean{GameTheoryLib.CoalitionalGame.IsNullPlayer.eq_zero_of_mem_prenucleolus, GameTheoryLib.CoalitionalGame.IsNullPlayer.eq_zero_of_mem_nucleolus, GameTheoryLib.CoalitionalGame.nucleolus_eq_prenucleolus_of_forall}
+  \leanok
+  \uses{def:nucleolus}
+  \begin{enumerate}
+    \item Null players, who never add anything to a coalition, receive nothing in the nucleolus and in the
+          prenucleolus~\cite[Theorem~21.19]{MaschlerSolanZamir2020}.
+    \item If $v(S) + v(\{i\}) \le v(S \cup \{i\})$ for all $S$ and all $i \notin S$, then the nucleolus is the
+          prenucleolus~\cite[Theorem~21.32]{MaschlerSolanZamir2020}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:kohlberg, thm:nucleolus-unique}
+  If player $i$ raises the excess of every coalition by joining it, then $i$ is in every coalition with the largest
+  excess. A balanced collection with this property contains only $N$, which has the excess $0$. This is a
+  contradiction. In the same way, $i$ does not lower the excess of every coalition. A null player with a
+  payoff other than $0$ would do one of these. In the second part, a player with $x_i < v(\{i\})$ would raise
+  all excesses. For null players in the nucleolus, perturb the payoffs directly.
+\end{proof}
+
+\section{Bankruptcy problems}
+
+\begin{definition}[Bankruptcy game and contested garment rule]
+  \label{def:bankruptcy}
+  \lean{GameTheoryLib.contestedGarment, GameTheoryLib.IsContestedGarmentConsistent, GameTheoryLib.CoalitionalGame.bankruptcy}
+  \leanok
+  \uses{def:coalitional-game}
+  Creditors with claims $d_i$ divide an estate $E \le \sum_i d_i$. In the \emph{bankruptcy game}, a coalition $S$ is
+  worth $(E - d(N \setminus S))^+$~\cite[Equation~(21.172)]{MaschlerSolanZamir2020}. For two creditors with claims
+  $a$ and $b$, the \emph{contested garment rule} pays $\frac12\bigl(E + (E - b)^+ - (E - a)^+\bigr)$ to the first one. A
+  vector $x$ is \emph{consistent} with this rule if every two creditors divide $x_i + x_j$ by
+  it~\cite[Definition~21.58]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{theorem}[The nucleolus of a bankruptcy game]
+  \label{thm:bankruptcy}
+  \lean{GameTheoryLib.contestedGarment_mono, GameTheoryLib.IsContestedGarmentConsistent.eq, GameTheoryLib.CoalitionalGame.mem_core_bankruptcy_iff, GameTheoryLib.CoalitionalGame.exists_excess_le_of_mem_prenucleolus, GameTheoryLib.CoalitionalGame.mem_nucleolus_bankruptcy_iff}
+  \leanok
+  \uses{def:nucleolus, def:bankruptcy, def:core}
+  Let $E \ge 0$ and $d_i \ge 0$. A vector $x$ is the nucleolus of the bankruptcy game if and only if $x(N) = E$ and $x$ is
+  consistent with the contested garment rule. There is exactly one such
+  vector~\cite[Theorems~21.59 and~21.66]{MaschlerSolanZamir2020}, \cite{AumannMaschler1985}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:nucleolus-core, thm:nucleolus-unique}
+  The core consists of the divisions with $0 \le x_i \le d_i$ and is not empty. So the nucleolus is the
+  prenucleolus. For creditors $i \ne j$, every coalition with $i$ and without $j$ has a coalition with $j$ and without
+  $i$ whose excess is at least as large. Otherwise $j$ could pay something to $i$. For the coalitions $\{i\}$ and
+  $N \setminus \{j\}$, this gives $\min(x_j, d_i - x_i) \le \min(x_i, d_j - x_j)$. By symmetry both sides are
+  equal, and this is the rule. The rule pays both creditors at least as much if the estate grows, so at most one division is
+  consistent. The source uses reduced games instead.
+\end{proof}
+
+\begin{theorem}[The rule of the Talmud]
+  \label{thm:talmud-rule}
+  \lean{GameTheoryLib.CoalitionalGame.min_half_mem_nucleolus_bankruptcy, GameTheoryLib.CoalitionalGame.sub_min_half_mem_nucleolus_bankruptcy, GameTheoryLib.CoalitionalGame.exists_mem_nucleolus_bankruptcy_of_le, GameTheoryLib.CoalitionalGame.exists_mem_nucleolus_bankruptcy_of_ge}
+  \leanok
+  \uses{def:nucleolus, def:bankruptcy}
+  Let $d_i \ge 0$. If $0 \le E \le \frac12 \sum_i d_i$, then the nucleolus is $x_i = \min(d_i/2, l)$ for some $l$. If
+  $E \ge \frac12 \sum_i d_i$, then it is $x_i = d_i - \min(d_i/2, l)$ for some
+  $l$~\cite[\S 21.8.3]{MaschlerSolanZamir2020}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:bankruptcy}
+  Both vectors are consistent with the contested garment rule. The sum of the $\min(d_i/2, l)$ is a continuous function of
+  $l$. It is $0$ for $l = 0$, and half of all claims for large $l$.
+\end{proof}
+
+\begin{proposition}[Three widows and the gloves]
+  \label{prop:talmud}
+  \lean{GameTheoryLib.Examples.Talmud.garment, GameTheoryLib.Examples.Talmud.nucleolus_100, GameTheoryLib.Examples.Talmud.nucleolus_200, GameTheoryLib.Examples.Talmud.nucleolus_300, GameTheoryLib.Examples.Glove.nucleolus_eq}
+  \leanok
+  \uses{def:nucleolus, def:bankruptcy}
+  Let the claims be $100$, $200$ and $300$. For the estates $100$, $200$ and $300$, the nucleolus is
+  $(33\frac13, 33\frac13, 33\frac13)$, $(50, 75, 75)$ and $(50, 100, 150)$, as in the
+  Talmud~\cite[\S 21.8]{MaschlerSolanZamir2020}. In the glove game, the nucleolus is $(1, 0, 0)$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:talmud-rule, prop:majority-glove, thm:nucleolus-core, thm:nucleolus-unique}
+  Use $l = 33\frac13$, $l = 75$ and $l = 150$ in Theorem~\ref{thm:talmud-rule}. The core of the glove game has one
+  vector, and the nucleolus is in the core.
 \end{proof}

@@ -1011,6 +1011,21 @@ example {n : ℕ} (x : Fin n → ℝ × ℝ) (hx : ∀ i, 0 < (x i).1) {w : Fin 
 
 end SmallSupport
 
+section SortedValues
+
+-- The order of the indices does not matter.
+example : sortedValues ![(1 : ℝ), 3, 2] = sortedValues ![3, 2, 1] := by
+  rw [← sortedValues_comp_equiv ![(3 : ℝ), 2, 1] (finRotate 3).symm]
+  congr 1
+  ext i
+  fin_cases i <;> rfl
+
+-- A larger maximum counts more than all other values.
+example : sortedValues ![(2 : ℝ), 2] < sortedValues ![3, 0] :=
+  sortedValues_lt_of_forall (D := {0}) (by norm_num) (by norm_num) (by norm_num)
+
+end SortedValues
+
 section StandardFunction
 
 open Filter Topology
