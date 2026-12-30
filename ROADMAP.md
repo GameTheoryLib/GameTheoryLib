@@ -370,7 +370,8 @@ concavity at every step. It derives invertibility of $\Lambda_t$,
 positive semidefinite value matrices and explicit linear feedback gains.
 [Verification](GameTheoryLib/Dynamic/LQ/ZeroSum/Verification.lean) proves a saddle
 after every history and bounds output plus terminal energy by
-$`\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0`$. The
+$`\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0`$. The strict concavity
+[holds](GameTheoryLib/Dynamic/LQ/ZeroSum/Existence.lean) for all large $\gamma$. The
 [two-stage scalar example](GameTheoryLib/Examples/Dynamic/ScalarLQ.lean) has
 sharp gain $\sqrt{1+\sqrt{2}/2}$ including terminal energy. The boundary
 saddle survives zero first-stage disturbance curvature. Below the threshold
@@ -386,7 +387,9 @@ give the unique Nash action pair in each continuation game.
 gives both quadratic costs and rules out profitable history-dependent
 unilateral deviations after every history. In the [scalar example](GameTheoryLib/Examples/Dynamic/ScalarLQNash.lean),
 effort prices $(1,2)$ give controls $(-2x/5,-x/5)$ and costs
-$(8x^2/25,6x^2/25)$. The [4C plan](plans/4C.md) records the conventions.
+$(8x^2/25,6x^2/25)$. For positive semidefinite costs, the recursion is
+[solvable](GameTheoryLib/Dynamic/LQ/Nash/Existence.lean) if the state is a scalar, if the two
+costs are equal, or if effort is expensive enough. The [4C plan](plans/4C.md) records the conventions.
 
 In 4D, [static teams](GameTheoryLib/Information/Teams/Defs.lean) minimize
 a common cost under private signals. [Radner optimality](GameTheoryLib/Information/Teams/Radner.lean)
@@ -460,7 +463,9 @@ assigns a finitely supported signal law to each state. A decision maker can
 simulate a garbling before applying any randomized rule, recovering its
 entire action law. [Blackwell comparison](GameTheoryLib/Information/Experiments/Blackwell.lean)
 therefore orders the attainable risk sets, optimal Bayes risks and minimax
-risks. For a [binary symmetric sensor](GameTheoryLib/Examples/Information/BinarySensor.lean)
+risks. With finitely many states and signals, the
+[converse](GameTheoryLib/Information/Experiments/BlackwellConverse.lean) holds: an
+experiment that is at least as good for every loss can simulate the other. For a [binary symmetric sensor](GameTheoryLib/Examples/Information/BinarySensor.lean)
 with equal priors and zero-one loss, both optimal errors equal the crossover
 probability up to one half. Two successive one-quarter flips give error $3/8$.
 
@@ -718,6 +723,10 @@ Both values approach $11/4$, while the pure minmax approaches $1/4$.
 
 ### Further Directions
 
+- **Optimization foundations.** [Farkas' lemma and linear programming duality](GameTheoryLib/MathlibExtras/LinearProgramming.lean),
+  [Lagrangian duality under Slater's condition](GameTheoryLib/MathlibExtras/ConvexDuality.lean), and the
+  [KKT theorem](GameTheoryLib/MathlibExtras/KKT.lean) are proved. Use them for games with shared
+  constraints and for power allocation.
 - **Equilibrium dynamics.** Bound the length of a strictly improving best-reply
   path to the unique survivor in a dominance-solvable game. Study order
   independence under strict dominance and give a weak-dominance counterexample.
