@@ -17,7 +17,7 @@ proved results.
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2J | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
-| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5I | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
+| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H, 5K | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
@@ -955,7 +955,7 @@ but $(1,1)$ achieves $0$.
 
 ## 5 Stochastic and repeated games
 
-Subphases 5A–5C and 5F–5I belong to `Repeated/`. Phase 5D lives in
+Subphases 5A–5C, 5F–5H and 5K belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
 Phase 5E lives in [`Information/Communication/`](GameTheoryLib/Information/Communication.lean).
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
@@ -1243,7 +1243,7 @@ the informed player reaches it by ignoring the state. For $c\le0$ it is zero, an
 [Consumer tests](tests/RepeatedConsumer.lean) ·
 `[MSZ20]` §14.7 and Exercises 14.29, 14.30 and 14.33 (historical: `[AM95]`).
 
-### 5I Stochastic games without discounting
+### 5K Stochastic games without discounting
 
 - [x] **Prove that finite zero-sum stochastic games have a uniform value.** Consider the average cost of the first $n$
   stages. For every $\varepsilon>0$, each player has [one strategy](GameTheoryLib/Repeated/Stochastic/Undiscounted.lean)
@@ -1264,7 +1264,7 @@ the informed player reaches it by ignoring the state. For $c\le0$ it is zero, an
 stationary strategy of the maximizer, the average payoff can be pressed down to almost $-1$. So the strategies need
 memory.
 
-**Plan and reading.** [Implementation plan](plans/5I.md) · [Consumer tests](tests/RepeatedConsumer.lean) · `[Mer02]` §§2, 4
+**Plan and reading.** [Implementation plan](plans/5K.md) · [Consumer tests](tests/RepeatedConsumer.lean) · `[Mer02]` §§2, 4
 and 5 (historical: `[SS50]`, `[BF68]`, `[BK76]`, `[MN81]`, `[AOB19]`).
 
 ## 6 Extensive-form games

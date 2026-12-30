@@ -282,7 +282,7 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumStochasticGame.stationary_guarantees
 #print axioms GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle
 
--- Phase 5I · Undiscounted stochastic games
+-- Phase 5K · Undiscounted stochastic games
 #print axioms GameTheoryLib.MatrixGame.IsValue.exists_mul_denominator_eq
 #print axioms GameTheoryLib.MathlibExtras.exists_abs_sub_le_mul_rpow
 #print axioms GameTheoryLib.StochasticValue.isValue_gameMatrix_zero

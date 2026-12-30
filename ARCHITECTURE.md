@@ -267,7 +267,7 @@ GameTheoryLib/
 │   │   ├── Factorization.lean              product menus, stationary converse and dated characterization
 │   │   └── BlackwellOrder.lean             convexification and marginal experiment comparison
 │   ├── Stochastic.lean                 (umbrella)
-│   ├── Stochastic/                       stochastic games (zero-sum: Phases 5A and 5I)
+│   ├── Stochastic/                       stochastic games (zero-sum: Phases 5A and 5K)
 │   │   ├── Defs.lean                       ZeroSumStochasticGame, behavioral strategies and auxiliary games
 │   │   ├── Shapley.lean                    Bellman contraction and unique fixed point
 │   │   ├── Discounted.lean                 path measures, discounted costs and truncation bounds
