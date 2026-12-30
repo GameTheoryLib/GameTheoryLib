@@ -123,6 +123,38 @@ theorem l1Dist_independentProduct_le (p q : ∀ i, StdSimplex ℝ (X i)) :
 
 end Change
 
+/-- The coordinates selected by an injective map are again independent draws. -/
+theorem map_independentProduct_comp {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+    [DecidableEq κ] {X : ι → Type*} (p : ∀ i, StdSimplex ℝ (X i)) {e : κ → ι}
+    (he : Function.Injective e) :
+    (independentProduct p).map (fun x k => x (e k)) = independentProduct fun k => p (e k) := by
+  classical
+  refine StdSimplex.weights_inj.mp (Finsupp.ext fun y => ?_)
+  let g (i : ι) (c : X i) : ℝ := if ∀ k (h : e k = i), h ▸ y k = c then 1 else 0
+  have hg (x : ∀ i, X i) :
+      ((StdSimplex.single fun k => x (e k)) : StdSimplex ℝ (∀ k, X (e k))).weights y =
+        ∏ i, g i (x i) := by
+    have h : (∀ i k (h : e k = i), h ▸ y k = x i) ↔ (fun k => x (e k)) = y :=
+      ⟨fun h => funext fun k => (h _ k rfl).symm, fun h i k hk => by
+        subst hk
+        exact (congrFun h k).symm⟩
+    simp only [g, Finset.prod_ite_zero, Finset.prod_const_one, Finset.mem_univ, true_imp_iff, h,
+      StdSimplex.weights_single, Finsupp.single_apply]
+  rw [← iConvexComb_weights_single, iConvexComb_map, independentProduct_weights,
+    iConvexComb_congr fun x _ => hg x, iConvexComb_independentProduct]
+  simp only [← Finset.prod_mul_distrib]
+  rw [← Finset.prod_univ_sum (fun i => (p i).weights.support) fun i c => (p i).weights c * g i c]
+  refine (Fintype.prod_of_injective e he _ _ (fun i hi => ?_) fun k => ?_).symm
+  · have h (c : X i) : g i c = 1 := ite_eq_left fun k hk => absurd ⟨k, hk⟩ hi
+    simp only [h, mul_one]
+    exact (p i).total
+  · have h (c : X (e k)) : g (e k) c = if y k = c then 1 else 0 := by
+      refine if_congr ⟨fun h => h k rfl, fun h k' hk => ?_⟩ rfl rfl
+      obtain rfl := he hk
+      exact h
+    simp only [h, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finsupp.mem_support_iff]
+    by_cases hy : (p (e k)).weights (y k) = 0 <;> simp [hy]
+
 end
 
 end GameTheoryLib.MathlibExtras

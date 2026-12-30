@@ -385,6 +385,17 @@ run_cmd do
 #print axioms GameTheoryLib.IncompleteInfoGame.tendsto_upperValue
 #print axioms GameTheoryLib.IncompleteInfoGame.isUniformValue_concaveEnvelope
 
+-- Phase 5L · Bayesian games
+#print axioms GameTheoryLib.MathlibExtras.map_independentProduct_comp
+#print axioms GameTheoryLib.BayesianGame.exAntePayoff_eq_sum
+#print axioms GameTheoryLib.BayesianGame.isNashEquilibrium_exAnteGame_iff
+#print axioms GameTheoryLib.BayesianGame.expectedPayoff_agentForm
+#print axioms GameTheoryLib.BayesianGame.isNashEquilibrium_agentForm_iff
+#print axioms GameTheoryLib.BayesianGame.exists_isBayesianEquilibrium
+#print axioms GameTheoryLib.BayesianGame.isBayesianEquilibrium_oneSided_iff
+#print axioms GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_actionLaw
+#print axioms GameTheoryLib.StrategicGame.isBayesianEquilibrium_recommendation_iff
+
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq
 #print axioms GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff
@@ -793,6 +804,13 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BinarySensor.lt_crossover
 #print axioms GameTheoryLib.Examples.Prosecutor.concaveEnvelope_eq
 #print axioms GameTheoryLib.Examples.Prosecutor.expectedSenderPayoff_investigation
+#print axioms GameTheoryLib.Examples.PrivateMatrix.isBayesianEquilibrium_iff
+#print axioms GameTheoryLib.Examples.PrivateMatrix.exAntePayoff_row
+#print axioms GameTheoryLib.Examples.PrivateMatrix.exAntePayoff_col
+#print axioms GameTheoryLib.Examples.PrivateCost.isBayesianEquilibrium_iff
+#print axioms GameTheoryLib.Examples.PrivateCost.uninformed_le_private
+#print axioms GameTheoryLib.Examples.PrivateCost.private_le_public
+#print axioms GameTheoryLib.Examples.PrivateCost.equilibriumPayoff_costs
 #print axioms GameTheoryLib.Examples.UnsharedNews.exists_lt_senderValue
 #print axioms GameTheoryLib.Examples.UnsharedNews.expectedSenderPayoff_le_senderValue
 #print axioms GameTheoryLib.Examples.BiasedAdvice.isCheapTalkEquilibrium_advice

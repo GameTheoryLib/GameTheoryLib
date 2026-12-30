@@ -57,7 +57,8 @@ GameTheoryLib/
                   potential, congestion, smooth games, Stackelberg, concave VIs; ZeroSum/ & Decomposition/
   Dynamic/        Discrete-time state-space games, causal observations, invariance & covers, guarantees,
                   minimax DP, feedback Nash, reachability, coupled LQ Riccati equations & H∞ control
-  Information/    Static teams, Radner optimality, Blackwell experiments, Bayesian persuasion and cheap talk
+  Information/    Static teams, Radner optimality, Blackwell experiments, Bayesian persuasion, cheap talk and
+                  Bayesian games
   Repeated/       Discounted repeated games, public and private monitoring, stochastic games,
                   stationary mixed saddles, no-regret and regularized learning
   ExtensiveForm/  Finite trees, chance, information sets, terminal laws, normal-form reduction,
@@ -95,7 +96,7 @@ and references.
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, the price of anarchy, existence of Nash equilibria, and continuous games | **Proved** · 2A–2J |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
-| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5H |
+| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, Blackwell experiments, strategic communication, Bayesian games and regularized learning | **Proved** · 5A–5H, 5L |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean), a [bridge to population games](GameTheoryLib/MeanField/Population.lean) for one decision time, and [existence](GameTheoryLib/MeanField/Existence.lean) for continuous payoffs and transitions | **Proved** · 7A–7G |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
@@ -464,6 +465,14 @@ many as there are states. Without commitment, every
 [cheap talk equilibrium](GameTheoryLib/Information/Communication/CheapTalk.lean) gives the sender at most
 this value. A [prosecutor](GameTheoryLib/Examples/Information/Prosecutor.lean) can double the
 probability of a conviction.
+
+In 5L, every player has a private type, drawn from a common prior. The
+[Bayesian equilibria](GameTheoryLib/Information/Bayesian/Defs.lean) are the Nash equilibria of the game before the
+types are drawn. They [exist](GameTheoryLib/Information/Bayesian/Existence.lean) for finitely many types and actions,
+because every type can be treated as a player. If the types are only signals, the equilibria are
+[correlated equilibria](GameTheoryLib/Information/Bayesian/Correlated.lean). In
+[quantity competition](GameTheoryLib/Examples/Information/PrivateCost.lean), no firm loses on average if a private
+cost becomes public.
 
 In 5F, [dual averaging](GameTheoryLib/Repeated/NoRegret/DualAveraging.lean) has bounded
 regret for any strongly convex regularizer, and

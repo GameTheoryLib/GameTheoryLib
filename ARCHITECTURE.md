@@ -192,6 +192,12 @@ GameTheoryLib/
 │
 ├── Information.lean                    (umbrella)
 ├── Information/                        information structures and decentralized decisions
+│   ├── Bayesian.lean                   (umbrella)
+│   ├── Bayesian/                         games with incomplete information (Phase 5L)
+│   │   ├── Defs.lean                       BayesianGame, Bayesian equilibria & Harsanyi's equivalence
+│   │   ├── Existence.lean                  agent form & existence for finite games
+│   │   ├── Correlated.lean                 signals and recommendations as correlated equilibria
+│   │   └── OneSided.lean                   two players, only one of whom knows the state
 │   ├── Teams.lean                      (umbrella)
 │   ├── Teams/                            decentralized teams (Phase 4D)
 │   │   ├── Defs.lean                       StaticTeam, expected cost, policy game and optimality
@@ -374,7 +380,7 @@ GameTheoryLib/
     ├── ExtensiveForm.lean              (umbrella)
     ├── ExtensiveForm/                    extensive-form tree benchmarks
     ├── Information.lean                (umbrella)
-    ├── Information/                      team & statistical-experiment benchmarks
+    ├── Information/                      team, statistical-experiment & Bayesian game benchmarks
     ├── MeanField.lean                  (umbrella)
     ├── MeanField/                        mean field game benchmarks
     ├── Coalitional.lean                (umbrella)
@@ -419,6 +425,10 @@ Active module flow:
   Population/Defs + MeanField/Monotone ──► MeanField/Population
   {MathlibExtras/EmpiricalLaw, NormalForm/Potential/Approximate} + MeanField/Flow ──► MeanField/FinitePopulation
   MathlibExtras/FrankWolfe + MeanField/{Potential, FinitePopulation} ──► MeanField/BestReplyAveraging
+  MathlibExtras/StdSimplex + NormalForm/MixedStrategy ──► Information/Bayesian/Defs
+  MathlibExtras/ProductLaw + NormalForm/Existence + Information/Bayesian/Defs ──► Information/Bayesian/Existence
+  MathlibExtras/EmpiricalLaw + NormalForm/Correlated + Information/Bayesian/Defs ──► Information/Bayesian/Correlated
+  NormalForm/TwoPlayer + Information/Bayesian/Defs ──► Information/Bayesian/OneSided
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
@@ -566,7 +576,7 @@ library grows.
    `Repeated/Stochastic/NPlayer/GradientPlay.lean` inside `Repeated/Stochastic/`)
    remains a separate structural change. Static-game learning has no
    dependency on the experiments used by public and private monitoring. Longer-term directions such as
-   `Information/Bayesian/` → `MechanismDesign/` and `Matching/` will be added to
+   `MechanismDesign/` (on top of `Information/Bayesian/`) and `Matching/` will be added to
    the active tree only when proved code lands.
 
 ---
