@@ -3,6 +3,43 @@ import GameTheoryLib.Dynamic.Observation
 
 open GameTheoryLib
 
+section Bayesian
+
+open BayesianGame Convexity StrategicGame
+
+variable {N : Type*} [Fintype N] [DecidableEq N] {T : N → Type*} [∀ i, DecidableEq (T i)]
+  (G : BayesianGame N T)
+
+-- A finite game with a common prior has a Nash equilibrium before the types are drawn.
+example [∀ i, Finite (T i)] [∀ i τ, Finite (G.action i τ)] [∀ i τ, Nonempty (G.action i τ)] :
+    ∃ σ, G.exAnteGame.IsNashEquilibrium σ := by
+  obtain ⟨σ, h⟩ := G.exists_isBayesianEquilibrium
+  exact ⟨σ, G.isNashEquilibrium_exAnteGame_iff.mpr h⟩
+
+-- Private signals about nothing lead to a correlated equilibrium in every finite game.
+example [∀ i, Finite (T i)] (H : StrategicGame N ℝ) [∀ i, Finite (H.strategy i)]
+    [∀ i, Nonempty (H.strategy i)] (p : StdSimplex ℝ (∀ i, T i)) :
+    ∃ σ : ∀ i, T i → MixedStrategy (H.strategy i),
+      H.IsCorrelatedEquilibrium (H.actionLaw p σ) := by
+  have (i : N) (τ : T i) : Finite ((H.withSignals p).action i τ) :=
+    inferInstanceAs (Finite (H.strategy i))
+  have (i : N) (τ : T i) : Nonempty ((H.withSignals p).action i τ) :=
+    inferInstanceAs (Nonempty (H.strategy i))
+  obtain ⟨σ, h⟩ := (H.withSignals p).exists_isBayesianEquilibrium
+  exact ⟨σ, H.isCorrelatedEquilibrium_actionLaw h⟩
+
+-- A player with private information who knows a dominant action uses it in every state.
+example {S A B : Type} [DecidableEq S] (p : StdSimplex ℝ S) (H : S → TwoPlayerGame A B ℝ)
+    (a : S → A) (b : B) (ha : ∀ s a' b', (H s).payoff₁ a' b' ≤ (H s).payoff₁ (a s) b')
+    (hb : ∀ s b', (H s).payoff₂ (a s) b' ≤ (H s).payoff₂ (a s) b) :
+    (oneSided p H).IsBayesianEquilibrium (oneSidedProfile (fun s => .single (a s)) (.single b)) := by
+  refine isBayesianEquilibrium_oneSided_iff.mpr ⟨fun s _ a' => ?_, fun b' => ?_⟩
+  · simpa using ha s a' b
+  · simp only [iConvexComb_single]
+    exact MathlibExtras.iConvexComb_mono fun s _ => hb s b'
+
+end Bayesian
+
 section Communication
 
 open Convexity Experiment MathlibExtras PersuasionGame

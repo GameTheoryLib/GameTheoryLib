@@ -17,7 +17,7 @@ proved results.
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2K | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
-| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H, 5K | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
+| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H, 5K, 5L | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
@@ -1004,7 +1004,8 @@ but $(1,1)$ achieves $0$.
 
 Subphases 5A–5C, 5F–5H and 5K belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
-Phase 5E lives in [`Information/Communication/`](GameTheoryLib/Information/Communication.lean).
+Phase 5E lives in [`Information/Communication/`](GameTheoryLib/Information/Communication.lean),
+and Phase 5L in [`Information/Bayesian/`](GameTheoryLib/Information/Bayesian.lean).
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
 constructs the law of infinite sequences from finite prefixes. 5B also uses its
 one-step integral rule, for vector payoffs.
@@ -1316,6 +1317,31 @@ memory.
 
 **Plan and reading.** [Implementation plan](plans/5K.md) · [Consumer tests](tests/RepeatedConsumer.lean) · `[Mer02]` §§2, 4
 and 5 (historical: `[SS50]`, `[BF68]`, `[BK76]`, `[MN81]`, `[AOB19]`).
+
+### 5L Bayesian games
+
+- [x] **Prove that finite games with incomplete information have equilibria.** In a
+  [Bayesian game](GameTheoryLib/Information/Bayesian/Defs.lean), a profile of types is drawn from a common prior,
+  and every player learns only their own type. In a Bayesian equilibrium, no type gains from another action.
+  - The Bayesian equilibria are the Nash equilibria of the game in which the players choose their strategies
+    before the types are drawn (`isNashEquilibrium_exAnteGame_iff`). Types of probability zero are allowed.
+  - They are also the mixed equilibria of the [agent form](GameTheoryLib/Information/Bayesian/Existence.lean), in
+    which every type is a player (`isNashEquilibrium_agentForm_iff`). So there is an equilibrium if the types and
+    actions are finite (`exists_isBayesianEquilibrium`).
+  - If the types do not affect the payoffs, every Bayesian equilibrium leads to a
+    [correlated equilibrium](GameTheoryLib/Information/Bayesian/Correlated.lean) (`isCorrelatedEquilibrium_actionLaw`).
+    A law is a correlated equilibrium if and only if it is a Bayesian equilibrium to follow the recommendations of a
+    mediator who draws from it (`isBayesianEquilibrium_recommendation_iff`).
+  - If [only one of two players](GameTheoryLib/Information/Bayesian/OneSided.lean) knows the state, there is one
+    condition for every state and one on average (`isBayesianEquilibrium_oneSided_iff`).
+
+**Examples.** Only one player knows [which of two matrices](GameTheoryLib/Examples/Information/PrivateMatrix.lean) is
+played. All equilibria are found, and they form a segment. In
+[quantity competition with a private cost](GameTheoryLib/Examples/Information/PrivateCost.lean) there is one
+equilibrium, also among the mixed strategies. No firm loses on average if the cost becomes public.
+
+**Plan and reading.** [Implementation plan](plans/5L.md) · [Notes on the textbook](plans/MSZ20-errata.md) ·
+[Consumer tests](tests/InformationConsumer.lean) · `[MSZ20]` §§8.2 and 9.4 (historical: `[Har67]`).
 
 ## 6 Extensive-form games
 

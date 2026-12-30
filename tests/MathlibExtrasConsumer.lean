@@ -787,6 +787,13 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*} [∀ i, Fi
   intro j _ hj
   simp [l1Dist, Function.update_of_ne hj]
 
+-- Two coordinates of a product law are independent.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*} (p : ∀ i, StdSimplex ℝ (X i))
+    {i j : ι} (h : i ≠ j) : (independentProduct p).map (fun x k => x (![i, j] k)) =
+      independentProduct fun k : Fin 2 => p (![i, j] k) :=
+  map_independentProduct_comp p fun a b hab => by
+    fin_cases a <;> fin_cases b <;> simp_all
+
 end ProductLaws
 
 section QuadraticAndSchur
