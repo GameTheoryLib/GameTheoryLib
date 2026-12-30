@@ -363,7 +363,8 @@ concavity at every step. It derives invertibility of $\Lambda_t$,
 positive semidefinite value matrices and explicit linear feedback gains.
 [Verification](GameTheoryLib/Dynamic/LQ/ZeroSum/Verification.lean) proves a saddle
 after every history and bounds output plus terminal energy by
-$`\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0`$. The
+$`\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0`$. The strict concavity
+[holds](GameTheoryLib/Dynamic/LQ/ZeroSum/Existence.lean) for all large $\gamma$. The
 [two-stage scalar example](GameTheoryLib/Examples/Dynamic/ScalarLQ.lean) has
 sharp gain $\sqrt{1+\sqrt{2}/2}$ including terminal energy. The boundary
 saddle survives zero first-stage disturbance curvature. Below the threshold
@@ -713,6 +714,10 @@ Both values approach $11/4$, while the pure minmax approaches $1/4$.
 
 ### Further Directions
 
+- **Optimization foundations.** [Farkas' lemma and linear programming duality](GameTheoryLib/MathlibExtras/LinearProgramming.lean),
+  [Lagrangian duality under Slater's condition](GameTheoryLib/MathlibExtras/ConvexDuality.lean), and the
+  [KKT theorem](GameTheoryLib/MathlibExtras/KKT.lean) are proved. Use them for games with shared
+  constraints and for power allocation.
 - **Equilibrium dynamics.** Bound the length of a strictly improving best-reply
   path to the unique survivor in a dominance-solvable game. Study order
   independence under strict dominance and give a weak-dominance counterexample.

@@ -38,6 +38,19 @@ run_cmd do
 #print axioms GameTheoryLib.StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable
 #print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_iff_no_improvement
 
+-- Optimization foundations (MathlibExtras)
+#print axioms GameTheoryLib.MathlibExtras.forall_nonneg_iff_exists_eq_sum_smul
+#print axioms GameTheoryLib.MathlibExtras.not_exists_forall_le_iff
+#print axioms GameTheoryLib.MathlibExtras.forall_le_iff_exists_sum_smul_eq
+#print axioms GameTheoryLib.MathlibExtras.exists_dotProduct_eq_dotProduct
+#print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_slater
+#print axioms GameTheoryLib.MathlibExtras.isGreatest_sInf_of_slater
+#print axioms GameTheoryLib.MathlibExtras.isMinOn_iff_exists_isSaddlePointOn
+#print axioms GameTheoryLib.MathlibExtras.isMinOn_iff_exists_fderiv_nonneg
+#print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_isLocalMinOn
+#print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_isLocalMinOn_affine
+#print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_isLocalMinOn_eq
+
 -- Phase 1 · Zero-sum games (1A–1C)
 #print axioms GameTheoryLib.ZeroSumGame.IsSaddlePoint.interchange
 #print axioms GameTheoryLib.ZeroSumGame.lowerValue_eq_upperValue_iff
@@ -223,6 +236,9 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.isSaddlePoint_of_stageSaddle
 #print axioms GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le
 #print axioms GameTheoryLib.DynamicGame.isFeedbackNash_of_stageNash
+#print axioms GameTheoryLib.DynamicGame.exists_isFeedbackNash_of_mem
+#print axioms GameTheoryLib.DynamicGame.exists_isFeedbackNash_of_mover
+#print axioms GameTheoryLib.DynamicGame.exists_isFeedbackSaddle_of_mem
 #print axioms GameTheoryLib.Invariance.isGreatest_safetySet
 #print axioms GameTheoryLib.DynamicGame.mem_safetySet_iff
 #print axioms GameTheoryLib.DynamicGame.mem_reachSet_iff
@@ -254,6 +270,9 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.isSaddlePoint
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.costToGo_eq
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.energy_add_terminal_le
+#print axioms GameTheoryLib.ZeroSumLQGame.eventually_wellPosed
+#print axioms GameTheoryLib.ZeroSumLQGame.eventually_exists_isFeedbackSaddle
+#print axioms GameTheoryLib.ZeroSumLQGame.eventually_exists_attenuation
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.hinf_bound
 
 -- Phase 4C · Coupled Riccati equations and feedback Nash verification
