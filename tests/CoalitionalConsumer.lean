@@ -264,3 +264,49 @@ example {w : Finset N → ℝ} (hw : CoalitionalGame.IsReducedWeights w) : w ∅
   simpa using (congrFun h ∅).symm
 
 end BalancedGames
+
+section Nucleolus
+
+open CoalitionalGame MathlibExtras
+
+variable {N : Type*} [Fintype N] [DecidableEq N] {G : CoalitionalGame N ℝ} {x y : N → ℝ}
+
+-- The nucleolus also makes the largest excess as small as possible, so it finds a vector of the core.
+example (h : G.core.Nonempty) : ∃ x ∈ G.nucleolus, x ∈ G.core := by
+  obtain ⟨x, hx, -⟩ := G.existsUnique_mem_prenucleolus
+  exact ⟨x, nucleolus_eq_prenucleolus h ▸ hx, mem_core_of_mem_prenucleolus h hx⟩
+
+-- Every other efficient vector has a larger list of excesses.
+example (hx : x ∈ G.prenucleolus) (hy : ∑ i, y i = G.worth Finset.univ) (h : y ≠ x) :
+    sortedValues (G.excess x) < sortedValues (G.excess y) :=
+  (hx.2 y hy).lt_of_not_ge fun hle =>
+    h (prenucleolus_subsingleton ⟨hy, fun z hz => hle.trans (hx.2 z hz)⟩ hx)
+
+-- Zero is the prenucleolus of the zero game: every level is empty or consists of all coalitions.
+example [Nonempty N] : (0 : N → ℝ) ∈ (0 : CoalitionalGame N ℝ).prenucleolus := by
+  refine mem_prenucleolus_iff.mpr ⟨by simp, fun a ⟨S, hS⟩ => ?_⟩
+  refine (isBalancedCollection_iff ⟨S, hS, (mem_excessLevel.mp hS).1⟩).mpr fun y hy h T _ => ?_
+  have ha : a ≤ 0 := by simpa [excess] using (mem_excessLevel.mp hS).2
+  have hle (i : N) : 0 ≤ y i := by
+    simpa using h {i} (mem_excessLevel.mpr ⟨Finset.singleton_nonempty i, by simpa [excess] using ha⟩)
+  exact Finset.sum_eq_zero fun i _ =>
+    (Finset.sum_eq_zero_iff_of_nonneg fun i _ => hle i).mp hy i (Finset.mem_univ i)
+
+-- Creditors with equal claims receive equal amounts.
+example {E : ℝ} {d : N → ℝ} (h₀ : 0 ≤ E) (hd : ∀ i, 0 ≤ d i) {hE : E ≤ ∑ i, d i}
+    (hx : x ∈ (bankruptcy E d hE).nucleolus) {i j : N} (hij : i ≠ j) (h : d i = d j) :
+    x i = x j := by
+  have hc := ((mem_nucleolus_bankruptcy_iff h₀ hd).mp hx).2
+  have h₁ := hc i j hij
+  have h₂ := hc j i hij.symm
+  rw [h] at h₁
+  rw [h, add_comm] at h₂
+  exact h₁.trans h₂.symm
+
+-- A small estate pays nobody more than half of their claim.
+example {E : ℝ} {d : N → ℝ} (h₀ : 0 ≤ E) (hd : ∀ i, 0 ≤ d i) {hE : E ≤ ∑ i, d i}
+    (h : E ≤ (∑ i, d i) / 2) : ∃ x ∈ (bankruptcy E d hE).nucleolus, ∀ i, x i ≤ d i / 2 :=
+  let ⟨_, hl⟩ := exists_mem_nucleolus_bankruptcy_of_le h₀ hd h
+  ⟨_, hl, fun _ => min_le_left _ _⟩
+
+end Nucleolus
