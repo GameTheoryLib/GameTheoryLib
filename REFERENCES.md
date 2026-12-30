@@ -29,7 +29,7 @@ statements, and notation in `GameTheoryLib`.
 
 | Key | Source | Role | Primary Coverage in `GameTheoryLib` |
 |---|---|---|---|
-| `[BO99]` | Tamer Başar & Geert Jan Olsder, *Dynamic Noncooperative Game Theory* (2nd ed., SIAM, 1999) | Primary spine (textbook) | `NormalForm/` (finite & continuous static games, zero-sum, Stackelberg), `Dynamic/` (multi-stage DP, information structures, feedback Nash, LQ/Riccati), future continuous-time games. |
+| `[BO99]` | Tamer Başar & Geert Jan Olsder, *Dynamic Noncooperative Game Theory* (2nd ed., SIAM, 1999) | Primary spine (textbook) | `NormalForm/` (finite & continuous static games, zero-sum, Stackelberg), `Dynamic/` (multi-stage DP, information structures, feedback Nash, LQ/Riccati), and differential games in continuous time (`Dynamic/Differential/`, Phase 3F). |
 | `[MSZ20]` | Michael Maschler, Eilon Solan & Shmuel Zamir, *Game Theory* (2nd ed., Cambridge University Press, 2020) | Primary spine (textbook) | `NormalForm/` (mixed Nash and its existence, correlated eq.), `ExtensiveForm/` (trees, info sets, Kuhn's theorem, SPE, sequential eq.), `Information/` (Bayesian games, signaling), `Repeated/` (approachability, repeated games), `Coalitional/`, `Population/` (evolutionarily stable strategies, §5.9). See the [errata and proof notes](plans/MSZ20-errata.md) on ch. 14 and §9.4. |
 
 *(Optional free online companion for concise definitions: `[OR94]` Martin J. Osborne & Ariel Rubinstein, *A Course in Game Theory*, MIT Press, 1994.)*
@@ -77,10 +77,13 @@ statements, and notation in `GameTheoryLib`.
 
 | Key | Role | Source | Scope |
 |---|---|---|---|
-| `[BB95]` | Working textbook | Tamer Başar & Pierre Bernhard, *H∞-Optimal Control and Related Minimax Design Problems* (2nd ed., Birkhäuser, 1995) | Quadratic games, finite-horizon Riccati recursions & $H_\infty$ disturbance attenuation (`Dynamic/LQ/`, Phases 4A–4B). |
+| `[BB95]` | Working textbook | Tamer Başar & Pierre Bernhard, *H∞-Optimal Control and Related Minimax Design Problems* (2nd ed., Birkhäuser, 1995) | Quadratic games, finite-horizon Riccati recursions & $H_\infty$ disturbance attenuation (`Dynamic/LQ/`, Phases 4A–4B), and the Riccati differential equation in continuous time (`Dynamic/Differential/LQ`, Phase 3F). |
 | `[Ber17]` | Working textbook | Dimitri P. Bertsekas, *Dynamic Programming and Optimal Control*, Vol. I (4th ed., Athena Scientific, 2017) | Minimax dynamic programming & imperfect state information (`Dynamic/Minimax`, `Dynamic/Observation`). |
 | `[BM15]` | Working textbook | Franco Blanchini & Stefano Miani, *Set-Theoretic Methods in Control* (2nd ed., Birkhäuser, 2015) | Controlled predecessor, controlled invariance, safety & reachability sets (`Dynamic/Invariance`, `Dynamic/Reachability`). |
-| `[Isa65]` | Working textbook | Rufus Isaacs, *Differential Games* (Wiley, 1965) | Future continuous-time differential games & Hamilton–Jacobi–Isaacs theory (alongside `[BO99]`). |
+| `[Isa65]` | Historical | Rufus Isaacs, *Differential Games* (Wiley, 1965) | Differential games & the Hamilton–Jacobi–Isaacs equation (`Dynamic/Differential`, Phase 3F, formalized via `[BO99]`). The statements were not compared with the book. |
+| `[Lai97]` | Historical | David Laibson, *"Golden Eggs and Hyperbolic Discounting"*, *Quarterly Journal of Economics* 112(2), 443–478 (1997) | Quasi-hyperbolic discounting (`Dynamic/FutureSelves`, Phase 3E). The paper was not compared with the definition here. |
+| `[PP68]` | Historical | Edmund S. Phelps & Robert A. Pollak, *"On Second-Best National Saving and Game-Equilibrium Growth"*, *Review of Economic Studies* 35(2), 185–199 (1968) | Equilibrium between generations (`Dynamic/FutureSelves`, Phase 3E). The paper was not compared with the definition here. |
+| `[Str55]` | Historical | Robert H. Strotz, *"Myopia and Inconsistency in Dynamic Utility Maximization"*, *Review of Economic Studies* 23(3), 165–180 (1955) | Consistent planning (`Dynamic/FutureSelves`, Phase 3E). The paper was not compared with the statements here. |
 | `[TRZ19]` | Frontier paper | M. S. Tomar, M. Rungger & M. Zamani, *"Invariance Feedback Entropy of Uncertain Control Systems"* (2019) | Memoryless invariance codes & safe-region covers (`Dynamic/InvariantCover`). |
 
 ### `Information/` (Information Structures, Teams & Strategic Communication)

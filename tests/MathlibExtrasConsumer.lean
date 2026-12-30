@@ -479,6 +479,31 @@ example {f : ℝ → ℝ} (hf : LipschitzWith 1 f) (h : ∀ y, |f y| ≤ 1) :
 
 end GlobalSolutions
 
+section LinearODE
+
+-- A linear equation with a growing coefficient has a solution on every interval.
+example {T : ℝ} (hT : 0 ≤ T) : ∃ y : ℝ → ℝ, y 0 = 1 ∧
+    ∀ t ∈ Set.Icc 0 T, HasDerivWithinAt y (t * y t) (Set.Icc 0 T) t := by
+  simpa using exists_forall_hasDerivWithinAt_clm (L := fun t => t • ContinuousLinearMap.id ℝ ℝ) hT
+    (by fun_prop) 1
+
+end LinearODE
+
+section Riccati
+
+-- The equation `P' = P ^ 2 - 1` with final value zero has a nonnegative solution on every interval.
+example {n : Type*} [Fintype n] [DecidableEq n] {T : ℝ} (hT : 0 ≤ T) : ∃ P : ℝ → Matrix n n ℝ,
+    P T = 0 ∧ (∀ t ∈ Set.Icc 0 T, (P t).PosSemidef) ∧
+      ∀ t ∈ Set.Icc 0 T, HasDerivWithinAt P (P t * P t - 1) (Set.Icc 0 T) t := by
+  obtain ⟨P, hP, hpos, hd⟩ := exists_riccati_of_posSemidef (A := fun _ => 0) (S := fun _ => 1)
+    (Q := fun _ => 1) (W := (0 : Matrix n n ℝ)) hT continuousOn_const continuousOn_const
+    continuousOn_const .zero (fun _ _ => .one) fun _ _ => .one
+  refine ⟨P, hP, hpos, fun t ht => (congrArg (HasDerivWithinAt P · (Set.Icc 0 T) t) ?_).mp (hd t ht)⟩
+  rw [Matrix.transpose_zero, Matrix.zero_mul, Matrix.mul_zero, Matrix.mul_one, add_zero, zero_add,
+    neg_sub]
+
+end Riccati
+
 section Graph
 
 open GraphFlow
