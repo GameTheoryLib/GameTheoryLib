@@ -27,6 +27,11 @@ learning in the \texttt{Repeated/} pillar.
         and empirical zero-sum saddles.
         \leanmod{GameTheoryLib.Repeated.NoRegret.PriceOfAnarchy} extends the price
         of anarchy bounds of Phase~2H to repeated play.
+  \item \textbf{Regret matching (Phase~5M).}
+        \leanmod{GameTheoryLib.Repeated.NoRegret.RegretMatching} controls the regrets of
+        actions and of switches. \leanmod{GameTheoryLib.Repeated.NoRegret.CorrelatedPlay} and
+        \leanmod{GameTheoryLib.Repeated.NoRegret.Inertia} prove convergence to the set of
+        correlated equilibria.
   \item \textbf{Regularized learning in games (Phase~5F).}
         \leanmod{GameTheoryLib.Repeated.NoRegret.DualAveraging} bounds the regret of
         dual averaging for any strongly convex regularizer.
@@ -1161,6 +1166,123 @@ strategic communication (Phase~5E), both in
   $\max_{w'} c(u, w') - \min_{u'} c(u', w) = 1$. Part~(2) combines
   Theorem~\ref{thm:hedge-regret-bound} (with $|A| = 2$) and
   Theorem~\ref{thm:noregret-zerosum-saddle}.
+\end{proof}
+
+\section{Regret matching and correlated equilibria}
+
+A finite game with real payoffs $u_i$ is played in the rounds $t = 0, 1, \dots$, and all actions are
+observed. Let $s_t$ be the profile in round $t$. For actions $a$ and $b$ of player $i$, let
+\[
+  G_n(b) = \sum_{t < n} \bigl(u_i\dev{s_t}{i}{b} - u_i(s_t)\bigr), \qquad
+  R_n(a, b) = \sum_{t < n,\, s_{t,i} = a} \bigl(u_i\dev{s_t}{i}{b} - u_i(s_t)\bigr).
+\]
+Let $B_i$ bound the gains $|u_i\dev{s}{i}{b} - u_i(s)|$ of player $i$.
+
+\begin{definition}[Regret matching]
+  \label{def:regret-matching}
+  \lean{GameTheoryLib.StrategicGame.PlayStrategy, GameTheoryLib.StrategicGame.gain, GameTheoryLib.StrategicGame.switchGain, GameTheoryLib.StrategicGame.playLaw, GameTheoryLib.StrategicGame.IsRegretMatching, GameTheoryLib.StrategicGame.exists_isRegretMatching, GameTheoryLib.StrategicGame.IsSwitchRegretMatching, GameTheoryLib.StrategicGame.exists_isSwitchRegretMatching, GameTheoryLib.StrategicGame.IsInertialMatching, GameTheoryLib.StrategicGame.exists_isInertialMatching}
+  \leanok
+  \uses{def:strategic-game, def:mixed-strategy, def:trajectory-measure}
+  Let $p$ be the mixture of player $i$ after $n$ rounds.
+  \begin{enumerate}
+    \item \emph{Regret matching:} $p(b) \sum_c G_n(c)^+ = G_n(b)^+$ for every action
+          $b$~\cite[\S 14.8]{MaschlerSolanZamir2020}.
+    \item \emph{Regret matching for switches:} the flows into and out of every action $b$ are equal,
+          $\sum_a p(a) R_n(a, b)^+ = p(b) \sum_c R_n(b, c)^+$.
+    \item \emph{Regret matching with inertia:} if $a$ is the last action of player $i$, then
+          $p(b) = R_n(a, b)^+ / (\mu_i n)$ for $b \neq a$. The first mixture is
+          arbitrary~\cite[\S 6.5]{LasaulceTembine2011}.
+  \end{enumerate}
+  The first two are always possible. The third is possible if $\mu_i > 0$ and
+  $\mu_i \ge (|A_i| - 1) B_i$.
+\end{definition}
+
+\begin{theorem}[Regret matching has no regret]
+  \label{thm:regret-matching}
+  \lean{GameTheoryLib.MathlibExtras.OrthantDrift.ae_tendsto_of_integral_energy_le, GameTheoryLib.StrategicGame.IsRegretMatching.integral_energy_le, GameTheoryLib.StrategicGame.IsRegretMatching.ae_tendsto, GameTheoryLib.StrategicGame.IsSwitchRegretMatching.integral_energy_le, GameTheoryLib.StrategicGame.IsSwitchRegretMatching.ae_tendsto}
+  \leanok
+  \uses{def:regret-matching}
+  Let the other players use arbitrary strategies that depend on the past.
+  \begin{enumerate}
+    \item If player $i$ uses regret matching, then
+          $\E\bigl[\sum_b (G_n(b)^+/n)^2\bigr] \le |A_i| B_i^2 / n$, and almost surely
+          $G_n(b)^+/n \to 0$ for all $b$~\cite[Theorem~14.44]{MaschlerSolanZamir2020}.
+    \item If player $i$ uses regret matching for switches, the same holds for $R_n(a, b)$ and all
+          pairs $(a, b)$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:regret-matching}
+  Let $x_t$ be the vector of gains in round $t$. The squared distance $d_n$ of $\sum_{t < n} x_t$ from the
+  nonpositive orthant satisfies $d_{n+1} \le d_n + 2 \langle (\sum_{t < n} x_t)^+, x_n \rangle + \|x_n\|^2$.
+  The mixture makes the expected inner product zero for every choice of the other players. So
+  $\E[d_n] \le n |A_i| B_i^2$. Along geometric times, the expected values of $d_n/n^2$ are summable.
+  Between these times, the averages change little.
+\end{proof}
+
+\begin{theorem}[Play converges to the correlated equilibria]
+  \label{thm:regret-correlated}
+  \lean{GameTheoryLib.StrategicGame.empiricalPlay, GameTheoryLib.StrategicGame.correlatedWeights, GameTheoryLib.StrategicGame.isApproxCE_empiricalPlay, GameTheoryLib.StrategicGame.exists_forall_infDist_lt, GameTheoryLib.StrategicGame.tendsto_infDist_correlatedWeights, GameTheoryLib.StrategicGame.ae_tendsto_infDist_of_isSwitchRegretMatching}
+  \leanok
+  \uses{def:cmop-ce, def:regret-matching}
+  If $R_n(a, b)^+/n \to 0$ for all players and all pairs of actions, then the empirical law of play
+  converges to the set of correlated equilibria. So this holds almost surely if all players use regret
+  matching for switches~\cite{HartMasColell2000}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:cmop-ce, thm:regret-matching}
+  A player who replaces every action $a$ by $f(a)$ gains $\sum_a R_n(a, f(a))/n$ on average under the
+  empirical law. So the law is an $\varepsilon$-correlated equilibrium with $\varepsilon \to 0$. The
+  laws on a finite set form a compact set, and every limit is a correlated equilibrium.
+\end{proof}
+
+\begin{theorem}[Regret matching with inertia]
+  \label{thm:regret-inertia}
+  \lean{GameTheoryLib.MathlibExtras.norm_lazy_pow_succ_sub_le, GameTheoryLib.MathlibExtras.norm_productOp_pow_le, GameTheoryLib.MathlibExtras.abs_integral_sub_frozen_le, GameTheoryLib.StrategicGame.exists_integral_energy_le_of_isInertialMatching, GameTheoryLib.StrategicGame.ae_tendsto_infDist_of_isInertialMatching}
+  \leanok
+  \uses{def:cmop-ce, def:regret-matching}
+  Let all players use regret matching with inertia, with $\mu_i > (|A_i| - 1) B_i$. Then
+  $\E\bigl[\sum_{a, b} (R_n(a, b)^+/n)^2\bigr] \le K n^{-1/5}$ for some $K$, and almost surely the
+  empirical law of play converges to the set of correlated
+  equilibria~\cite[Theorem~171]{LasaulceTembine2011}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:regret-correlated}
+  The source gives no proof, and this one was written for the library. In the $v$ rounds after the time
+  $n$, the switching probabilities change by $O(v/n)$. Replace them by the probabilities at the time $n$.
+  Then the players follow independent Markov chains. Let $T_i$ be the transition operator of
+  player $i$, and let $K$ be the operator of all players. The expected inner product with the regrets
+  is $n \mu_i (T_i u_i - u_i)$. Since $K$ is $T_i$ times a contraction that commutes with $T_i$,
+  \[
+    \|K^w (T_i - 1)\| \le \|T_i^{w+1} - T_i^w\| \le \sqrt{\frac{1 - \delta}{\delta (w + 1)}},
+  \]
+  where $\delta > 0$ is a lower bound for the probability to stay. So the expected squared distance of the
+  regrets from the nonpositive orthant grows by at most $a n \sqrt{v} + b v^3$ in the block. Blocks of
+  length $n^{2/5}$ give the rate. Then argue as in Theorem~\ref{thm:regret-matching} and apply
+  Theorem~\ref{thm:regret-correlated}.
+\end{proof}
+
+\begin{proposition}[Regret matching in matching pennies]
+  \label{prop:pennies-regret}
+  \lean{GameTheoryLib.Examples.PenniesMatching.isCorrelatedEquilibrium_iff, GameTheoryLib.Examples.PenniesMatching.ae_tendsto_weights}
+  \leanok
+  \uses{def:cmop-ce, def:regret-matching}
+  In matching pennies with the payoffs $0$ and $1$, the uniform law on the four pairs of actions is the only
+  correlated equilibrium. If both players use regret matching with inertia and $\mu_i = 2$, then
+  almost surely the frequency of every pair converges to $1/4$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{prop:cmop-departure, thm:regret-inertia}
+  The four incentive constraints compare the probabilities of neighboring pairs in a cycle, so all four
+  are equal. Then use Theorem~\ref{thm:regret-inertia} with $B_i = 1$.
 \end{proof}
 
 \section{Regularized learning in games}

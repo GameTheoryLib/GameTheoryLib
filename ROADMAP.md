@@ -95,7 +95,7 @@ and references.
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, the price of anarchy, existence of Nash equilibria, and continuous games | **Proved** · 2A–2J |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
-| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5H |
+| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, regret matching, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5H, 5M |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean), a [bridge to population games](GameTheoryLib/MeanField/Population.lean) for one decision time, and [existence](GameTheoryLib/MeanField/Existence.lean) for continuous payoffs and transitions | **Proved** · 7A–7G |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
@@ -447,6 +447,13 @@ $\varepsilon_1+\varepsilon_2$ of minimax and the mean stage cost is within
 $\max(\varepsilon_1,\varepsilon_2)$. In the [matching-pennies cycle](GameTheoryLib/Examples/Repeated/NoRegret.lean)
 every last pair has gap one while complete periods give the exact fair saddle.
 The [5C notes](plans/5C.md) cover one-step bounds for 5B and independent resampling.
+
+In 5M, the players use [regret matching](GameTheoryLib/Repeated/NoRegret/RegretMatching.lean). The probability of an
+action is proportional to its positive regret. A variant controls the regrets for all switches between two actions. If
+all players use it, the [empirical law of play](GameTheoryLib/Repeated/NoRegret/CorrelatedPlay.lean) converges to the set
+of correlated equilibria. The [simplest procedure](GameTheoryLib/Repeated/NoRegret/Inertia.lean) only looks at switches
+from the last action. It has the same limit if all players follow it. Its [proof](plans/5M.md#the-proof-for-the-procedure-with-inertia)
+compares play in short blocks with independent Markov chains.
 
 In 5D, a [statistical experiment](GameTheoryLib/Information/Experiments/Defs.lean)
 assigns a finitely supported signal law to each state. A decision maker can

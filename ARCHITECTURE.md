@@ -77,12 +77,15 @@ GameTheoryLib/
 │   ├── FinsetInversion.lean              inversion of sums over subsets
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
+│   ├── FrozenChain.lean                  slowly changing chains and chains with fixed transitions
 │   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
 │   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │   ├── KKT.lean                          Karush–Kuhn–Tucker theorem without convexity
 │   ├── KakutaniFan.lean                  Kakutani–Fan–Glicksberg & Schauder–Tychonoff fixed points
 │   ├── KyFan.lean                        Ky Fan's inequality & VIs without monotonicity
+│   ├── LazyChain.lean                    powers of a contraction that stays put with positive weight
+│   ├── LazyProduct.lean                  independent chains with one lazy coordinate
 │   ├── LinearProgramming.lean            Farkas' lemma & linear programming duality
 │   ├── MarkovLimit.lean                  harmonic decomposition and limits of finite Markov rewards
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
@@ -91,6 +94,7 @@ GameTheoryLib/
 │   ├── MonotoneVI.lean                   Minty's lemma & monotone existence on compact sets
 │   ├── MultiAffine.lean                  first-order expansion of averages over players
 │   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
+│   ├── OrthantDrift.lean                 random sums that stay close to the nonpositive orthant
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
 │   ├── ProbabilityMeasureFixedPoint.lean fixed points & maximizers for probability measures
 │   ├── ProductLaw.lean                   changing the factors of a product law
@@ -105,6 +109,7 @@ GameTheoryLib/
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
 │   ├── SimplexTracking.lean              exact discounted frequencies and uniform tail bounds
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
+│   ├── StationaryLaw.lean                stationary laws and balanced flows on finite sets
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
 │   ├── StepSizes.lean                    limits along steps with infinite sum
@@ -306,6 +311,9 @@ GameTheoryLib/
 │   │   ├── EntropicHedge.lean              Hedge as dual averaging with negative entropy
 │   │   ├── CoarseCorrelated.lean           fixed deviations and empirical joint play
 │   │   ├── PriceOfAnarchy.lean             price of anarchy of no-regret play
+│   │   ├── RegretMatching.lean             regrets of actions and of switches (Phase 5M)
+│   │   ├── CorrelatedPlay.lean             from vanishing regrets to correlated equilibria
+│   │   ├── Inertia.lean                    regret matching that starts from the last action
 │   │   └── ZeroSum.lean                    empirical marginal gap and minimax errors
 │   ├── Learning.lean                   (umbrella)
 │   └── Learning/                         convergence of play to equilibria (Phase 5F)
@@ -495,6 +503,11 @@ Active module flow:
   NormalForm/Correlated ──► Repeated/NoRegret/CoarseCorrelated
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
+  MathlibExtras/TrajectoryMeasure ──► MathlibExtras/{OrthantDrift, FrozenChain}
+  MathlibExtras/{FrozenChain, LazyChain, ProductLaw} ──► MathlibExtras/LazyProduct
+  MathlibExtras/{OrthantDrift, StationaryLaw} + NormalForm/MixedStrategy ──► Repeated/NoRegret/RegretMatching
+  NormalForm/Correlated + Repeated/NoRegret/{Defs, RegretMatching} ──► Repeated/NoRegret/CorrelatedPlay
+  MathlibExtras/LazyProduct + Repeated/NoRegret/CorrelatedPlay ──► Repeated/NoRegret/Inertia
   NormalForm/MixedStrategy + MathlibExtras/TrajectoryMeasure ──► Repeated/Approachability/Defs
   NormalForm/ZeroSum/Minimax + Repeated/Approachability/Defs ──► Repeated/Approachability/Response
   MathlibExtras/MetricProjection + Repeated/Approachability/Response ──► Repeated/Approachability/Steering ──► Basic ──► BSet
