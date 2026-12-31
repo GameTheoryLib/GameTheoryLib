@@ -15,7 +15,7 @@ proved results.
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2J | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
-| [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
+| [3. Dynamic games & information](#3-dynamic-games) | 3A–3G | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
@@ -780,6 +780,80 @@ via $u=-x$. Both signs stay safe at every horizon, but the controller cannot for
 a safe visit to the other sign (`reachSet_singleton`).
 
 **Plan & Read.** [Implementation plan](plans/3D.md). `[BM15]` chs. 4–5 and `[TRZ19]` §§4.1 and 6.2.
+
+### 3E Games against future selves
+
+- [x] **Find equilibria of a person whose costs change over time.** At each decision time, a different
+  self chooses the action and judges the present and the future by [its own
+  costs](GameTheoryLib/Dynamic/FutureSelves/Defs.lean). States can be random. A policy is an equilibrium
+  if no self gains by a change of its own action. This is a pure Nash equilibrium of the game in which
+  each self in each state is a player (`isEquilibrium_iff_isNashEquilibrium`).
+  - With finitely many actions, [backward induction](GameTheoryLib/Dynamic/FutureSelves/Equilibrium.lean)
+    gives an equilibrium (`exists_isEquilibrium`).
+  - If the selves agree about the future up to a factor, then an equilibrium is best for every self among
+    all policies (`IsEquilibrium.selfCost_le`). Exponential discounting is such a case.
+  - Under quasi-hyperbolic discounting, a further weight $\beta$ on the whole future makes the selves
+    disagree.
+
+**Example.** A [task with a deadline](GameTheoryLib/Examples/Dynamic/Deadline.lean) costs $3$ today, $5$
+tomorrow, and $8$ if it is never done. With $\beta=1/2$, the best plan of today's self is to do it
+tomorrow. Tomorrow's self would not follow this plan, so the task is done today in every equilibrium.
+
+**Plan & Read.** [Implementation notes](plans/3E.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex). Historical: `[Str55]`, `[PP68]` and `[Lai97]`.
+
+### 3F Differential games
+
+- [x] **Verify equilibria of games in continuous time.** A [play](GameTheoryLib/Dynamic/Differential/Defs.lean)
+  is a continuous path of the state whose right derivative follows the dynamics, so actions may jump.
+  - If a function of time and state solves the
+    [Hamilton–Jacobi–Isaacs equation](GameTheoryLib/Dynamic/Differential/Isaacs.lean), then the saddle
+    actions of the static games form a feedback saddle (`SolvesIsaacs.isFeedbackSaddle`).
+  - With many players, the coupled Hamilton–Jacobi–Bellman equations give a
+    [feedback Nash equilibrium](GameTheoryLib/Dynamic/Differential/FeedbackNash.lean)
+    (`isFeedbackNash_of_stageNash`).
+  - For [linear dynamics and quadratic costs](GameTheoryLib/Dynamic/Differential/LQ.lean), a solution of the
+    Riccati differential equation gives linear rules and a bound on the effect of a disturbance, from any
+    initial state (`energy_add_terminal_le`).
+
+The theorems start from a smooth solution. They do not say that one exists, or that every pair of feedback
+rules has a play, and the definitions of equilibrium only compare plays that exist. Values that are not
+smooth need viscosity solutions, which are not covered.
+
+**Example.** In a [tug of war](GameTheoryLib/Examples/Dynamic/TugOfWar.lean), two players push a point in
+opposite directions. The value at time $t$ and position $x$ is $2x^2/(3-t)$.
+
+**Plan & Read.** [Implementation notes](plans/3F.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BO99]` §§5.3 and 6.5.2
+and `[BB95]` §§4.2.2, 4.3.1 and 4.5.2. Historical: `[Isa65]`.
+
+### 3G Stochastic differential games
+
+- [x] **Verify equilibria of differential games with noise.** Independent sources of noise move the state
+  as well. A [play](GameTheoryLib/Dynamic/Differential/Stochastic/Defs.lean) is a random path along which the
+  mean of a proposed value changes at the rate given by its generator. This is the formula of Dynkin.
+  - The equation of Isaacs now has second derivatives. Its saddle actions are
+    [optimal for the mean cost](GameTheoryLib/Dynamic/Differential/Stochastic/Verification.lean)
+    (`SolvesIsaacs.expectedCost_eq`), and there is a version for many players.
+  - In [linear-quadratic games](GameTheoryLib/Dynamic/Differential/Stochastic/LQ.lean), noise that does not
+    depend on the state or the actions leaves the optimal rules unchanged
+    (`IsRiccatiSolution.solvesIsaacs_toStochasticDifferentialGame`).
+  - [Itô's formula in mean](GameTheoryLib/MathlibExtras/BrownianMotion.lean) is proved for Brownian motion
+    with constant drift and volatility, and for functions whose derivatives have polynomial growth, such as
+    quadratic values. So [constant actions](GameTheoryLib/Dynamic/Differential/Stochastic/Brownian.lean) lead
+    to plays (`isPlay_brownian`).
+
+The stochastic integral and solutions of general stochastic differential equations are not covered. For
+actions that depend on the state, the formula of Dynkin is a hypothesis.
+
+**Example.** Two players [push a noisy point](GameTheoryLib/Examples/Dynamic/NoisyPush.lean). Both push with
+constant strength, and the mean cost from $x_0$ is $x_0 - 1/8$ for every level of noise. In a
+[noisy tug of war](GameTheoryLib/Examples/Dynamic/NoisyTugOfWar.lean), noise with the volatility $\sigma$
+adds $2\sigma^2 \log((3-t)/2)$ to the value.
+
+**Plan & Read.** [Implementation notes](plans/3G.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BB95]` §4.7,
+`[BO99]` §6.7, `[FS06]` and `[KS91]` §3.3.
 
 ---
 

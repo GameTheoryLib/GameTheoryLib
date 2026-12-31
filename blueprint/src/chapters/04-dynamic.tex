@@ -15,6 +15,10 @@ This chapter develops Phase~3 of GameTheoryLib:
         \leanmod{GameTheoryLib.Dynamic.Invariance},
         \leanmod{GameTheoryLib.Dynamic.Reachability},
         \leanmod{GameTheoryLib.Dynamic.InvariantCover}.
+  \item \textbf{Games against future selves:}
+        \leanmod{GameTheoryLib.Dynamic.FutureSelves}.
+  \item \textbf{Differential games:}
+        \leanmod{GameTheoryLib.Dynamic.Differential}.
 \end{itemize}
 
 \section{Finite-horizon dynamics and causal observations}
@@ -620,4 +624,181 @@ This chapter develops Phase~3 of GameTheoryLib:
   Theorem~\ref{thm:greatest-controlled-invariant}(1) yields $K_n = S$ for all
   $n$. Finally, no control fixes $x + u + w = a$ for both $w = \pm 1$, so
   $\Pre(\{a\}) = \emptyset$ and induction yields $R_n = \{a\}$ for all $n$.
+\end{proof}
+
+\section{Games against future selves}
+
+\begin{definition}[Selves with different costs]
+  \label{def:future-selves}
+  \lean{GameTheoryLib.FutureSelvesGame, GameTheoryLib.FutureSelvesGame.costFrom, GameTheoryLib.FutureSelvesGame.selfCost, GameTheoryLib.FutureSelvesGame.actionCost, GameTheoryLib.FutureSelvesGame.IsEquilibrium, GameTheoryLib.FutureSelvesGame.IsTimeConsistent, GameTheoryLib.FutureSelvesGame.quasiHyperbolic}
+  \leanok
+  A person decides at the times $0, \dots, T-1$, and the next state is random. The self at time $t$ gives
+  the cost $c_{t,s}(x, a)$ to the action $a$ in the state $x$ at time $s \ge t$, and a cost to the last
+  state. A policy is an \emph{equilibrium} if no self gains by a change of its own action, given the later
+  actions~\cite{PhelpsPollak1968}. The selves are \emph{time-consistent}~\cite{Strotz1955} if, for
+  $t + 1 < T$, the costs of the self at time $t$ after time $t$ are a multiple $k_t \ge 0$ of the costs of
+  the next self. Under
+  \emph{quasi-hyperbolic discounting}~\cite{Laibson1997}, a cost after $n \ge 1$ steps has the weight
+  $\beta \delta^n$.
+\end{definition}
+
+\begin{theorem}[Equilibria between the selves]
+  \label{thm:future-selves}
+  \lean{GameTheoryLib.FutureSelvesGame.isEquilibrium_iff_isNashEquilibrium, GameTheoryLib.FutureSelvesGame.exists_isEquilibrium, GameTheoryLib.FutureSelvesGame.IsEquilibrium.selfCost_le, GameTheoryLib.FutureSelvesGame.isTimeConsistent_quasiHyperbolic_one, GameTheoryLib.Examples.Deadline.isEquilibrium_iff, GameTheoryLib.Examples.Deadline.not_isTimeConsistent}
+  \leanok
+  \uses{def:future-selves, def:nash-eq}
+  \begin{enumerate}
+    \item Equilibria are the pure Nash equilibria of the game in which each self in each state is a player.
+          With finitely many actions, an equilibrium exists.
+    \item If the selves are time-consistent, then an equilibrium has the least cost for every self among
+          all policies. This holds for $\beta = 1$ and $\delta \ge 0$.
+    \item A task costs $3$ today, $5$ tomorrow, and $8$ if it is not done. For $\beta = 1/2$ and
+          $\delta = 1$, it is done today in every equilibrium. Today's self would prefer to commit to
+          tomorrow.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Choose the actions backward in time. The cost of a self only depends on its own and later actions, so
+  earlier choices do not matter. For~(2), use induction from the end: the next self compares the
+  future costs in the same way. For~(3), tomorrow's self compares $5$ with $8/2$ and waits. Today's self
+  then compares $3$ with $8/2$.
+\end{proof}
+
+\section{Differential games}
+
+\begin{definition}[Differential game]
+  \label{def:differential-game}
+  \lean{GameTheoryLib.DifferentialGame, GameTheoryLib.DifferentialGame.IsPlay, GameTheoryLib.DifferentialGame.cost, GameTheoryLib.DifferentialGame.costRate, GameTheoryLib.DifferentialGame.isaacsGame, GameTheoryLib.DifferentialGame.SolvesIsaacs, GameTheoryLib.DifferentialGame.IsFeedbackSaddle, GameTheoryLib.DifferentialGame.IsFeedbackNash}
+  \leanok
+  \uses{def:saddle-point}
+  The state follows $\dot{x} = f(t, x, a)$ until the time $T$, where $a$ is the joint action. The cost is
+  $\int_s^T \ell(t, x, a)\,dt + g(x(T))$. The \emph{cost rate} of a function $V$ of time and state is
+  \[
+    H_V(t, x, a) = \ell(t, x, a) + \partial_t V(t, x) + \partial_x V(t, x) f(t, x, a).
+  \]
+  It is the derivative in time plus the Hamiltonian.
+  With a minimizer $u$ and a maximizer $w$, the function $V$ solves the \emph{equation of Isaacs} if
+  $V(T, \cdot) = g$ and, for all $t$ and $x$, the static game $H_V(t, x, (u, w))$ has a saddle point of
+  value zero~\cite[\S6.5.2, Corollary~6.6]{BasarOlsder1999}.
+
+  A feedback saddle or a feedback Nash equilibrium compares the plays that exist. The definitions do
+  not ask that the rules have a play.
+\end{definition}
+
+\begin{theorem}[Verification of feedback equilibria]
+  \label{thm:isaacs-verification}
+  \lean{GameTheoryLib.DifferentialGame.IsPlay.le_cost, GameTheoryLib.DifferentialGame.IsPlay.cost_le, GameTheoryLib.DifferentialGame.SolvesIsaacs.isFeedbackSaddle, GameTheoryLib.DifferentialGame.SolvesIsaacs.cost_eq, GameTheoryLib.DifferentialGame.isFeedbackNash_of_stageNash, GameTheoryLib.Examples.TugOfWar.solvesIsaacs, GameTheoryLib.Examples.TugOfWar.cost_eq}
+  \leanok
+  \uses{def:differential-game, def:nash-eq, def:saddle-point}
+  Let $V$ be continuous, and differentiable for $0 < t < T$. The statements are about the plays that
+  exist. For given rules, existence is a separate question, answered here only for the example.
+  \begin{enumerate}
+    \item If $V$ solves the equation of Isaacs, then the saddle actions as feedback rules are a saddle
+          point of the differential game, and the cost is $V$.
+    \item With many players, let each player have such a function. If the feedback actions are a Nash
+          equilibrium of the static games with the cost rates, and all cost rates are zero there, then
+          the feedback rules are a Nash equilibrium of the differential game.
+    \item Let $\dot{x} = u + w$ for one unit of time, with the cost
+          $\int (u^2 - 2 w^2)\,dt + x(1)^2$. The value is $2x^2/(3 - t)$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Along a play, the derivative of $V(t, x(t))$ is $H_V - \ell$. If $H_V \ge 0$, then integration gives
+  $V(s, x(s)) \le \int \ell\,dt + g(x(T))$. If $H_V \le 0$, the inequality is reversed. Each player's
+  rule makes one of these inequalities hold against all actions of the others.
+\end{proof}
+
+\begin{theorem}[Linear-quadratic differential games]
+  \label{thm:differential-lq}
+  \lean{GameTheoryLib.ZeroSumDifferentialLQGame, GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution, GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.costRate_eq, GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.solvesIsaacs, GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.energy_add_terminal_le, GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.hinf_bound, GameTheoryLib.Examples.TugOfWar.isRiccatiSolution}
+  \leanok
+  \uses{thm:isaacs-verification}
+  Let $\dot{x} = Ax + Bu + Dw$ with the cost $\int (x^\top Q x + u^\top R u - \gamma^2 |w|^2)\,dt +
+  x(T)^\top Q_T\, x(T)$, where $R$ is positive definite. Let $P$ be a symmetric solution of
+  \[
+    -\dot{P} = A^\top P + P A + Q - P (B R^{-1} B^\top - \gamma^{-2} D D^\top) P,
+    \qquad P(T) = Q_T.
+  \]
+  Then $V(t, x) = x^\top P(t) x$ solves the equation of Isaacs, with the rules $u = -R^{-1} B^\top P x$ and
+  $w = \gamma^{-2} D^\top P x$. Under the rule for $u$,
+  \[
+    \int (x^\top Q x + u^\top R u)\,dt + x(T)^\top Q_T\, x(T) \le
+      \gamma^2 \int |w|^2\,dt + x(0)^\top P(0)\, x(0),
+  \]
+  and the last term is zero from the origin~\cite[Theorems~4.2 and~4.5]{BasarBernhard1995}. The path needs a
+  right derivative at each time $0 < t < T$, so not every square-integrable $w$ is covered.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Completing two squares gives the cost rate $|u + R^{-1} B^\top P x|_R^2 - \gamma^2 |w - \gamma^{-2}
+  D^\top P x|^2$.
+\end{proof}
+
+\section{Stochastic differential games}
+
+\begin{definition}[Differential game with noise]
+  \label{def:stochastic-differential-game}
+  \lean{GameTheoryLib.StochasticDifferentialGame, GameTheoryLib.StochasticDifferentialGame.generator, GameTheoryLib.StochasticDifferentialGame.costRate, GameTheoryLib.StochasticDifferentialGame.IsPlay, GameTheoryLib.StochasticDifferentialGame.expectedCost, GameTheoryLib.StochasticDifferentialGame.IsTwiceRegular, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs}
+  \leanok
+  \uses{def:differential-game}
+  Add noise to the equation of motion: $dX = f(t, X, a)\,dt + \sum_i \sigma_i(t, X, a)\,dW_i$. The
+  \emph{generator} is
+  \[
+    \mathcal{L}^a V = \partial_t V + \partial_x V f + \tfrac12 \sum_i \partial_{xx} V(\sigma_i, \sigma_i).
+  \]
+  A pair of random processes $(X, a)$ is a \emph{play} for $V$ if the costs have means and the formula of
+  Dynkin holds:
+  $\mathbb{E}\,V(T, X_T) = \mathbb{E}\,V(s, X_s) + \mathbb{E}\int_s^T \mathcal{L}^a V(t, X_t)\,dt$.
+  The equation of Isaacs uses the cost rate $\ell + \mathcal{L}^a V$~\cite{FlemingSoner2006}. A solution
+  $V$ has to be continuous on $[0, T]$. For $0 < t < T$ it has to be differentiable, with second
+  derivatives in the directions $\sigma_i$.
+\end{definition}
+
+\begin{theorem}[Verification with noise]
+  \label{thm:stochastic-differential-verification}
+  \lean{GameTheoryLib.StochasticDifferentialGame.IsPlay.expectedCost_eq, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs.expectedCost_le, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs.le_expectedCost, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs.expectedCost_eq, GameTheoryLib.StochasticDifferentialGame.le_expectedCost_of_stageNash, GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.solvesIsaacs_toStochasticDifferentialGame, GameTheoryLib.Examples.NoisyTugOfWar.solvesIsaacs}
+  \leanok
+  \uses{def:stochastic-differential-game, thm:differential-lq}
+  \begin{enumerate}
+    \item If $V$ solves the equation of Isaacs, then each player's feedback rule secures the mean of $V$ at
+          the start. With many players, the coupled equations give the same bound for each player who
+          deviates alone.
+    \item In a linear-quadratic game, let the noise not depend on the state or the actions. Then the rules
+          of the game without noise stay optimal. The value gets the extra term
+          $\int_t^T \sum_i \sigma_i^\top P \sigma_i\,ds$~\cite[\S4.7, Theorems~4.17 and~4.18]{BasarBernhard1995}.
+    \item In the tug of war of Theorem~\ref{thm:isaacs-verification}, noise with the volatility $\sigma$
+          adds $2 \sigma^2 \log((3 - t) / 2)$ to the value.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  By the formula of Dynkin, the mean cost is the mean of $V$ at the start plus the mean of the integral of
+  the cost rate. For~(2), the second derivatives of the quadratic value do not depend on the state.
+\end{proof}
+
+\begin{theorem}[It\^o's formula in mean]
+  \label{thm:ito-mean}
+  \lean{GameTheoryLib.MathlibExtras.integral_mul_gaussianReal, GameTheoryLib.MathlibExtras.driftGenerator, GameTheoryLib.MathlibExtras.integral_brownian_eq_add, GameTheoryLib.StochasticDifferentialGame.isPlay_brownian, GameTheoryLib.Examples.NoisyPush.expectedCost_eq}
+  \leanok
+  \uses{def:stochastic-differential-game}
+  Let $B$ be a Brownian motion and $X_t = x_0 + ct + \sigma B_t$. If $V$ is twice continuously
+  differentiable, and $\nabla V$ and $\partial_{xx} V$ have polynomial growth, then~\cite{KaratzasShreve1991}
+  \[
+    \mathbb{E}\,V(T, X_T) = V(0, x_0) + \mathbb{E} \int_0^T \bigl(\partial_t V + c\,\partial_x V +
+    \tfrac{\sigma^2}{2} \partial_{xx} V\bigr)(t, X_t)\,dt.
+  \]
+  So constant actions with constant drift and volatility lead to a play. This includes quadratic values.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  For fixed $t$, $B_t$ has the law of $\sqrt{t} Z$ with $Z$ standard normal. Differentiate the mean of
+  $V(t, x_0 + ct + \sigma \sqrt{t} Z)$ in $t$. The factor $Z$ becomes a derivative after integration by
+  parts. Then integrate over time and exchange the integrals.
 \end{proof}
