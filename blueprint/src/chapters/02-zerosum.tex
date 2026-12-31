@@ -248,7 +248,7 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
   \label{def:blotto}
   \lean{GameTheoryLib.ZeroSumGame.Blotto.Allocation, GameTheoryLib.ZeroSumGame.Blotto.battleLoss, GameTheoryLib.ZeroSumGame.Blotto.game, GameTheoryLib.ZeroSumGame.Blotto.HasUniformMarginals}
   \leanok
-  \uses{def:mixed-extension}
+  \uses{def:saddle-point, def:mixed-strategy}
   Two players divide $N$ and $M$ soldiers among $K$ battlefields. The first player loses the value of
   each battlefield where they have fewer soldiers, and wins it where they have more. A mixed strategy
   has \emph{uniform marginals} with mean $m$ if the number of soldiers on each battlefield is uniform on
@@ -338,7 +338,7 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
   \label{prop:seven-against-two}
   \lean{GameTheoryLib.Examples.SevenAgainstTwo.le_expectedCost, GameTheoryLib.Examples.SevenAgainstTwo.not_exists_bound}
   \leanok
-  \uses{def:blotto}
+  \uses{def:blotto, def:mixed-extension}
   On three battlefields of value one, a player with seven soldiers wins at least $7/3$ on average against two
   soldiers. The bound in the last part of Theorem~\ref{thm:blotto-parity} would be $19/9$ for $K' = 1$ and $m = 2$.
 \end{proposition}
@@ -353,7 +353,7 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
   \label{thm:continuous-blotto}
   \lean{GameTheoryLib.ZeroSumGame.ContinuousBlotto.Split, GameTheoryLib.ZeroSumGame.ContinuousBlotto.game, GameTheoryLib.ZeroSumGame.ContinuousBlotto.meanCost, GameTheoryLib.ZeroSumGame.ContinuousBlotto.measureGame, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.meanCost_le, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.isSaddlePoint, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.meanCost_eq_zero, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.two_mul_le_sum, GameTheoryLib.ZeroSumGame.ContinuousBlotto.exists_hasUniformShares}
   \leanok
-  \uses{def:blotto}
+  \uses{def:saddle-point}
   Let the budgets $\alpha$ and $\beta$ be split into real numbers, and let battlefield $i$ have the value
   $v_i > 0$, with the sum $V$. A mixed strategy is a probability measure on the splits. It has \emph{uniform
   shares} if the budget on each battlefield $i$ is uniform on $[0, 2 \alpha v_i / V]$.
@@ -453,6 +453,7 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
   \label{def:general-lotto}
   \lean{GameTheoryLib.ZeroSumGame.Lotto.Law, GameTheoryLib.ZeroSumGame.Lotto.game, GameTheoryLib.ZeroSumGame.Lotto.discreteGame, GameTheoryLib.ZeroSumGame.Lotto.continuousGame}
   \leanok
+  \uses{def:saddle-point}
   The players choose probability laws of nonnegative numbers with the means $a$ and $b$. Two independent draws are
   compared, and the player with the larger number wins one~\cite[\S\S2.2--2.3]{Hart2008}. The numbers are natural
   numbers or real numbers.
@@ -462,7 +463,7 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
   \label{thm:general-lotto}
   \lean{GameTheoryLib.ZeroSumGame.Lotto.cost_le, GameTheoryLib.ZeroSumGame.Lotto.exists_isSaddlePoint_real, GameTheoryLib.ZeroSumGame.Lotto.exists_isSaddlePoint_natCast, GameTheoryLib.ZeroSumGame.Lotto.exists_isSaddlePoint_of_between, GameTheoryLib.ZeroSumGame.Lotto.exists_isSaddlePoint_of_le}
   \leanok
-  \uses{def:general-lotto, thm:blotto-parity}
+  \uses{def:general-lotto}
   Each of the following games has a saddle point, and the first player wins the given amount on
   average~\cite[Theorems~1--4]{Hart2008}.
   \begin{enumerate}
@@ -476,7 +477,6 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
 
 \begin{proof}
   \leanok
-  \uses{thm:blotto-parity}
   If a law loses at most $c y + d$ against each number $y$, then it loses at most $c b + d$ against each law with the
   mean $b$. The optimal laws are mixtures of the point mass at zero with uniform laws on $[0, 2a]$, on even numbers,
   or on odd numbers.
