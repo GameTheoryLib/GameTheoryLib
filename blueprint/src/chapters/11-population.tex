@@ -269,7 +269,99 @@ and \leanmod{GameTheoryLib.Population.Stability} contains the notions of stabili
   If it stayed nearby, the share of $a$ would grow exponentially.
 \end{proof}
 
+\section{A continuum of actions with an entropy cost}
+
+This section follows \leanmod{GameTheoryLib.Population.Entropic} and
+\leanmod{GameTheoryLib.Population.RankReward}.
+
+\begin{definition}[Equilibrium with an entropy cost]
+  \label{def:entropic-equilibrium}
+  \lean{GameTheoryLib.ContinuumPopulationGame, GameTheoryLib.ContinuumPopulationGame.IsEntropicEquilibrium}
+  \leanok
+  Let $X$ be a measurable space of actions. The state of the population is a probability measure $\mu$ on $X$, and
+  action $x$ earns $F(\mu, x)$. Let $\rho$ be a reference probability measure and $\eta > 0$. A state $\mu$ with a
+  finite divergence from $\rho$ is an \emph{equilibrium} if $\nu = \mu$ maximizes
+  $\int F(\mu, x) \, d\nu(x) - \eta \operatorname{KL}(\nu \,\|\, \rho)$~\cite[Section~4.5]{Hazzami2026}.
+\end{definition}
+
+\begin{theorem}[Gibbs measures]
+  \label{thm:gibbs-measure}
+  \lean{GameTheoryLib.MathlibExtras.integral_sub_toReal_klDiv_le, GameTheoryLib.MathlibExtras.eq_tilted_of_le, GameTheoryLib.ContinuumPopulationGame.isEntropicEquilibrium_iff}
+  \leanok
+  \uses{def:entropic-equilibrium}
+  Let $F(\mu, \cdot)$ be bounded and measurable. Then $\mu$ is an equilibrium if and only if its density with
+  respect to $\rho$ is proportional to $e^{F(\mu, x) / \eta}$~\cite[Lemma~4.5.1]{Hazzami2026}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  With $f = F(\mu, \cdot) / \eta$, the objective divided by $\eta$ is $\log \int e^f \, d\rho$ minus the divergence
+  of $\nu$ from the Gibbs measure of $f$. This divergence is zero only at the Gibbs measure.
+\end{proof}
+
+\begin{theorem}[Existence]
+  \label{thm:entropic-existence}
+  \lean{GameTheoryLib.ContinuumPopulationGame.exists_isEntropicEquilibrium}
+  \leanok
+  \uses{def:entropic-equilibrium, thm:kakutani-fan}
+  Let $X$ be compact and metrizable, and let $F$ be bounded and measurable in $x$. Suppose that for every
+  $\mu$ with $\rho \ll \mu$ and for $\rho$-almost every $x$, the payoff $F(\cdot, x)$ is continuous at $\mu$. Then
+  an equilibrium exists. For continuity at all states, this is~\cite[Theorem~4.5.6]{Hazzami2026}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:gibbs-measure, thm:kakutani-fan}
+  The Gibbs measure of every state has a density of at least $c > 0$. Write states as
+  $c \rho + (1 - c) \nu$. The best reply gives a map between the measures $\nu$. It is continuous by dominated
+  convergence. Apply Theorem~\ref{thm:kakutani-fan}.
+\end{proof}
+
+\begin{theorem}[Mean-field Blotto games]
+  \label{thm:rank-reward}
+  \lean{GameTheoryLib.ContinuumPopulationGame.rankReward, GameTheoryLib.ContinuumPopulationGame.exists_isEntropicEquilibrium_rankReward, GameTheoryLib.ContinuumPopulationGame.isEntropicEquilibrium_rankReward, GameTheoryLib.ContinuumPopulationGame.IsEntropicEquilibrium.exists_threshold}
+  \leanok
+  \uses{def:entropic-equilibrium}
+  For finitely many battlefields $i$, let $c_i(x)$ be the effort of action $x$. The action earns $v_i$ if at least
+  the share $\alpha_i$ of the population has an effort of at most $c_i(x)$. Suppose that $\rho$ gives no weight to
+  a single level of effort.
+  \begin{enumerate}
+    \item If $X$ is compact and metrizable and the $c_i$ are continuous, then an equilibrium exists.
+    \item For thresholds $q_i$, let $\mu$ have a density proportional to
+          $\exp(\eta^{-1} \sum_i v_i \mathbf{1}[c_i(x) \ge q_i])$. If $\mu(c_i \le q_i) = \alpha_i$ for all $i$, then
+          $\mu$ is an equilibrium~\cite[Propositions~4.6.3 and~4.6.6]{Hazzami2026}.
+    \item If $0 < \alpha_i < 1$ for all $i$, then every equilibrium has this form.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:gibbs-measure, thm:entropic-existence}
+  Let $\rho \ll \mu$. The levels $t$ with $\mu(c_i \le t) = \alpha_i$ form an interval, and $\mu$ gives no weight to
+  its interior. So $\rho$-almost no action has such a level. At all other levels without an atom of $\mu$, the
+  payoff is continuous in the state. This gives the first part, and also the second part, because almost surely
+  $\mu(c_i \le c_i(x)) \ge \alpha_i$ if and only if $c_i(x) \ge q_i$. In an equilibrium, $\mu(c_i \le t)$ is continuous
+  in $t$, so thresholds exist.
+\end{proof}
+
 \section{Examples}
+
+\begin{theorem}[Two battlefields]
+  \label{thm:two-battlefields}
+  \lean{GameTheoryLib.Examples.TwoBattlefields.isEntropicEquilibrium}
+  \leanok
+  \uses{thm:rank-reward}
+  Let $X = [0, 1]$ with the uniform measure, $c_1(x) = x$, $c_2(x) = 1 - x$, $v_i = 1$ and
+  $\alpha_1 = \alpha_2 = \alpha \in (0, 1/2]$. With $a = e^{1/\eta}$, there is an equilibrium with the common threshold
+  $q = \alpha a / (1 + 2 \alpha (a - 1))$~\cite[Proposition~4.6.8]{Hazzami2026}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:rank-reward}
+  The density is proportional to $a^2$ on $[q, 1 - q]$ and to $a$ elsewhere. The equation for the threshold is
+  $q a = \alpha (2 q a + (1 - 2q) a^2)$.
+\end{proof}
 
 \begin{theorem}[No common barrier]
   \label{thm:no-common-barrier}

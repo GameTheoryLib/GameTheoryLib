@@ -21,7 +21,7 @@ proved results.
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
-| [9. Population games](#9-population-games) | 9A–9B | Which population states are stable, and does the population reach them? | `Population/` |
+| [9. Population games](#9-population-games) | 9A–9B, 9D | Which population states are stable, and does the population reach them? | `Population/` |
 | [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
 
 ## Working one subphase at a time
@@ -1736,6 +1736,29 @@ uses the same action in the long run.
 **Plan & Read.** [Implementation plan](plans/9.md#9b-replicator-dynamics). `[San15]` Theorems 13.3 and
 13.10, Lemma 13.1, §§13.5.1.3, 13.7.5.1, 13.8.1 and 13.9.1. The source proves many of these results for
 all imitative dynamics.
+
+### 9D A continuum of actions with an entropy cost
+
+- [x] **Prove that equilibria exist.** The state $\mu$ of the population is a probability measure on the actions.
+  In an [equilibrium](GameTheoryLib/Population/Entropic.lean), $\mu$ maximizes the average payoff minus $\eta$
+  times the Kullback–Leibler divergence from a reference measure $\rho$.
+  - For bounded payoffs, the only best reply is the Gibbs measure
+    (`ContinuumPopulationGame.isEntropicEquilibrium_iff`).
+  - On a compact metrizable space, an equilibrium exists for bounded payoffs if the payoff of almost every
+    action is continuous in the state (`ContinuumPopulationGame.exists_isEntropicEquilibrium`). This is
+    needed only at states $\mu$ with $\rho\ll\mu$.
+- [x] **Treat mean-field Blotto games.** An effort [wins a battlefield](GameTheoryLib/Population/RankReward.lean)
+  if at least a given share of the population makes no greater effort there. This payoff is not continuous at
+  all states, but the assumption above holds, so an equilibrium exists
+  (`ContinuumPopulationGame.exists_isEntropicEquilibrium_rankReward`). Equilibria are the Gibbs measures for
+  suitable thresholds (`ContinuumPopulationGame.isEntropicEquilibrium_rankReward`,
+  `ContinuumPopulationGame.IsEntropicEquilibrium.exists_threshold`).
+
+**Example.** With [two battlefields](GameTheoryLib/Examples/Population/TwoBattlefields.lean), the threshold has a
+closed form if the share is at most one half.
+
+**Plan & Read.** [Implementation notes](plans/9.md#9d-a-continuum-of-actions-with-an-entropy-cost).
+`[Haz26]` §§4.5–4.6.
 
 ---
 
