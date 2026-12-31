@@ -1322,8 +1322,10 @@ average cost of long games.
 A finite game with real payoffs $u_i$ is played in the rounds $t = 0, 1, \dots$, and all actions are
 observed. Let $s_t$ be the profile in round $t$. For actions $a$ and $b$ of player $i$, let
 \[
-  G_n(b) = \sum_{t < n} \bigl(u_i\dev{s_t}{i}{b} - u_i(s_t)\bigr), \qquad
-  R_n(a, b) = \sum_{t < n,\, s_{t,i} = a} \bigl(u_i\dev{s_t}{i}{b} - u_i(s_t)\bigr).
+  \begin{aligned}
+    G_n(b) &= \sum_{t < n} \bigl(u_i(s_{t,-i}, b) - u_i(s_t)\bigr), \\
+    R_n(a, b) &= \sum_{t < n,\, s_{t,i} = a} \bigl(u_i(s_{t,-i}, b) - u_i(s_t)\bigr).
+  \end{aligned}
 \]
 Let $B_i$ bound the gains $|u_i\dev{s}{i}{b} - u_i(s)|$ of player $i$.
 
