@@ -328,7 +328,7 @@ cheap talk) uses payoff-maximizing form.
   \label{thm:jamming}
   \lean{GameTheoryLib.JammingGame, GameTheoryLib.JammingGame.averageChannel, GameTheoryLib.JammingGame.toZeroSum, GameTheoryLib.JammingGame.value, GameTheoryLib.JammingGame.exists_isSaddlePoint, GameTheoryLib.JammingGame.iSup_iInf_mutualInfo_eq_value, GameTheoryLib.Examples.BitFlipJammer.value_eq, GameTheoryLib.Examples.BitFlipJammer.capacity_channel}
   \leanok
-  \uses{thm:mutual-information}
+  \uses{def:experiment-garbling, def:saddle-point, thm:mutual-information}
   A jammer picks $q \in \DeltaSimp(J)$, and the sender faces the channel $W_q = \sum_j q(j) W_j$. If $X$
   and $J$ are finite and nonempty and $Y$ is finite, then the zero-sum game with payoff $I(p, W_q)$ has
   a saddle point, and
