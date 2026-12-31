@@ -64,6 +64,38 @@ example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_n
 
 end BinarySensor
 
+section PrivateCost
+
+open GameTheoryLib.Examples.PrivateCost
+
+-- No firm loses on average if the cost becomes public.
+example (i : TwoPlayer) : equilibriumPayoff costs i ≤
+    (equilibriumPayoff (fun _ => costs true) i + equilibriumPayoff (fun _ => costs false) i) / 2 :=
+  private_le_public (fun s => by cases s <;> norm_num [costs])
+    (fun s => by cases s <;> norm_num [costs]) i
+
+end PrivateCost
+
+section PrivateMatrix
+
+open GameTheoryLib.Examples.PrivateMatrix
+
+-- The equilibria are not unique.
+example : ∃ x x' y, x ≠ x' ∧ game.IsBayesianEquilibrium (BayesianGame.oneSidedProfile x y) ∧
+    game.IsBayesianEquilibrium (BayesianGame.oneSidedProfile x' y) := by
+  let x (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) (h : s + t = 1) : MixedStrategy Bool :=
+    .duple true false hs ht h
+  refine ⟨fun b => cond b (x (1 / 5) (4 / 5) (by norm_num) (by norm_num) (by norm_num))
+      (.single false), fun b => cond b (x (4 / 5) (1 / 5) (by norm_num) (by norm_num) (by norm_num))
+      (.single true), x (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num), fun h => ?_,
+    isBayesianEquilibrium_iff.mpr ?_, isBayesianEquilibrium_iff.mpr ?_⟩
+  · have h' := congrArg (fun f => (f false).weights true) h
+    simp [Convexity.StdSimplex.weights_single] at h'
+  · norm_num [x, Convexity.StdSimplex.duple]
+  · norm_num [x, Convexity.StdSimplex.duple]
+
+end PrivateMatrix
+
 section Prosecutor
 
 open GameTheoryLib.Examples.Prosecutor

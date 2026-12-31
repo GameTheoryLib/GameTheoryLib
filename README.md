@@ -144,11 +144,14 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   bridge to feedback Nash.
 - **[Information](GameTheoryLib/Information.lean)** (including
   [Teams](GameTheoryLib/Information/Teams.lean),
-  [Experiments](GameTheoryLib/Information/Experiments.lean), and
-  [Communication](GameTheoryLib/Information/Communication.lean)):
+  [Experiments](GameTheoryLib/Information/Experiments.lean),
+  [Communication](GameTheoryLib/Information/Communication.lean), and
+  [Bayesian](GameTheoryLib/Information/Bayesian.lean)):
   static decentralized teams with Radner optimality, statistical experiments
   with Blackwell garbling comparison for Bayes and minimax risk, Bayesian
   persuasion, and cheap talk.
+  The Bayesian games module proves existence of equilibria and relates them
+  to correlated equilibria.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),

@@ -14,10 +14,13 @@ statistical channels and information design govern optimality and equilibrium.
   \item \textbf{Strategic communication (Phase~5E).}
         \leanmod{GameTheoryLib.Information.Communication} finds the value of Bayesian
         persuasion and compares it with finite cheap talk.
+  \item \textbf{Bayesian games (Phase~5L).}
+        \leanmod{GameTheoryLib.Information.Bayesian} treats games with incomplete
+        information and a common prior.
 \end{itemize}
 Consistent with \texttt{ARCHITECTURE.md}, teams and experiments are formulated
 in cost/loss-minimizing form, whereas strategic communication (persuasion and
-cheap talk) uses payoff-maximizing form.
+cheap talk) and Bayesian games use payoff-maximizing form.
 
 \section{Decentralized teams and Radner optimality}
 
@@ -460,4 +463,120 @@ cheap talk) uses payoff-maximizing form.
   In~(1), the linear function $2p$ lies above $\hat{u}$, and the investigation attains it. In~(2),
   compare the squared distances in each state and after each message. In~(3), a linear function lies
   above $\hat{u}$ and is equal to it at the prior.
+\end{proof}
+
+\section{Bayesian games}
+\label{sec:bayesian-games}
+
+\begin{definition}[Bayesian game and Bayesian equilibrium]
+  \label{def:bayesian-game}
+  \lean{GameTheoryLib.BayesianGame, GameTheoryLib.BayesianGame.stateGame, GameTheoryLib.BayesianGame.exAntePayoff, GameTheoryLib.BayesianGame.interimPayoff, GameTheoryLib.BayesianGame.exAntePayoff_eq_sum, GameTheoryLib.BayesianGame.IsBayesianEquilibrium, GameTheoryLib.BayesianGame.exAnteGame}
+  \leanok
+  \uses{def:strategic-game, def:strategic-mixed-extension}
+  A profile of types $t \in \prod_i T_i$ is drawn from a common prior $p$ with finite support. Player $i$
+  learns only $t_i$ and chooses an action from $A_i(t_i)$. The payoffs $u_i(t, a)$ can depend on all
+  types~\cite{Harsanyi1967},~\cite[\S 9.4]{MaschlerSolanZamir2020}. A behavior strategy gives a mixture
+  $\sigma_i(\tau)$ to every type $\tau$. Let $U_i(\sigma \mid \tau)$ be the conditional expected payoff for
+  $t_i = \tau$, and let $U_i(\sigma)$ be the expected payoff before the types are drawn. Then
+  \[
+    U_i(\sigma) = \sum_{\tau} p(t_i = \tau)\, U_i(\sigma \mid \tau).
+  \]
+  In a \emph{Bayesian equilibrium}, no type of positive probability can increase
+  $U_i(\sigma \mid \tau)$ by another action.
+\end{definition}
+
+\begin{theorem}[Harsanyi]
+  \label{thm:harsanyi}
+  \lean{GameTheoryLib.BayesianGame.interimPayoff_deviateAt, GameTheoryLib.BayesianGame.isNashEquilibrium_exAnteGame_iff}
+  \leanok
+  \uses{def:bayesian-game, def:nash-eq}
+  If the sets of types are finite, the Bayesian equilibria are the Nash equilibria of the game with the
+  payoffs $U_i(\sigma)$, in which the players choose behavior strategies before the types are
+  drawn~\cite{Harsanyi1967},~\cite[Theorem~9.53]{MaschlerSolanZamir2020}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  $U_i(\sigma \mid \tau)$ depends on the own strategy only through $\sigma_i(\tau)$, and it is linear in this
+  mixture. If a type of positive probability gains, then so does the player, because the other terms of the
+  sum do not change. If no type gains from an action, no type gains from a mixture, and no term of the sum
+  can increase.
+\end{proof}
+
+\begin{theorem}[Agent form and existence]
+  \label{thm:bayesian-existence}
+  \lean{GameTheoryLib.BayesianGame.agentForm, GameTheoryLib.MathlibExtras.map_independentProduct_comp, GameTheoryLib.BayesianGame.expectedPayoff_agentForm, GameTheoryLib.BayesianGame.isNashEquilibrium_agentForm_iff, GameTheoryLib.BayesianGame.exists_isBayesianEquilibrium}
+  \leanok
+  \uses{def:bayesian-game, def:nash-eq, def:strategic-mixed-extension}
+  In the agent form, every type of every player is a player with the payoff $U_i(\cdot \mid \tau)$. Its
+  mixed Nash equilibria are the Bayesian equilibria. Hence every Bayesian game with finitely many types and
+  actions has a Bayesian equilibrium~\cite[Theorems~9.51 and~9.52]{MaschlerSolanZamir2020}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:nash-existence}
+  Draw one action for every type, independently. The actions of the types $t_1, \dots, t_n$ that are present
+  are then independent with the laws $\sigma_i(t_i)$. So the expected payoffs of the agent form are the
+  $U_i(\sigma \mid \tau)$. Existence follows from Theorem~\ref{thm:nash-existence}.
+\end{proof}
+
+\begin{theorem}[Correlated equilibria]
+  \label{thm:bayesian-correlated}
+  \lean{GameTheoryLib.StrategicGame.withSignals, GameTheoryLib.StrategicGame.actionLaw, GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_actionLaw, GameTheoryLib.StrategicGame.isBayesianEquilibrium_recommendation_iff}
+  \leanok
+  \uses{def:bayesian-game, def:cmop-ce}
+  Let the types be signals that do not affect the payoffs of a strategic game.
+  \begin{enumerate}
+    \item If the sets of signals are finite, the law of the actions in a Bayesian equilibrium is a correlated
+          equilibrium.
+    \item A mediator draws a profile from a law $\mu$ and tells every player their own action. It is a
+          Bayesian equilibrium to follow these recommendations if and only if $\mu$ is a correlated
+          equilibrium~\cite[\S 8.2]{MaschlerSolanZamir2020}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:harsanyi, prop:cmop-departure}
+  For~(1), let player $i$ replace every action $a$ by $f(a)$. The new law of the actions belongs to the
+  behavior strategy $\tau \mapsto f_*\sigma_i(\tau)$, so the player does not gain by
+  Theorem~\ref{thm:harsanyi}. For~(2), the condition for the type $a$ and the action $b$ is
+  $L_{iab}(\mu) \ge 0$ in Proposition~\ref{prop:cmop-departure}.
+\end{proof}
+
+\begin{proposition}[Private information on one side]
+  \label{prop:one-sided}
+  \lean{GameTheoryLib.BayesianGame.oneSided, GameTheoryLib.BayesianGame.isBayesianEquilibrium_oneSided_iff, GameTheoryLib.Examples.PrivateMatrix.isBayesianEquilibrium_iff, GameTheoryLib.Examples.PrivateMatrix.exAntePayoff_row, GameTheoryLib.Examples.PrivateMatrix.exAntePayoff_col, GameTheoryLib.Examples.PrivateCost.isBayesianEquilibrium_iff, GameTheoryLib.Examples.PrivateCost.uninformed_le_private, GameTheoryLib.Examples.PrivateCost.private_le_public}
+  \leanok
+  \uses{def:bayesian-game}
+  Let only the first of two players know the state $s$. In a Bayesian equilibrium, this player has a best
+  response in every state of positive probability, and the other player has one on average.
+  \begin{enumerate}
+    \item \emph{Two matrices~\cite[Example~9.54]{MaschlerSolanZamir2020}.} A fair coin selects one of the
+          games
+          \[
+            \begin{pmatrix} 1, 0 & 0, 2 \\ 0, 3 & 1, 0 \end{pmatrix}
+            \qquad\text{and}\qquad
+            \begin{pmatrix} 0, 2 & 1, 1 \\ 1, 0 & 0, 2 \end{pmatrix}.
+          \]
+          In the equilibria, the second player mixes equally. The first player plays the top row with
+          the probabilities $x = (1 + 3y)/5$ and $y \in [0, 1]$. The payoffs are $1/2$ and
+          $(12 + y)/10$.
+    \item \emph{A private cost~\cite[Example~9.55]{MaschlerSolanZamir2020}.} Two firms sell the quantities
+          $a$ and $b$ at the price $2 - a - b$. The unit cost of the second firm is $1$. The unit cost of the
+          first firm is $c_1$ or $c_2$ with equal probability, with mean $m$, and only the first firm knows
+          it. If $0 \le c_1, c_2 \le 3/2$, there is one equilibrium, also among mixed strategies:
+          $b = m/3$ and $a_k = 1 - c_k/2 - m/6$. Neither firm loses on average if the first firm learns its cost, or
+          if the second firm then learns it too.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  In~(1), the first player has a unique best response in both games if the second player does not mix equally.
+  But then the second player prefers one column. So they mix equally and are indifferent, and this is the
+  equation for $x$ and $y$. In~(2), the payoff is strictly concave in the own quantity. So the best
+  response to a mixture is one quantity, which depends only on the mean, and three linear equations
+  remain. The payoffs are the mean squares of the quantities. The differences are nonnegative multiples of $(c_1 - c_2)^2$.
 \end{proof}
