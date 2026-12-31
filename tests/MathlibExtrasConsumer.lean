@@ -719,6 +719,21 @@ example {ι : Type*} [Fintype ι] {E : ι → Type*}
 
 end PiL2
 
+section PolynomialBranch
+
+open Polynomial
+open scoped Polynomial.Bivariate
+
+-- A bounded continuous root of a polynomial equation has a limit at zero.
+example {P : ℝ[X][Y]} (hP : P ≠ 0) {v : ℝ → ℝ} (hv : ContinuousOn v (Set.Ioc 0 1))
+    (hB : ∀ x ∈ Set.Ioc (0 : ℝ) 1, |v x| ≤ 1)
+    (h : ∀ x ∈ Set.Ioc (0 : ℝ) 1, P.evalEval x (v x) = 0) :
+    ∃ y C a : ℝ, 0 < a ∧ ∀ x ∈ Set.Ioc (0 : ℝ) 1, |v x - y| ≤ C * x ^ a :=
+  let ⟨y, C, a, ha, _, hC⟩ := exists_abs_sub_le_mul_rpow hP hv hB h
+  ⟨y, C, a, ha, hC⟩
+
+end PolynomialBranch
+
 section PrefixLaws
 
 open Convexity MeasureTheory Trajectory

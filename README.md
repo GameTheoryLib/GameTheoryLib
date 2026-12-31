@@ -166,6 +166,7 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   bounds, Hausdorff limits and the public monitoring folk theorem,
   belief-free equilibria under private monitoring, two-player strong
   self-generation and comparison of marginal experiments,
+  the uniform value of undiscounted zero-sum stochastic games,
   discounted zero-sum stochastic games
   (Shapley contraction and stationary mixed saddles), values of stationary
   policies with any number of players, deterministic Nash policies and a rate
