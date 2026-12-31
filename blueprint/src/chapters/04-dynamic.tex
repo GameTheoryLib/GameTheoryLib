@@ -761,7 +761,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 \end{definition}
 
 \begin{theorem}[Verification with noise]
-  \label{thm:stochastic-verification}
+  \label{thm:stochastic-differential-verification}
   \lean{GameTheoryLib.StochasticDifferentialGame.IsPlay.expectedCost_eq, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs.expectedCost_le, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs.le_expectedCost, GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs.expectedCost_eq, GameTheoryLib.StochasticDifferentialGame.le_expectedCost_of_stageNash, GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.solvesIsaacs_toStochasticDifferentialGame, GameTheoryLib.Examples.NoisyTugOfWar.solvesIsaacs}
   \leanok
   \uses{def:stochastic-differential-game, thm:differential-lq}
@@ -831,7 +831,6 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{proof}
   \leanok
-  \uses{thm:stochastic-verification}
   The cost rate is $\partial_t w + \Delta w + (a - b) \cdot \nabla w$. The rules are a saddle point of the last
   term. With equal budgets, it is zero under the rules.
 \end{proof}
@@ -840,7 +839,7 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{thm:blotto-value}
   \lean{GameTheoryLib.BlottoDiffusion.winProb, GameTheoryLib.BlottoDiffusion.winValue, GameTheoryLib.BlottoDiffusion.differentiableAt_winValue, GameTheoryLib.BlottoDiffusion.solvesHeat_winValue, GameTheoryLib.BlottoDiffusion.winValue_self, GameTheoryLib.BlottoDiffusion.tendsto_winValue, GameTheoryLib.BlottoDiffusion.gradient_winValue, GameTheoryLib.Examples.ContinuousBlotto.gradient_le_gradient_iff, GameTheoryLib.Examples.ContinuousBlotto.winValue_majority}
   \leanok
-  \uses{thm:blotto-heat}
+  \uses{def:blotto-diffusion}
   Let $g(y) = \psi(\{i : y_i > 0\})$ and $p_i = \Phi(y_i / \sqrt{2(T - t)})$.
   \begin{enumerate}
     \item The function $w(t, y) = \sum_S \psi(S) \prod_{i \in S} p_i \prod_{i \notin S} (1 - p_i)$ solves the
@@ -892,7 +891,6 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{def:contract}
   \lean{GameTheoryLib.Contract.exponentialUtility, GameTheoryLib.Contract.SolvesExponentialBackward, GameTheoryLib.Contract.agentRate, GameTheoryLib.Contract.reward, GameTheoryLib.Contract.principalRate}
   \leanok
-  \uses{thm:backward-saddle}
   An agent uses a budget $\alpha$ on battlefields and keeps the rest. A contract pays $\xi$ at the end. The agent
   has the utility $-e^{-\gamma s}$ for the total reward $s = \xi + \int_0^T (\alpha - \sum_i a_i) \, dt$. For the
   sensitivity $z$ and the action $b$ of a hacker, let
@@ -907,7 +905,7 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{thm:agent-hacker}
   \lean{GameTheoryLib.Contract.SolvesExponentialBackward.exponentialUtility_le, GameTheoryLib.Contract.SolvesExponentialBackward.exponentialUtility_eq, GameTheoryLib.Contract.agentRate_le_focus, GameTheoryLib.Contract.agent_hacker_equilibrium, GameTheoryLib.Contract.agent_hacker_values}
   \leanok
-  \uses{def:contract}
+  \uses{def:contract, def:blotto-diffusion}
   The rate $f$ is largest if the whole budget is on a battlefield with the largest $z_i$, if $z_i > 1$, and if the
   agent keeps everything otherwise. This does not depend on $b$. If the backward equations of the contracts of the
   agent and of the hacker hold, then this rule and the rule of
@@ -941,7 +939,7 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{thm:principal-rate}
   \lean{GameTheoryLib.Contract.principalRate_focus_le, GameTheoryLib.Contract.principalRate_focus, GameTheoryLib.Contract.mul_sub_sq_le, GameTheoryLib.Contract.mul_sub_sq_eq, GameTheoryLib.Examples.HiredDefender.rate_le, GameTheoryLib.Examples.HiredDefender.isLUB_rate, GameTheoryLib.Examples.HiredDefender.incentives_iff}
   \leanok
-  \uses{thm:agent-hacker}
+  \uses{def:contract, def:blotto-diffusion}
   Let $p$ be the gains of the principal, let $c$ be the cost of the budget, and let $a$ be the best action of the
   agent for the sensitivity $z$. Against the worst hacker with the budget $\beta$, the rate of the principal is
   \[
@@ -1010,7 +1008,7 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{thm:drift-game}
   \lean{GameTheoryLib.ControlledLawGame.driftGame, GameTheoryLib.ControlledLawGame.BackwardEquation, GameTheoryLib.ControlledLawGame.solvesBackward_driftGame, GameTheoryLib.ControlledLawGame.expectedCost_eq_of_backwardEquation, GameTheoryLib.ControlledLawGame.saddle_of_backwardEquation, GameTheoryLib.Contract.solvesExponentialBackward_of_integral, GameTheoryLib.StochasticDifferentialGame.isPlay_of_ito}
   \leanok
-  \uses{thm:girsanov, thm:step-integral, thm:backward-saddle, def:contract}
+  \uses{thm:girsanov, thm:backward-saddle, def:contract}
   Let the actions choose the drift $b_t(u, w)$ of the noise. Assume that the terminal cost is
   $y_0 - \int_0^T H_t \, dt + \int z \, dB$, and that $H_t$ is the value of the static game with the cost
   $f_t(u, w) + z_t \cdot b_t(u, w)$. Then the saddle points of the static games are a saddle point of the whole game
