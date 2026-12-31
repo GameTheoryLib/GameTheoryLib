@@ -2,6 +2,9 @@ module
 
 public import GameTheoryLib.MathlibExtras.Berge
 public import GameTheoryLib.MathlibExtras.Brouwer
+public import GameTheoryLib.MathlibExtras.BrownianMotion
+public import GameTheoryLib.MathlibExtras.BudgetSet
+public import GameTheoryLib.MathlibExtras.ChangeOfMeasure
 public import GameTheoryLib.MathlibExtras.ConcaveEnvelope
 public import GameTheoryLib.MathlibExtras.ConvexApproximation
 public import GameTheoryLib.MathlibExtras.ConvexDuality

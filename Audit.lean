@@ -241,6 +241,44 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.mem_reachSet_iff
 #print axioms GameTheoryLib.Invariance.canMaintainWith_iff_cover
 
+-- Phase 3 · Games against future selves (3E)
+#print axioms GameTheoryLib.FutureSelvesGame.isEquilibrium_iff_isNashEquilibrium
+#print axioms GameTheoryLib.FutureSelvesGame.exists_isEquilibrium
+#print axioms GameTheoryLib.FutureSelvesGame.IsEquilibrium.selfCost_le
+#print axioms GameTheoryLib.FutureSelvesGame.isTimeConsistent_quasiHyperbolic_one
+
+-- Phase 3 · Differential games (3F)
+#print axioms GameTheoryLib.DifferentialGame.SolvesIsaacs.isFeedbackSaddle
+#print axioms GameTheoryLib.DifferentialGame.isFeedbackNash_of_stageNash
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.solvesIsaacs
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.energy_add_terminal_le
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.hinf_bound
+
+-- Phase 3 · Stochastic differential games (3G)
+#print axioms GameTheoryLib.MathlibExtras.integral_brownian_eq_add
+#print axioms GameTheoryLib.StochasticDifferentialGame.SolvesIsaacs.expectedCost_eq
+#print axioms GameTheoryLib.StochasticDifferentialGame.isPlay_brownian
+#print axioms GameTheoryLib.StochasticDifferentialGame.le_expectedCost_of_stageNash
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.solvesIsaacs_toStochasticDifferentialGame
+
+-- Phase 3 · Blotto games in continuous time & backward equations (3H)
+#print axioms GameTheoryLib.MathlibExtras.condExp_withDensity_martingale
+#print axioms GameTheoryLib.BlottoDiffusion.isSaddlePoint
+#print axioms GameTheoryLib.BlottoDiffusion.expectedCost_eq
+#print axioms GameTheoryLib.BlottoDiffusion.solvesHeat_winValue
+#print axioms GameTheoryLib.BlottoDiffusion.gradient_winValue
+#print axioms GameTheoryLib.BlottoDiffusion.tendsto_winValue
+#print axioms GameTheoryLib.ControlledLawGame.saddle_of_solvesBackward
+#print axioms GameTheoryLib.ControlledLawGame.isSaddlePoint_blotto
+
+-- Phase 3 · Contracts in continuous time (3I)
+#print axioms GameTheoryLib.TwoPlayerGame.iInf_isNashEquilibrium_eq
+#print axioms GameTheoryLib.Contract.SolvesExponentialBackward.exponentialUtility_le
+#print axioms GameTheoryLib.Contract.agentRate_le_focus
+#print axioms GameTheoryLib.Contract.principalRate_focus_le
+#print axioms GameTheoryLib.Contract.agent_hacker_equilibrium
+#print axioms GameTheoryLib.Contract.agent_hacker_values
+
 -- Phase 4 · Quadratic games (4A)
 #print axioms GameTheoryLib.MathlibExtras.posDef_schurComplement_right
 #print axioms GameTheoryLib.MathlibExtras.isUnit_fromBlocks_neg
@@ -769,6 +807,10 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.InfiniteLine.not_bddAbove_range
 
 -- Headline worked examples · Dynamic
+#print axioms GameTheoryLib.Examples.ContinuousBlotto.gradient_le_gradient_iff
+#print axioms GameTheoryLib.Examples.ContinuousBlotto.winValue_majority
+#print axioms GameTheoryLib.Examples.HiredDefender.isLUB_rate
+#print axioms GameTheoryLib.Examples.HiredDefender.rate_le
 #print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop
 #print axioms GameTheoryLib.Examples.Minimax.move_order_gap
 #print axioms GameTheoryLib.Examples.BackupPower.feedback_nash
@@ -783,6 +825,12 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash
 #print axioms GameTheoryLib.Examples.ScalarLQNash.row_deviation
 #print axioms GameTheoryLib.Examples.ScalarLQNash.col_deviation
+#print axioms GameTheoryLib.Examples.Deadline.isEquilibrium_iff
+#print axioms GameTheoryLib.Examples.Deadline.not_isTimeConsistent
+#print axioms GameTheoryLib.Examples.TugOfWar.solvesIsaacs
+#print axioms GameTheoryLib.Examples.TugOfWar.cost_eq
+#print axioms GameTheoryLib.Examples.NoisyPush.expectedCost_eq
+#print axioms GameTheoryLib.Examples.NoisyTugOfWar.solvesIsaacs
 
 -- Headline worked examples · ExtensiveForm
 #print axioms GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff
