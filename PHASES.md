@@ -13,7 +13,7 @@ proved results.
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
 |---|---|---|---|
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
-| [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
+| [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1F | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2J | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
@@ -162,6 +162,74 @@ a saddle exists exactly when $\gamma^2\ge1$ (`exists_saddle_iff`), and for $\gam
 the origin is a saddle exactly when $\gamma\ge1$ (`zero_saddle_iff`).
 
 **Plan & Read.** [Implementation plan](plans/1C.md). `[BO99]` Theorem 2.4, §4.3 Theorem 4.6 (historical: `[Sio58]` Theorem 3.4).
+
+### 1D Symmetric games and Colonel Blotto
+
+- [x] **Solve Colonel Blotto games with equal budgets.** Two players divide their soldiers among $K$
+  battlefields, and the player with more soldiers wins the battlefield.
+  - A [symmetric zero-sum game](GameTheoryLib/NormalForm/ZeroSum/Symmetric.lean) has the value zero, and one mixed
+    strategy is optimal in both roles (`IsSymmetric.exists_mixed_saddlePoint`). This covers
+    [Blotto games](GameTheoryLib/NormalForm/ZeroSum/Blotto.lean) with equal budgets and arbitrary battlefield values.
+  - With $m$ soldiers per battlefield on average, a mixed strategy is optimal if the number of soldiers on each
+    battlefield is uniform on $0,\dots,2m$ (`HasUniformMarginals.isSaddlePoint`). Such strategies exist for
+    $K\ge2$ (`exists_hasUniformMarginals`).
+  - If $K$ does not divide the budget, then a mixture of [even and odd numbers](GameTheoryLib/NormalForm/ZeroSum/BlottoParity.lean)
+    is optimal. So each game with equal budgets and $K\ge2$ has an explicit solution (`exists_marginals_isSaddlePoint`).
+  - With $K\ge3$ and more than $K$ soldiers, no pair of pure strategies is a saddle (`not_exists_isSaddlePoint`).
+
+Against a budget of $M$, a strategy with uniform marginals loses at most $2(M-Km)/(2m+1)$ on average
+(`HasUniformMarginals.expectedCost_le`).
+
+- [x] **Find the value for some different budgets.** If $Km<N,M<K(m+1)$ for an integer $m$, then the game has a saddle
+  point, and the first player loses $(M-N)/(m+1)$ on average (`exists_isSaddlePoint_of_between`). For other budgets
+  there are [bounds](GameTheoryLib/NormalForm/ZeroSum/BlottoParity.lean) (`HasParityMarginals.expectedCost_le`,
+  `exists_forall_expectedCost_le`). The second bound needs one more condition than Hart's Proposition 10. Without it, the
+  bound is [false for the budgets 7 and 2](GameTheoryLib/Examples/NormalForm/SevenAgainstTwo.lean).
+
+**Example.** For [six soldiers on three battlefields](GameTheoryLib/Examples/NormalForm/SixSoldiers.lean), five
+divisions with equal probability are optimal.
+
+**Plan & Read.** [Implementation notes](plans/1D.md) · `[Har08]` §4, with
+[errata](plans/Har08-errata.md), and `[BO99]` §2.9.
+
+### 1E Blotto games with divisible budgets
+
+- [x] **Solve Blotto games with real-valued budgets.** A mixed strategy is a probability measure on the
+  [splits of the budget](GameTheoryLib/NormalForm/ZeroSum/ContinuousBlotto.lean) $\alpha$.
+  - Let battlefield $i$ have the value $v_i$, and let $V$ be the sum of all values. A strategy is optimal against an
+    equal budget if the share of each battlefield is uniform on $[0,2\alpha v_i/V]$ (`HasUniformShares.isSaddlePoint`).
+    Against the budget $\beta$, it loses at most $V(\beta-\alpha)/\alpha$ on average (`HasUniformShares.meanCost_le`).
+  - For two or more battlefields of the same value, such strategies exist (`exists_hasUniformShares`).
+
+- [x] **Solve small games completely.**
+  - For [two battlefields](GameTheoryLib/NormalForm/ZeroSum/BlottoTwoFields.lean) with the budgets $\alpha>\beta$, let
+    $m=\lfloor\alpha/(\alpha-\beta)\rfloor$. Then the player with more wins
+    $(v_0^m+v_1^m)/\sum_{k<m}v_0^kv_1^{m-1-k}$ on average (`exists_isSaddlePoint_two`).
+  - For [three battlefields](GameTheoryLib/NormalForm/ZeroSum/BlottoThreeFields.lean) with equal budgets, uniform shares
+    exist exactly if the values are the sides of a triangle, which may be degenerate (`exists_hasUniformShares_three`).
+    Otherwise, both players send everything to the best battlefield (`isSaddlePoint_concentrate`).
+
+The construction for a triangle uses that [the projection of a sphere on a line](GameTheoryLib/MathlibExtras/SphereProjection.lean)
+is uniform. Uniform shares for four or more different values are not covered, and neither is the value for different budgets
+on three or more battlefields.
+
+**Example.** The [uniform law on all splits](GameTheoryLib/Examples/NormalForm/UniformSplit.lean) among three
+battlefields is not optimal. It loses to the even split.
+
+**Plan & Read.** [Implementation notes](plans/1E.md) · [Consumer tests](tests/ZeroSumConsumer.lean) · `[GW50]`.
+
+### 1F General Lotto games
+
+- [x] **Solve games where only the mean is fixed.** Each player chooses a [probability law](GameTheoryLib/NormalForm/ZeroSum/GeneralLotto.lean)
+  with a given mean, and the larger number wins.
+  - For nonnegative real numbers and means $a\ge b$, the first player wins $1-b/a$ on average. The uniform law on $[0,2a]$
+    is optimal (`exists_isSaddlePoint_real`).
+  - For natural numbers, the solution uses uniform laws on even and on odd numbers. All positive means $a\ge b$ are covered
+    (`exists_isSaddlePoint_natCast`, `exists_isSaddlePoint_of_between`, `exists_isSaddlePoint_of_le`).
+
+Hart also describes all optimal laws in many cases. These uniqueness statements are not covered.
+
+**Plan & Read.** [Implementation notes](plans/1F.md) · [Consumer tests](tests/ZeroSumConsumer.lean) · `[Har08]` §§2–3.
 
 ---
 

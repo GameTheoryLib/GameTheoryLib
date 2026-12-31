@@ -105,6 +105,149 @@ example (h : G.mixedExtension.IsSaddlePoint p q) {u v : U}
 
 end Mixed
 
+section Blotto
+
+open ZeroSumGame.Blotto
+
+-- Four battlefields with three soldiers each have an optimal strategy with uniform marginals.
+example : ∃ p : MixedStrategy (Allocation (Fin 4) 12),
+    (ZeroSumGame.Blotto.game (fun _ => 1) 12 12).mixedExtension.IsSaddlePoint p p := by
+  obtain ⟨p, hp⟩ := exists_hasUniformMarginals (ι := Fin 4) (N := 12) 3 (by simp) (by simp)
+  exact ⟨p, hp.isSaddlePoint hp⟩
+
+-- Battlefields may have different values, and the budget may be odd.
+example : ∃ p : MixedStrategy (Allocation (Fin 2) 7),
+    (ZeroSumGame.Blotto.game ![1, 5] 7 7).expectedCost p p = 0 :=
+  (exists_mixed_saddlePoint ![1, 5] 7).imp fun _ h => h.2
+
+example {U : Type*} {G : ZeroSumGame U U ℝ} (h : G.IsSymmetric) {u w : U}
+    (hs : G.IsSaddlePoint u w) : G.cost u w = 0 :=
+  h.cost_eq_zero hs
+
+-- The results for pure strategies also hold for integer costs.
+example {U : Type*} {G : ZeroSumGame U U ℤ} (h : G.IsSymmetric) {u : U}
+    (hu : ∀ w, G.cost u w ≤ 0) : G.IsSaddlePoint u u ∧ G.cost u u = 0 :=
+  ⟨h.isSaddlePoint hu hu, h.cost_self u⟩
+
+-- In a finite symmetric game, some mixed strategy does not lose on average.
+example {U : Type*} [Finite U] [Nonempty U] {G : ZeroSumGame U U ℝ} (h : G.IsSymmetric) :
+    ∃ p, ∀ q, G.expectedCost p q ≤ 0 :=
+  h.exists_mixed_saddlePoint.imp fun _ hp q => (hp.1 _ q).trans_eq hp.2
+
+-- A player with fewer soldiers cannot win on average against uniform marginals.
+example {p : MixedStrategy (Allocation (Fin 3) 6)} (hp : HasUniformMarginals p 2)
+    (q : MixedStrategy (Allocation (Fin 3) 5)) :
+    (ZeroSumGame.Blotto.game (fun _ => 1) 6 5).expectedCost p q ≤ -(2 / 5) :=
+  (hp.expectedCost_le q).trans_eq (by norm_num)
+
+-- Uniform marginals determine the budget.
+example {N : ℕ} {p : MixedStrategy (Allocation (Fin 3) N)} (hp : HasUniformMarginals p 2) :
+    N = 6 := by
+  simpa using hp.card_mul_eq.symm
+
+-- Five soldiers on four battlefields: every pure strategy can be beaten.
+example (x : Allocation (Fin 4) 5) :
+    ¬ (ZeroSumGame.Blotto.game (fun _ => 1) 5 5).IsSaddlePoint x x :=
+  fun h => not_exists_isSaddlePoint (by simp) (by simp) ⟨x, x, h⟩
+
+-- Seven soldiers on three battlefields: the number of battlefields does not divide the budget.
+example : ∃ p : MixedStrategy (Allocation (Fin 3) 7),
+    (ZeroSumGame.Blotto.game (fun _ => 1) 7 7).mixedExtension.IsSaddlePoint p p :=
+  (exists_marginals_isSaddlePoint (by simp) 7).imp fun _ h => h.2
+
+-- Eight soldiers against seven on three battlefields: the value is one third.
+example : ∃ p q, (ZeroSumGame.Blotto.game (fun _ : Fin 3 => 1) 8 7).mixedExtension.IsSaddlePoint p q ∧
+    (ZeroSumGame.Blotto.game (fun _ => 1) 8 7).expectedCost p q = -(1 / 3) := by
+  obtain ⟨p, q, h, hv⟩ := exists_isSaddlePoint_of_between (ι := Fin 3) (m := 2) (N := 8) (M := 7)
+    (by simp) (by simp) (by simp) (by simp)
+  exact ⟨p, q, h, hv.trans (by norm_num)⟩
+
+-- Nine soldiers on three battlefields can use only odd numbers, and win against six.
+example : ∃ p : MixedStrategy (Allocation (Fin 3) 9), ∀ q : MixedStrategy (Allocation (Fin 3) 6),
+    (ZeroSumGame.Blotto.game (fun _ => 1) 9 6).expectedCost p q ≤ -1 := by
+  obtain ⟨p, hp⟩ := exists_hasParityMarginals_odd (ι := Fin 3) (m := 2) (N := 9) (by simp) (by simp)
+    ⟨6, by simp⟩
+  exact ⟨p, fun q => (hp.expectedCost_le q).trans_eq (by norm_num)⟩
+
+end Blotto
+
+section ContinuousBlotto
+
+open MeasureTheory ZeroSumGame.ContinuousBlotto
+
+-- With five battlefields and equal budgets, some strategy loses nothing on average.
+example : ∃ μ : Measure (Split (Fin 5) 1), ∀ ν : Measure (Split (Fin 5) 1),
+    IsProbabilityMeasure ν → meanCost (fun _ => 1) μ ν ≤ 0 := by
+  obtain ⟨μ, hμ, h⟩ := exists_hasUniformShares (ι := Fin 5) one_ne_zero one_pos
+  exact ⟨μ, fun ν _ => by simpa using h.meanCost_le one_pos (fun _ => one_pos) ν⟩
+
+-- With twice the budget of the other player, uniform shares win half of the total value.
+example {ι : Type*} [Fintype ι] {μ : Measure (Split ι 2)} [IsProbabilityMeasure μ]
+    (hμ : HasUniformShares (fun _ => 1) μ) (y : Split ι 1) :
+    ∫ x, (game (fun _ => 1) 2 1).cost x y ∂μ ≤ -(Fintype.card ι / 2) := by
+  refine (hμ.integral_cost_le two_pos (fun _ => one_pos) y).trans_eq ?_
+  simp
+  ring
+
+-- Equal battlefields: the game has a saddle point with the same strategy for both players.
+example {ι : Type*} [Fintype ι] [Nontrivial ι] :
+    ∃ μ, (measureGame (fun _ : ι => 1) 1 1).IsSaddlePoint μ μ := by
+  obtain ⟨μ, hprob, h⟩ := exists_hasUniformShares (ι := ι) one_ne_zero one_pos
+  exact ⟨⟨μ, hprob⟩, HasUniformShares.isSaddlePoint h h one_pos fun _ => one_pos⟩
+
+-- Nobody has an advantage if both players use the same strategy, also if it is not optimal.
+example {ι : Type*} [Fintype ι] (value : ι → ℝ) (μ : Measure (Split ι 1)) [IsProbabilityMeasure μ] :
+    meanCost value μ μ = 0 := by
+  linarith [meanCost_swap (value := value) μ μ]
+
+-- If one of three battlefields has more value than the others together, no strategy has uniform shares.
+example (μ : Measure (Split (Fin 3) 1)) [IsProbabilityMeasure μ] :
+    ¬HasUniformShares ![3, 1, 1] μ := fun h => by
+  have := h.two_mul_le_sum one_pos (by simp [Fin.sum_univ_three]; norm_num) 0
+  norm_num [Fin.sum_univ_three] at this
+
+-- Two equal battlefields with the budgets three and two: the stronger player wins `2 / 3`.
+example : ∃ μ ν, (measureGame (fun _ : Fin 2 => 1) 3 2).IsSaddlePoint μ ν ∧
+    (measureGame (fun _ : Fin 2 => 1) 3 2).cost μ ν = -(2 / 3) := by
+  obtain ⟨μ, ν, h, hv⟩ := exists_isSaddlePoint_two (v := fun _ => 1) (α := 3) (β := 2)
+    (fun _ => one_pos) (by norm_num) (by norm_num)
+  refine ⟨μ, ν, h, hv.trans ?_⟩
+  have : ⌊(3 : ℝ) / (3 - 2)⌋₊ = 3 := by norm_num
+  rw [this]
+  norm_num
+
+-- The values `3, 4, 5` are the sides of a triangle.
+example : ∃ μ : Measure (Split (Fin 3) 1), IsProbabilityMeasure μ ∧ HasUniformShares ![3, 4, 5] μ :=
+  exists_hasUniformShares_three (by simp [Fin.forall_fin_succ])
+    (by simp [Fin.forall_fin_succ, Fin.sum_univ_three]; norm_num) one_pos
+
+-- Three battlefields with any positive values.
+example {v : Fin 3 → ℝ} (hv : ∀ i, 0 < v i) :
+    ∃ μ, (measureGame v 1 1).IsSaddlePoint μ μ :=
+  (exists_isSaddlePoint_three hv one_pos).imp fun _ h => h.1
+
+end ContinuousBlotto
+
+section Lotto
+
+open ZeroSumGame.Lotto
+
+-- With the double mean, a player wins one half on average.
+example : ∃ p q, (continuousGame 2 1).IsSaddlePoint p q ∧
+    (continuousGame 2 1).cost p q = -(1 / 2) := by
+  obtain ⟨p, q, -, -, h, hv⟩ := exists_isSaddlePoint_real (a := 2) (b := 1) two_pos (by norm_num)
+    (by norm_num)
+  exact ⟨p, q, h, hv.trans (by norm_num)⟩
+
+-- Natural numbers with means between two and three.
+example : ∃ p q, (discreteGame (5 / 2) (9 / 4)).IsSaddlePoint p q ∧
+    (discreteGame (5 / 2) (9 / 4)).cost p q = -(1 / 12) := by
+  obtain ⟨p, q, -, -, h, hv⟩ := exists_isSaddlePoint_of_between (a := 5 / 2) (b := 9 / 4) 2
+    (by norm_num) (by norm_num)
+  exact ⟨p, q, h, hv.trans (by norm_num)⟩
+
+end Lotto
+
 section Minimax
 
 variable {U : Type u} {W : Type v}
