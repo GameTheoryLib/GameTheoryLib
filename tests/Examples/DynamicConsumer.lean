@@ -41,6 +41,38 @@ example : BackupPower.game.costToGo (fun t h => feedback t h.state) 0 start .row
 
 end Backup
 
+section ContinuousBlotto
+
+open BlottoDiffusion in
+-- If all battlefields have the same value, then the closest one is the best, also at the start.
+example {T : ℝ} (hT : 0 < T) {y : Fin 2 → ℝ} (hy : |y 0| ≤ |y 1|) :
+    gradient (winValue T fun S => ∑ _ ∈ S, 1) 0 y 1 ≤
+      gradient (winValue T fun S => ∑ _ ∈ S, 1) 0 y 0 := by
+  rw [ContinuousBlotto.gradient_le_gradient_iff (fun _ => 1) y hT fun _ => one_pos]
+  simpa using sq_le_sq.mpr hy
+
+open BlottoDiffusion in
+-- At the start, both candidates have the same chance if nobody leads.
+example : winValue 1 ContinuousBlotto.majority (0, 0) = 1 / 2 :=
+  ContinuousBlotto.winValue_majority one_pos
+
+end ContinuousBlotto
+
+section Deadline
+
+open GameTheoryLib.Examples.Deadline FutureSelvesGame
+
+-- The best plan of today's self is not an equilibrium, and no equilibrium is as good for it.
+example : ¬ game.IsEquilibrium bestPlan := fun h => by
+  simpa [bestPlan] using ((isEquilibrium_iff _).mp h).1
+
+example {p : ℕ → Bool → Bool} (hp : game.IsEquilibrium p) :
+    game.selfCost 0 bestPlan false < game.selfCost 0 p false := by
+  rw [selfCost_bestPlan, selfCost_of_isEquilibrium hp]
+  norm_num
+
+end Deadline
+
 section Information
 
 open DynamicGame SignCancellation
@@ -165,6 +197,22 @@ example (x : ℕ) (p : Fin 1 → ℕ → Bool) :
 
 end MoveOrder
 
+section NoisyPush
+
+open MeasureTheory ProbabilityTheory StochasticDifferentialGame GameTheoryLib.Examples.NoisyPush
+open scoped NNReal
+
+-- A constant push of the second player is not better than one quarter.
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsPreBrownianReal B P) (hcont : ∀ ω, Continuous (B · ω)) (hmeas : ∀ t, Measurable (B t))
+    (σ x₀ w : ℝ) :
+    (game σ).expectedCost P 0 (fun t ω => x₀ + (-(1 / 2) + w) * t + σ * B t.toNNReal ω)
+      (fun _ _ => (-(1 / 2), w)) ≤
+        ∫ ω, value (0, x₀ + (-(1 / 2) + w) * 0 + σ * B (0 : ℝ).toNNReal ω) ∂P :=
+  (solvesIsaacs σ).expectedCost_le ⟨le_rfl, zero_le_one⟩ (isPlay σ hB hcont hmeas x₀ _ w)
+
+end NoisyPush
+
 section ScalarNash
 
 open ScalarLQNash Matrix
@@ -219,6 +267,44 @@ example (v : ℝ) : 8 ≤ v ^ 2 + (4 + v) ^ 2 := by
   exact h
 
 end ScalarNash
+
+section TugOfWar
+
+open DifferentialGame GameTheoryLib.Examples.TugOfWar
+
+-- Doing nothing does not help the second player against the rule of the first.
+example {x : ℝ → ℝ} (h : game.IsPlay 0 x fun t => (-(2 * x t / (3 - t)), 0)) :
+    game.cost 0 x (fun t => (-(2 * x t / (3 - t)), 0)) ≤ 2 / 3 * x 0 ^ 2 := cost_le h
+
+example : game.IsFeedbackSaddle (fun t x => -(2 * x / (3 - t))) (fun t x => x / (3 - t)) :=
+  solvesIsaacs.isFeedbackSaddle
+
+-- The matrix form of the game gives the same value.
+example (t : ℝ) (x : ℝ) : ZeroSumDifferentialLQGame.quadraticValue
+    (fun t => (2 / (3 - t)) • (1 : Matrix Unit Unit ℝ)) (t, fun _ => x) = value (t, x) := by
+  simp [ZeroSumDifferentialLQGame.quadraticValue, value, Matrix.smul_mulVec]
+  ring
+
+-- With `γ² = 2`, the linear rules solve the equation of Isaacs.
+example : (linearQuadratic.toDifferentialGame (Real.sqrt 2)).IsFeedbackSaddle
+    (linearQuadratic.controller fun t => (2 / (3 - t)) • 1)
+    (linearQuadratic.disturbance (Real.sqrt 2) fun t => (2 / (3 - t)) • 1) :=
+  (isRiccatiSolution.solvesIsaacs (by simp) fun _ _ => Matrix.PosDef.one).isFeedbackSaddle
+
+-- From `x` at time zero, noise with the volatility `σ` adds `2 σ² log (3 / 2)` to the value.
+example (σ x : ℝ) : NoisyTugOfWar.value σ (0, fun _ => x) =
+    2 / 3 * x ^ 2 + 2 * σ ^ 2 * Real.log (3 / 2) := by
+  simp only [NoisyTugOfWar.value, sub_zero]
+  ring
+
+-- Noise does not help either player: the rules without noise are still a saddle point.
+example (σ : ℝ) {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1) (x : Unit → ℝ) :
+    ((NoisyTugOfWar.game σ).isaacsGame (NoisyTugOfWar.value σ) t x).IsSaddlePoint
+      (linearQuadratic.controller (fun t => (2 / (3 - t)) • 1) t x)
+      (linearQuadratic.disturbance (Real.sqrt 2) (fun t => (2 / (3 - t)) • 1) t x) :=
+  (NoisyTugOfWar.solvesIsaacs σ).isSaddlePoint t ht x
+
+end TugOfWar
 
 section TwoStageLQ
 

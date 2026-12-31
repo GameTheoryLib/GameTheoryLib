@@ -62,6 +62,9 @@ GameTheoryLib/
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
 │   ├── Berge.lean                        Berge's maximum theorem
 │   ├── Brouwer.lean                      Brouwer's fixed-point theorem
+│   ├── BrownianMotion.lean               Stein's lemma & Itô's formula in mean for constant drift
+│   ├── BudgetSet.lean                    vectors with a bounded sum & linear functions on them
+│   ├── ChangeOfMeasure.lean              martingales after a change of measure
 │   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
 │   ├── ConvexApproximation.lean          Euclidean balls and Hausdorff approximation from within
 │   ├── ConvexDuality.lean                Slater's condition, strong duality & convex KKT conditions
@@ -181,6 +184,27 @@ GameTheoryLib/
 │   ├── Observation.lean                  causal observations, policies & refinement decoders
 │   ├── Invariance.lean                   stationary controlledPre, IsControlledInvariant, safetySet, reachSet (`Invariance` ns)
 │   ├── InvariantCover.lean               noiseless memoryless invariance covers (`Invariance` ns)
+│   ├── Differential.lean               (umbrella)
+│   ├── Differential/                     differential games in continuous time (Phase 3F)
+│   │   ├── Defs.lean                       DifferentialGame, plays, cost & cost rate
+│   │   ├── Basic.lean                      bounds on the cost of a play
+│   │   ├── Isaacs.lean                     Hamilton–Jacobi–Isaacs equation & feedback saddles
+│   │   ├── FeedbackNash.lean               coupled Hamilton–Jacobi–Bellman equations
+│   │   ├── LQ.lean                         Riccati differential equation & disturbance attenuation
+│   │   ├── Stochastic.lean                 (umbrella)
+│   │   └── Stochastic/                     games with noise (Phase 3G)
+│   │       ├── Defs.lean                     StochasticDifferentialGame, generator, plays & mean cost
+│   │       ├── Basic.lean                    regular functions & the mean cost along a play
+│   │       ├── Verification.lean             saddles & Nash equilibria for the mean cost
+│   │       ├── LQ.lean                       certainty equivalence for additive noise
+│   │       ├── Brownian.lean                 Brownian motion with drift is a play
+│   │       ├── Blotto.lean                   Blotto games in continuous time & the heat equation (Phase 3H)
+│   │       ├── BlottoValue.lean              explicit values for payoffs of the battlefields won
+│   │       └── Backward.lean                 games with controlled laws & backward equations
+│   ├── FutureSelves.lean               (umbrella)
+│   ├── FutureSelves/                     games against future selves (Phase 3E)
+│   │   ├── Defs.lean                       FutureSelvesGame, costs of each self & agent game
+│   │   └── Equilibrium.lean                existence, time consistency & quasi-hyperbolic discounting
 │   ├── Guarantees.lean                   AdversaryObservation, policyGame bridge & observation monotonicity
 │   ├── Minimax.lean                      minimax DP, continuationGame & feedback saddles
 │   ├── FeedbackNash.lean                 stage games, subgames & feedback Nash verification
@@ -422,6 +446,19 @@ Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
+  NormalForm/Basic ──► Dynamic/FutureSelves/Defs ──► Dynamic/FutureSelves/Equilibrium
+  Dynamic/Differential/Defs ──► Dynamic/Differential/Basic
+  Dynamic/Differential/Basic + NormalForm/TwoPlayer ──► Dynamic/Differential/Isaacs
+  Dynamic/Differential/Isaacs + MathlibExtras/QuadraticOptimization ──► Dynamic/Differential/LQ
+  Dynamic/Differential/Basic + NormalForm/Basic ──► Dynamic/Differential/FeedbackNash
+  Dynamic/Differential/Defs ──► Dynamic/Differential/Stochastic/Defs ──► Dynamic/Differential/Stochastic/Basic
+  Dynamic/Differential/{FeedbackNash, Stochastic/Basic} + NormalForm/TwoPlayer
+      ──► Dynamic/Differential/Stochastic/Verification
+  Dynamic/Differential/{LQ, Stochastic/Verification} ──► Dynamic/Differential/Stochastic/LQ
+  MathlibExtras/BrownianMotion + Dynamic/Differential/Stochastic/Basic ──► Dynamic/Differential/Stochastic/Brownian
+  MathlibExtras/BudgetSet + Dynamic/Differential/Stochastic/Verification ──► Dynamic/Differential/Stochastic/Blotto
+      ──► Dynamic/Differential/Stochastic/BlottoValue
+  MathlibExtras/BudgetSet + NormalForm/TwoPlayer ──► Dynamic/Differential/Stochastic/Backward
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
   MathlibExtras/MonotoneVI ──► NormalForm/ConcaveVI
   MathlibExtras/MetricProjection ──► MathlibExtras/Brouwer
