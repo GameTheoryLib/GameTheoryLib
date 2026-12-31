@@ -41,6 +41,25 @@ example {n m k : Type*} [Fintype n] [Fintype m] [Fintype k] [DecidableEq m]
         x G.horizon ⬝ᵥ G.finalQ *ᵥ x G.horizon ≤ 0 := by
   simpa using h.hinf_bound hγ hR hT hx hx₀ (by simp)
 
+-- If control and disturbance push the same way with the same cost, then every horizon has a solution.
+example {n : Type*} [Fintype n] [DecidableEq n] {T : ℝ} (hT : 0 ≤ T) : ∃ P,
+    (⟨T, 0, 1, 1, 1, 1, 1⟩ : ZeroSumDifferentialLQGame n n n).IsRiccatiSolution 1 P := by
+  obtain ⟨P, hP, -⟩ := ZeroSumDifferentialLQGame.exists_isRiccatiSolution (γ := 1)
+    (G := (⟨T, 0, 1, 1, 1, 1, 1⟩ : ZeroSumDifferentialLQGame n n n)) hT
+    ⟨continuousOn_const, continuousOn_const, continuousOn_const, continuousOn_const,
+      continuousOn_const⟩
+    ⟨fun _ _ => .one, fun _ _ => .one, .one⟩ fun _ _ => by simpa using PosSemidef.zero
+  exact ⟨P, hP⟩
+
+-- A rule that ignores the state has a play if the velocity does not depend on the state.
+example {T : ℝ} (hT : 0 ≤ T) (x₀ : ℝ) :
+    ∃ x : ℝ → ℝ, x 0 = x₀ ∧ (⟨T, fun _ _ a => a, fun _ x _ => x ^ 2, fun _ => 0⟩ :
+      DifferentialGame ℝ ℝ ℝ).IsPlay 0 x fun t => t := by
+  refine DifferentialGame.exists_isPlay (K := 0) (p := fun t _ => t) hT (fun t _ => ?_)
+    (fun _ => continuousOn_id) ?_ x₀
+  · exact LipschitzWith.const t
+  · exact (continuous_snd.pow 2).continuousOn
+
 -- Two players share the work of moving a point to the origin. Both push with strength
 -- `x / (4 - 3 * t)`, and each one's cost from time `t` is `x ^ 2 / (4 - 3 * t)`.
 noncomputable def sharedPush : DifferentialGame ℝ (Fin 2 → ℝ) (Fin 2 → ℝ) where

@@ -815,16 +815,23 @@ tomorrow. Tomorrow's self would not follow this plan, so the task is done today 
   - For [linear dynamics and quadratic costs](GameTheoryLib/Dynamic/Differential/LQ.lean), a solution of the
     Riccati differential equation gives linear rules and a bound on the effect of a disturbance, from any
     initial state (`energy_add_terminal_le`).
+- [x] **Prove that solutions and plays exist.** A rule has a [play](GameTheoryLib/Dynamic/Differential/Trajectory.lean)
+  from every state if the velocity under the rule is Lipschitz in the state (`DifferentialGame.exists_isPlay`).
+  - With [continuous coefficients](GameTheoryLib/Dynamic/Differential/LQExistence.lean), the Riccati equation
+    has a solution on the whole horizon if the control is at least as strong as the disturbance
+    (`exists_isRiccatiSolution`), or if $\gamma$ is large (`eventually_exists_isRiccatiSolution`).
+  - So for large $\gamma$ there is a feedback saddle, and the controller attenuates every continuous
+    disturbance (`eventually_exists_isFeedbackSaddle`, `eventually_exists_attenuation`).
 
-The theorems start from a smooth solution. They do not say that one exists, or that every pair of feedback
-rules has a play, and the definitions of equilibrium only compare plays that exist. Values that are not
-smooth need viscosity solutions, which are not covered.
+Outside linear-quadratic games, the theorems start from a smooth solution and do not say that one exists.
+The definitions of equilibrium only compare plays that exist. Values that are not smooth need viscosity
+solutions, which are not covered. The critical value of $\gamma$ is not identified.
 
 **Example.** In a [tug of war](GameTheoryLib/Examples/Dynamic/TugOfWar.lean), two players push a point in
 opposite directions. The value at time $t$ and position $x$ is $2x^2/(3-t)$.
 
 **Plan & Read.** [Implementation notes](plans/3F.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
-[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BO99]` §§5.3 and 6.5.2
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BO99]` §§5.3, 5.5.2, 6.5.1 and 6.5.2
 and `[BB95]` §§4.2.2, 4.3.1 and 4.5.2. Historical: `[Isa65]`.
 
 ---
