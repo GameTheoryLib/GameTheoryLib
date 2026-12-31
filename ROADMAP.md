@@ -97,10 +97,10 @@ and references.
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, characterize safety/reachability & invariance codes, find equilibria between future selves, and verify equilibria of differential games | **Proved** · 3A–3F |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted and undiscounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, regret matching, Blackwell experiments, strategic communication, Bayesian games and regularized learning | **Proved** · 5A–5H, 5K–5M |
-| [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
+| [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values, the feedback Nash bridge and board games | **Proved** · 6A–6D |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean), a [bridge to population games](GameTheoryLib/MeanField/Population.lean) for one decision time, and [existence](GameTheoryLib/MeanField/Existence.lean) for continuous payoffs and transitions | **Proved** · 7A–7G |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean), and the [nucleolus](GameTheoryLib/Coalitional/Nucleolus.lean) | **Proved** · 8A–8F |
-| [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [existence of equilibria](GameTheoryLib/Population/Equilibrium.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), and the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean) | **Proved** · 9A–9B |
+| [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [existence of equilibria](GameTheoryLib/Population/Equilibrium.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean), and [logit equilibria](GameTheoryLib/Population/Logit.lean) | **Proved** · 9A–9C |
 | [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean), [optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean), [pure](GameTheoryLib/Repeated/Discounted/PureFolk.lean) and [mixed-minmax folk theorems](GameTheoryLib/Repeated/Discounted/MixedFolk.lean), [public monitoring and self-generation](GameTheoryLib/Repeated/PublicMonitoring.lean), [public monitoring folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean), [belief-free equilibria and strong self-generation](GameTheoryLib/Repeated/PrivateMonitoring.lean), [stochastic-game folk theorems](GameTheoryLib/Repeated/StochasticFolk.lean) | **Proved** · 10A, 10B1, 10B2, 10C, 10D, 10E1, 10E2 |
 
 ---
@@ -401,9 +401,11 @@ give the unique Nash action pair in each continuation game.
 gives both quadratic costs and rules out profitable history-dependent
 unilateral deviations after every history. In the [scalar example](GameTheoryLib/Examples/Dynamic/ScalarLQNash.lean),
 effort prices $(1,2)$ give controls $(-2x/5,-x/5)$ and costs
-$(8x^2/25,6x^2/25)$. For positive semidefinite costs, the recursion is
-[solvable](GameTheoryLib/Dynamic/LQ/Nash/Existence.lean) if the state is a scalar, if the two
-costs are equal, or if effort is expensive enough. The [4C plan](plans/4C.md) records the conventions.
+$(8x^2/25,6x^2/25)$. Assume positive semidefinite state and cross-effort weights
+and positive definite weights on each player's own effort. The recursion is
+[solvable](GameTheoryLib/Dynamic/LQ/Nash/Existence.lean) if the state is scalar, if the players
+have identical costs, or if all effort weights are multiplied by a sufficiently large common factor.
+The [4C plan](plans/4C.md) records the conventions.
 
 In 4D, [static teams](GameTheoryLib/Information/Teams/Defs.lean) minimize
 a common cost under private signals. [Radner optimality](GameTheoryLib/Information/Teams/Radner.lean)
@@ -440,7 +442,9 @@ When [two players prefer opposite states](GameTheoryLib/Examples/Repeated/Opposi
 either one can fix all values by mixing equally.
 
 A player has a [deterministic best response](GameTheoryLib/Repeated/Stochastic/NPlayer/BestResponse.lean)
-to stationary opponents, even among strategies that remember the past. Finite
+to stationary opponents, even among strategies that remember the past. By Fink's theorem, every
+finite game has a [Nash policy](GameTheoryLib/Repeated/Stochastic/NPlayer/Existence.lean) in
+stationary mixed actions. Finite
 [Markov potential games](GameTheoryLib/Repeated/Stochastic/NPlayer/MarkovPotential.lean)
 have a deterministic Nash policy. In every stochastic game, a policy with small
 [linearized gains](GameTheoryLib/Repeated/Stochastic/NPlayer/PolicyGradient.lean) is an
@@ -561,6 +565,13 @@ each history into a tree with simultaneous rounds. Its SPE condition tests
 reachable continuations. Taking all starting histories gives exactly
 Phase 3C's feedback Nash criterion.
 
+In 6D, two sides move in turn between the positions of a
+[board game](GameTheoryLib/ExtensiveForm/BoardGame/Defs.lean), and positions can repeat. From every
+position, one side can force a win or [both can force at least a draw](GameTheoryLib/ExtensiveForm/BoardGame/Zermelo.lean),
+with positional strategies. A [pile of stones](GameTheoryLib/Examples/ExtensiveForm/TakeAway.lean) is
+solved completely, and an [endless game](GameTheoryLib/Examples/ExtensiveForm/EndlessPlay.lean) has no
+forced win although no end is a draw.
+
 In 7A–7C, a policy of a [mean field game](GameTheoryLib/MeanField/Basic.lean) generates a flow
 of population laws. It is an equilibrium if it is a best reply to this flow. The results on
 equilibria assume that transitions do not depend on the population. With finite states and
@@ -665,6 +676,10 @@ dominate them are in use. If all actions are in use, this extends to iterated el
 nearby. In a strictly contractive game with continuous payoffs, all paths that use every action converge to the only Nash
 equilibrium. In [rock, paper, scissors](GameTheoryLib/Examples/Population/RockPaperScissors.lean) the
 dynamics converge to the equilibrium only if a win is worth more than a loss costs.
+
+In 9C, the payoffs contain an entropy reward. The only best reply is the
+[Gibbs distribution](GameTheoryLib/MathlibExtras/Gibbs.lean) of the payoffs. For continuous payoffs, a
+[logit equilibrium](GameTheoryLib/Population/Logit.lean) exists, and a contractive game has exactly one.
 
 In 10A, [one-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean) test subgame
 perfection under perfect monitoring and bounded stage payoffs, even with continuous

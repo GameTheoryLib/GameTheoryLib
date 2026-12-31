@@ -376,6 +376,7 @@ run_cmd do
 #print axioms GameTheoryLib.StochasticGame.exists_deterministic_bestResponse
 #print axioms GameTheoryLib.StochasticGame.isNashPolicy_iff_actionValue_le
 #print axioms GameTheoryLib.StochasticGame.isApproxNashPolicy_iff_forall_strategy
+#print axioms GameTheoryLib.StochasticGame.exists_isNashPolicy
 #print axioms GameTheoryLib.StochasticGame.IsMarkovPotential.exists_deterministic_nash
 #print axioms GameTheoryLib.StochasticGame.isMarkovPotential_of_transition_eq
 #print axioms GameTheoryLib.StochasticGame.isMarkovPotential_of_isExactPotential_stateGame
@@ -512,6 +513,13 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_iff
 #print axioms GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect
 
+-- Phase 6 · Board games (6D)
+#print axioms GameTheoryLib.BoardGame.exists_positional_wins
+#print axioms GameTheoryLib.BoardGame.exists_positional_neverLoses
+#print axioms GameTheoryLib.BoardGame.not_canWin_iff
+#print axioms GameTheoryLib.BoardGame.canWin_or_canWin_or_canAvoidLoss
+#print axioms GameTheoryLib.BoardGame.canWin_or_canWin
+
 -- Phase 7 · Mean field games (7A–7G)
 #print axioms GameTheoryLib.MeanFieldGame.mem_feasibleFlows_iff
 #print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.mem_flowSet_iff
@@ -589,7 +597,7 @@ run_cmd do
 #print axioms GameTheoryLib.CoalitionalGame.exists_mem_nucleolus_bankruptcy_of_le
 #print axioms GameTheoryLib.CoalitionalGame.exists_mem_nucleolus_bankruptcy_of_ge
 
--- Phase 9 · Population games (9A–9B)
+-- Phase 9 · Population games (9A–9C)
 #print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_matching_iff
 #print axioms GameTheoryLib.PopulationGame.exists_isNashEquilibrium
 #print axioms GameTheoryLib.PopulationGame.isEvolutionarilyStable_iff_hasInvasionBarrier
@@ -615,6 +623,11 @@ run_cmd do
 #print axioms GameTheoryLib.PopulationGame.IsEvolutionarilyStable.eventually_tendsto
 #print axioms GameTheoryLib.PopulationGame.IsStrictlyContractive.exists_forall_tendsto
 #print axioms GameTheoryLib.PopulationGame.IsLipschitz.isNashEquilibrium_of_forall_mem
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_add_entropy_le
+#print axioms GameTheoryLib.MathlibExtras.eq_gibbs_of_le
+#print axioms GameTheoryLib.PopulationGame.exists_isLogitEquilibrium
+#print axioms GameTheoryLib.PopulationGame.IsContractive.existsUnique_isLogitEquilibrium
+#print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_of_tendsto_isLogitEquilibrium
 
 -- Phase 10A · Pure discounted games and Nash reversion
 #print axioms GameTheoryLib.MathlibExtras.discounted_tsum_le
@@ -899,6 +912,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Centipede.stop_stop_pass_not_isSubgamePerfect
 #print axioms GameTheoryLib.Examples.ImperfectRecall.not_perfectRecall
 #print axioms GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_ne_mixedOutcome
+#print axioms GameTheoryLib.Examples.EndlessPlay.not_canWin
+#print axioms GameTheoryLib.Examples.TakeAway.canWin_iff
 
 -- Headline worked examples · Information
 #print axioms GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff
@@ -1051,6 +1066,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.HawkDove.not_isEvolutionarilyStable_hawks
 #print axioms GameTheoryLib.Examples.NoCommonBarrier.resistsMutants_state
 #print axioms GameTheoryLib.Examples.NoCommonBarrier.not_isEvolutionarilyStable_state
+#print axioms GameTheoryLib.Examples.NoisyThrows.isLogitEquilibrium_iff_eq_center
 #print axioms GameTheoryLib.Examples.RockPaperScissors.tendsto_center
 #print axioms GameTheoryLib.Examples.RockPaperScissors.not_tendsto_center
 #print axioms GameTheoryLib.Examples.RootPayoffs.isNashEquilibrium_state
