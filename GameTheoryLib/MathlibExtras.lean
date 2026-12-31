@@ -17,6 +17,7 @@ public import GameTheoryLib.MathlibExtras.EmpiricalLaw
 public import GameTheoryLib.MathlibExtras.FinsetInversion
 public import GameTheoryLib.MathlibExtras.FirstOrder
 public import GameTheoryLib.MathlibExtras.FrankWolfe
+public import GameTheoryLib.MathlibExtras.FrozenChain
 public import GameTheoryLib.MathlibExtras.GenericMatrix
 public import GameTheoryLib.MathlibExtras.GlobalSolution
 public import GameTheoryLib.MathlibExtras.Helmholtz
@@ -24,6 +25,8 @@ public import GameTheoryLib.MathlibExtras.Hoeffding
 public import GameTheoryLib.MathlibExtras.KKT
 public import GameTheoryLib.MathlibExtras.KakutaniFan
 public import GameTheoryLib.MathlibExtras.KyFan
+public import GameTheoryLib.MathlibExtras.LazyChain
+public import GameTheoryLib.MathlibExtras.LazyProduct
 public import GameTheoryLib.MathlibExtras.LinearProgramming
 public import GameTheoryLib.MathlibExtras.MarkovLimit
 public import GameTheoryLib.MathlibExtras.MetricProjection
@@ -32,6 +35,7 @@ public import GameTheoryLib.MathlibExtras.Mixture
 public import GameTheoryLib.MathlibExtras.MonotoneVI
 public import GameTheoryLib.MathlibExtras.MultiAffine
 public import GameTheoryLib.MathlibExtras.NegEntropy
+public import GameTheoryLib.MathlibExtras.OrthantDrift
 public import GameTheoryLib.MathlibExtras.PiL2
 public import GameTheoryLib.MathlibExtras.ProbabilityMeasureFixedPoint
 public import GameTheoryLib.MathlibExtras.ProductLaw
@@ -48,6 +52,7 @@ public import GameTheoryLib.MathlibExtras.SimplexSlice
 public import GameTheoryLib.MathlibExtras.SimplexTopology
 public import GameTheoryLib.MathlibExtras.SimplexTracking
 public import GameTheoryLib.MathlibExtras.SmallSupport
+public import GameTheoryLib.MathlibExtras.StationaryLaw
 public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.MathlibExtras.StdSimplexPMF
 public import GameTheoryLib.MathlibExtras.StepSizes

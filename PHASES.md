@@ -17,7 +17,7 @@ proved results.
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2J | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
-| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
+| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H, 5M | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
@@ -955,7 +955,7 @@ but $(1,1)$ achieves $0$.
 
 ## 5 Stochastic and repeated games
 
-Subphases 5A–5C and 5F–5H belong to `Repeated/`. Phase 5D lives in
+Subphases 5A–5C, 5F–5H and 5M belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
 Phase 5E lives in [`Information/Communication/`](GameTheoryLib/Information/Communication.lean).
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
@@ -1242,6 +1242,28 @@ the informed player reaches it by ignoring the state. For $c\le0$ it is zero, an
 **Plan and reading.** [Implementation plan](plans/5H.md) · [Notes on the textbook](plans/MSZ20-errata.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) ·
 `[MSZ20]` §14.7 and Exercises 14.29, 14.30 and 14.33 (historical: `[AM95]`).
+
+### 5M Regret matching
+
+- [x] **Prove that simple adaptive play leads to correlated equilibria.** Every player looks at the payoffs that they
+  would have gained by other actions in the past.
+  - With probabilities [proportional to the positive regrets](GameTheoryLib/Repeated/NoRegret/RegretMatching.lean), the
+    average regrets for all actions are at most zero in the limit, whatever the other players do
+    (`IsRegretMatching.ae_tendsto`). The mean square of their positive parts is at most $|A|B^2/n$ after $n$ rounds.
+  - A player can also balance the regrets for all switches from an action $a$ to an action $b$
+    (`IsSwitchRegretMatching.ae_tendsto`). If all players do so, the
+    [empirical law of play](GameTheoryLib/Repeated/NoRegret/CorrelatedPlay.lean) converges almost surely to the set of
+    correlated equilibria (`ae_tendsto_infDist_of_isSwitchRegretMatching`).
+  - The same holds if all players only compare the other actions with their
+    [last action](GameTheoryLib/Repeated/NoRegret/Inertia.lean), and otherwise repeat it
+    (`ae_tendsto_infDist_of_isInertialMatching`). The mean square of the average regrets is at most of order
+    $n^{-1/5}$.
+
+**Example.** [Matching pennies](GameTheoryLib/Examples/Repeated/PenniesMatching.lean) has one correlated equilibrium.
+So the frequency of every pair of actions converges to $1/4$ in the last procedure.
+
+**Plan and reading.** [Implementation plan and proof](plans/5M.md) · [Consumer tests](tests/RepeatedConsumer.lean) ·
+`[MSZ20]` §14.8 for external regret, `[HMC00]` §§2–3 and `[LT11]` §6.5 for switching and inertia.
 
 ## 6 Extensive-form games
 
