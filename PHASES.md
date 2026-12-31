@@ -15,7 +15,7 @@ proved results.
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2J | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
-| [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
+| [3. Dynamic games & information](#3-dynamic-games) | 3A–3E | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
@@ -780,6 +780,27 @@ via $u=-x$. Both signs stay safe at every horizon, but the controller cannot for
 a safe visit to the other sign (`reachSet_singleton`).
 
 **Plan & Read.** [Implementation plan](plans/3D.md). `[BM15]` chs. 4–5 and `[TRZ19]` §§4.1 and 6.2.
+
+### 3E Games against future selves
+
+- [x] **Find equilibria of a person whose costs change over time.** At each decision time, a different
+  self chooses the action and judges the present and the future by [its own
+  costs](GameTheoryLib/Dynamic/FutureSelves/Defs.lean). States can be random. A policy is an equilibrium
+  if no self gains by a change of its own action. This is a pure Nash equilibrium of the game in which
+  each self in each state is a player (`isEquilibrium_iff_isNashEquilibrium`).
+  - With finitely many actions, [backward induction](GameTheoryLib/Dynamic/FutureSelves/Equilibrium.lean)
+    gives an equilibrium (`exists_isEquilibrium`).
+  - If the selves agree about the future up to a factor, then an equilibrium is best for every self among
+    all policies (`IsEquilibrium.selfCost_le`). Exponential discounting is such a case.
+  - Under quasi-hyperbolic discounting, a further weight $\beta$ on the whole future makes the selves
+    disagree.
+
+**Example.** A [task with a deadline](GameTheoryLib/Examples/Dynamic/Deadline.lean) costs $3$ today, $5$
+tomorrow, and $8$ if it is never done. With $\beta=1/2$, the best plan of today's self is to do it
+tomorrow. Tomorrow's self would not follow this plan, so the task is done today in every equilibrium.
+
+**Plan & Read.** [Implementation notes](plans/3E.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex). Historical: `[Str55]`, `[PP68]` and `[Lai97]`.
 
 ---
 
