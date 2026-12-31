@@ -5,6 +5,7 @@ public import GameTheoryLib.MathlibExtras.BinaryTree
 public import GameTheoryLib.MathlibExtras.Brouwer
 public import GameTheoryLib.MathlibExtras.ConcaveEnvelope
 public import GameTheoryLib.MathlibExtras.ConvexApproximation
+public import GameTheoryLib.MathlibExtras.ConvexDuality
 public import GameTheoryLib.MathlibExtras.CoordinateSeparation
 public import GameTheoryLib.MathlibExtras.DiscountedChain
 public import GameTheoryLib.MathlibExtras.DiscountedComparison
@@ -21,8 +22,10 @@ public import GameTheoryLib.MathlibExtras.GenericMatrix
 public import GameTheoryLib.MathlibExtras.GlobalSolution
 public import GameTheoryLib.MathlibExtras.Helmholtz
 public import GameTheoryLib.MathlibExtras.Hoeffding
+public import GameTheoryLib.MathlibExtras.KKT
 public import GameTheoryLib.MathlibExtras.KakutaniFan
 public import GameTheoryLib.MathlibExtras.KyFan
+public import GameTheoryLib.MathlibExtras.LinearProgramming
 public import GameTheoryLib.MathlibExtras.MarkovLimit
 public import GameTheoryLib.MathlibExtras.MetricProjection
 public import GameTheoryLib.MathlibExtras.MirrorMap
