@@ -105,6 +105,90 @@ example (h : G.mixedExtension.IsSaddlePoint p q) {u v : U}
 
 end Mixed
 
+section Blotto
+
+open ZeroSumGame.Blotto
+
+-- Four battlefields with three soldiers each have an optimal strategy with uniform marginals.
+example : ∃ p : MixedStrategy (Allocation (Fin 4) 12),
+    (ZeroSumGame.Blotto.game (fun _ => 1) 12 12).mixedExtension.IsSaddlePoint p p := by
+  obtain ⟨p, hp⟩ := exists_hasUniformMarginals (ι := Fin 4) (N := 12) 3 (by simp) (by simp)
+  exact ⟨p, hp.isSaddlePoint hp⟩
+
+-- Battlefields may have different values, and the budget may be odd.
+example : ∃ p : MixedStrategy (Allocation (Fin 2) 7),
+    (ZeroSumGame.Blotto.game ![1, 5] 7 7).expectedCost p p = 0 :=
+  (exists_mixed_saddlePoint ![1, 5] 7).imp fun _ h => h.2
+
+example {U : Type*} {G : ZeroSumGame U U ℝ} (h : G.IsSymmetric) {u w : U}
+    (hs : G.IsSaddlePoint u w) : G.cost u w = 0 :=
+  h.cost_eq_zero hs
+
+-- The results for pure strategies also hold for integer costs.
+example {U : Type*} {G : ZeroSumGame U U ℤ} (h : G.IsSymmetric) {u : U}
+    (hu : ∀ w, G.cost u w ≤ 0) : G.IsSaddlePoint u u ∧ G.cost u u = 0 :=
+  ⟨h.isSaddlePoint hu hu, h.cost_self u⟩
+
+-- In a finite symmetric game, some mixed strategy does not lose on average.
+example {U : Type*} [Finite U] [Nonempty U] {G : ZeroSumGame U U ℝ} (h : G.IsSymmetric) :
+    ∃ p, ∀ q, G.expectedCost p q ≤ 0 :=
+  h.exists_mixed_saddlePoint.imp fun _ hp q => (hp.1 _ q).trans_eq hp.2
+
+-- A player with fewer soldiers cannot win on average against uniform marginals.
+example {p : MixedStrategy (Allocation (Fin 3) 6)} (hp : HasUniformMarginals p 2)
+    (q : MixedStrategy (Allocation (Fin 3) 5)) :
+    (ZeroSumGame.Blotto.game (fun _ => 1) 6 5).expectedCost p q ≤ -(2 / 5) :=
+  (hp.expectedCost_le q).trans_eq (by norm_num)
+
+-- Uniform marginals determine the budget.
+example {N : ℕ} {p : MixedStrategy (Allocation (Fin 3) N)} (hp : HasUniformMarginals p 2) :
+    N = 6 := by
+  simpa using hp.card_mul_eq.symm
+
+-- Five soldiers on four battlefields: every pure strategy can be beaten.
+example (x : Allocation (Fin 4) 5) :
+    ¬ (ZeroSumGame.Blotto.game (fun _ => 1) 5 5).IsSaddlePoint x x :=
+  fun h => not_exists_isSaddlePoint (by simp) (by simp) ⟨x, x, h⟩
+
+end Blotto
+
+section ContinuousBlotto
+
+open MeasureTheory ZeroSumGame.ContinuousBlotto
+
+-- With five battlefields and equal budgets, some strategy loses nothing on average.
+example : ∃ μ : Measure (Split (Fin 5) 1), ∀ ν : Measure (Split (Fin 5) 1),
+    IsProbabilityMeasure ν → meanCost (fun _ => 1) μ ν ≤ 0 := by
+  obtain ⟨μ, hμ, h⟩ := exists_hasUniformShares (ι := Fin 5) one_ne_zero one_pos
+  exact ⟨μ, fun ν _ => by simpa using h.meanCost_le one_pos (fun _ => one_pos) ν⟩
+
+-- With twice the budget of the other player, uniform shares win half of the total value.
+example {ι : Type*} [Fintype ι] {μ : Measure (Split ι 2)} [IsProbabilityMeasure μ]
+    (hμ : HasUniformShares (fun _ => 1) μ) (y : Split ι 1) :
+    ∫ x, (game (fun _ => 1) 2 1).cost x y ∂μ ≤ -(Fintype.card ι / 2) := by
+  refine (hμ.integral_cost_le two_pos (fun _ => one_pos) y).trans_eq ?_
+  simp
+  ring
+
+-- Equal battlefields: the game has a saddle point with the same strategy for both players.
+example {ι : Type*} [Fintype ι] [Nontrivial ι] :
+    ∃ μ, (measureGame (fun _ : ι => 1) 1 1).IsSaddlePoint μ μ := by
+  obtain ⟨μ, hprob, h⟩ := exists_hasUniformShares (ι := ι) one_ne_zero one_pos
+  exact ⟨⟨μ, hprob⟩, HasUniformShares.isSaddlePoint h h one_pos fun _ => one_pos⟩
+
+-- Nobody has an advantage if both players use the same strategy, also if it is not optimal.
+example {ι : Type*} [Fintype ι] (value : ι → ℝ) (μ : Measure (Split ι 1)) [IsProbabilityMeasure μ] :
+    meanCost value μ μ = 0 := by
+  linarith [meanCost_swap (value := value) μ μ]
+
+-- If one of three battlefields has more value than the others together, no strategy has uniform shares.
+example (μ : Measure (Split (Fin 3) 1)) [IsProbabilityMeasure μ] :
+    ¬HasUniformShares ![3, 1, 1] μ := fun h => by
+  have := h.two_mul_le_sum one_pos (by simp [Fin.sum_univ_three]; norm_num) 0
+  norm_num [Fin.sum_univ_three] at this
+
+end ContinuousBlotto
+
 section Minimax
 
 variable {U : Type u} {W : Type v}

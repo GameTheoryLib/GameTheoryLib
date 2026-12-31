@@ -154,6 +154,9 @@ GameTheoryLib/
 │   │   ├── SaddlePoint.lean                pure saddles, security values & interchangeability
 │   │   ├── MixedStrategy.lean              expected cost, mixedExtension & support optimality
 │   │   ├── Minimax.lean                    Sion continuous minimax & von Neumann finite minimax
+│   │   ├── Symmetric.lean                  symmetric games have value zero
+│   │   ├── Blotto.lean                     Colonel Blotto games & uniform marginals
+│   │   ├── ContinuousBlotto.lean           Blotto games with divisible budgets
 │   │   ├── Stackelberg.lean                minimizing leader & upper security value
 │   │   ├── Quadratic.lean                  convex–concave quadratic saddles & Schur complements
 │   │   └── StateQuadratic.lean             state-parameterized feedback gains & quadratic value matrices
@@ -534,6 +537,8 @@ Active module flow:
   MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion
   NormalForm/Smoothness + Repeated/NoRegret/CoarseCorrelated ──► Repeated/NoRegret/PriceOfAnarchy
+  NormalForm/ZeroSum/Minimax ──► NormalForm/ZeroSum/Symmetric ──► NormalForm/ZeroSum/Blotto
+  NormalForm/TwoPlayer ──► NormalForm/ZeroSum/ContinuousBlotto
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}

@@ -520,6 +520,20 @@ example {ρ γ : ℝ} (hρ : 0 < ρ) (x : ℝ) :
 
 end ScalarQuadraticSaddle
 
+section SixSoldiers
+
+open SixSoldiers
+
+-- The mix never loses on average, also not against the division that beats an equal split.
+example : game.expectedCost mix (.single concentrated) ≤ 0 :=
+  (mix_optimal.1 mix (.single concentrated)).trans_eq mix_optimal.2
+
+example : 0 < game.cost equal concentrated := by
+  rw [cost_equal_concentrated]
+  exact one_pos
+
+end SixSoldiers
+
 section SquareRootLoss
 
 open Examples.SquareRootLoss Set
@@ -578,6 +592,26 @@ example : game.IsOrdinalPotentialGame ℝ ∧ ¬ ∃ σ, game.IsApproxNashEquili
     not_isApproxNashEquilibrium (by linarith [Real.two_le_pi]) σ hσ⟩
 
 end UnboundedPotential
+
+section UniformSplit
+
+open MeasureTheory UniformSplit ZeroSumGame.ContinuousBlotto in
+-- The uniform law on all splits does not have uniform shares.
+example : ¬HasUniformShares (fun _ => 1) uniformLaw := fun h => by
+  have := one_third_le_integral_cost.trans (h.integral_cost_le one_pos (fun _ => one_pos) evenSplit)
+  norm_num at this
+
+open MeasureTheory UniformSplit ZeroSumGame.ContinuousBlotto in
+-- The uniform law on all splits is not part of any saddle point.
+example (ν : ProbabilityMeasure (Split (Fin 3) 1)) :
+    ¬(measureGame (fun _ => 1) 1 1).IsSaddlePoint ⟨uniformLaw, inferInstance⟩ ν := fun h => by
+  have h₁ : meanCost (fun _ => 1) uniformLaw (Measure.dirac evenSplit) ≤
+      meanCost (fun _ => 1) (ν : Measure (Split (Fin 3) 1)) (ν : Measure (Split (Fin 3) 1)) :=
+    h ν ⟨Measure.dirac evenSplit, inferInstance⟩
+  linarith [one_third_le_meanCost, meanCost_swap (value := fun _ => 1)
+    (ν : Measure (Split (Fin 3) 1)) (ν : Measure (Split (Fin 3) 1))]
+
+end UniformSplit
 
 section WeightedPrisonersDilemma
 
