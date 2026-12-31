@@ -155,6 +155,17 @@ example : ∃ p q, ∀ p' q',
 example : (⨆ q, ⨅ p, G.mixedExtension.cost p q) = ⨅ p, ⨆ q, G.mixedExtension.cost p q :=
   G.mixed_minimax
 
+-- An affine cost on two simplices satisfies the assumptions of the version for simplices.
+example (G : ZeroSumGame U W ℝ) : ∃ p q, G.mixedExtension.IsSaddlePoint p q := by
+  refine G.mixedExtension.exists_isSaddlePoint_of_stdSimplex
+    (fun q => G.continuous_expectedCost.uncurry_right q)
+    (fun p => G.continuous_expectedCost.uncurry_left p)
+    (fun q p p' s t hs ht h => ?_) (fun p q q' s t hs ht h => ?_)
+  · exact (((G.isAffineMap_expectedCost_left q).map_convexCombPair hs ht h p p').trans
+      (Convexity.convexCombPair_eq_sum ..)).le
+  · exact (((G.isAffineMap_expectedCost_right p).map_convexCombPair hs ht h q q').trans
+      (Convexity.convexCombPair_eq_sum ..)).ge
+
 end Minimax
 
 section Quadratic

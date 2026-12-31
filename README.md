@@ -148,7 +148,7 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   [Communication](GameTheoryLib/Information/Communication.lean)):
   static decentralized teams with Radner optimality, statistical experiments
   with Blackwell garbling comparison for Bayes and minimax risk, Bayesian
-  persuasion, and cheap talk.
+  persuasion and cheap talk, and channel capacity with jamming games.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),

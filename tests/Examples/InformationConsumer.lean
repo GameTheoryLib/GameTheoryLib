@@ -64,6 +64,18 @@ example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_n
 
 end BinarySensor
 
+section BitFlipJammer
+
+open GameTheoryLib.Examples.BitFlipJammer
+
+-- A jammer who is known to never randomize cannot reach the value.
+example (j : Bool) : game.value ≠ capacity (game.channel j) := (value_lt_capacity j).ne
+
+example : game.value = 0 ∧ capacity (game.channel true) = Real.log 2 :=
+  ⟨value_eq, capacity_channel true⟩
+
+end BitFlipJammer
+
 section Prosecutor
 
 open GameTheoryLib.Examples.Prosecutor
