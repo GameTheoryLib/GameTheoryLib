@@ -165,6 +165,38 @@ example (x : ℕ) (p : Fin 1 → ℕ → Bool) :
 
 end MoveOrder
 
+section PacketJammer
+
+open MathlibExtras.BinaryTree PacketJammer
+
+-- If a packet is worth less than its energy, nothing is sent and nothing is blocked.
+example : (send one_pos 1 (1 / 4) : ℝ) = 0 ∧ (jam one_pos 1 (1 / 4) : ℝ) = 0 := by
+  norm_num [send, jam]
+
+-- If jamming is expensive, the packet is sent for sure.
+example : (send (j := 9) (by norm_num) 1 2 : ℝ) = 1 ∧ (jam one_pos 9 2 : ℝ) = 0 := by
+  norm_num [send, jam]
+
+-- No plan of the jammer gives the transmitter less than the value.
+example (ξ : List Bool → ℝ) (N : ℕ) (u : List Bool → Icc (0 : ℝ) 1) :
+    backwardValue (fun _ => driver 1 1) ξ N [] ≤
+      (game 1 1 ξ).expectedCost N u fun h => send one_pos 1 (stake ξ 1 1 N h) :=
+  (expectedCost_eq ξ one_pos one_pos N).ge.trans (isSaddlePoint ξ one_pos one_pos N u _)
+
+-- After the first packet, the jammer stops.
+example : (jam one_pos 1 (stake (file 4 1) 1 1 2 [true]) : ℝ) = 0 := by
+  rw [stake_eq_zero one_pos 4 (by simp) 2]
+  norm_num [jam]
+
+-- A file with a larger reward has a larger value, and two slots give more than `1`.
+example {v : ℝ} (hv : 4 ≤ v) : 1 < backwardValue (fun _ => driver 1 1) (file v 1) 2 [] := by
+  have h := value_mono one_pos one_pos (ξ := file 4 1) (ξ' := file v 1)
+    (fun k => by unfold file; split_ifs <;> linarith) 2
+  rw [two_slots.2.2] at h
+  linarith
+
+end PacketJammer
+
 section ScalarNash
 
 open ScalarLQNash Matrix

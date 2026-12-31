@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.MathlibExtras.Berge
+public import GameTheoryLib.MathlibExtras.BinaryTree
 public import GameTheoryLib.MathlibExtras.Brouwer
 public import GameTheoryLib.MathlibExtras.ConcaveEnvelope
 public import GameTheoryLib.MathlibExtras.ConvexApproximation

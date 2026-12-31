@@ -241,6 +241,16 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.mem_reachSet_iff
 #print axioms GameTheoryLib.Invariance.canMaintainWith_iff_cover
 
+-- Phase 3 · Random walks with a controlled drift (3K)
+#print axioms GameTheoryLib.MathlibExtras.BinaryTree.density_mul_mean
+#print axioms GameTheoryLib.MathlibExtras.BinaryTree.existsUnique_backward
+#print axioms GameTheoryLib.MathlibExtras.BinaryTree.backwardValue_mono
+#print axioms GameTheoryLib.TreeGame.expectedCost_eq_sum
+#print axioms GameTheoryLib.TreeGame.isSaddlePoint_of_solvesBackward
+#print axioms GameTheoryLib.TreeGame.expectedCost_eq_of_solvesBackward
+#print axioms GameTheoryLib.TreeGame.IsDriver.exists_isSaddlePoint
+#print axioms GameTheoryLib.TreeGame.IsDriver.backwardValue_mono
+
 -- Phase 4 · Quadratic games (4A)
 #print axioms GameTheoryLib.MathlibExtras.posDef_schurComplement_right
 #print axioms GameTheoryLib.MathlibExtras.isUnit_fromBlocks_neg
@@ -774,6 +784,10 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BackupPower.feedback_nash
 #print axioms GameTheoryLib.Examples.SignInvariance.one_message_fails
 #print axioms GameTheoryLib.Examples.SignInvariance.two_messages_suffice
+#print axioms GameTheoryLib.Examples.PacketJammer.isSaddlePoint
+#print axioms GameTheoryLib.Examples.PacketJammer.expectedCost_eq
+#print axioms GameTheoryLib.Examples.PacketJammer.stake_eq_zero
+#print axioms GameTheoryLib.Examples.PacketJammer.two_slots
 #print axioms GameTheoryLib.Examples.ScalarLQ.wellPosed_iff
 #print axioms GameTheoryLib.Examples.ScalarLQ.boundary_saddle
 #print axioms GameTheoryLib.Examples.ScalarLQ.not_bddAbove_of_lt

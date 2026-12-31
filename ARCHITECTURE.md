@@ -61,6 +61,7 @@ GameTheoryLib/
 ├── MathlibExtras.lean                  (umbrella)
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
 │   ├── Berge.lean                        Berge's maximum theorem
+│   ├── BinaryTree.lean                   random walks with a drift: density, backward equations & comparison
 │   ├── Brouwer.lean                      Brouwer's fixed-point theorem
 │   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
 │   ├── ConvexApproximation.lean          Euclidean balls and Hausdorff approximation from within
@@ -185,6 +186,7 @@ GameTheoryLib/
 │   ├── Minimax.lean                      minimax DP, continuationGame & feedback saddles
 │   ├── FeedbackNash.lean                 stage games, subgames & feedback Nash verification
 │   ├── Reachability.lean                 CanStaySafe, CanReachSafely & invariant-code trajectories
+│   ├── TreeGame.lean                     games for the drift of a random walk (Phase 3K)
 │   ├── LQ.lean                         (umbrella)
 │   └── LQ/                               finite-horizon linear-quadratic games
 │       ├── ZeroSum.lean                  (umbrella)
@@ -534,6 +536,7 @@ Active module flow:
   MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion
   NormalForm/Smoothness + Repeated/NoRegret/CoarseCorrelated ──► Repeated/NoRegret/PriceOfAnarchy
+  NormalForm/TwoPlayer + MathlibExtras/BinaryTree ──► Dynamic/TreeGame
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}

@@ -9,11 +9,12 @@ public import GameTheoryLib.Dynamic.LQ
 public import GameTheoryLib.Dynamic.Minimax
 public import GameTheoryLib.Dynamic.Observation
 public import GameTheoryLib.Dynamic.Reachability
+public import GameTheoryLib.Dynamic.TreeGame
 
 /-!
 # Dynamic games
 
 Finite-horizon games with causal observations, worst-case guarantees, minimax DP,
 feedback Nash equilibria, zero-sum and coupled LQ Riccati equations, controlled
-invariance, reachability, and invariance covers.
+invariance, reachability, invariance covers, and games for the drift of a random walk.
 -/

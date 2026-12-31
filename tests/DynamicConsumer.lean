@@ -4,6 +4,44 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 open GameTheoryLib DynamicGame Invariance
 
+section TreeGames
+
+open MathlibExtras.BinaryTree
+
+/-- Both players push the coins, with the same strength. -/
+private noncomputable def pushGame (ξ : List Bool → ℝ) : TreeGame Bool Bool where
+  drift _ u w := (if w then 1 else 0) - if u then 1 else 0
+  runningCost _ _ _ := 0
+  terminalCost := ξ
+  abs_drift_le _ u w := by cases u <;> cases w <;> simp
+
+private theorem pushGame_isDriver (ξ : List Bool → ℝ) :
+    (pushGame ξ).IsDriver (fun _ _ => 0) := fun h z => by
+  refine ⟨decide (0 < z), decide (0 < z), fun u w => ?_, by simp [pushGame, TreeGame.staticGame]⟩
+  by_cases hz : 0 < z
+  · cases u <;> cases w <;> simp [pushGame, TreeGame.staticGame, hz, hz.le]
+  · have := not_lt.mp hz
+    cases u <;> cases w <;> simp [pushGame, TreeGame.staticGame, hz, this]
+
+-- The pushes cancel, so the value is the mean for fair coins.
+example (ξ : List Bool → ℝ) (N : ℕ) : ∃ p q, ((pushGame ξ).toZeroSumGame N).IsSaddlePoint p q ∧
+    (pushGame ξ).expectedCost N p q = backwardValue (fun _ _ => 0) ξ N [] :=
+  (pushGame_isDriver ξ).exists_isSaddlePoint N
+
+-- If only one player pushes, the density gives the cost as a sum over fair coins.
+example (ξ : List Bool → ℝ) :
+    (pushGame ξ).expectedCost 1 (fun _ => false) (fun _ => true) = ξ [true] := by
+  rw [TreeGame.expectedCost_eq_sum]
+  simp [pushGame, TreeGame.pathCost, density, step, ← (Equiv.funUnique (Fin 1) Bool).symm.sum_comp]
+  ring
+
+-- A larger cost at the end gives a larger value.
+example {ξ ξ' : List Bool → ℝ} (h : ∀ k, ξ k ≤ ξ' k) (N : ℕ) :
+    backwardValue (fun _ _ => 0) ξ N [] ≤ backwardValue (fun _ _ => 0) ξ' N [] :=
+  (pushGame_isDriver ξ).backwardValue_mono (G' := pushGame ξ') (fun _ _ => le_rfl) h N []
+
+end TreeGames
+
 section Trajectories
 
 variable {T : ℕ} {X A C : Type*} (G : DynamicGame T X A C) (x₀ : X)

@@ -621,3 +621,67 @@ This chapter develops Phase~3 of GameTheoryLib:
   $n$. Finally, no control fixes $x + u + w = a$ for both $w = \pm 1$, so
   $\Pre(\{a\}) = \emptyset$ and induction yields $R_n = \{a\}$ for all $n$.
 \end{proof}
+
+\section{Random walks with a controlled drift}
+
+\begin{theorem}[Girsanov for random walks]
+  \label{thm:tree-girsanov}
+  \lean{GameTheoryLib.MathlibExtras.BinaryTree.mean, GameTheoryLib.MathlibExtras.BinaryTree.density, GameTheoryLib.MathlibExtras.BinaryTree.mean_zero_eq_sum, GameTheoryLib.MathlibExtras.BinaryTree.density_mul_mean, GameTheoryLib.MathlibExtras.BinaryTree.mean_density}
+  \leanok
+  Let each coin give $1$ or $-1$, and let the mean $\theta$ of the next coin depend on the path. Then the mean of $X$
+  is the average over all paths of $X \prod_k (1 + \varepsilon_k \theta_k)$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Use induction on the number of coins.
+\end{proof}
+
+\begin{theorem}[Backward equations]
+  \label{thm:tree-backward}
+  \lean{GameTheoryLib.MathlibExtras.BinaryTree.SolvesBackward, GameTheoryLib.MathlibExtras.BinaryTree.backwardValue, GameTheoryLib.MathlibExtras.BinaryTree.solvesBackward_backwardValue, GameTheoryLib.MathlibExtras.BinaryTree.existsUnique_backward, GameTheoryLib.MathlibExtras.BinaryTree.backwardValue_mono}
+  \leanok
+  For each terminal value and each driver $H$, there is exactly one pair $(Y, Z)$ with
+  $Y_{k+1} = Y_k - H_k(Z_k) + \varepsilon_k Z_k$ and the given value at the end. If
+  $|H_k(z) - H_k(z')| \le |z - z'|$, then the solution increases with the driver and with the terminal
+  value~\cite{CohenElliott2010}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  $Z_k$ is half of the difference between the two next values, and $Y_k$ is their mean plus $H_k(Z_k)$. For the
+  comparison, this expression increases in both next values.
+\end{proof}
+
+\begin{theorem}[Games on a tree]
+  \label{thm:tree-saddle}
+  \lean{GameTheoryLib.TreeGame, GameTheoryLib.TreeGame.expectedCost, GameTheoryLib.TreeGame.expectedCost_eq_sum, GameTheoryLib.TreeGame.staticGame, GameTheoryLib.TreeGame.toZeroSumGame, GameTheoryLib.TreeGame.isSaddlePoint_of_solvesBackward, GameTheoryLib.TreeGame.expectedCost_eq_of_solvesBackward, GameTheoryLib.TreeGame.IsDriver.exists_isSaddlePoint, GameTheoryLib.TreeGame.IsDriver.backwardValue_mono}
+  \leanok
+  \uses{thm:tree-girsanov, thm:tree-backward, def:saddle-point}
+  Let the actions choose the mean $b_k(u, w) \in [-1, 1]$ of the next coin. Assume that the static games with the costs
+  $f_k(u, w) + z \, b_k(u, w)$ have saddle points for all $z$, and let $H_k(z)$ be their values. Then the saddle points
+  for $z = Z_k$ are a saddle point of the whole game, and the value is $Y_0$. This is a discrete version
+  of~\cite{HamadeneLepeltier1995}. If the static games and the terminal cost increase, then the value increases.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Compare the mean cost with $Y$, by induction on the number of coins that are left. For the last statement, $H_k$ changes
+  at most as fast as $z$, because $|b_k| \le 1$. So the comparison theorem applies.
+\end{proof}
+
+\begin{proposition}[Packets and a jammer]
+  \label{prop:packet-jammer}
+  \lean{GameTheoryLib.Examples.PacketJammer.game, GameTheoryLib.Examples.PacketJammer.isSaddlePoint_staticGame, GameTheoryLib.Examples.PacketJammer.isSaddlePoint, GameTheoryLib.Examples.PacketJammer.expectedCost_eq, GameTheoryLib.Examples.PacketJammer.stake_eq_zero, GameTheoryLib.Examples.PacketJammer.two_slots}
+  \leanok
+  \uses{thm:tree-saddle}
+  In each slot, a transmitter sends a packet for the price $e > 0$, and a jammer blocks the slot for the price $j > 0$.
+  Let $z$ be the sensitivity of the value to the next packet. If $2z \le e$, nothing is sent. If $e < 2z \le j$, the packet
+  is sent and not blocked. Otherwise, the packet is sent with probability $j / (2z)$ and blocked with probability
+  $1 - e / (2z)$. These plans are a saddle point for each reward at the end.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Solve the static game in the three cases, and use Theorem~\ref{thm:tree-saddle}.
+\end{proof}
