@@ -248,7 +248,7 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
   \label{def:blotto}
   \lean{GameTheoryLib.ZeroSumGame.Blotto.Allocation, GameTheoryLib.ZeroSumGame.Blotto.battleLoss, GameTheoryLib.ZeroSumGame.Blotto.game, GameTheoryLib.ZeroSumGame.Blotto.HasUniformMarginals}
   \leanok
-  \uses{def:mixed-extension}
+  \uses{def:saddle-point, def:mixed-strategy}
   Two players divide $N$ and $M$ soldiers among $K$ battlefields. The first player loses the value of
   each battlefield where they have fewer soldiers, and wins it where they have more. A mixed strategy
   has \emph{uniform marginals} with mean $m$ if the number of soldiers on each battlefield is uniform on
@@ -305,7 +305,7 @@ games (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Symmetric}), and Colonel Blotto
   \label{thm:continuous-blotto}
   \lean{GameTheoryLib.ZeroSumGame.ContinuousBlotto.Split, GameTheoryLib.ZeroSumGame.ContinuousBlotto.game, GameTheoryLib.ZeroSumGame.ContinuousBlotto.meanCost, GameTheoryLib.ZeroSumGame.ContinuousBlotto.measureGame, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.meanCost_le, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.isSaddlePoint, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.meanCost_eq_zero, GameTheoryLib.ZeroSumGame.ContinuousBlotto.HasUniformShares.two_mul_le_sum, GameTheoryLib.ZeroSumGame.ContinuousBlotto.exists_hasUniformShares}
   \leanok
-  \uses{def:blotto}
+  \uses{def:saddle-point}
   Let the budgets $\alpha$ and $\beta$ be split into real numbers, and let battlefield $i$ have the value
   $v_i > 0$, with the sum $V$. A mixed strategy is a probability measure on the splits. It has \emph{uniform
   shares} if the budget on each battlefield $i$ is uniform on $[0, 2 \alpha v_i / V]$.
