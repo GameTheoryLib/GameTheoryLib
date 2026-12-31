@@ -181,6 +181,17 @@ GameTheoryLib/
 │   ├── Observation.lean                  causal observations, policies & refinement decoders
 │   ├── Invariance.lean                   stationary controlledPre, IsControlledInvariant, safetySet, reachSet (`Invariance` ns)
 │   ├── InvariantCover.lean               noiseless memoryless invariance covers (`Invariance` ns)
+│   ├── Differential.lean               (umbrella)
+│   ├── Differential/                     differential games in continuous time (Phase 3F)
+│   │   ├── Defs.lean                       DifferentialGame, plays, cost & cost rate
+│   │   ├── Basic.lean                      bounds on the cost of a play
+│   │   ├── Isaacs.lean                     Hamilton–Jacobi–Isaacs equation & feedback saddles
+│   │   ├── FeedbackNash.lean               coupled Hamilton–Jacobi–Bellman equations
+│   │   └── LQ.lean                         Riccati differential equation & disturbance attenuation
+│   ├── FutureSelves.lean               (umbrella)
+│   ├── FutureSelves/                     games against future selves (Phase 3E)
+│   │   ├── Defs.lean                       FutureSelvesGame, costs of each self & agent game
+│   │   └── Equilibrium.lean                existence, time consistency & quasi-hyperbolic discounting
 │   ├── Guarantees.lean                   AdversaryObservation, policyGame bridge & observation monotonicity
 │   ├── Minimax.lean                      minimax DP, continuationGame & feedback saddles
 │   ├── FeedbackNash.lean                 stage games, subgames & feedback Nash verification
@@ -422,6 +433,11 @@ Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
+  NormalForm/Basic ──► Dynamic/FutureSelves/Defs ──► Dynamic/FutureSelves/Equilibrium
+  Dynamic/Differential/Defs ──► Dynamic/Differential/Basic
+  Dynamic/Differential/Basic + NormalForm/TwoPlayer ──► Dynamic/Differential/Isaacs
+  Dynamic/Differential/Isaacs + MathlibExtras/QuadraticOptimization ──► Dynamic/Differential/LQ
+  Dynamic/Differential/Basic + NormalForm/Basic ──► Dynamic/Differential/FeedbackNash
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
   MathlibExtras/MonotoneVI ──► NormalForm/ConcaveVI
   MathlibExtras/MetricProjection ──► MathlibExtras/Brouwer

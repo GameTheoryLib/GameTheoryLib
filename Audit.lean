@@ -241,6 +241,19 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.mem_reachSet_iff
 #print axioms GameTheoryLib.Invariance.canMaintainWith_iff_cover
 
+-- Phase 3 · Games against future selves (3E)
+#print axioms GameTheoryLib.FutureSelvesGame.isEquilibrium_iff_isNashEquilibrium
+#print axioms GameTheoryLib.FutureSelvesGame.exists_isEquilibrium
+#print axioms GameTheoryLib.FutureSelvesGame.IsEquilibrium.selfCost_le
+#print axioms GameTheoryLib.FutureSelvesGame.isTimeConsistent_quasiHyperbolic_one
+
+-- Phase 3 · Differential games (3F)
+#print axioms GameTheoryLib.DifferentialGame.SolvesIsaacs.isFeedbackSaddle
+#print axioms GameTheoryLib.DifferentialGame.isFeedbackNash_of_stageNash
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.solvesIsaacs
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.energy_add_terminal_le
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.hinf_bound
+
 -- Phase 4 · Quadratic games (4A)
 #print axioms GameTheoryLib.MathlibExtras.posDef_schurComplement_right
 #print axioms GameTheoryLib.MathlibExtras.isUnit_fromBlocks_neg
@@ -783,6 +796,10 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash
 #print axioms GameTheoryLib.Examples.ScalarLQNash.row_deviation
 #print axioms GameTheoryLib.Examples.ScalarLQNash.col_deviation
+#print axioms GameTheoryLib.Examples.Deadline.isEquilibrium_iff
+#print axioms GameTheoryLib.Examples.Deadline.not_isTimeConsistent
+#print axioms GameTheoryLib.Examples.TugOfWar.solvesIsaacs
+#print axioms GameTheoryLib.Examples.TugOfWar.cost_eq
 
 -- Headline worked examples · ExtensiveForm
 #print axioms GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff
