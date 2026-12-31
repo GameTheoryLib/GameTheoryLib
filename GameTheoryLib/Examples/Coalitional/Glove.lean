@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.Coalitional.Core
+public import GameTheoryLib.Coalitional.Nucleolus
 public import GameTheoryLib.Coalitional.ShapleyAxioms
 public import Mathlib.Algebra.Order.Ring.Defs
 public import Mathlib.Data.Fin.VecNotation
@@ -15,8 +16,8 @@ import Mathlib.Tactic.NormNum
 
 Player `0` owns a left glove, and players `1` and `2` own a right glove each. Only a pair of
 gloves has a worth. The two right gloves compete, and in the only payoff vector of the core
-the owner of the left glove receives everything. The Shapley value also pays the owners of the
-right gloves, so it is not in the core.
+the owner of the left glove receives everything. The nucleolus is this vector. The Shapley value
+also pays the owners of the right gloves, so it is not in the core.
 
 Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Examples 18.5 and 19.24, where
 player `3` owns the left glove.
@@ -86,6 +87,17 @@ theorem shapleyValue_notMem_core {K : Type*} [Field K] [LinearOrder K] [IsStrict
   intro h
   have h₁ := congrFun h 1
   norm_num at h₁
+
+/-- The nucleolus of the glove game is the payoff vector of the core, not the Shapley value. -/
+theorem nucleolus_eq : (game (U := ℝ)).nucleolus = {![1, 0, 0]} := by
+  have hcore : (game (U := ℝ)).core.Nonempty := by
+    rw [core_eq_singleton]
+    exact Set.singleton_nonempty _
+  obtain ⟨x, hx, -⟩ := (game (U := ℝ)).existsUnique_mem_prenucleolus
+  have h := CoalitionalGame.mem_core_of_mem_prenucleolus hcore hx
+  rw [core_eq_singleton, Set.mem_singleton_iff] at h
+  rw [← h, CoalitionalGame.nucleolus_eq_prenucleolus hcore]
+  exact CoalitionalGame.prenucleolus_subsingleton.eq_singleton_of_mem hx
 
 end
 
