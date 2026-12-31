@@ -56,6 +56,64 @@ theorem exists_isSaddlePointOn
     (fun x hx => (h₂ x hx).upperSemicontinuousOn)
     (fun x hx => (hconc x hx).quasiconcaveOn)
 
+/-- Sion's theorem on two probability simplices. The cost is continuous in each distribution, convex
+in the first one and concave in the second one.
+
+Reference: Sion, *On general minimax theorems* (1958), Theorem 3.4. -/
+theorem exists_isSaddlePoint_of_stdSimplex [Finite U] [Finite W] [Nonempty U] [Nonempty W]
+    (G : ZeroSumGame (StdSimplex ℝ U) (StdSimplex ℝ W) ℝ)
+    (h₁ : ∀ q, Continuous fun p => G.cost p q) (h₂ : ∀ p, Continuous (G.cost p))
+    (hconv : ∀ q p p' s t hs ht h,
+      G.cost (convexCombPair s t hs ht h p p') q ≤ s * G.cost p q + t * G.cost p' q)
+    (hconc : ∀ p q q' s t hs ht h,
+      s * G.cost p q + t * G.cost p q' ≤ G.cost p (convexCombPair s t hs ht h q q')) :
+    ∃ p q, G.IsSaddlePoint p q := by
+  have eU := StdSimplex.isEmbedding_toFun_comp_weights ℝ U
+  have eW := StdSimplex.isEmbedding_toFun_comp_weights ℝ W
+  -- Extend the cost from the two simplices to the vector spaces around them.
+  let H : ZeroSumGame (U → ℝ) (W → ℝ) ℝ :=
+    ⟨fun x y => G.cost (Function.invFun (fun p : StdSimplex ℝ U => (p.weights : U → ℝ)) x)
+      (Function.invFun (fun p : StdSimplex ℝ W => (p.weights : W → ℝ)) y)⟩
+  have hH (p : StdSimplex ℝ U) (q : StdSimplex ℝ W) :
+      H.cost p.weights q.weights = G.cost p q :=
+    congrArg₂ G.cost (Function.leftInverse_invFun eU.injective p)
+      (Function.leftInverse_invFun eW.injective q)
+  have cU (p p' : StdSimplex ℝ U) (s t : ℝ) (hs ht h) :
+      s • (p.weights : U → ℝ) + t • (p'.weights : U → ℝ) =
+        (convexCombPair s t hs ht h p p').weights := by simp
+  have cW (p p' : StdSimplex ℝ W) (s t : ℝ) (hs ht h) :
+      s • (p.weights : W → ℝ) + t • (p'.weights : W → ℝ) =
+        (convexCombPair s t hs ht h p p').weights := by simp
+  suffices h : ∃ x ∈ Set.range fun p : StdSimplex ℝ U => (p.weights : U → ℝ),
+      ∃ y ∈ Set.range fun p : StdSimplex ℝ W => (p.weights : W → ℝ),
+        IsSaddlePointOn (Set.range fun p : StdSimplex ℝ U => (p.weights : U → ℝ))
+          (Set.range fun p : StdSimplex ℝ W => (p.weights : W → ℝ)) H.cost x y by
+    obtain ⟨_, ⟨p, rfl⟩, _, ⟨q, rfl⟩, h⟩ := h
+    refine ⟨p, q, fun p' q' => ?_⟩
+    simpa only [hH] using h _ ⟨p', rfl⟩ _ ⟨q', rfl⟩
+  refine H.exists_isSaddlePointOn (Set.range_nonempty _) (isCompact_range eU.continuous)
+    (Set.range_nonempty _) (isCompact_range eW.continuous) ?_ ?_ ?_ ?_
+  · rintro _ ⟨q, rfl⟩
+    rintro _ ⟨p, rfl⟩
+    rw [ContinuousWithinAt, ← eU.map_nhds_eq, Filter.tendsto_map'_iff]
+    simpa only [Function.comp_def, hH] using (h₁ q).tendsto p
+  · rintro _ ⟨p, rfl⟩
+    rintro _ ⟨q, rfl⟩
+    rw [ContinuousWithinAt, ← eW.map_nhds_eq, Filter.tendsto_map'_iff]
+    simpa only [Function.comp_def, hH] using (h₂ p).tendsto q
+  · rintro _ ⟨q, rfl⟩
+    refine ⟨convex_range_weights U, ?_⟩
+    rintro _ ⟨p, rfl⟩ _ ⟨p', rfl⟩ s t hs ht hst
+    dsimp only
+    rw [cU p p' s t hs ht hst, hH, hH, hH]
+    exact hconv q p p' s t hs ht hst
+  · rintro _ ⟨p, rfl⟩
+    refine ⟨convex_range_weights W, ?_⟩
+    rintro _ ⟨q, rfl⟩ _ ⟨q', rfl⟩ s t hs ht hst
+    dsimp only
+    rw [cW q q' s t hs ht hst, hH, hH, hH]
+    exact hconc p q q' s t hs ht hst
+
 section Values
 
 variable {C : Type*} [ConditionallyCompleteLattice C] {G : ZeroSumGame U W C} {u : U} {w : W}

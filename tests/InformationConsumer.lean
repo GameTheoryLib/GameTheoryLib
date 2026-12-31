@@ -3,6 +3,35 @@ import GameTheoryLib.Dynamic.Observation
 
 open GameTheoryLib
 
+section Channels
+
+open Convexity Experiment MathlibExtras
+
+variable {X J Y : Type*} [Finite X] [Nonempty X] [Finite J] [Nonempty J] [Fintype Y]
+  (G : JammingGame X J Y)
+
+-- The sender has a law of the input that guarantees the value against every jamming law.
+example : ∃ p, ∀ q, G.value ≤ mutualInfo (G.averageChannel q) p := by
+  obtain ⟨q, p, h⟩ := G.exists_isSaddlePoint
+  exact ⟨p, fun q' => (JammingGame.value_eq_of_isSaddlePoint h).trans_le (h q' p)⟩
+
+-- The jammer has one jamming law that keeps every sender at or below the value.
+example : ∃ q, ∀ p, mutualInfo (G.averageChannel q) p ≤ G.value := by
+  obtain ⟨q, p, h⟩ := G.exists_isSaddlePoint
+  exact ⟨q, fun p' => (h q p').trans_eq (JammingGame.value_eq_of_isSaddlePoint h).symm⟩
+
+-- A fixed jamming action is never better for the jammer, for infinite sets of actions too.
+example {X J : Type*} (G : JammingGame X J Y) (j : J) : G.value ≤ capacity (G.channel j) :=
+  G.value_le_capacity j
+
+-- The sender can use every rate below the value, whatever the random jammer does.
+example {X J Y : Type*} [Finite X] [Nonempty X] [Finite J] [Nonempty J] [Fintype Y]
+    (G : JammingGame X J Y) {R : ℝ} (hR : R < G.value) :
+    ∀ q, IsChannelRate (G.averageChannel q) R :=
+  G.isChannelRate_of_lt_value hR
+
+end Channels
+
 section Communication
 
 open Convexity Experiment MathlibExtras PersuasionGame
@@ -32,6 +61,36 @@ example [Nonempty M] : ∃ (σ : Experiment Ω M) (ρ : Experiment M A),
 example (P : Experiment Ω S) : ∃ q : S → StdSimplex ℝ Ω, (μ.iConvexComb P).iConvexComb q = μ := by
   obtain ⟨q, hq⟩ := exists_isPosterior μ P
   exact ⟨q, hq.iConvexComb_eq⟩
+
+-- Without a channel, or with a constant one, the sender gets at most the value without information.
+example {X Y : Type*} [Fintype Y] (W : Experiment X Y) (hW : capacity W = 0) {μ : StdSimplex ℝ Ω}
+    {n k : ℕ} [NeZero n] (σ : Experiment (Fin n → Ω) (Fin k → X)) {δ : (Fin k → Y) → Fin n → A}
+    (hδ : (G.copies n).IsOptimalRule (independentProduct fun _ => μ)
+      (σ.postprocess (blockChannel W k)) δ) :
+    (G.copies n).expectedSenderPayoff (independentProduct fun _ => μ)
+      (σ.postprocess (blockChannel W k)) δ ≤ G.limitedValue μ 0 := by
+  simpa [hW] using G.expectedSenderPayoff_copies_le W σ hδ
+
+-- A limit on the information never helps the sender.
+example (μ : StdSimplex ℝ Ω) : G.limitedValue μ 1 ≤ concaveEnvelope G.senderValue μ :=
+  (G.limitedValue_mono zero_le_one one_le_two).trans
+    (G.limitedValue_le_concaveEnvelope zero_le_two)
+
+-- If each copy has its own use of the channel, a signal with less entropy than the capacity is
+-- enough.
+example {X Y : Type*} [Finite S] [Fintype Y] (W : Experiment X Y) {μ : StdSimplex ℝ Ω}
+    {P : Experiment Ω S} {δ : S → A}
+    (hδ : ∀ s a, a ≠ δ s → (μ.iConvexComb fun ω => (P ω).weights s * G.receiverPayoff ω a) <
+      μ.iConvexComb fun ω => (P ω).weights s * G.receiverPayoff ω (δ s))
+    (h : entropy (μ.iConvexComb P) < capacity W) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∃ σ : Experiment (Fin n → Ω) (Fin n → X), ∀ τ,
+      (G.copies n).IsOptimalRule (independentProduct fun _ => μ)
+        (σ.postprocess (blockChannel W n)) τ →
+      G.expectedSenderPayoff μ P δ - 1 / 100 ≤ (G.copies n).expectedSenderPayoff
+        (independentProduct fun _ => μ) (σ.postprocess (blockChannel W n)) τ :=
+  G.eventually_exists_forall_isOptimalRule hδ W (k := id) (r := 1)
+    (tendsto_const_nhds.congr' <| (Filter.eventually_ne_atTop 0).mono fun n hn =>
+      (div_self (Nat.cast_ne_zero.mpr hn)).symm) (by rwa [one_mul]) (by norm_num)
 
 end Communication
 

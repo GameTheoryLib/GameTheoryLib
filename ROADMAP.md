@@ -95,7 +95,7 @@ and references.
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, the price of anarchy, existence of Nash equilibria, and continuous games | **Proved** · 2A–2J |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
-| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5H |
+| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, Blackwell experiments, channel capacity and jamming, Shannon's coding theorems, strategic communication and regularized learning | **Proved** · 5A–5J |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean), a [bridge to population games](GameTheoryLib/MeanField/Population.lean) for one decision time, and [existence](GameTheoryLib/MeanField/Existence.lean) for continuous payoffs and transitions | **Proved** · 7A–7G |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
@@ -465,6 +465,23 @@ many as there are states. Without commitment, every
 this value. A [prosecutor](GameTheoryLib/Examples/Information/Prosecutor.lean) can double the
 probability of a conviction.
 
+In 5I, a sender and a [jammer](GameTheoryLib/Information/Channels/Jamming.lean) play a zero-sum game with
+the [mutual information](GameTheoryLib/MathlibExtras/MutualInformation.lean) of a finite channel as
+payoff. It has a saddle point, so the sender can guarantee the smallest capacity that the jammer can
+enforce. A [jammer who flips bits](GameTheoryLib/Examples/Information/BitFlipJammer.lean) has to
+randomize to stop the transmission.
+
+In 5J, Shannon's theorems give the entropy and the capacity their meaning. The entropy is the least rate
+for the [compression of a source](GameTheoryLib/MathlibExtras/SourceCoding.lean), and the capacity is the
+largest rate for [messages over a noisy channel](GameTheoryLib/MathlibExtras/ChannelCoding.lean). So the
+value of a jamming game is the largest rate that a [random jammer](GameTheoryLib/Information/Channels/RandomJammer.lean)
+must allow. A [code for three letters](GameTheoryLib/Examples/Information/PrefixCode.lean) reaches the
+entropy exactly. The theorems also decide a game. A sender who
+[persuades over a noisy channel](GameTheoryLib/Information/Communication/LimitedPersuasion.lean) gains at
+most what the capacity allows, and the codes show what they can reach, although the receiver only follows
+their own interest. A [firm with many projects](GameTheoryLib/Examples/Information/ProjectApproval.lean) is
+the example.
+
 In 5F, [dual averaging](GameTheoryLib/Repeated/NoRegret/DualAveraging.lean) has bounded
 regret for any strongly convex regularizer, and
 [Hedge](GameTheoryLib/Repeated/NoRegret/EntropicHedge.lean) is the entropic case. With
@@ -720,9 +737,8 @@ Both values approach $11/4$, while the pure minmax approaches $1/4$.
   independence under strict dominance and give a weak-dominance counterexample.
 - **Continuous-time games.** Extend the discrete-time results to trajectories
   in continuous time, Isaacs' condition, and Hamilton–Jacobi–Isaacs verification (`[Isa65]`, `[BO99]`).
-- **Channel capacity and jamming.** After comparison of experiments in
-  [5D](PHASES.md#5d-information-theoretic-games), develop finite-channel
-  relative entropy, information radius, and adversarial channel models (`[PW25]`).
+- **Codes against an adversary.** After [5J](PHASES.md#5j-coding-theorems), study codes for a channel that
+  an adversary controls with an unknown law or with memory (`[PW25]`).
 
 ## Claiming an Item
 

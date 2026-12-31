@@ -62,6 +62,7 @@ GameTheoryLib/
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
 │   ├── Berge.lean                        Berge's maximum theorem
 │   ├── Brouwer.lean                      Brouwer's fixed-point theorem
+│   ├── ChannelCoding.lean                channel codes, Feinstein's lemma & Shannon's channel coding theorem
 │   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
 │   ├── ConvexApproximation.lean          Euclidean balls and Hausdorff approximation from within
 │   ├── ConvexDuality.lean                Slater's condition, strong duality & convex KKT conditions
@@ -74,6 +75,7 @@ GameTheoryLib/
 │   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
 │   ├── DiscountedTrajectory.lean         bounds and identities for history-dependent discounted rewards
 │   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
+│   ├── Entropy.lean                      Shannon entropy of finitely supported laws
 │   ├── FinsetInversion.lean              inversion of sums over subsets
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
@@ -84,6 +86,7 @@ GameTheoryLib/
 │   ├── KKT.lean                          Karush–Kuhn–Tucker theorem without convexity
 │   ├── KakutaniFan.lean                  Kakutani–Fan–Glicksberg & Schauder–Tychonoff fixed points
 │   ├── KyFan.lean                        Ky Fan's inequality & VIs without monotonicity
+│   ├── LawOfLargeNumbers.lean            event weights, Chebyshev bound & weak law of large numbers
 │   ├── LinearProgramming.lean            Farkas' lemma & linear programming duality
 │   ├── MarkovLimit.lean                  harmonic decomposition and limits of finite Markov rewards
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
@@ -91,6 +94,7 @@ GameTheoryLib/
 │   ├── Mixture.lean                      mixtures of two laws as paths in the simplex
 │   ├── MonotoneVI.lean                   Minty's lemma & monotone existence on compact sets
 │   ├── MultiAffine.lean                  first-order expansion of averages over players
+│   ├── MutualInformation.lean            mutual information, concavity, convexity & channel capacity
 │   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
 │   ├── ProbabilityMeasureFixedPoint.lean fixed points & maximizers for probability measures
@@ -108,6 +112,7 @@ GameTheoryLib/
 │   ├── SimplexTopology.lean              neighborhoods in the simplex
 │   ├── SimplexTracking.lean              exact discounted frequencies and uniform tail bounds
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
+│   ├── SourceCoding.lean                 source codes, lossless codes & Shannon's source coding theorem
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
 │   ├── StepSizes.lean                    limits along steps with infinite sum
@@ -209,9 +214,14 @@ GameTheoryLib/
 │   │   ├── Defs.lean                       channels, randomized rules, garbling and risk
 │   │   ├── Posterior.lean                  Bayes' rule & splittings of the prior
 │   │   └── Blackwell.lean                  simulation, risk-set inclusion and optimal risks
+│   ├── Channels.lean                   (umbrella)
+│   ├── Channels/                         games over a channel (Phase 5I)
+│   │   ├── Jamming.lean                    JammingGame, saddle point & value
+│   │   └── RandomJammer.lean               rates against a random jammer (Phase 5J)
 │   ├── Communication.lean              (umbrella)
 │   └── Communication/                    strategic communication (Phase 5E)
 │       ├── Persuasion.lean                 PersuasionGame, optimal experiments & their value
+│       ├── LimitedPersuasion.lean          persuasion over a noisy channel & Shannon's codes (5J)
 │       └── CheapTalk.lean                  equilibria without commitment & babbling
 ├── Repeated.lean                       (umbrella)
 ├── Repeated/                           stochastic games and repeated play
@@ -441,7 +451,15 @@ Active module flow:
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
+  MathlibExtras/EmpiricalLaw ──► MathlibExtras/RelativeEntropy
+  MathlibExtras/RelativeEntropy ──► MathlibExtras/MutualInformation
+  {MathlibExtras/MutualInformation, NormalForm/ZeroSum/Minimax} + Information/Experiments/Defs ──► Information/Channels/Jamming
+  MathlibExtras/EmpiricalLaw ──► MathlibExtras/LawOfLargeNumbers
+  MathlibExtras/{Entropy, LawOfLargeNumbers, RelativeEntropy} ──► MathlibExtras/SourceCoding
+  MathlibExtras/{MutualInformation, LawOfLargeNumbers} ──► MathlibExtras/ChannelCoding
+  MathlibExtras/ChannelCoding + Information/Channels/Jamming ──► Information/Channels/RandomJammer
   MathlibExtras/{ConcaveEnvelope, SmallSupport} + Information/Experiments/Posterior ──► Information/Communication/Persuasion
+  MathlibExtras/{ChannelCoding, SourceCoding} + Information/Communication/Persuasion ──► Information/Communication/LimitedPersuasion
   Information/Experiments/Blackwell + Information/Communication/Persuasion ──► Information/Communication/CheapTalk
   NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn

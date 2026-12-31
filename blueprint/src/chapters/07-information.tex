@@ -11,6 +11,14 @@ statistical channels and information design govern optimality and equilibrium.
   \item \textbf{Blackwell comparison of experiments (Phase~5D).}
         \leanmod{GameTheoryLib.Information.Experiments.Blackwell} shows
         how to simulate a garbled signal and compares optimal risks.
+  \item \textbf{Channel capacity and jamming (Phase~5I).}
+        \leanmod{GameTheoryLib.Information.Channels} shows that a sender and a
+        jammer have optimal strategies for the mutual information.
+  \item \textbf{Coding theorems (Phase~5J).}
+        \leanmod{GameTheoryLib.MathlibExtras.SourceCoding} and
+        \leanmod{GameTheoryLib.MathlibExtras.ChannelCoding} prove Shannon's source and
+        channel coding theorems. They decide what a sender can gain from persuasion
+        over a noisy channel.
   \item \textbf{Strategic communication (Phase~5E).}
         \leanmod{GameTheoryLib.Information.Communication} finds the value of Bayesian
         persuasion and compares it with finite cheap talk.
@@ -301,6 +309,100 @@ cheap talk) uses payoff-maximizing form.
   positive under the stated strict hypotheses.
 \end{proof}
 
+\section{Channel capacity and jamming}
+
+\begin{theorem}[Mutual information is concave in the input and convex in the channel]
+  \label{thm:mutual-information}
+  \lean{GameTheoryLib.MathlibExtras.mutualInfo, GameTheoryLib.MathlibExtras.capacity, GameTheoryLib.MathlibExtras.iConvexComb_mutualInfo_le, GameTheoryLib.MathlibExtras.mutualInfo_iConvexComb_le, GameTheoryLib.MathlibExtras.exists_mutualInfo_eq_capacity, GameTheoryLib.MathlibExtras.mutualInfo_le_log_card, GameTheoryLib.MathlibExtras.sum_mul_log_sum_div_sum_le}
+  \leanok
+  Let $W : X \to \DeltaSimp(Y)$ be a channel with $X$ and $Y$ finite and $X$ nonempty. For $p \in \DeltaSimp(X)$, let
+  $pW = \sum_x p(x) W_x$ be the law of the output. The \emph{mutual information}
+  $I(p, W) = \sum_x p(x) D(W_x \,\|\, pW)$ is concave in $p$ and convex in $W$. It is at most
+  $\log |Y|$, and some $p$ attains the \emph{capacity}
+  $C(W) = \max_p I(p, W)$~\cite[\S2.7]{CoverThomas2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  For every law $v$ of the output, $\sum_x p(x) D(W_x \,\|\, v) = I(p, W) + D(pW \,\|\, v)$. So
+  $I(p, W)$ is the least value of the left side over $v$, which is linear in $p$. This gives concavity.
+  Convexity in $W$ follows from the log-sum inequality.
+\end{proof}
+
+\begin{theorem}[Jamming games]
+  \label{thm:jamming}
+  \lean{GameTheoryLib.JammingGame, GameTheoryLib.JammingGame.averageChannel, GameTheoryLib.JammingGame.toZeroSum, GameTheoryLib.JammingGame.value, GameTheoryLib.JammingGame.exists_isSaddlePoint, GameTheoryLib.JammingGame.iSup_iInf_mutualInfo_eq_value, GameTheoryLib.Examples.BitFlipJammer.value_eq, GameTheoryLib.Examples.BitFlipJammer.capacity_channel}
+  \leanok
+  \uses{def:experiment-garbling, def:saddle-point, thm:mutual-information}
+  A jammer picks $q \in \DeltaSimp(J)$, and the sender faces the channel $W_q = \sum_j q(j) W_j$. If $X$
+  and $J$ are finite and nonempty and $Y$ is finite, then the zero-sum game with payoff $I(p, W_q)$ has
+  a saddle point, and
+  \[
+    \max_p \min_q I(p, W_q) \;=\; \min_q C(W_q).
+  \]
+  If the jammer can flip a bit, then each fixed action leaves the capacity $\log 2$, but the value of the
+  game is zero.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  $I(p, W_q)$ is continuous, concave in $p$ and convex in $q$, so Sion's theorem applies. A jammer who
+  flips with probability $1/2$ makes the output independent of the input.
+\end{proof}
+
+\section{Coding theorems}
+
+\begin{theorem}[Shannon's source coding theorem]
+  \label{thm:source-coding}
+  \lean{GameTheoryLib.MathlibExtras.entropy, GameTheoryLib.MathlibExtras.SourceCode, GameTheoryLib.MathlibExtras.SourceCode.errorProb, GameTheoryLib.MathlibExtras.Coding.IsSourceRate, GameTheoryLib.MathlibExtras.Coding.isGLB_isSourceRate, GameTheoryLib.MathlibExtras.Coding.isSourceRate_of_entropy_lt, GameTheoryLib.MathlibExtras.Coding.eventually_le_errorProb_of_lt_entropy, GameTheoryLib.MathlibExtras.Coding.entropy_le_iConvexComb_length_mul_log, GameTheoryLib.Examples.PrefixCode.length_word_le}
+  \leanok
+  \uses{def:mixed-strategy}
+  Letters are drawn independently from $p \in \DeltaSimp(X)$ with entropy $H(p) = -\sum_x p(x) \log p(x)$.
+  \begin{enumerate}
+    \item For $R > H(p)$ and large $n$, blocks of $n$ letters have codes with at most $e^{nR}$ messages
+          and an arbitrarily small probability of error. For $R < H(p)$, the probability of error of any
+          such codes goes to one. So $H(p)$ is the greatest lower bound of the possible rates.
+    \item Give each letter its own word over an alphabet $D$ with $|D| \ge 2$. If sequences of words can be
+          read in only one way, then the average length of a word is at least $H(p) / \log |D|$~\cite[Chapter~5]{CoverThomas2006}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  By the law of large numbers, a random block has a probability near $e^{-n H(p)}$. At most $e^{n\gamma}$
+  blocks have a probability of at least $e^{-n\gamma}$, so a code can list them. For the converse, a code
+  with $K$ messages recovers at most $K$ blocks. Part~(2) follows from the inequality of Kraft and McMillan
+  and the log-sum inequality.
+\end{proof}
+
+\begin{theorem}[Shannon's channel coding theorem]
+  \label{thm:channel-coding}
+  \lean{GameTheoryLib.MathlibExtras.ChannelCode, GameTheoryLib.MathlibExtras.ChannelCode.errorProb, GameTheoryLib.MathlibExtras.blockChannel, GameTheoryLib.MathlibExtras.IsChannelRate, GameTheoryLib.MathlibExtras.ChannelCode.exists_errorProb_le, GameTheoryLib.MathlibExtras.ChannelCode.one_sub_mul_log_card_le, GameTheoryLib.MathlibExtras.one_sub_mul_log_card_le_capacity, GameTheoryLib.MathlibExtras.isLUB_isChannelRate, GameTheoryLib.JammingGame.exists_isLUB_isChannelRate, GameTheoryLib.JammingGame.isChannelRate_of_lt_value}
+  \leanok
+  \uses{def:mixed-strategy, thm:mutual-information, thm:jamming}
+  Let $W$ be a channel from a nonempty set $X$, which can be infinite, to a finite set of outputs, and
+  use it $n$ times with independent noise.
+  \begin{enumerate}
+    \item For $R < C(W)$ and large $n$, some code sends at least $e^{nR}$ messages with an arbitrarily
+          small probability of error for each message.
+    \item A code for $K$ messages with the average probability of error $\varepsilon$ satisfies
+          $(1 - \varepsilon) \log K \le n\, C(W) + \log 2$. So $C(W)$ is the least upper bound of the
+          possible rates.
+    \item In a jamming game, some law of the jammer makes the value of the game the least upper bound of
+          the rates over the average channel.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  For~(1), draw the input from a law $p$ with $R < I(p, W)$. Add input words one by one with disjoint
+  sets of outputs on which the likelihood ratio exceeds a threshold. This works until there are enough
+  words, by the law of large numbers for the logarithm of the ratio. For~(2), compare the outputs of the
+  code with the product of the laws of the single outputs. The relative entropy is a sum of $n$ mutual
+  informations, and the log-sum inequality compares it with the number of messages. Part~(3) follows
+  from the saddle point.
+\end{proof}
+
 \section{Strategic communication: Bayesian persuasion and cheap talk}
 
 \begin{definition}[Bayesian persuasion game and indirect sender value]
@@ -460,4 +562,61 @@ cheap talk) uses payoff-maximizing form.
   In~(1), the linear function $2p$ lies above $\hat{u}$, and the investigation attains it. In~(2),
   compare the squared distances in each state and after each message. In~(3), a linear function lies
   above $\hat{u}$ and is equal to it at the prior.
+\end{proof}
+
+\section{Persuasion over a noisy channel}
+
+\begin{definition}[Limited value]
+  \label{def:limited-persuasion}
+  \lean{GameTheoryLib.PersuasionGame.copies, GameTheoryLib.PersuasionGame.limitedValue, GameTheoryLib.PersuasionGame.iConvexComb_le_limitedValue, GameTheoryLib.PersuasionGame.limitedValue_mono, GameTheoryLib.PersuasionGame.limitedValue_le_concaveEnvelope, GameTheoryLib.PersuasionGame.entropy_sub_iConvexComb_entropy}
+  \leanok
+  \uses{def:bayesian-persuasion, def:concave-envelope, thm:source-coding}
+  Take a persuasion game with prior $\mu$ and the value $\hat{u}(\nu)$ of the sender at the belief $\nu$.
+  For $c \ge 0$, let $V(\mu, c)$ be the largest $\sum_m \lambda_m \hat{u}(\nu_m)$ over all splittings
+  $\sum_m \lambda_m \nu_m = \mu$ with $H(\mu) - \sum_m \lambda_m H(\nu_m) \le c$~\cite[Definition~2.4]{LeTreustTomala2019}.
+  In $n$ copies of the game, the states are independent draws from $\mu$, and payoffs are averages.
+\end{definition}
+
+\begin{theorem}[Persuasion with limited capacity]
+  \label{thm:limited-persuasion}
+  \lean{GameTheoryLib.PersuasionGame.expectedSenderPayoff_copies_le, GameTheoryLib.PersuasionGame.expectedSenderPayoff_copies_le_mutualInfo, GameTheoryLib.PersuasionGame.expectedSenderPayoff_sub_le, GameTheoryLib.PersuasionGame.eventually_exists_forall_isOptimalRule}
+  \leanok
+  \uses{def:limited-persuasion, thm:source-coding, thm:channel-coding}
+  The sender sees the states of $n$ copies and uses the channel $W$ $k$ times.
+  \begin{enumerate}
+    \item If the receiver best responds, the sender gets at most $V(\mu, \tfrac{k}{n} C(W))$ per copy, for
+          every $n$ and $k$.
+    \item In one copy, let an experiment with the law of signals $q$ give the sender $v$, and let the
+          receiver have only one best action after each signal. Let $k_n / n \to r$ and $H(q) < r\, C(W)$. Then for
+          every $\varepsilon > 0$ and large $n$, some strategy gives the sender at least $v - \varepsilon$ per
+          copy, for every best response of the receiver.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  For~(1), the output gives a belief about each state. The average over the copies is a splitting of $\mu$. Since the
+  states are independent, the falls in entropy add up to at most the information about all states, which
+  is at most $k\, C(W)$ by data processing. For~(2), draw the signals, compress them, and send them with a
+  channel code. If the receiver followed the decoder, they would lose almost nothing compared with the
+  true signals. Their best response is at least as good. Each deviation from the recommended action costs them a fixed
+  amount, so they deviate in few copies.
+\end{proof}
+
+\begin{proposition}[A firm presents its projects]
+  \label{prop:project-approval}
+  \lean{GameTheoryLib.Examples.ProjectApproval.senderValue_eq, GameTheoryLib.Examples.ProjectApproval.concaveEnvelope_le, GameTheoryLib.Examples.ProjectApproval.limitedValue_le, GameTheoryLib.Examples.ProjectApproval.approvals_le, GameTheoryLib.Examples.ProjectApproval.eventually_le_approvals, GameTheoryLib.Examples.ProjectApproval.isOptimalRule_jointMessage, GameTheoryLib.Examples.ProjectApproval.expectedSenderPayoff_jointMessage}
+  \leanok
+  \uses{thm:limited-persuasion}
+  Each project is good with probability $1/2$. Investors gain $1$ from a good project and lose $7$ from a
+  bad one, and the firm wants many approvals~\cite[\S 1.1]{LeTreustTomala2019}. Without a limit, at most
+  $4/7$ of the projects are approved. With at most half a bit per project, the bound is $13/25$. With more
+  than one bit per project, the firm comes as close as it wants to $4/7$ for many projects. One joint message
+  about two projects gets $1/3$ of them approved.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Compare all beliefs with $1/9$. A belief of at least $7/8$ has a large relative entropy with respect to
+  it, so few projects can have such a belief if little information is sent.
 \end{proof}

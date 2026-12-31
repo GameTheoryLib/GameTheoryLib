@@ -64,6 +64,35 @@ example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_n
 
 end BinarySensor
 
+section BitFlipJammer
+
+open GameTheoryLib.Examples.BitFlipJammer
+
+-- A jammer who is known to never randomize cannot reach the value.
+example (j : Bool) : game.value ≠ capacity (game.channel j) := (value_lt_capacity j).ne
+
+example : game.value = 0 ∧ capacity (game.channel true) = Real.log 2 :=
+  ⟨value_eq, capacity_channel true⟩
+
+-- The jammer can stop the transmission: some jamming law allows no positive rate.
+example : ∃ q, ∀ R, IsChannelRate (game.averageChannel q) R → R ≤ 0 := by
+  obtain ⟨q, hq⟩ := game.exists_isLUB_isChannelRate
+  exact ⟨q, fun R hR => (hq.1 hR).trans_eq value_eq⟩
+
+end BitFlipJammer
+
+section PrefixCode
+
+open Convexity InformationTheory GameTheoryLib.Examples.PrefixCode
+
+-- The words are a valid code, and no valid code has an average length below one and a half.
+example : IsUniquelyDecodable (Set.range word) ∧ ∀ word' : Fin 3 → List Bool,
+    Function.Injective word' → IsUniquelyDecodable (Set.range word') →
+      3 / 2 ≤ source.iConvexComb fun a => ((word' a).length : ℝ) :=
+  ⟨isUniquelyDecodable_word, fun _ hinj h => length_word.symm.trans_le (length_word_le hinj h)⟩
+
+end PrefixCode
+
 section Prosecutor
 
 open GameTheoryLib.Examples.Prosecutor

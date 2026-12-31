@@ -46,6 +46,48 @@ example (μ : Fin 2 → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)] (i : F
 
 end ProductMeasure
 
+section Coding
+
+open Coding Convexity Filter Real
+
+-- A code for many messages at a rate above the capacity must fail for some message.
+example {X Y : Type*} [Fintype Y] (W : X → StdSimplex ℝ Y) {R : ℝ} (hR : capacity W < R) :
+    ¬ IsChannelRate W R := fun h => h.le_capacity.not_gt hR
+
+-- Every possible rate of a source is at least its entropy.
+example {X : Type*} (p : StdSimplex ℝ X) {R : ℝ} (h : IsSourceRate p R) : entropy p ≤ R :=
+  (isGLB_isSourceRate p).1 h
+
+-- A source with more than one bit of entropy needs words of more than one bit on average.
+example {A : Type*} (p : StdSimplex ℝ A) {word : A → List Bool} (hinj : Function.Injective word)
+    (h : InformationTheory.IsUniquelyDecodable (Set.range word)) (hp : log 2 < entropy p) :
+    1 < p.iConvexComb fun a => ((word a).length : ℝ) := by
+  have h := hp.trans_le (entropy_le_iConvexComb_length_mul_log p hinj h)
+  rw [Fintype.card_bool, Nat.cast_two] at h
+  exact (lt_mul_iff_one_lt_left (log_pos one_lt_two)).mp h
+
+-- Any rate above the entropy is possible, and lower rates fail almost surely for long blocks.
+example {X : Type*} (p : StdSimplex ℝ X) : IsSourceRate p (entropy p + 1) :=
+  isSourceRate_of_entropy_lt p (lt_add_one _)
+
+example {X : Type*} (p : StdSimplex ℝ X) : ∀ᶠ n : ℕ in atTop,
+    ∀ (K : ℕ) (c : SourceCode (Fin n → X) (Fin K)), (K : ℝ) ≤ exp (n * (entropy p - 1)) →
+      1 - 1 / 100 ≤ c.errorProb (independentProduct fun _ => p) :=
+  eventually_le_errorProb_of_lt_entropy p (sub_one_lt _) (by norm_num)
+
+-- Feinstein's lemma also holds if the set of outputs is infinite.
+example (W : ℕ → StdSimplex ℝ ℕ) (p : StdSimplex ℝ ℕ) : ∃ c : ChannelCode ℕ ℕ (Fin 2), ∀ k,
+    c.errorProb W k ≤ (p.iConvexComb fun a => eventWeight (W a)
+      {b | (W a).weights b ≤ 8 * (p.iConvexComb W).weights b}) + (2 : ℕ) / 8 :=
+  ChannelCode.exists_errorProb_le W p (by norm_num) 2
+
+-- A law of the input with positive mutual information gives a positive rate.
+example {X Y : Type*} [Fintype Y] (W : X → StdSimplex ℝ Y) (p : StdSimplex ℝ X)
+    (h : 0 < mutualInfo W p) : ∃ R > 0, IsChannelRate W R :=
+  ⟨_, half_pos h, isChannelRate_of_lt_mutualInfo W (half_lt_self h)⟩
+
+end Coding
+
 section ConcaveEnvelopes
 
 open Convexity
@@ -339,6 +381,21 @@ example (q : StdSimplex ℝ Bool) : ((independentProduct fun _ : Fin 100 => q).i
 
 end EmpiricalLaw
 
+section Entropy
+
+open Convexity
+
+-- A law without randomness has no entropy.
+example {A : Type*} (a : A) : entropy (.single a : StdSimplex ℝ A) = 0 := by
+  simp [entropy]
+
+-- The entropy of a coin.
+example (p : StdSimplex ℝ Bool) :
+    entropy p = Real.negMulLog (p.weights true) + Real.negMulLog (p.weights false) := by
+  rw [entropy_eq_univ_sum, Fintype.sum_bool]
+
+end Entropy
+
 section FinsetInversion
 
 -- A function on finite sets is zero if its sums over the subsets of every finite set are zero.
@@ -542,6 +599,25 @@ example {a : Fin 3 → (Fin 2 → ℚ) →ₗ[ℚ] ℚ} {b : (Fin 2 → ℚ) →
 
 end LinearPrograms
 
+section LawOfLargeNumbers
+
+open Convexity Filter
+open scoped Topology
+
+-- In many independent draws, an average above the expected value is unlikely.
+example {ι : Type*} (p : StdSimplex ℝ ι) (f : ι → ℝ) :
+    Tendsto (fun n : ℕ => eventWeight (independentProduct fun _ : Fin n => p)
+      {x | n * (p.iConvexComb f + 1) ≤ ∑ i, f (x i)}) atTop (𝓝 0) :=
+  tendsto_eventWeight_le_sum p f (lt_add_one _)
+
+-- An event and its complement cannot both be unlikely.
+example {ι : Type*} (p : StdSimplex ℝ ι) (s : Set ι) (h : eventWeight p s < 1 / 2) :
+    1 / 2 < eventWeight p sᶜ := by
+  rw [eventWeight_compl]
+  linarith
+
+end LawOfLargeNumbers
+
 section MarkovLimits
 
 open Convexity Filter Topology
@@ -693,6 +769,16 @@ example (δ : unitInterval) :
 
 end MultiAffine
 
+section MutualInformation
+
+open Convexity
+
+-- The capacity is not negative, because mutual information is not negative.
+example {X Y : Type*} [Fintype Y] (W : X → StdSimplex ℝ Y) (p : StdSimplex ℝ X) : 0 ≤ capacity W :=
+  (mutualInfo_nonneg W p).trans (mutualInfo_le_capacity W p)
+
+end MutualInformation
+
 section PartialUniqueness
 
 open scoped RealInnerProductSpace
@@ -831,6 +917,26 @@ example {ι : Type*} [Fintype ι] {p x : StdSimplex ℝ ι}
   have h₁ := sq_weights_sub_le_relEntropy hx i
   rw [h, mul_zero] at h₁
   exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm h₁ (sq_nonneg _)))
+
+-- The relative entropy with respect to a fixed distribution is convex.
+example {ι κ : Type*} [Fintype ι] (r : StdSimplex ℝ κ) (p : κ → StdSimplex ℝ ι) {x : StdSimplex ℝ ι}
+    (hx : ∀ i, 0 < x.weights i) :
+    relEntropy (r.iConvexComb p) x ≤ r.iConvexComb fun k => relEntropy (p k) x := by
+  simpa using relEntropy_iConvexComb_le r (x := fun _ => x) fun _ _ i _ => hx i
+
+-- The log-sum inequality with equal weights.
+example {ι : Type*} (s : Finset ι) {a : ι → ℝ} (ha : ∀ i ∈ s, 0 ≤ a i) :
+    (∑ i ∈ s, a i) * Real.log ((∑ i ∈ s, a i) / s.card) ≤ ∑ i ∈ s, a i * Real.log (a i) := by
+  simpa using sum_mul_log_sum_div_sum_le s (b := fun _ => 1) ha (fun _ _ => zero_le_one)
+    fun _ _ _ => one_pos
+
+-- For `n` independent draws from the same laws, the relative entropy is `n` times as large.
+example {ι : Type*} [Fintype ι] (n : ℕ) (p : StdSimplex ℝ ι) {x : StdSimplex ℝ ι}
+    (hx : ∀ i, 0 < x.weights i) :
+    relEntropy (independentProduct fun _ : Fin n => p) (independentProduct fun _ => x) =
+      n * relEntropy p x := by
+  rw [relEntropy_independentProduct fun _ i _ => hx i]
+  simp
 
 end RelativeEntropy
 

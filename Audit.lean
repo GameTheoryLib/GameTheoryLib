@@ -398,6 +398,24 @@ run_cmd do
 #print axioms GameTheoryLib.IncompleteInfoGame.tendsto_upperValue
 #print axioms GameTheoryLib.IncompleteInfoGame.isUniformValue_concaveEnvelope
 
+-- Phase 5I · Channel capacity and jamming
+#print axioms GameTheoryLib.MathlibExtras.sum_mul_log_sum_div_sum_le
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_mutualInfo_le
+#print axioms GameTheoryLib.MathlibExtras.mutualInfo_iConvexComb_le
+#print axioms GameTheoryLib.JammingGame.exists_isSaddlePoint
+#print axioms GameTheoryLib.JammingGame.iSup_iInf_mutualInfo_eq_value
+
+-- Phase 5J · Coding theorems
+#print axioms GameTheoryLib.MathlibExtras.ChannelCode.exists_errorProb_le
+#print axioms GameTheoryLib.MathlibExtras.ChannelCode.one_sub_mul_log_card_le
+#print axioms GameTheoryLib.MathlibExtras.isLUB_isChannelRate
+#print axioms GameTheoryLib.JammingGame.exists_isLUB_isChannelRate
+#print axioms GameTheoryLib.MathlibExtras.Coding.entropy_le_iConvexComb_length_mul_log
+#print axioms GameTheoryLib.MathlibExtras.Coding.eventually_le_errorProb_of_lt_entropy
+#print axioms GameTheoryLib.MathlibExtras.Coding.isGLB_isSourceRate
+#print axioms GameTheoryLib.PersuasionGame.eventually_exists_forall_isOptimalRule
+#print axioms GameTheoryLib.PersuasionGame.expectedSenderPayoff_copies_le
+
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq
 #print axioms GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff
@@ -810,6 +828,11 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.UnsharedNews.expectedSenderPayoff_le_senderValue
 #print axioms GameTheoryLib.Examples.BiasedAdvice.isCheapTalkEquilibrium_advice
 #print axioms GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_of_reveals
+#print axioms GameTheoryLib.Examples.BitFlipJammer.value_lt_capacity
+#print axioms GameTheoryLib.Examples.PrefixCode.length_word_le
+#print axioms GameTheoryLib.Examples.ProjectApproval.approvals_le
+#print axioms GameTheoryLib.Examples.ProjectApproval.eventually_le_approvals
+#print axioms GameTheoryLib.Examples.ProjectApproval.expectedSenderPayoff_jointMessage
 
 -- Headline worked examples · Repeated
 #print axioms GameTheoryLib.Examples.CournotCollusion.collusion_iff
