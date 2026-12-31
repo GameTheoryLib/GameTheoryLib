@@ -14,13 +14,14 @@ Explore the hosted site at **[gametheorylib.org](https://gametheorylib.org/)**
 [dependency graph](https://gametheorylib.org/dependencies.html)).
 
 The [research plan](PHASES.md) covers normal-form games (zero-sum, potential,
-Stackelberg, variational inequalities, and harmonic decomposition), dynamic
-games, quadratic and decentralized control, stochastic/repeated and strategic
-communication games, and extensive-form games. Each subphase pairs a theorem
-with an example and readings from [REFERENCES.md](REFERENCES.md). See
-[ARCHITECTURE.md](ARCHITECTURE.md) for the representation-first pillar
-architecture, [ROADMAP.md](ROADMAP.md) for milestones, and
-[CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
+Stackelberg, variational inequalities, harmonic decomposition, and continuous
+games), dynamic games and LQ control, decentralized teams and strategic
+communication, extensive-form game trees, repeated/stochastic/monitoring and
+learning games, mean field games, coalitional games, and population games. Each
+subphase pairs a theorem with an example and readings from
+[REFERENCES.md](REFERENCES.md). See [ARCHITECTURE.md](ARCHITECTURE.md) for the
+representation-first pillar architecture, [ROADMAP.md](ROADMAP.md) for
+milestones, and [CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
 
 ## Quick start
 
@@ -141,9 +142,13 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   reduction, behavioral strategies, perfect recall and Kuhn's theorem, backward
   induction, subgame-perfect equilibria, pure saddle values, and the history-tree
   bridge to feedback Nash.
-- **[Information](GameTheoryLib/Information.lean)**:
-  static decentralized teams with Radner optimality and statistical experiments
-  with Blackwell garbling comparison for Bayes and minimax risk.
+- **[Information](GameTheoryLib/Information.lean)** (including
+  [Teams](GameTheoryLib/Information/Teams.lean),
+  [Experiments](GameTheoryLib/Information/Experiments.lean), and
+  [Communication](GameTheoryLib/Information/Communication.lean)):
+  static decentralized teams with Radner optimality, statistical experiments
+  with Blackwell garbling comparison for Bayes and minimax risk, Bayesian
+  persuasion, and cheap talk.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),
@@ -167,8 +172,9 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   for independent gradient play in Markov potential games, pure self-generation
   and folk theorems for communicating stochastic games, finite-time Hedge
   and dual averaging regret bounds, coarse correlated and zero-sum empirical
-  play, price of anarchy under no-regret play, regret matching and its
-  convergence to correlated equilibria, convergence of dual averaging
+  play, price of anarchy under no-regret play, convergence of empirical
+  play to the set of correlated equilibria under switch regret matching
+  and its inertial variant, convergence of dual averaging
   and fictitious play in games, Blackwell's approachability theorem for convex
   targets and for B-sets, and the theorem of Aumann and Maschler on repeated
   games with one informed player.
