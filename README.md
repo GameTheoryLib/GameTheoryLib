@@ -151,9 +151,11 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   [Communication](GameTheoryLib/Information/Communication.lean), and
   [Bayesian](GameTheoryLib/Information/Bayesian.lean)):
   static decentralized teams with Radner optimality, statistical experiments
-  with Blackwell garbling comparison for Bayes and minimax risk, and its converse,
-  Bayesian persuasion, cheap talk, and Bayesian games with their equilibria,
-  existence and relation to correlated equilibria.
+  with Blackwell comparison for Bayes and minimax risk, the converse
+  for Bayes risk with finite states and signals, Bayesian
+  persuasion, and cheap talk.
+  The Bayesian games module proves existence of equilibria and relates them
+  to correlated equilibria.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),
@@ -178,8 +180,9 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   for independent gradient play in Markov potential games, pure self-generation
   and folk theorems for communicating stochastic games, finite-time Hedge
   and dual averaging regret bounds, coarse correlated and zero-sum empirical
-  play, price of anarchy under no-regret play, regret matching and its
-  convergence to correlated equilibria, convergence of dual averaging
+  play, price of anarchy under no-regret play, convergence of empirical
+  play to the set of correlated equilibria under switch regret matching
+  and its inertial variant, convergence of dual averaging
   and fictitious play in games, Blackwell's approachability theorem for convex
   targets and for B-sets, and the theorem of Aumann and Maschler on repeated
   games with one informed player.
