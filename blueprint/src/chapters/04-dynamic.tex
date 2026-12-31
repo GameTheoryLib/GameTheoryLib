@@ -673,7 +673,7 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{def:differential-game}
   \lean{GameTheoryLib.DifferentialGame, GameTheoryLib.DifferentialGame.IsPlay, GameTheoryLib.DifferentialGame.cost, GameTheoryLib.DifferentialGame.costRate, GameTheoryLib.DifferentialGame.isaacsGame, GameTheoryLib.DifferentialGame.SolvesIsaacs, GameTheoryLib.DifferentialGame.IsFeedbackSaddle, GameTheoryLib.DifferentialGame.IsFeedbackNash}
   \leanok
-  \uses{def:saddle-point, def:nash-eq}
+  \uses{def:saddle-point}
   The state follows $\dot{x} = f(t, x, a)$ until the time $T$, where $a$ is the joint action. The cost is
   $\int_s^T \ell(t, x, a)\,dt + g(x(T))$. The \emph{cost rate} of a function $V$ of time and state is
   \[
