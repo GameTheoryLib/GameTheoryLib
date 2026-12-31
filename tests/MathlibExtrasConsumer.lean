@@ -1,4 +1,6 @@
 import GameTheoryLib.MathlibExtras
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 
 open GameTheoryLib.MathlibExtras
@@ -45,6 +47,72 @@ example (μ : Fin 2 → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)] (i : F
   exact (map_update_prod_pi μ i (μ i)).trans (by rw [Function.update_eq_self])
 
 end ProductMeasure
+
+section BrownianMotion
+
+open MeasureTheory ProbabilityTheory
+
+-- A standard normal variable has variance one.
+example : ∫ z, z * z ∂gaussianReal 0 1 = 1 := by
+  have h : MemLp (id : ℝ → ℝ) 2 (gaussianReal 0 1) := memLp_id_gaussianReal' 2 (by simp)
+  rw [integral_mul_gaussianReal (f' := fun _ => 1) hasDerivAt_id' (h.integrable (by simp))
+    (integrable_const _) (h.integrable_sq.congr (.of_forall fun z => by simp [sq]))]
+  simp
+
+-- The second moment of a Brownian motion grows at the rate `σ²`. Here the second derivative counts.
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {B : NNReal → Ω → ℝ}
+    (hB : IsPreBrownianReal B P) (hcont : ∀ ω, Continuous (B · ω)) (hmeas : ∀ t, Measurable (B t))
+    (x₀ σ : ℝ) {T : ℝ} (hT : 0 ≤ T) :
+    ∫ ω, (x₀ + 0 * T + σ * B T.toNNReal ω) ^ 2 ∂P = x₀ ^ 2 + σ ^ 2 * T := by
+  have : IsProbabilityMeasure P := (hB.hasLaw_eval 0).isProbabilityMeasure
+  let V (z : ℝ × ℝ) : ℝ := z.2 ^ 2
+  have h₁ (z : ℝ × ℝ) : fderiv ℝ V z = (2 * z.2) • ContinuousLinearMap.snd ℝ ℝ ℝ := by
+    refine ((hasFDerivAt_snd.pow 2).congr_fderiv ?_).fderiv
+    ext <;> simp
+  have h₂ (z : ℝ × ℝ) : fderiv ℝ (fun w => fderiv ℝ V w (0, 1)) z =
+      (2 : ℝ) • ContinuousLinearMap.snd ℝ ℝ ℝ := by
+    simp only [h₁]
+    simpa using (hasFDerivAt_snd.const_mul (2 : ℝ)).fderiv
+  have hgen (z : ℝ × ℝ) : driftGenerator 0 σ V z = σ ^ 2 := by
+    rw [driftGenerator, h₂, h₁]
+    simp
+  have h := integral_brownian_eq_add (V := V) (C := 2) (k := 1) x₀ 0 σ hB hcont hmeas
+    (contDiff_snd.pow 2) (fun z => ?_) (fun z => ?_) hT
+  · simpa [V, hgen, mul_comm] using h
+  · rw [h₁, norm_smul, norm_mul, pow_one, Real.norm_eq_abs, Real.norm_eq_abs, abs_two]
+    have h₃ : |z.2| ≤ ‖z‖ := norm_snd_le z
+    have h₄ := (ContinuousLinearMap.snd ℝ ℝ ℝ).opNorm_le_bound zero_le_one
+      fun z => by simpa using norm_snd_le z
+    calc 2 * |z.2| * ‖ContinuousLinearMap.snd ℝ ℝ ℝ‖ ≤ 2 * |z.2| * 1 := by gcongr
+      _ ≤ 2 * (1 + ‖z‖) := by linarith
+  · simp [h₂]
+
+end BrownianMotion
+
+section BudgetSet
+
+-- Nobody can earn more than the budget times the largest price.
+example {ι : Type*} [Fintype ι] {α : ℝ} (hα : 0 ≤ α) {x z : ι → ℝ} (hx : x ∈ budgetSet ι α)
+    (hz : ∀ i, z i ≤ 1) : x ⬝ᵥ z ≤ α := by
+  refine (dotProduct_le_focus hx z).trans ?_
+  rw [focus_dotProduct]
+  exact mul_le_of_le_one_right hα (max_le zero_le_one (Real.iSup_le hz zero_le_one))
+
+end BudgetSet
+
+section ChangeOfMeasure
+
+open MeasureTheory
+
+-- If the density is one, then a martingale keeps its mean.
+example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P]
+    {ℱ : Filtration ℕ mΩ} {M : ℕ → Ω → ℝ} (hM : Martingale M ℱ P) (n : ℕ) :
+    ∫ ω, M n ω ∂P = ∫ ω, M 0 ω ∂P := by
+  simpa using integral_withDensity_martingale (Λ := fun _ _ => 1) (T := n)
+    (martingale_const ℱ P 1) (fun _ => zero_le_one) (by simpa using hM) (Nat.zero_le n) le_rfl
+    hM.stronglyAdapted (by simpa using hM.integrable 0) (by simpa using hM.integrable n)
+
+end ChangeOfMeasure
 
 section ConcaveEnvelopes
 
@@ -1044,6 +1112,29 @@ example : ¬ Summable (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ∧
   ⟨not_summable_one_div_add_one_rpow (by norm_num), summable_one_div_add_one_rpow_sq (by norm_num)⟩
 
 end StepSizes
+
+section StochasticIntegral
+
+open MeasureTheory
+
+variable {Ω ι : Type*} {mΩ : MeasurableSpace Ω} [Fintype ι] {P : Measure Ω} {T : ℝ}
+  (I : StochasticIntegral P T ι) {z θ : ℝ → Ω → ι → ℝ}
+
+-- Two changes of drift are one change of drift.
+example (hz : z ∈ I.integrands) (hθ : θ ∈ I.integrands) :
+    ∫ ω, (I.shift θ hθ).density z ω ∂I.law θ = ∫ ω, I.density (z + θ) ω ∂P :=
+  ((I.shift θ hθ).integral_exp z hz).trans (I.integral_exp _ (I.integrands.add_mem hz hθ)).symm
+
+-- The mean of a sum of integrals is zero.
+example (hz : z ∈ I.integrands) (hθ : θ ∈ I.integrands) : ∫ ω, I.integral (z - θ) ω ∂P = 0 :=
+  I.integral_eq_zero (I.integrands.sub_mem hz hθ)
+
+-- If the drift is orthogonal to the integrand, it does not change the mean of the integral.
+example (hz : z ∈ I.integrands) (hθ : θ ∈ I.integrands)
+    (h : ∀ t ω, dotProduct (z t ω) (θ t ω) = 0) : ∫ ω, I.integral z ω ∂I.law θ = 0 := by
+  simp [(I.integral_law hz hθ).2, StochasticIntegral.bracket, h]
+
+end StochasticIntegral
 
 section VariationalInequalities
 

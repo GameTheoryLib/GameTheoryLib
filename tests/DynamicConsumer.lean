@@ -1,8 +1,403 @@
 import GameTheoryLib.Dynamic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 open GameTheoryLib DynamicGame Invariance
+
+section Differential
+
+open DifferentialGame Matrix Set
+
+variable {X U W : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+  (G : DifferentialGame X (U × W) ℝ) {V V' : ℝ × X → ℝ} {p p' : ℝ → X → U} {q q' : ℝ → X → W}
+
+-- Two solutions of the equation of Isaacs agree where the rules of one can meet those of the other.
+example (h : G.SolvesIsaacs V p q) (h' : G.SolvesIsaacs V' p' q') {s : ℝ}
+    (hs : s ∈ Icc 0 G.horizon) {x : ℝ → X} (hx : G.IsPlay s x fun t => (p t (x t), q' t (x t))) :
+    V' (s, x s) ≤ V (s, x s) :=
+  (h'.le_cost hs hx).trans (h.cost_le hs hx)
+
+-- The value of a linear-quadratic game at the origin is zero.
+example {n m k : Type*} [Fintype n] [Fintype m] [Fintype k] [DecidableEq m]
+    (G : ZeroSumDifferentialLQGame n m k) {γ : ℝ} {P : ℝ → Matrix n n ℝ} (h : G.IsRiccatiSolution γ P)
+    (hγ : γ ≠ 0) (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) (hT : 0 ≤ G.horizon)
+    {x : ℝ → n → ℝ} (hx₀ : x 0 = 0) (hx : (G.toDifferentialGame γ).IsPlay 0 x fun t =>
+      (G.controller P t (x t), G.disturbance γ P t (x t))) :
+    (G.toDifferentialGame γ).cost 0 x
+      (fun t => (G.controller P t (x t), G.disturbance γ P t (x t))) = 0 := by
+  rw [(h.solvesIsaacs hγ hR).cost_eq ⟨le_rfl, hT⟩ hx]
+  simp [ZeroSumDifferentialLQGame.quadraticValue, hx₀]
+
+-- From the origin, a disturbance without energy leaves no output.
+example {n m k : Type*} [Fintype n] [Fintype m] [Fintype k] [DecidableEq m]
+    (G : ZeroSumDifferentialLQGame n m k) {γ : ℝ} {P : ℝ → Matrix n n ℝ} (h : G.IsRiccatiSolution γ P)
+    (hγ : γ ≠ 0) (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) (hT : 0 ≤ G.horizon)
+    {x : ℝ → n → ℝ} (hx₀ : x 0 = 0)
+    (hx : (G.toDifferentialGame γ).IsPlay 0 x fun t => (G.controller P t (x t), 0)) :
+    (∫ t in (0)..G.horizon, (x t ⬝ᵥ G.Q t *ᵥ x t +
+      G.controller P t (x t) ⬝ᵥ G.R t *ᵥ G.controller P t (x t))) +
+        x G.horizon ⬝ᵥ G.finalQ *ᵥ x G.horizon ≤ 0 := by
+  simpa using h.hinf_bound hγ hR hT hx hx₀ (by simp)
+
+-- Two players share the work of moving a point to the origin. Both push with strength
+-- `x / (4 - 3 * t)`, and each one's cost from time `t` is `x ^ 2 / (4 - 3 * t)`.
+noncomputable def sharedPush : DifferentialGame ℝ (Fin 2 → ℝ) (Fin 2 → ℝ) where
+  horizon := 1
+  dynamics _ _ a := a 0 + a 1
+  runningCost _ _ a i := a i ^ 2
+  terminalCost x _ := x ^ 2
+
+example : sharedPush.IsFeedbackNash (A := fun _ => ℝ) fun t x _ => -(x / (4 - 3 * t)) := by
+  have hne {t : ℝ} (ht : t ≤ 1) : 4 - 3 * t ≠ 0 := by linarith
+  have hV {t : ℝ} (ht : t < 1) (x v : ℝ) :
+      DifferentiableAt ℝ (fun z : ℝ × ℝ => z.2 ^ 2 / (4 - 3 * z.1)) (t, x) ∧
+        fderiv ℝ (fun z : ℝ × ℝ => z.2 ^ 2 / (4 - 3 * z.1)) (t, x) (1, v) =
+          3 * x ^ 2 / (4 - 3 * t) ^ 2 + 2 * x * v / (4 - 3 * t) := by
+    have h₁ : HasFDerivAt (fun z : ℝ × ℝ => z.2 ^ 2)
+        ((2 * x) • ContinuousLinearMap.snd ℝ ℝ ℝ) (t, x) := by
+      refine (hasFDerivAt_snd.pow 2).congr_fderiv ?_
+      ext <;> simp
+    have h₂ : HasFDerivAt (fun z : ℝ × ℝ => (4 - 3 * z.1)⁻¹)
+        ((3 / (4 - 3 * t) ^ 2) • ContinuousLinearMap.fst ℝ ℝ ℝ) (t, x) := by
+      have h : HasDerivAt (fun r : ℝ => (4 - 3 * r)⁻¹) (3 / (4 - 3 * t) ^ 2) t := by
+        simpa using (((hasDerivAt_id t).const_mul 3).const_sub 4).fun_inv (hne ht.le)
+      exact h.comp_hasFDerivAt (t, x) (f := Prod.fst) hasFDerivAt_fst
+    have h := h₁.fun_mul h₂
+    simp only [← div_eq_mul_inv] at h
+    refine ⟨h.differentiableAt, ?_⟩
+    rw [h.fderiv]
+    have := hne ht.le
+    simp
+    field_simp
+  -- The cost rate is a square plus a multiple of the other player's distance from the rule.
+  have hrate (i : Fin 2) {t : ℝ} (ht : t < 1) (x : ℝ) (a : Fin 2 → ℝ) :
+      (sharedPush.playerGame i).costRate (fun z => z.2 ^ 2 / (4 - 3 * z.1)) t x a =
+        a i ^ 2 + (3 * x ^ 2 / (4 - 3 * t) ^ 2 + 2 * x * (a 0 + a 1) / (4 - 3 * t)) := by
+    rw [costRate, (hV ht x _).2]
+    rfl
+  refine isFeedbackNash_of_stageNash (V := fun _ z => z.2 ^ 2 / (4 - 3 * z.1))
+    (fun i => ⟨?_, fun t ht x => (hV ht.2 x 0).1⟩) (fun i y => ?_) (fun i t ht y => ?_)
+    fun t ht y i (d : ℝ) => ?_
+  · exact ContinuousOn.div (f := fun z : ℝ × ℝ => z.2 ^ 2) (g := fun z => 4 - 3 * z.1)
+      (by fun_prop) (by fun_prop) fun z hz => hne hz.1.2
+  · norm_num [sharedPush]
+  · have := hne (show t < 1 from ht.2).le
+    rw [hrate i ht.2]
+    field_simp
+    ring
+  · change (sharedPush.playerGame i).costRate (fun z => z.2 ^ 2 / (4 - 3 * z.1)) t y
+      (fun _ => -(y / (4 - 3 * t))) ≤ (sharedPush.playerGame i).costRate (fun z => z.2 ^ 2 / (4 - 3 * z.1)) t y
+      (Function.update (fun _ => -(y / (4 - 3 * t))) i d)
+    rw [hrate i ht.2, hrate i ht.2]
+    have := hne (show t < 1 from ht.2).le
+    have key : 0 ≤ (d + y / (4 - 3 * t)) ^ 2 := sq_nonneg _
+    rw [← sub_nonneg]
+    convert key using 1
+    fin_cases i <;> simp <;> field_simp <;> ring
+
+end Differential
+
+section StochasticDifferential
+
+open MeasureTheory StochasticDifferentialGame
+
+variable {X U W ι Ω : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [Fintype ι]
+  [MeasurableSpace Ω] {P : Measure Ω} (G : StochasticDifferentialGame X (U × W) ℝ ι)
+  {V : ℝ × X → ℝ} {p : ℝ → X → U} {q : ℝ → X → W}
+
+-- From the same random start, a disturbance that deviates does not raise the mean cost.
+example (h : G.SolvesIsaacs V p q) (hT : 0 ≤ G.horizon) {x y : ℝ → Ω → X} {w : ℝ → Ω → W}
+    (hxy : x 0 = y 0) (hx : G.IsPlay P V 0 x fun t ω => (p t (x t ω), w t ω))
+    (hy : G.IsPlay P V 0 y fun t ω => (p t (y t ω), q t (y t ω))) :
+    G.expectedCost P 0 x (fun t ω => (p t (x t ω), w t ω)) ≤
+      G.expectedCost P 0 y fun t ω => (p t (y t ω), q t (y t ω)) := by
+  have h₀ : (0 : ℝ) ∈ Set.Icc 0 G.horizon := ⟨le_rfl, hT⟩
+  rw [h.expectedCost_eq h₀ hy, ← hxy]
+  exact h.expectedCost_le h₀ hx
+
+-- A controller who deviates does not lower the mean cost.
+example (h : G.SolvesIsaacs V p q) (hT : 0 ≤ G.horizon) {x y : ℝ → Ω → X} {u : ℝ → Ω → U}
+    (hxy : x 0 = y 0) (hx : G.IsPlay P V 0 x fun t ω => (u t ω, q t (x t ω)))
+    (hy : G.IsPlay P V 0 y fun t ω => (p t (y t ω), q t (y t ω))) :
+    G.expectedCost P 0 y (fun t ω => (p t (y t ω), q t (y t ω))) ≤
+      G.expectedCost P 0 x fun t ω => (u t ω, q t (x t ω)) := by
+  have h₀ : (0 : ℝ) ∈ Set.Icc 0 G.horizon := ⟨le_rfl, hT⟩
+  rw [h.expectedCost_eq h₀ hy, ← hxy]
+  exact h.le_expectedCost h₀ hx
+
+-- A solution is continuous until the end, so it cannot jump to the terminal cost.
+example (h : G.SolvesIsaacs V p q) (y : X) :
+    ContinuousOn (fun t => V (t, y)) (Set.Icc 0 G.horizon) :=
+  h.continuousOn.comp (by fun_prop) fun _ ht => ⟨ht, Set.mem_univ _⟩
+
+-- With many players, a player who deviates pays at least the mean cost of their rule.
+example {N : Type*} [DecidableEq N] {A : N → Type*}
+    (G : StochasticDifferentialGame X (∀ i, A i) (N → ℝ) ι) {V : N → ℝ × X → ℝ}
+    {p : ℝ → X → ∀ i, A i} {i : N} (hT : ∀ y, V i (G.horizon, y) = G.terminalCost y i)
+    (h₀ : ∀ t ∈ Set.Ioo 0 G.horizon, ∀ y, (G.playerGame i).costRate (V i) t y (p t y) = 0)
+    (hp : ∀ t ∈ Set.Ioo 0 G.horizon, ∀ y, (G.stageGame V t y).IsNashEquilibrium (p t y))
+    (hG : 0 ≤ G.horizon) {x y : ℝ → Ω → X} (hxy : x 0 = y 0) {d : ℝ → Ω → A i}
+    (hx : (G.playerGame i).IsPlay P (V i) 0 x
+      fun t ω => Function.update (p t (x t ω)) i (d t ω))
+    (hy : (G.playerGame i).IsPlay P (V i) 0 y fun t ω => p t (y t ω)) :
+    (G.playerGame i).expectedCost P 0 y (fun t ω => p t (y t ω)) ≤
+      (G.playerGame i).expectedCost P 0 x
+        fun t ω => Function.update (p t (x t ω)) i (d t ω) := by
+  have hs : (0 : ℝ) ∈ Set.Icc 0 G.horizon := ⟨le_rfl, hG⟩
+  rw [expectedCost_eq_of_costRate_eq_zero hT h₀ hs hy, ← hxy]
+  exact le_expectedCost_of_stageNash hT h₀ hp hs hx
+
+-- Without control, the noisy path is a play for the square of the state.
+example {B : NNReal → Ω → ℝ} (hB : ProbabilityTheory.IsPreBrownianReal B P)
+    (hcont : ∀ ω, Continuous (B · ω)) (hmeas : ∀ t, Measurable (B t)) (σ x₀ : ℝ) :
+    let G : StochasticDifferentialGame ℝ Unit ℝ Unit :=
+      ⟨⟨1, fun _ _ _ => 0, fun _ _ _ => 0, fun x => x ^ 2⟩, fun _ _ _ _ => σ⟩
+    G.IsPlay P (fun z => z.2 ^ 2) 0 (fun t ω => x₀ + 0 * t + σ * B t.toNNReal ω) fun _ _ => () := by
+  have h₁ (z : ℝ × ℝ) : HasFDerivAt (fun z : ℝ × ℝ => z.2 ^ 2)
+      ((2 * z.2) • ContinuousLinearMap.snd ℝ ℝ ℝ) z := by
+    refine (hasFDerivAt_snd.pow 2).congr_fderiv ?_
+    ext <;> simp
+  refine isPlay_brownian (C := 2) (k := 1) hB hcont hmeas (by fun_prop) (fun z => ?_) (fun z => ?_)
+    zero_le_one (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (cost := fun _ => 0)
+    (fun _ _ => rfl) continuous_const (fun z => ?_) x₀
+  · have hz : |z.2| ≤ ‖z‖ := norm_snd_le z
+    rw [(h₁ z).fderiv, norm_smul, norm_mul, pow_one]
+    have := (ContinuousLinearMap.snd ℝ ℝ ℝ).opNorm_le_bound zero_le_one
+      fun z => by simpa using norm_snd_le z
+    calc ‖(2 : ℝ)‖ * ‖z.2‖ * ‖ContinuousLinearMap.snd ℝ ℝ ℝ‖ ≤ ‖(2 : ℝ)‖ * ‖z.2‖ * 1 := by gcongr
+      _ ≤ 2 * (1 + ‖z‖) := by
+        rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_two]
+        linarith
+  · have h₂ : (fun w : ℝ × ℝ => fderiv ℝ (fun z : ℝ × ℝ => z.2 ^ 2) w (0, 1)) =
+        fun w => 2 * w.2 := by
+      funext w
+      simp [(h₁ w).fderiv]
+    have h₃ : HasFDerivAt (fun w : ℝ × ℝ => 2 * w.2) ((2 : ℝ) • ContinuousLinearMap.snd ℝ ℝ ℝ) z :=
+      hasFDerivAt_snd.const_mul 2
+    rw [h₂, h₃.fderiv]
+    simp
+  · simp
+    positivity
+
+end StochasticDifferential
+
+section ContinuousBlotto
+
+open BlottoDiffusion
+
+-- A player who gets the same payoff for every result has the same value at all times.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {T t : ℝ} (ht : t < T) (c : ℝ)
+    (y : ι → ℝ) : gradient (winValue T fun _ => c) t y = 0 := by
+  funext i
+  simp [gradient_winValue ht]
+
+-- For different budgets, the rules are still a saddle point of the static games, also at time zero.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {T α β : ℝ} (hT : 0 < T) (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (ψ : Finset ι → ℝ) (x : (ι → ℝ) × (ι → ℝ)) :
+    ((BlottoDiffusion.game T α β (winPayoff ψ)).isaacsGame (value (winValue T ψ)) 0 x).IsSaddlePoint
+      (rule hβ (winValue T ψ) 0 x) (rule hα (winValue T ψ) 0 x) :=
+  isSaddlePoint hα hβ (differentiableAt_winValue hT ψ _)
+
+open MeasureTheory in
+-- The mean payoff under the rules is the explicit value.
+example {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [DecidableEq ι] {P : Measure Ω} {T α : ℝ}
+    (hT : 0 ≤ T) (hα : 0 ≤ α) (ψ : Finset ι → ℝ) {x : ℝ → Ω → (ι → ℝ) × (ι → ℝ)}
+    (hx : (BlottoDiffusion.game T α α (winPayoff ψ)).IsPlay P (value (winValue T ψ)) 0 x fun t ω =>
+      (rule hα (winValue T ψ) t (x t ω), rule hα (winValue T ψ) t (x t ω))) :
+    (BlottoDiffusion.game T α α (winPayoff ψ)).expectedCost P 0 x (fun t ω =>
+      (rule hα (winValue T ψ) t (x t ω), rule hα (winValue T ψ) t (x t ω))) =
+        ∫ ω, winValue T ψ (0, (x 0 ω).1 - (x 0 ω).2) ∂P :=
+  expectedCost_eq hα (solvesHeat_winValue T ψ) (winValue_self T ψ) ⟨le_rfl, hT⟩ hx
+
+open Filter Topology in
+-- A player who leads everywhere close to the end gets the payoff for all battlefields.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] (T : ℝ) (ψ : Finset ι → ℝ) :
+    Tendsto (fun t => winValue T ψ (t, fun _ => 1)) (𝓝[<] T) (𝓝 (ψ Finset.univ)) := by
+  simpa [winPayoff] using tendsto_winValue T ψ (y := fun _ => 1) fun _ => one_ne_zero
+
+open MeasureTheory in
+-- With a larger budget, the maximizer gets at least the start value of the backward equation.
+example {Ω : Type*} [MeasurableSpace Ω] {ι : Type*} [Fintype ι] {α β y₀ : ℝ} (hα : 0 ≤ α)
+    (hβ : 0 ≤ β) (G : ControlledLawGame Ω (MathlibExtras.budgetSet ι β) (MathlibExtras.budgetSet ι α))
+    (hG : ∀ t ω b a, G.runningCost t ω b a = 0) (hT : 0 ≤ G.horizon) (Z : ℝ → Ω → ι → ℝ)
+    (b : ℝ → Ω → MathlibExtras.budgetSet ι β)
+    (h : G.SolvesBackward (fun t ω b a => ((a : ι → ℝ) - (b : ι → ℝ)) ⬝ᵥ Z t ω)
+      (fun t ω => (α - β) * max 0 (⨆ i, Z t ω i)) y₀ b
+      fun t ω => ⟨MathlibExtras.focus α (Z t ω), MathlibExtras.focus_mem_budgetSet hα _⟩) :
+    y₀ ≤ G.expectedCost b
+      fun t ω => ⟨MathlibExtras.focus α (Z t ω), MathlibExtras.focus_mem_budgetSet hα _⟩ :=
+  h.le_expectedCost hT fun t _ ω =>
+    have hs := G.isSaddlePoint_blotto hG Z hα hβ t ω
+    hs.2.symm.trans_le (hs.1 (b t ω) ⟨_, MathlibExtras.focus_mem_budgetSet hα _⟩)
+
+open MeasureTheory in
+-- With equal budgets, the start value of a martingale is the value of the game.
+example {Ω : Type*} [MeasurableSpace Ω] {ι : Type*} [Fintype ι] {α y₀ : ℝ} (hα : 0 ≤ α)
+    (G : ControlledLawGame Ω (MathlibExtras.budgetSet ι α) (MathlibExtras.budgetSet ι α))
+    (hG : ∀ t ω b a, G.runningCost t ω b a = 0) (hT : 0 ≤ G.horizon) (Z : ℝ → Ω → ι → ℝ)
+    (h : ∀ b a, G.SolvesBackward (fun t ω b a => ((a : ι → ℝ) - (b : ι → ℝ)) ⬝ᵥ Z t ω)
+      (fun _ _ => 0) y₀ b a) (b a : ℝ → Ω → MathlibExtras.budgetSet ι α) :
+    G.expectedCost (fun t ω => ⟨_, MathlibExtras.focus_mem_budgetSet hα (Z t ω)⟩) a ≤ y₀ ∧
+      y₀ ≤ G.expectedCost b fun t ω => ⟨_, MathlibExtras.focus_mem_budgetSet hα (Z t ω)⟩ :=
+  ControlledLawGame.saddle_of_solvesBackward hT
+    (fun t _ ω => (G.isSaddlePoint_blotto hG Z hα hα t ω).1)
+    (fun t _ ω => (G.isSaddlePoint_blotto hG Z hα hα t ω).2.trans (by simp)) (h _ a) (h b _)
+
+end ContinuousBlotto
+
+section Contracts
+
+open Contract MeasureTheory
+
+-- A sure payment is its own certainty equivalent.
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] (γ y : ℝ) :
+    exponentialUtility P γ (fun _ => y) = -Real.exp (-γ * y) :=
+  SolvesExponentialBackward.exponentialUtility_eq (D := 0)
+    ⟨integrable_const _, fun _ => 0, by simp, by simp⟩ (by simp)
+
+-- An agent whose contract does not react to the resources gains nothing from any effort.
+example {ι : Type*} [Fintype ι] {γ α : ℝ} {a : ι → ℝ} (ha : a ∈ MathlibExtras.budgetSet ι α)
+    (b : ι → ℝ) : agentRate γ α 0 a b ≤ α := by
+  refine (agentRate_le_focus ha 0 b).trans ?_
+  rw [agentRate_focus]
+  rcases isEmpty_or_nonempty ι <;> simp
+
+-- A sure loss lowers the utility.
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {γ y d : ℝ}
+    (hγ : 0 ≤ γ) (hd : d ≤ 0) : exponentialUtility P γ (fun _ => y + d) ≤ -Real.exp (-γ * y) :=
+  SolvesExponentialBackward.exponentialUtility_le (D := fun _ => d)
+    ⟨integrable_const _, fun _ => 0, by simp, by simp⟩ hγ (.of_forall fun _ => hd)
+
+-- A lower bound for the rate of the principal, against every hacker with the budget `β`.
+example {ι : Type*} [Fintype ι] {α β γ : ℝ} (c : ℝ → ℝ) (p z : ι → ℝ) {b : ι → ℝ}
+    (hb : b ∈ MathlibExtras.budgetSet ι β) :
+    MathlibExtras.focus α (z - 1) ⬝ᵥ (p - 1) + α - β * max 0 (⨆ i, (p i - z i)) -
+      γ / 2 * (z ⬝ᵥ z) - c α ≤ principalRate γ c p α z b :=
+  (principalRate_focus c p z).symm.trans_le (principalRate_focus_le c p z hb)
+
+-- If the contract of the agent ignores the resources, then the agent keeps the budget, and no use of
+-- the budget is worth more than the start of the backward equation.
+example {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {γ β y₁ y₂ : ℝ}
+    (G : ControlledLawGame Ω (MathlibExtras.budgetSet ι β) (ι → ℝ)) (hT : 0 ≤ G.horizon)
+    (hG : ∀ t ω b a, G.runningCost t ω b a = 0) (hγ : 0 ≤ γ) (hβ : 0 ≤ β) {α : ℝ → Ω → ℝ}
+    {ξ : Ω → ℝ} {z' : ℝ → Ω → ι → ℝ} {a : ℝ → Ω → ι → ℝ}
+    (ha : ∀ t ω, a t ω ∈ MathlibExtras.budgetSet ι (α t ω))
+    (hagent : ∀ (q : ℝ → Ω → MathlibExtras.budgetSet ι β) (a' : ℝ → Ω → ι → ℝ), SolvesExponentialBackward (G.law q a') γ y₁ (reward G.horizon α ξ a')
+      fun ω => ∫ t in 0..G.horizon, (agentRate γ (α t ω) (0 : ι → ℝ) (a' t ω) (q t ω) -
+        agentRate γ (α t ω) (0 : ι → ℝ) (MathlibExtras.focus (α t ω) (0 - 1)) (q t ω)))
+    (hhacker : ∀ (q : ℝ → Ω → MathlibExtras.budgetSet ι β) p b', G.SolvesBackward (fun t ω b a => (a - (b : ι → ℝ)) ⬝ᵥ z' t ω)
+      (fun t ω => (p t ω - (q t ω : ι → ℝ)) ⬝ᵥ z' t ω) y₂ b' p) :
+    ∃ q, exponentialUtility (G.law q a) γ (reward G.horizon α ξ a) ≤ -Real.exp (-γ * y₁) :=
+  ⟨fun t ω => ⟨_, MathlibExtras.focus_mem_budgetSet hβ (z' t ω)⟩,
+    (agent_hacker_equilibrium G hT hG hγ hβ (z := 0) (b := fun _ _ => ⟨0,
+      MathlibExtras.zero_mem_budgetSet hβ⟩) ha rfl rfl (fun a' _ => hagent _ a')
+        fun b' _ => hhacker _ _ b').1.trans_eq
+      (agent_hacker_values G hT hG (z := 0) (hagent _ _) (hhacker _ _ _)).1⟩
+
+end Contracts
+
+section Drift
+
+open ControlledLawGame MathlibExtras MeasureTheory
+
+-- If nothing is paid during the game and the terminal cost is a stochastic integral with a drift that
+-- the players cannot change, then all admissible actions have the mean cost zero.
+example {Ω U W ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω} {T : ℝ}
+    (I : StochasticIntegral P T ι) {z : ℝ → Ω → ι → ℝ} (hz : z ∈ I.integrands)
+    (u : ℝ → Ω → U) (w : ℝ → Ω → W) :
+    (driftGame I (fun _ _ _ _ => 0) (fun _ _ _ _ => 0) (I.integral z)).expectedCost u w = 0 := by
+  have h : BackwardEquation I (I.integral z) (fun _ _ => 0) 0 z :=
+    ⟨hz, by simp, by simp, ⟨0, by simp⟩, by simp⟩
+  have h' := solvesBackward_driftGame (b := fun _ _ (_ : U) (_ : W) => 0) (f := fun _ _ _ _ => 0)
+    (u := u) (w := w) h ⟨I.integrands.zero_mem, by simp, by simp⟩
+  simpa [staticGame, driftGame] using h'.expectedCost_eq
+
+-- The value of the static games may depend on time.
+example {Ω U W ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω} {T : ℝ}
+    (I : StochasticIntegral P T ι) {b : ℝ → Ω → U → W → ι → ℝ} {f : ℝ → Ω → U → W → ℝ} {g : Ω → ℝ}
+    {H : ℝ → ℝ} {y₀ : ℝ} {z : ℝ → Ω → ι → ℝ} (h : BackwardEquation I g (fun t _ => H t) y₀ z)
+    {p : ℝ → Ω → U} {q : ℝ → Ω → W}
+    (hsaddle : ∀ t ω, ((driftGame I b f g).staticGame
+      (fun t ω u w => dotProduct (z t ω) (b t ω u w)) t ω).IsSaddlePoint (p t ω) (q t ω))
+    (hH : ∀ t ω, f t ω (p t ω) (q t ω) + dotProduct (z t ω) (b t ω (p t ω) (q t ω)) = H t)
+    (hpq : IsAdmissible I b f p q) {w : ℝ → Ω → W} (hpw : IsAdmissible I b f p w) :
+    (driftGame I b f g).expectedCost p w ≤ (driftGame I b f g).expectedCost p q :=
+  (saddle_of_backwardEquation h (fun t _ => hsaddle t) (fun t _ => hH t) hpw hpq).1.trans_eq
+    (expectedCost_eq_of_backwardEquation h (fun t _ => hH t) hpq).symm
+
+-- A reward that is a sure amount plus a stochastic integral, with the premium for its risk. Without
+-- a drift, it is worth the sure amount for the exponential utility.
+example {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω} {T γ y : ℝ}
+    (I : StochasticIntegral P T ι) {z : ℝ → Ω → ι → ℝ} (hγ : 0 ≤ γ) (hz : z ∈ I.integrands) :
+    Contract.SolvesExponentialBackward (I.law 0) γ y
+      (fun ω => y + (I.integral z ω + γ / 2 * StochasticIntegral.bracket T z z ω)) 0 :=
+  Contract.solvesExponentialBackward_of_integral I (C := 0) hγ hz I.integrands.zero_mem
+    aemeasurable_const (by simp) (by simp [StochasticIntegral.bracket])
+
+-- If the value function does not depend on time or state, the formula of Itô has no noise.
+example {Ω X A ι : Type*} [MeasurableSpace Ω] [Fintype ι] [NormedAddCommGroup X]
+    [NormedSpace ℝ X] {P : Measure Ω} [IsFiniteMeasure P]
+    {G : StochasticDifferentialGame X A ℝ ι} (hf : G.runningCost = 0) (hg : G.terminalCost = 0)
+    (I : StochasticIntegral P G.horizon ι) (x : ℝ → Ω → X) (a : ℝ → Ω → A)
+    (hI : I.integral 0 =ᵐ[P] 0) : G.IsPlay P (fun _ => 1) 0 x a := by
+  have hG (t : ℝ) (x : X) (a : A) : G.generator (fun _ => 1) t x a = 0 := by
+    simp [StochasticDifferentialGame.generator, iteratedDeriv_const]
+  exact StochasticDifferentialGame.isPlay_of_ito I I.integrands.zero_mem (by simp [hf])
+    (by simp [hf]) (by simp [hg]) (by simp [hG]) (by simp [hG]) (by simp)
+    (hI.mono fun ω h => by simp [hG, h])
+
+end Drift
+
+section FutureSelves
+
+open Convexity FutureSelvesGame
+
+variable {X A : Type*} [Finite A] [Nonempty A]
+
+-- Under exponential discounting, some policy is best for all selves at once.
+example (T : ℕ) (P : ℕ → X → A → StdSimplex ℝ X) (c : ℕ → X → A → ℝ) (g : X → ℝ) {δ : ℝ}
+    (hδ : 0 ≤ δ) : ∃ p, ∀ t q x, (quasiHyperbolic T P c g 1 δ).selfCost t p x ≤
+      (quasiHyperbolic T P c g 1 δ).selfCost t q x := by
+  obtain ⟨p, hp⟩ := (quasiHyperbolic T P c g 1 δ).exists_isEquilibrium
+  exact ⟨p, hp.selfCost_le (isTimeConsistent_quasiHyperbolic_one T P c g δ hδ)⟩
+
+-- A person who acts only once has no conflict with later selves, whatever the discounting.
+example (P : ℕ → X → A → StdSimplex ℝ X) (c : ℕ → X → A → ℝ) (g : X → ℝ) (β δ : ℝ) :
+    (quasiHyperbolic 1 P c g β δ).IsTimeConsistent :=
+  ⟨0, fun t ht => absurd ht (by simp [quasiHyperbolic])⟩
+
+-- With two decision times and no final cost, the selves agree although `β` is not one.
+example (P : ℕ → X → A → StdSimplex ℝ X) (c : ℕ → X → A → ℝ) :
+    (quasiHyperbolic 2 P c 0 (1 / 2) 1).IsTimeConsistent := by
+  refine ⟨fun _ => 1 / 2, fun t ht => ⟨by norm_num, fun s hs hs' x a => ?_, fun x => ?_⟩⟩
+  · obtain rfl : t = 0 := by simpa [quasiHyperbolic] using ht
+    obtain rfl : s = 1 := by
+      have : s < 2 := hs'
+      omega
+    simp [quasiHyperbolic]
+  · simp [quasiHyperbolic]
+
+-- At the end, the last state counts fully.
+example (P : ℕ → X → A → StdSimplex ℝ X) (c : ℕ → X → A → ℝ) (g : X → ℝ) (β δ : ℝ) (T : ℕ)
+    (p : ℕ → X → A) (x : X) : (quasiHyperbolic T P c g β δ).selfCost T p x = g x := by
+  simp [selfCost, costFrom, quasiHyperbolic]
+
+-- Equilibria are Nash equilibria of the game between all selves in all states.
+example [DecidableEq X] (G : FutureSelvesGame X A) :
+    ∃ p : ℕ × X → A, G.agentGame.IsNashEquilibrium p := by
+  obtain ⟨p, hp⟩ := G.exists_isEquilibrium
+  exact ⟨_, isEquilibrium_iff_isNashEquilibrium.mp hp⟩
+
+-- Infinitely many actions are possible if every self has a best one.
+example {A : Type*} [Nonempty A] {G : FutureSelvesGame X A}
+    (h : ∀ t < G.horizon, ∀ p x, ∃ a, ∀ b, G.actionCost t p x a ≤ G.actionCost t p x b) :
+    ∃ p, G.IsEquilibrium p :=
+  exists_isEquilibrium_of_exists_min h
+
+end FutureSelves
 
 section Trajectories
 

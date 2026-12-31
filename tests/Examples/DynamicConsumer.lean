@@ -41,6 +41,101 @@ example : BackupPower.game.costToGo (fun t h => feedback t h.state) 0 start .row
 
 end Backup
 
+section BandHopping
+
+open BandHopping MeasureTheory ProbabilityTheory
+
+-- Jamming one band for sure is not better than the plan that looks at the leader.
+example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
+    {B : Fin 2 → NNReal → Ω → ℝ} (hB : ∀ i, IsPreBrownianReal (B i) P)
+    (hmeas : ∀ i t, Measurable (B i t)) (hind : iIndepFun (fun i ω t => B i t ω) P) (n : ℕ) :
+    (BandHopping.game (rounds hB hmeas hind n) (leader B 3 1)).expectedCost (fun _ _ => 1)
+      (fun t ω => send (a := 3) (b := 1) (by norm_num) (by norm_num) (leader B 3 1 t ω)) =
+        n * (3 / 4) := by
+  rw [expectedCost_leader_send hB hmeas hind _ _ fun _ _ => ⟨measurable_const, fun _ _ => rfl⟩]
+  norm_num
+
+end BandHopping
+
+section ContinuousBlotto
+
+open BlottoDiffusion in
+-- If all battlefields have the same value, then the closest one is the best, also at the start.
+example {T : ℝ} (hT : 0 < T) {y : Fin 2 → ℝ} (hy : |y 0| ≤ |y 1|) :
+    gradient (winValue T fun S => ∑ _ ∈ S, 1) 0 y 1 ≤
+      gradient (winValue T fun S => ∑ _ ∈ S, 1) 0 y 0 := by
+  rw [ContinuousBlotto.gradient_le_gradient_iff (fun _ => 1) y hT fun _ => one_pos]
+  simpa using sq_le_sq.mpr hy
+
+open BlottoDiffusion in
+-- At the start, both candidates have the same chance if nobody leads.
+example : winValue 1 ContinuousBlotto.majority (0, 0) = 1 / 2 :=
+  ContinuousBlotto.winValue_majority one_pos
+
+end ContinuousBlotto
+
+section Deadline
+
+open GameTheoryLib.Examples.Deadline FutureSelvesGame
+
+-- The best plan of today's self is not an equilibrium, and no equilibrium is as good for it.
+example : ¬ game.IsEquilibrium bestPlan := fun h => by
+  simpa [bestPlan] using ((isEquilibrium_iff _).mp h).1
+
+example {p : ℕ → Bool → Bool} (hp : game.IsEquilibrium p) :
+    game.selfCost 0 bestPlan false < game.selfCost 0 p false := by
+  rw [selfCost_bestPlan, selfCost_of_isEquilibrium hp]
+  norm_num
+
+end Deadline
+
+section HiredDefender
+
+-- If the principal earns two and the parameters are one, then incentives are worth their cost.
+example : (1 : ℝ) / (2 * 1) ≤ 2 ^ 2 / (2 * 1) - 1 / 2 :=
+  (HiredDefender.incentives_iff one_pos).mpr (by norm_num)
+
+-- In this case, no contract is better than `3 / 2`, and this number cannot be improved.
+example : IsLUB {r | ∃ α z, 0 ≤ α ∧ HiredDefender.rate 1 1 2 α z = r} (3 / 2) := by
+  convert HiredDefender.isLUB_rate (γ := 1) (lam := 1) (p := 2) one_pos zero_le_one zero_le_two
+  norm_num
+
+-- If the principal earns less than one, then it is best to pay no incentives.
+example {α : ℝ} (hα : 0 ≤ α) (z : ℝ) :
+    HiredDefender.rate 1 1 (1 / 2) α z ≤ HiredDefender.rate 1 1 (1 / 2) (1 / 1) 0 := by
+  refine (HiredDefender.rate_le one_pos zero_le_one (by norm_num) hα z).trans ?_
+  rw [HiredDefender.rate_without_incentives one_pos]
+  norm_num
+
+end HiredDefender
+
+section LinearBlotto
+
+open MathlibExtras MeasureTheory ProbabilityTheory
+
+-- With equal budgets, a Blotto game with a linear payoff has the value zero.
+example {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω} [IsProbabilityMeasure P]
+    {B : ι → NNReal → Ω → ℝ} {τ : ℕ → NNReal} (hB : ∀ i, IsPreBrownianReal (B i) P)
+    (hmeas : ∀ i t, Measurable (B i t)) (hind : iIndepFun (fun i ω t => B i t ω) P)
+    (hτ : Monotone τ) (h₀ : τ 0 = 0) (n : ℕ) {α : ℝ} (hα : 0 ≤ α) (c : ι → ℝ) :
+    (LinearBlotto.game ((gaussianSteps_brownian hB hmeas hind hτ h₀).stochasticIntegral n) α α
+      fun ω => dotProduct c fun i => B i (τ n) ω - B i 0 ω).expectedCost
+        (fun _ _ => ⟨focus α c, focus_mem_budgetSet hα c⟩)
+        (fun _ _ => ⟨focus α c, focus_mem_budgetSet hα c⟩) = 0 := by
+  simpa using (LinearBlotto.value hB hmeas hind hτ h₀ n hα hα c).1
+
+-- A player who ignores the changes of the weights cannot gain.
+example {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω} {T α : ℝ}
+    (I : StochasticIntegral P T ι) (hα : 0 ≤ α) {c : ℝ → Ω → ι → ℝ} (hc : c ∈ I.integrands)
+    (a : budgetSet ι α)
+    (h : LinearBlotto.IsStep I (fun t ω => ⟨focus α (c t ω), focus_mem_budgetSet hα _⟩)
+      fun _ _ => a) :
+    (LinearBlotto.game I α α (I.integral c)).expectedCost
+      (fun t ω => ⟨focus α (c t ω), focus_mem_budgetSet hα _⟩) (fun _ _ => a) ≤ 0 :=
+  (LinearBlotto.value_changing_weights I hα hc).2.1 _ h
+
+end LinearBlotto
+
 section Information
 
 open DynamicGame SignCancellation
@@ -165,6 +260,22 @@ example (x : ℕ) (p : Fin 1 → ℕ → Bool) :
 
 end MoveOrder
 
+section NoisyPush
+
+open MeasureTheory ProbabilityTheory StochasticDifferentialGame GameTheoryLib.Examples.NoisyPush
+open scoped NNReal
+
+-- A constant push of the second player is not better than one quarter.
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsPreBrownianReal B P) (hcont : ∀ ω, Continuous (B · ω)) (hmeas : ∀ t, Measurable (B t))
+    (σ x₀ w : ℝ) :
+    (game σ).expectedCost P 0 (fun t ω => x₀ + (-(1 / 2) + w) * t + σ * B t.toNNReal ω)
+      (fun _ _ => (-(1 / 2), w)) ≤
+        ∫ ω, value (0, x₀ + (-(1 / 2) + w) * 0 + σ * B (0 : ℝ).toNNReal ω) ∂P :=
+  (solvesIsaacs σ).expectedCost_le ⟨le_rfl, zero_le_one⟩ (isPlay σ hB hcont hmeas x₀ _ w)
+
+end NoisyPush
+
 section ScalarNash
 
 open ScalarLQNash Matrix
@@ -219,6 +330,44 @@ example (v : ℝ) : 8 ≤ v ^ 2 + (4 + v) ^ 2 := by
   exact h
 
 end ScalarNash
+
+section TugOfWar
+
+open DifferentialGame GameTheoryLib.Examples.TugOfWar
+
+-- Doing nothing does not help the second player against the rule of the first.
+example {x : ℝ → ℝ} (h : game.IsPlay 0 x fun t => (-(2 * x t / (3 - t)), 0)) :
+    game.cost 0 x (fun t => (-(2 * x t / (3 - t)), 0)) ≤ 2 / 3 * x 0 ^ 2 := cost_le h
+
+example : game.IsFeedbackSaddle (fun t x => -(2 * x / (3 - t))) (fun t x => x / (3 - t)) :=
+  solvesIsaacs.isFeedbackSaddle
+
+-- The matrix form of the game gives the same value.
+example (t : ℝ) (x : ℝ) : ZeroSumDifferentialLQGame.quadraticValue
+    (fun t => (2 / (3 - t)) • (1 : Matrix Unit Unit ℝ)) (t, fun _ => x) = value (t, x) := by
+  simp [ZeroSumDifferentialLQGame.quadraticValue, value, Matrix.smul_mulVec]
+  ring
+
+-- With `γ² = 2`, the linear rules solve the equation of Isaacs.
+example : (linearQuadratic.toDifferentialGame (Real.sqrt 2)).IsFeedbackSaddle
+    (linearQuadratic.controller fun t => (2 / (3 - t)) • 1)
+    (linearQuadratic.disturbance (Real.sqrt 2) fun t => (2 / (3 - t)) • 1) :=
+  (isRiccatiSolution.solvesIsaacs (by simp) fun _ _ => Matrix.PosDef.one).isFeedbackSaddle
+
+-- From `x` at time zero, noise with the volatility `σ` adds `2 σ² log (3 / 2)` to the value.
+example (σ x : ℝ) : NoisyTugOfWar.value σ (0, fun _ => x) =
+    2 / 3 * x ^ 2 + 2 * σ ^ 2 * Real.log (3 / 2) := by
+  simp only [NoisyTugOfWar.value, sub_zero]
+  ring
+
+-- Noise does not help either player: the rules without noise are still a saddle point.
+example (σ : ℝ) {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1) (x : Unit → ℝ) :
+    ((NoisyTugOfWar.game σ).isaacsGame (NoisyTugOfWar.value σ) t x).IsSaddlePoint
+      (linearQuadratic.controller (fun t => (2 / (3 - t)) • 1) t x)
+      (linearQuadratic.disturbance (Real.sqrt 2) (fun t => (2 / (3 - t)) • 1) t x) :=
+  (NoisyTugOfWar.solvesIsaacs σ).isSaddlePoint t ht x
+
+end TugOfWar
 
 section TwoStageLQ
 

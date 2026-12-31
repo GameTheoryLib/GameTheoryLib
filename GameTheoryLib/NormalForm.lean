@@ -18,6 +18,7 @@ public import GameTheoryLib.NormalForm.Potential
 public import GameTheoryLib.NormalForm.Smoothness
 public import GameTheoryLib.NormalForm.Stackelberg
 public import GameTheoryLib.NormalForm.TwoPlayer
+public import GameTheoryLib.NormalForm.UnknownOpponent
 public import GameTheoryLib.NormalForm.VariationalStability
 public import GameTheoryLib.NormalForm.ZeroSum
 
