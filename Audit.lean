@@ -51,7 +51,7 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_isLocalMinOn_affine
 #print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_isLocalMinOn_eq
 
--- Phase 1 · Zero-sum games (1A–1C)
+-- Phase 1 · Zero-sum games (1A–1D)
 #print axioms GameTheoryLib.ZeroSumGame.IsSaddlePoint.interchange
 #print axioms GameTheoryLib.ZeroSumGame.lowerValue_eq_upperValue_iff
 #print axioms GameTheoryLib.ZeroSumGame.minimizes_expectedCost_iff
@@ -59,6 +59,10 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.exists_isSaddlePointOn
 #print axioms GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.mixed_minimax
+#print axioms GameTheoryLib.ZeroSumGame.IsSymmetric.exists_mixed_saddlePoint
+#print axioms GameTheoryLib.ZeroSumGame.Blotto.HasUniformMarginals.isSaddlePoint
+#print axioms GameTheoryLib.ZeroSumGame.Blotto.exists_hasUniformMarginals
+#print axioms GameTheoryLib.ZeroSumGame.Blotto.not_exists_isSaddlePoint
 
 -- Phase 2 · Static non-zero-sum games (2A–2J)
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges
@@ -767,6 +771,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.exists_saddle_iff
 #print axioms GameTheoryLib.Examples.InfiniteLine.isExactPotentialGame
 #print axioms GameTheoryLib.Examples.InfiniteLine.not_bddAbove_range
+#print axioms GameTheoryLib.Examples.SixSoldiers.mix_optimal
 
 -- Headline worked examples · Dynamic
 #print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop

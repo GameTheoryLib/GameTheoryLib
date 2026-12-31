@@ -91,7 +91,7 @@ and references.
 | Milestone / Phase | Main result | Status |
 |---|---|---|
 | **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/{Observation,Invariance,InvariantCover}`), add directory umbrellas, and update checks/docs/blueprint | **Done** |
-| [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
+| [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, prove mixed minimax via Sion, and solve symmetric and Colonel Blotto games | **Proved** · 1A, 1B, 1C, 1D |
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, the price of anarchy, existence of Nash equilibria, and continuous games | **Proved** · 2A–2J |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
@@ -129,6 +129,11 @@ equal security values.
 has mixed value $1/2$. In the [quadratic game](GameTheoryLib/Examples/NormalForm/QuadraticMinimax.lean)
 on $[-1,1]^2$ with $\gamma\ge0$, a saddle exists exactly when $\gamma\ge1$,
 including the boundary where the maximizing player's cost is affine in $w$.
+
+In 1D, a [symmetric zero-sum game](GameTheoryLib/NormalForm/ZeroSum/Symmetric.lean) has the value zero. In a
+[Colonel Blotto game](GameTheoryLib/NormalForm/ZeroSum/Blotto.lean) with equal budgets and $m$ soldiers per
+battlefield, a strategy is optimal if its number of soldiers on each battlefield is uniform on $0,\dots,2m$.
+The [example with six soldiers](GameTheoryLib/Examples/NormalForm/SixSoldiers.lean) mixes five divisions.
 
 In 2A, [every maximal strict improvement path](GameTheoryLib/NormalForm/Potential/Basic.lean)
 in a finite potential game with linearly ordered payoffs reaches a pure Nash
