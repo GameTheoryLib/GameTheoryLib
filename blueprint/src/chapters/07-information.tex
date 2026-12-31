@@ -333,7 +333,7 @@ cheap talk) uses payoff-maximizing form.
   \label{thm:jamming}
   \lean{GameTheoryLib.JammingGame, GameTheoryLib.JammingGame.averageChannel, GameTheoryLib.JammingGame.toZeroSum, GameTheoryLib.JammingGame.value, GameTheoryLib.JammingGame.exists_isSaddlePoint, GameTheoryLib.JammingGame.iSup_iInf_mutualInfo_eq_value, GameTheoryLib.Examples.BitFlipJammer.value_eq, GameTheoryLib.Examples.BitFlipJammer.capacity_channel}
   \leanok
-  \uses{thm:mutual-information}
+  \uses{def:experiment-garbling, def:saddle-point, thm:mutual-information}
   A jammer picks $q \in \DeltaSimp(J)$, and the sender faces the channel $W_q = \sum_j q(j) W_j$. If $X$
   and $J$ are finite and nonempty and $Y$ is finite, then the zero-sum game with payoff $I(p, W_q)$ has
   a saddle point, and
@@ -356,6 +356,7 @@ cheap talk) uses payoff-maximizing form.
   \label{thm:source-coding}
   \lean{GameTheoryLib.MathlibExtras.entropy, GameTheoryLib.MathlibExtras.SourceCode, GameTheoryLib.MathlibExtras.SourceCode.errorProb, GameTheoryLib.MathlibExtras.Coding.IsSourceRate, GameTheoryLib.MathlibExtras.Coding.isGLB_isSourceRate, GameTheoryLib.MathlibExtras.Coding.isSourceRate_of_entropy_lt, GameTheoryLib.MathlibExtras.Coding.eventually_le_errorProb_of_lt_entropy, GameTheoryLib.MathlibExtras.Coding.entropy_le_iConvexComb_length_mul_log, GameTheoryLib.Examples.PrefixCode.length_word_le}
   \leanok
+  \uses{def:mixed-strategy}
   Letters are drawn independently from $p \in \DeltaSimp(X)$ with entropy $H(p) = -\sum_x p(x) \log p(x)$.
   \begin{enumerate}
     \item For $R > H(p)$ and large $n$, blocks of $n$ letters have codes with at most $e^{nR}$ messages
@@ -378,7 +379,7 @@ cheap talk) uses payoff-maximizing form.
   \label{thm:channel-coding}
   \lean{GameTheoryLib.MathlibExtras.ChannelCode, GameTheoryLib.MathlibExtras.ChannelCode.errorProb, GameTheoryLib.MathlibExtras.blockChannel, GameTheoryLib.MathlibExtras.IsChannelRate, GameTheoryLib.MathlibExtras.ChannelCode.exists_errorProb_le, GameTheoryLib.MathlibExtras.ChannelCode.one_sub_mul_log_card_le, GameTheoryLib.MathlibExtras.one_sub_mul_log_card_le_capacity, GameTheoryLib.MathlibExtras.isLUB_isChannelRate, GameTheoryLib.JammingGame.exists_isLUB_isChannelRate, GameTheoryLib.JammingGame.isChannelRate_of_lt_value}
   \leanok
-  \uses{thm:mutual-information, thm:jamming}
+  \uses{def:mixed-strategy, thm:mutual-information, thm:jamming}
   Let $W$ be a channel from a nonempty set $X$, which can be infinite, to a finite set of outputs, and
   use it $n$ times with independent noise.
   \begin{enumerate}
@@ -569,7 +570,7 @@ cheap talk) uses payoff-maximizing form.
   \label{def:limited-persuasion}
   \lean{GameTheoryLib.PersuasionGame.copies, GameTheoryLib.PersuasionGame.limitedValue, GameTheoryLib.PersuasionGame.iConvexComb_le_limitedValue, GameTheoryLib.PersuasionGame.limitedValue_mono, GameTheoryLib.PersuasionGame.limitedValue_le_concaveEnvelope, GameTheoryLib.PersuasionGame.entropy_sub_iConvexComb_entropy}
   \leanok
-  \uses{def:bayesian-persuasion, thm:source-coding}
+  \uses{def:bayesian-persuasion, def:concave-envelope, thm:source-coding}
   Take a persuasion game with prior $\mu$ and the value $\hat{u}(\nu)$ of the sender at the belief $\nu$.
   For $c \ge 0$, let $V(\mu, c)$ be the largest $\sum_m \lambda_m \hat{u}(\nu_m)$ over all splittings
   $\sum_m \lambda_m \nu_m = \mu$ with $H(\mu) - \sum_m \lambda_m H(\nu_m) \le c$~\cite[Definition~2.4]{LeTreustTomala2019}.
