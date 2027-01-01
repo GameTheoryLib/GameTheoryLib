@@ -1,5 +1,6 @@
 import GameTheoryLib.Information
 import GameTheoryLib.Examples.Information
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples
@@ -28,6 +29,19 @@ example : game.expectedReceiverPayoff prior (advice.postprocess (.deterministic 
   calc
     _ = game.expectedReceiverPayoff prior advice reply := by simp
     _ = -1 / 6 := receiver_payoffs.1
+
+-- The profitable deviation (action index 1, corresponding to 1/2) is never recommended.
+example (ω : Fin 3) : (advice.postprocess (.deterministic reply) ω).weights 1 = 0 := by
+  fin_cases ω <;> simp [advice, Experiment.postprocess, Experiment.deterministic, reply]
+
+-- Obedience and payoff preservation can hold even when the sender gains a deviation.
+example : ¬ game.IsCheapTalkEquilibrium prior (advice.postprocess (.deterministic reply))
+    (.deterministic id) :=
+  not_isCheapTalkEquilibrium_direct
+
+example : (game.policyGame prior (Fin 2)).toStrategicGame.IsNashEquilibrium
+    ((game.policyGame prior (Fin 2)).profile advice (.deterministic reply)) :=
+  (game.isNashEquilibrium_iff_isCheapTalkEquilibrium prior _ _).mpr isCheapTalkEquilibrium_advice
 
 end BiasedAdvice
 
@@ -86,6 +100,33 @@ example (μ : Convexity.StdSimplex ℝ (Fin 2)) (h : μ.weights 1 = 3 / 10) :
   norm_num
 
 end Prosecutor
+
+section RandomizedAdvice
+
+open GameTheoryLib.Examples.RandomizedAdvice
+
+-- A randomized equilibrium produces a payoff no deterministic reply can reproduce.
+example : (game.policyGame (.single ()) Bool).toStrategicGame.IsNashEquilibrium
+    ((game.policyGame (.single ()) Bool).profile (fun _ => coin) (fun _ => coin)) :=
+  (game.isNashEquilibrium_iff_isCheapTalkEquilibrium _ _ _).mpr isCheapTalkEquilibrium_coin
+
+example {M : Type*} {σ : Experiment Unit M} {r : M → Bool}
+    (h : game.IsCheapTalkEquilibrium (.single ()) σ (.deterministic r)) :
+    game.expectedSenderPayoff (.single ()) σ r ≠
+      game.senderPolicyPayoff (.single ()) (fun _ => coin) (fun _ => coin) := by
+  rw [senderPolicyPayoff_coin]
+  exact expectedSenderPayoff_ne_half h.1
+
+-- Both actions have positive probability, yet direct recommendations fail.
+example (a : Bool) :
+    (Experiment.postprocess (fun _ : Unit => coin) (fun _ => coin) ()).weights a = 1 / 2 := by
+  rw [Experiment.postprocess, Convexity.iConvexComb_const]
+  norm_num [coin, Convexity.StdSimplex.weights_barycenter_apply]
+
+example : ¬ game.IsCheapTalkEquilibrium (.single ()) (fun _ => coin) (.deterministic id) :=
+  fun h => postprocess_ne_coin h.1 (Experiment.postprocess_id _)
+
+end RandomizedAdvice
 
 section Teams
 

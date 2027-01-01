@@ -751,6 +751,18 @@ run_cmd do
 #print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.isOptimalRule
 #print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.le_concaveEnvelope
 
+-- Phase 11B · Local incentives and the cheap-talk policy game
+#print axioms GameTheoryLib.SenderReceiverGame.isSenderBestResponse_iff
+#print axioms GameTheoryLib.SenderReceiverGame.isSenderBestResponse_iff_interim
+#print axioms GameTheoryLib.SenderReceiverGame.IsSenderBestResponse.payoff_eq
+#print axioms GameTheoryLib.SenderReceiverGame.isCheapTalkEquilibrium_iff
+#print axioms GameTheoryLib.SenderReceiverGame.isCheapTalkEquilibrium_iff_of_isPosterior
+#print axioms GameTheoryLib.SenderReceiverGame.isCheapTalkEquilibrium_const_iff
+#print axioms GameTheoryLib.SenderReceiverGame.exists_isCheapTalkEquilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.isCheapTalkEquilibrium_postprocess_iff
+#print axioms GameTheoryLib.SenderReceiverGame.isNashEquilibrium_iff_isCheapTalkEquilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.le_of_isStackelbergEquilibrium
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -869,7 +881,11 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.UnsharedNews.exists_lt_senderValue
 #print axioms GameTheoryLib.Examples.UnsharedNews.expectedSenderPayoff_le_senderValue
 #print axioms GameTheoryLib.Examples.BiasedAdvice.isCheapTalkEquilibrium_advice
+#print axioms GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_direct
 #print axioms GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_of_reveals
+#print axioms GameTheoryLib.Examples.RandomizedAdvice.isCheapTalkEquilibrium_coin
+#print axioms GameTheoryLib.Examples.RandomizedAdvice.expectedSenderPayoff_ne_half
+#print axioms GameTheoryLib.Examples.RandomizedAdvice.postprocess_ne_coin
 
 -- Headline worked examples · Repeated
 #print axioms GameTheoryLib.Examples.CournotCollusion.collusion_iff

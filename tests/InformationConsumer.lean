@@ -81,11 +81,83 @@ example : G.senderPolicyPayoff μ σ ρ = -σ.avgRisk (fun ω a => -G.senderPayo
 example : G.receiverPolicyPayoff μ σ ρ = -σ.avgRisk (fun ω a => -G.receiverPayoff ω a) μ ρ :=
   G.receiverPolicyPayoff_eq_neg_avgRisk μ σ ρ
 
+-- At a positive-prior state the sender is indifferent between all used messages.
+example (hs : G.IsSenderBestResponse μ σ ρ) {ω : Ω} (hω : ω ∈ μ.weights.support)
+    {m n : M} (hm : m ∈ (σ ω).weights.support) (hn : n ∈ (σ ω).weights.support) :
+    (ρ m).iConvexComb (G.senderPayoff ω) = (ρ n).iConvexComb (G.senderPayoff ω) :=
+  (hs.payoff_eq hω hm).trans (hs.payoff_eq hω hn).symm
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) {ω : Ω} (hω : ω ∈ μ.weights.support)
+    {m : M} (hm : m ∈ (σ ω).weights.support) (n : M) :
+    (ρ n).iConvexComb (G.senderPayoff ω) ≤ (ρ m).iConvexComb (G.senderPayoff ω) :=
+  G.isSenderBestResponse_iff.mp h.1 ω hω m hm n
+
+-- A type can imitate the whole lottery of another type, even a null type.
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) {ω : Ω} (hω : ω ∈ μ.weights.support) (ω' : Ω) :
+    (σ.postprocess ρ ω').iConvexComb (G.senderPayoff ω) ≤
+      (σ.postprocess ρ ω).iConvexComb (G.senderPayoff ω) :=
+  G.isSenderBestResponse_iff_interim.mp h.1 ω hω (σ ω')
+
+-- Type true would prefer to send true, but only type false occurs. At the unused
+-- message true, the receiver plays a strictly dominated action.
+example :
+    let G : SenderReceiverGame Bool Bool :=
+      ⟨fun ω a => if ω = a then 1 else 0, fun _ a => if a then 0 else 1⟩
+    G.IsCheapTalkEquilibrium (.single false) (fun _ => .single false) (.deterministic id) := by
+  intro G
+  rw [G.isCheapTalkEquilibrium_iff]
+  norm_num [G, Experiment.deterministic, Bool.forall_bool]
+
+-- Any assigned beliefs at null messages are allowed in the posterior test.
+example (hq : IsPosterior μ σ q)
+    (hs : ∀ ω ∈ μ.weights.support, ∀ m ∈ (σ ω).weights.support, ∀ n,
+      (ρ n).iConvexComb (G.senderPayoff ω) ≤ (ρ m).iConvexComb (G.senderPayoff ω))
+    (hr : ∀ m ∈ (μ.iConvexComb σ).weights.support, ∀ a ∈ (ρ m).weights.support,
+      G.IsBestResponse (q m) a) : G.IsCheapTalkEquilibrium μ σ ρ :=
+  (G.isCheapTalkEquilibrium_iff_of_isPosterior hq).mpr ⟨hs, hr⟩
+
+example {s : Ω → M} {r : M → A} :
+    G.IsCheapTalkEquilibrium μ (.deterministic s) (.deterministic r) ↔
+      (∀ ω ∈ μ.weights.support, ∀ n, G.senderPayoff ω (r n) ≤ G.senderPayoff ω (r (s ω))) ∧
+      G.IsOptimalRule μ (.deterministic s) r := by
+  rw [G.isCheapTalkEquilibrium_deterministic_iff]
+  simp [Experiment.deterministic]
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ)
+    (hs : ∀ ω ∈ μ.weights.support, ∀ a ∈ (σ.postprocess ρ ω).weights.support, ∀ b,
+      G.senderPayoff ω b ≤ G.senderPayoff ω a) :
+    G.IsCheapTalkEquilibrium μ (σ.postprocess ρ) (.deterministic id) :=
+  h.2.isCheapTalkEquilibrium_postprocess_iff.mpr hs
+
+example (ν : StdSimplex ℝ M) (p : StdSimplex ℝ A)
+    (h : G.IsCheapTalkEquilibrium μ (fun _ => ν) (fun _ => p)) :
+    ∀ a ∈ p.weights.support, G.IsBestResponse μ a :=
+  (G.isCheapTalkEquilibrium_const_iff μ ν p).mp h
+
 -- Cheap talk with any nonempty message type has an equilibrium given finite nonempty actions.
 example [Finite A] [Nonempty A] [Nonempty M] : ∃ (σ : Experiment Ω M) (ρ : Experiment M A),
-    G.IsCheapTalkEquilibrium μ σ ρ := by
-  obtain ⟨a, ha⟩ := G.exists_isBestResponse μ
-  exact ⟨_, _, ha.isCheapTalkEquilibrium (.single (Classical.arbitrary M))⟩
+    G.IsCheapTalkEquilibrium μ σ ρ :=
+  G.exists_isCheapTalkEquilibrium μ
+
+-- The follower optimizes the same payoff as the receiver. Neither policy space needs to
+-- be finite, and the sender and receiver may have different universe levels.
+example (h : G.IsReceiverBestResponse μ σ ρ) :
+    (G.policyGame μ M).IsFollowerBestResponse σ ρ := by
+  simpa using h
+
+example : (G.policyGame μ M).payoff₁ σ ρ + (G.policyGame μ M).payoff₂ σ ρ =
+    G.senderPolicyPayoff μ σ ρ + G.receiverPolicyPayoff μ σ ρ := by
+  simp
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) {σ' : Experiment Ω M} {ρ' : Experiment M A}
+    (hs : (G.policyGame μ M).IsStackelbergEquilibrium .optimistic σ' ρ') :
+    G.senderPolicyPayoff μ σ ρ ≤ G.senderPolicyPayoff μ σ' ρ' :=
+  h.2.le_of_isStackelbergEquilibrium hs
+
+example {Ω A : Type} (G : SenderReceiverGame Ω A) (μ : StdSimplex ℝ Ω)
+    (σ : Experiment Ω M) (ρ : Experiment M A) (h : G.IsCheapTalkEquilibrium μ σ ρ) :
+    (G.policyGame μ M).toStrategicGame.IsNashEquilibrium ((G.policyGame μ M).profile σ ρ) :=
+  (G.isNashEquilibrium_iff_isCheapTalkEquilibrium μ σ ρ).mpr h
 
 variable [Finite Ω] [Finite A] [Nonempty A]
 

@@ -23,7 +23,7 @@ proved results.
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9C | Which population states are stable, and does the population reach them? | `Population/` |
 | [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
-| [11. Strategic communication](#11-strategic-communication) | 11A | How do receiver incentives and sender commitment shape communication? | `Information/` |
+| [11. Strategic communication](#11-strategic-communication) | 11A–11B | How do local incentives and sender commitment shape communication? | `Information/` |
 
 ## Working one subphase at a time
 
@@ -1997,8 +1997,24 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 
 **Plan and reading.** [11A](plans/11A.md) · [Consumers](tests/InformationConsumer.lean) ·
 `[YB24]` §18.1, `[MSZ20]` Theorems 5.18 and 7.45, `[KG11]` §I.
-The next step is to characterize sender deviations at positive-prior states and relate
-the two policies to the normal-form game.
+
+### 11B Local incentives and the cheap-talk policy game
+
+- [x] [Characterize sender best responses](GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean)
+  by message lotteries or individual messages at positive-prior states.
+  Combine with weighted or posterior receiver tests. Identify when randomized
+  babbling and direct recommendations are equilibria.
+- [x] [Represent both policies as a two-player game](GameTheoryLib/Information/Communication/PolicyGame.lean).
+  Prove the pure Nash equivalence and compare with a given optimistic Stackelberg
+  equilibrium on the same message space.
+- [x] In [biased advice](GameTheoryLib/Examples/Information/BiasedAdvice.lean), an
+  unused recommendation breaks sender incentives. In [randomized advice](GameTheoryLib/Examples/Information/RandomizedAdvice.lean),
+  no deterministic reply can reproduce the equilibrium action law, even with
+  a different message space.
+
+**Plan and reading.** [11B](plans/11B.md) · [Consumers](tests/InformationConsumer.lean) ·
+[Worked games](tests/Examples/InformationConsumer.lean) ·
+[`[YB24]` §18.1](plans/YB24-errata.md) · [`[MSZ20]` Theorems 5.18, 7.44–7.45 and 9.53](plans/MSZ20-errata.md).
 
 ---
 

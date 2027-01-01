@@ -223,7 +223,8 @@ GameTheoryLib/
 │   └── Communication/                    strategic communication
 │       ├── Basic.lean                      SenderReceiverGame and both policy payoffs
 │       ├── BestResponse.lean               receiver optimality and obedient recommendations
-│       ├── CheapTalkEquilibrium.lean       policy Nash equilibrium and babbling
+│       ├── CheapTalkEquilibrium.lean       local deviations, equilibrium and babbling
+│       ├── PolicyGame.lean                 policy Nash and Stackelberg bridges
 │       ├── Persuasion.lean                 optimal experiments and the value of commitment
 │       └── CheapTalk.lean                  comparison with commitment and the original API
 ├── Repeated.lean                       (umbrella)
@@ -412,7 +413,7 @@ GameTheoryLib/
     ├── ExtensiveForm.lean              (umbrella)
     ├── ExtensiveForm/                    extensive-form tree benchmarks
     ├── Information.lean                (umbrella)
-    ├── Information/                      team & statistical-experiment benchmarks
+    ├── Information/                      teams, experiments, cheap talk and persuasion
     ├── MeanField.lean                  (umbrella)
     ├── MeanField/                        mean field game benchmarks
     ├── Coalitional.lean                (umbrella)
@@ -463,8 +464,12 @@ Active module flow:
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
   MathlibExtras/StdSimplex + Information/Experiments/Blackwell ──► Information/Experiments/BlackwellConverse
-  MathlibExtras/{ConcaveEnvelope, SmallSupport} + Information/Experiments/Posterior ──► Information/Communication/Persuasion
-  Information/Experiments/Blackwell + Information/Communication/Persuasion ──► Information/Communication/CheapTalk
+  Information/Experiments/Defs ──► Information/Communication/Basic
+  Information/Experiments/{Blackwell, Posterior} + Information/Communication/Basic ──► Information/Communication/BestResponse
+  Information/Communication/BestResponse ──► Information/Communication/{CheapTalkEquilibrium, Persuasion}
+  NormalForm/Stackelberg + Information/Communication/CheapTalkEquilibrium ──► Information/Communication/PolicyGame
+  MathlibExtras/{ConcaveEnvelope, SmallSupport} ──► Information/Communication/Persuasion
+  Information/Communication/{CheapTalkEquilibrium, Persuasion} ──► Information/Communication/CheapTalk
   NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn
   ExtensiveForm/Basic ──► ExtensiveForm/PerfectRecall ──► ExtensiveForm/Kuhn

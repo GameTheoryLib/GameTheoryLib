@@ -5,9 +5,10 @@ public import GameTheoryLib.Information.Communication.BestResponse
 public import GameTheoryLib.Information.Communication.CheapTalk
 public import GameTheoryLib.Information.Communication.CheapTalkEquilibrium
 public import GameTheoryLib.Information.Communication.Persuasion
+public import GameTheoryLib.Information.Communication.PolicyGame
 
 /-!
 # Strategic communication
 
-Sender–receiver games, optimal replies, cheap talk and Bayesian persuasion.
+Sender–receiver games, cheap-talk incentives, policy games and Bayesian persuasion.
 -/

@@ -2,9 +2,20 @@
 
 These are GameTheoryLib's working notes on Yüksel & Başar, *Stochastic Teams,
 Games, and Control under Information Constraints* (Birkhäuser, 2024). Page
-numbers refer to the printed book. [11A](11A.md) uses the noiseless policy
-game of §18.1 with finitely supported laws and negated costs. The calculations
+numbers refer to the printed book. [11A](11A.md) and [11B](11B.md) use the
+noiseless policy game of §18.1 with finitely supported laws and negated costs. The calculations
 and counterexamples below are informal. Links identify the results proved in Lean.
+
+## Integration variables
+
+On p. 668 the formula for the common cost integrates over the state, signal
+and action. The sentence below names just the signal and source spaces.
+For a randomized decoder the joint law is on
+$\mathbb{M}\times\mathbb{X}\times\mathbb{M}$, since §18.1 takes actions
+in the source space. An integral over just the signal and source requires
+averaging the cost over the decoder's action law first. The
+[policy game](../GameTheoryLib/Information/Communication/PolicyGame.lean)
+uses the composed channel and allows a separate action type.
 
 ## Babbling needs a prior best action
 
@@ -17,6 +28,9 @@ action costs less, so the receiver has no best response.
 Given a prior best action and any message law,
 [`IsBestResponse.isCheapTalkEquilibrium`](../GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean)
 proves the construction. Finite nonempty actions suffice for attainment.
+Theorem `exists_isCheapTalkEquilibrium` uses that condition and a nonempty
+message space. Theorem `isCheapTalkEquilibrium_const_iff` also allows
+randomization over prior best actions.
 
 ## Average over the posterior
 

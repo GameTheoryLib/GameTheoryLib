@@ -68,7 +68,7 @@ Never commit PDFs or reproduce copyrighted prose.
 | Key | Role | Source | Scope |
 |---|---|---|---|
 | `[BO99]` | Primary spine (textbook) | Tamer Başar & Geert Jan Olsder, *Dynamic Noncooperative Game Theory* (2nd ed., SIAM, 1999) | `NormalForm/` (finite & continuous static games, zero-sum, Stackelberg), `Dynamic/` (multi-stage DP, information structures, feedback Nash, LQ/Riccati), future continuous-time games. |
-| `[MSZ20]` | Primary spine (textbook) | Michael Maschler, Eilon Solan & Shmuel Zamir, *Game Theory* (2nd ed., Cambridge University Press, 2020) | `NormalForm/` (mixed Nash and its existence, correlated equilibrium in §8.2, Definitions 8.4 and 8.6 and Theorems 8.5 and 8.7), `ExtensiveForm/` (trees, info sets, Kuhn's theorem, SPE, sequential eq.), `Information/` (Bayesian games, signaling), `Repeated/` (approachability, repeated games), `Coalitional/`, `Population/` (evolutionarily stable strategies, §5.9). See the [errata and proof notes](plans/MSZ20-errata.md) on ch. 14. |
+| `[MSZ20]` | Primary spine (textbook) | Michael Maschler, Eilon Solan & Shmuel Zamir, *Game Theory* (2nd ed., Cambridge University Press, 2020) | `NormalForm/` (mixed Nash and its existence, correlated equilibrium in §8.2, Definitions 8.4 and 8.6 and Theorems 8.5 and 8.7), `ExtensiveForm/` (trees, info sets, Kuhn's theorem, SPE, sequential eq.), `Information/` (Bayesian games, cheap-talk incentives via Theorems 5.18, 7.44–7.45 and 9.53), `Repeated/` (approachability, repeated games), `Coalitional/`, `Population/` (evolutionarily stable strategies, §5.9). See the [errata and proof notes](plans/MSZ20-errata.md). |
 
 ### Companion textbooks
 
