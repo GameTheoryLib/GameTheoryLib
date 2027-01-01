@@ -384,11 +384,11 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.exists_ncard_support_le
 #print axioms GameTheoryLib.Experiment.IsPosterior.iConvexComb_eq
 #print axioms GameTheoryLib.Experiment.exists_isPosterior_id
-#print axioms GameTheoryLib.PersuasionGame.expectedSenderPayoff_le
-#print axioms GameTheoryLib.PersuasionGame.exists_expectedSenderPayoff_eq
-#print axioms GameTheoryLib.PersuasionGame.exists_senderValue_lt_iff
-#print axioms GameTheoryLib.PersuasionGame.IsBestResponse.isCheapTalkEquilibrium
-#print axioms GameTheoryLib.PersuasionGame.IsCheapTalkEquilibrium.le_concaveEnvelope
+#print axioms GameTheoryLib.SenderReceiverGame.expectedSenderPayoff_le
+#print axioms GameTheoryLib.SenderReceiverGame.exists_expectedSenderPayoff_eq
+#print axioms GameTheoryLib.SenderReceiverGame.exists_senderValue_lt_iff
+#print axioms GameTheoryLib.SenderReceiverGame.IsBestResponse.isCheapTalkEquilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.le_concaveEnvelope
 
 -- Phase 5F · Regularized learning in games
 #print axioms GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling
@@ -741,6 +741,15 @@ run_cmd do
 #print axioms GameTheoryLib.StochasticGame.folk_of_communication
 #print axioms GameTheoryLib.StochasticGame.Irreducible.folk
 #print axioms GameTheoryLib.StochasticGame.Irreducible.folk_of_convexHull
+
+-- Phase 11A · Sender–receiver games and labeled posterior beliefs
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_iConvexComb_max_iff
+#print axioms GameTheoryLib.Experiment.IsPosterior.reverse
+#print axioms GameTheoryLib.Experiment.exists_isPosterior_of_iConvexComb_eq
+#print axioms GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff
+#print axioms GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff_of_isPosterior
+#print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.isOptimalRule
+#print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.le_concaveEnvelope
 
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle

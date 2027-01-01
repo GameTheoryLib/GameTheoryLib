@@ -57,7 +57,7 @@ GameTheoryLib/
                   potential, congestion, smooth games, Stackelberg, concave VIs; ZeroSum/ & Decomposition/
   Dynamic/        Discrete-time state-space games, causal observations, invariance & covers, guarantees,
                   minimax DP, feedback Nash, reachability, coupled LQ Riccati equations & H∞ control
-  Information/    Static teams, Radner optimality, Blackwell experiments, Bayesian persuasion and cheap talk
+  Information/    Static teams, Blackwell experiments, sender–receiver games, cheap talk and persuasion
   Repeated/       Discounted repeated games, public and private monitoring, stochastic games & folk
                   theorems, approachability, incomplete information, no-regret and regularized learning
   ExtensiveForm/  Finite trees, chance, information sets, terminal laws, normal-form reduction,
@@ -101,6 +101,7 @@ and references.
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
 | [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [existence of equilibria](GameTheoryLib/Population/Equilibrium.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean), and [logit equilibria](GameTheoryLib/Population/Logit.lean) | **Proved** · 9A–9C |
 | [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean), [optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean), [pure](GameTheoryLib/Repeated/Discounted/PureFolk.lean) and [mixed-minmax folk theorems](GameTheoryLib/Repeated/Discounted/MixedFolk.lean), [public monitoring and self-generation](GameTheoryLib/Repeated/PublicMonitoring.lean), [public monitoring folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean), [belief-free equilibria and strong self-generation](GameTheoryLib/Repeated/PrivateMonitoring.lean), [stochastic-game folk theorems](GameTheoryLib/Repeated/StochasticFolk.lean) | **Proved** · 10A, 10B1, 10B2, 10C, 10D, 10E1, 10E2 |
+| [11. Strategic communication](PHASES.md#11-strategic-communication) | [Labeled splittings](GameTheoryLib/Information/Experiments/Posterior.lean), [shared sender–receiver payoffs](GameTheoryLib/Information/Communication/Basic.lean) and [optimal randomized replies](GameTheoryLib/Information/Communication/BestResponse.lean) | **Proved** · 11A |
 
 ---
 
@@ -723,6 +724,17 @@ interior feasibility and strict individual rationality at a single state suffice
 In a [two-state dilemma](GameTheoryLib/Examples/Repeated/StochasticPrisonersDilemma.lean),
 patient players sustain the exact cooperative payoff from a boom or a slump.
 Both values approach $11/4$, while the pure minmax approaches $1/4$.
+
+In [11A](plans/11A.md), reversing Bayes' rule realizes a finitely supported splitting
+even when several labels give the same belief. In a [sender–receiver game](GameTheoryLib/Information/Communication/Basic.lean),
+the receiver can randomize among posterior best actions at every reached message.
+Sending the resulting recommendation directly preserves both payoffs and
+[receiver optimality](GameTheoryLib/Information/Communication/BestResponse.lean).
+For [biased advice](GameTheoryLib/Examples/Information/BiasedAdvice.lean), these
+payoffs are $-79/150$ for the sender and $-1/6$ for the receiver.
+The [cheap-talk theory](GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean)
+can be imported independently. The [original import](GameTheoryLib/Information/Communication/CheapTalk.lean)
+also supplies the finite commitment bound and the `PersuasionGame` API.
 
 ### How the Upcoming Tracks Connect
 

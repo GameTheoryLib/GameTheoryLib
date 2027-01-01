@@ -1063,6 +1063,15 @@ example {ι R : Type*} [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
     p.iConvexComb f ≤ r.iConvexComb f ∧ r.iConvexComb f ≤ q.iConvexComb f :=
   ⟨(iConvexComb_min_iff p f).mpr hmin r, (iConvexComb_max_iff q f).mpr hmax r⟩
 
+-- A maximizing family can use a different action space at each index.
+example {ι : Type*} {X : ι → Type*} (p : StdSimplex ℝ ι) (q : ∀ i, StdSimplex ℝ (X i))
+    (f : ∀ i, X i → ℝ)
+    (h : ∀ r : ∀ i, StdSimplex ℝ (X i), (p.iConvexComb fun i => (r i).iConvexComb (f i)) ≤
+      p.iConvexComb fun i => (q i).iConvexComb (f i))
+    (i : ι) (hi : i ∈ p.weights.support) (r : StdSimplex ℝ (X i)) :
+    r.iConvexComb (f i) ≤ (q i).iConvexComb (f i) :=
+  (iConvexComb_max_iff (q i) (f i)).mpr ((iConvexComb_iConvexComb_max_iff p q f).mp h i hi) r
+
 example {U : Type*} [Finite U] (p p' : StdSimplex ℝ U) {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
     ∃ r : StdSimplex ℝ U,

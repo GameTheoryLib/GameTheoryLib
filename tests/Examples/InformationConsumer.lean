@@ -12,11 +12,22 @@ open GameTheoryLib.Examples.BiasedAdvice
 
 -- The best experiment gives the sender at least as much as the advice.
 example : (-79 / 150 : ℝ) ≤ concaveEnvelope game.senderValue prior := by
-  rw [← sender_payoffs.1]
-  refine le_of_eq_of_le ?_ isCheapTalkEquilibrium_advice.le_concaveEnvelope
-  refine Convexity.iConvexComb_congr fun ω _ => ?_
-  rw [Experiment.postprocess, ← Convexity.iConvexComb_assoc]
-  simp only [Experiment.deterministic, Convexity.iConvexComb_single]
+  simpa only [game.senderPolicyPayoff_deterministic, sender_payoffs.1] using
+    isCheapTalkEquilibrium_advice.le_concaveEnvelope
+
+-- Announcing the sampled action preserves both payoffs and receiver obedience.
+example : game.IsOptimalRule prior (advice.postprocess (.deterministic reply)) id :=
+  isCheapTalkEquilibrium_advice.isOptimalRule
+
+example : game.expectedSenderPayoff prior (advice.postprocess (.deterministic reply)) id =
+    -79 / 150 := by
+  simp [sender_payoffs.1]
+
+example : game.expectedReceiverPayoff prior (advice.postprocess (.deterministic reply)) id =
+    -1 / 6 := by
+  calc
+    _ = game.expectedReceiverPayoff prior advice reply := by simp
+    _ = -1 / 6 := receiver_payoffs.1
 
 end BiasedAdvice
 

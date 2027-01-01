@@ -1,9 +1,8 @@
 module
 
-public import GameTheoryLib.Information.Experiments.Defs
+public import GameTheoryLib.Information.Communication.BestResponse
 public import GameTheoryLib.MathlibExtras.ConcaveEnvelope
 
-import GameTheoryLib.Information.Experiments.Posterior
 import GameTheoryLib.MathlibExtras.SmallSupport
 import GameTheoryLib.MathlibExtras.StdSimplex
 import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
@@ -11,11 +10,10 @@ import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 /-!
 # Bayesian persuasion
 
-A sender commits to an experiment about an unknown state. A receiver sees the signal and then
-chooses an action. Both have the same prior and their own payoffs. The receiver chooses a best
-action after every signal and, among several, the best one for the sender. Then the sender's best
-expected payoff is the concave envelope of their payoff as a function of the receiver's belief.
-The upper bound holds for every way to break ties.
+A sender commits to an experiment about an unknown state. After each reached signal the
+receiver chooses a best action. For finite states and finite nonempty actions, breaking ties
+in the sender's favor gives an optimal experiment attaining the concave envelope of the
+sender's value at the prior. The upper bound holds for every randomized best reply.
 
 Reference: Kamenica & Gentzkow, *Bayesian Persuasion* (2011), Section I.
 -/
@@ -26,80 +24,17 @@ public section
 
 open Convexity MathlibExtras
 
-/-- The payoffs of a sender and a receiver, for each state and each action of the receiver. -/
-structure PersuasionGame (Ω A : Type*) where
-  /-- Payoff of the sender, who chooses the experiment. -/
-  senderPayoff : Ω → A → ℝ
-  /-- Payoff of the receiver, who chooses the action. -/
-  receiverPayoff : Ω → A → ℝ
+namespace SenderReceiverGame
 
-namespace PersuasionGame
+variable {Ω A S : Type*} (G : SenderReceiverGame Ω A)
 
-variable {Ω A S : Type*} (G : PersuasionGame Ω A)
-
-/-- The action `a` maximizes the receiver's expected payoff if they believe `μ`. -/
-@[expose]
-def IsBestResponse (μ : StdSimplex ℝ Ω) (a : A) : Prop :=
-  ∀ b, (μ.iConvexComb fun ω => G.receiverPayoff ω b) ≤ μ.iConvexComb fun ω => G.receiverPayoff ω a
-
-/-- After every signal, the rule `δ` chooses an action that maximizes the receiver's expected
-payoff. Payoffs are weighted by the probability of the signal, so signals of probability zero do not
-matter. -/
-@[expose]
-def IsOptimalRule (μ : StdSimplex ℝ Ω) (P : Experiment Ω S) (δ : S → A) : Prop :=
-  ∀ s b, (μ.iConvexComb fun ω => (P ω).weights s * G.receiverPayoff ω b) ≤
-    μ.iConvexComb fun ω => (P ω).weights s * G.receiverPayoff ω (δ s)
-
-/-- The sender's expected payoff if the receiver observes `P` and uses the rule `δ`. -/
-@[expose]
-noncomputable def expectedSenderPayoff (μ : StdSimplex ℝ Ω) (P : Experiment Ω S) (δ : S → A) : ℝ :=
-  μ.iConvexComb fun ω => (P ω).iConvexComb fun s => G.senderPayoff ω (δ s)
-
-/-- The sender's expected payoff if both believe `μ` and the receiver chooses a best action. If
-there are several, the receiver chooses the best one for the sender. -/
+/-- Supremum of the sender's payoffs over the receiver's best actions at belief `μ`.
+For finite nonempty actions this is the payoff under sender-favorable tie breaking. -/
 @[expose]
 noncomputable def senderValue (μ : StdSimplex ℝ Ω) : ℝ :=
   ⨆ a : {a // G.IsBestResponse μ a}, μ.iConvexComb fun ω => G.senderPayoff ω a
 
-/-- The receiver can be told what to do. If they use the rule `δ`, announce its action instead of
-the signal. Then it is optimal to follow the announcement, and the sender's payoff is the same.
-
-Reference: Kamenica & Gentzkow, *Bayesian Persuasion* (2011), Proposition 1. -/
-theorem IsOptimalRule.postprocess {G : PersuasionGame Ω A} {μ : StdSimplex ℝ Ω}
-    {P : Experiment Ω S} {δ : S → A} (hδ : G.IsOptimalRule μ P δ) :
-    G.IsOptimalRule μ (P.postprocess (.deterministic δ)) id := by
-  classical
-  have key (a : A) (f : Ω → ℝ) :
-      (μ.iConvexComb fun ω => (P.postprocess (.deterministic δ) ω).weights a * f ω) =
-        ∑ s ∈ (μ.iConvexComb P).weights.support with δ s = a,
-          μ.iConvexComb fun ω => (P ω).weights s * f ω := by
-    have h (ω : Ω) : (P.postprocess (.deterministic δ) ω).weights a * f ω =
-        (P ω).iConvexComb fun s => if δ s = a then f ω else 0 := by
-      rw [Experiment.postprocess, ← iConvexComb_ite, ← iConvexComb_assoc]
-      simp only [Experiment.deterministic, iConvexComb_single]
-    simp_rw [h]
-    rw [Experiment.iConvexComb_iConvexComb_eq_sum, Finset.sum_filter]
-    refine Finset.sum_congr rfl fun s _ => ?_
-    split_ifs <;> simp
-  intro a b
-  rw [key, key]
-  refine Finset.sum_le_sum fun s hs => ?_
-  rw [id, ← (Finset.mem_filter.mp hs).2]
-  exact hδ s b
-
-/-- Announcing the action gives the sender the same expected payoff. -/
-theorem expectedSenderPayoff_postprocess (μ : StdSimplex ℝ Ω) (P : Experiment Ω S) (δ : S → A) :
-    G.expectedSenderPayoff μ (P.postprocess (.deterministic δ)) id =
-      G.expectedSenderPayoff μ P δ := by
-  refine iConvexComb_congr fun ω _ => ?_
-  rw [Experiment.postprocess, ← iConvexComb_assoc]
-  simp [Experiment.deterministic]
-
 variable [Finite A]
-
-/-- The receiver has a best action for every belief. -/
-theorem exists_isBestResponse [Nonempty A] (μ : StdSimplex ℝ Ω) : ∃ a, G.IsBestResponse μ a :=
-  Finite.exists_max fun a => μ.iConvexComb fun ω => G.receiverPayoff ω a
 
 /-- Every best action of the receiver gives the sender at most their value at this belief. -/
 theorem iConvexComb_le_senderValue {μ : StdSimplex ℝ Ω} {a : A} (ha : G.IsBestResponse μ a) :
@@ -139,13 +74,18 @@ theorem expectedSenderPayoff_le [Finite Ω] [Nonempty A] {μ : StdSimplex ℝ Ω
   rw [show ((μ.iConvexComb P).map q).sConvexComb = μ from hq.iConvexComb_eq, iConvexComb_map] at h
   refine le_trans ?_ h
   rw [expectedSenderPayoff, ← hq.iConvexComb_iConvexComb fun ω s => G.senderPayoff ω (δ s)]
-  refine iConvexComb_mono fun s hs => G.iConvexComb_le_senderValue fun b => ?_
-  have hpos := ((μ.iConvexComb P).weights_nonneg s).lt_of_ne' (Finsupp.mem_support_iff.mp hs)
-  refine le_of_mul_le_mul_left ?_ hpos
-  rw [hq, hq]
-  exact hδ s b
+  exact iConvexComb_mono fun s hs =>
+    G.iConvexComb_le_senderValue ((G.isOptimalRule_iff_of_isPosterior hq).mp hδ s hs)
 
 variable [Finite Ω] [Nonempty A]
+
+/-- Every receiver best response, including a randomized one, gives the sender at most the
+optimistic commitment value. This bound allows any resolution of receiver indifference. -/
+theorem IsReceiverBestResponse.le_concaveEnvelope {G : SenderReceiverGame Ω A}
+    {μ : StdSimplex ℝ Ω} {σ : Experiment Ω S} {ρ : Experiment S A}
+    (h : G.IsReceiverBestResponse μ σ ρ) :
+    G.senderPolicyPayoff μ σ ρ ≤ concaveEnvelope G.senderValue μ :=
+  G.expectedSenderPayoff_le h.isOptimalRule
 
 /-- Among the experiments whose signals are recommendations that the receiver follows, one is the
 best for the sender. -/
@@ -192,9 +132,8 @@ private theorem exists_expectedSenderPayoff_eq_aux (μ : StdSimplex ℝ Ω) :
   rintro ⟨τ, rfl⟩
   choose δ hδ hval using G.exists_isBestResponse_eq_senderValue
   obtain ⟨Q, hlaw, hQ⟩ := Experiment.exists_isPosterior_id τ
-  have hrule : G.IsOptimalRule τ.sConvexComb Q δ := fun q b => by
-    rw [← hQ, ← hQ]
-    exact mul_le_mul_of_nonneg_left (hδ q b) (StdSimplex.weights_nonneg _)
+  have hrule : G.IsOptimalRule τ.sConvexComb Q δ :=
+    (G.isOptimalRule_iff_of_isPosterior hQ).mpr fun q _ => hδ q
   calc τ.iConvexComb G.senderValue = G.expectedSenderPayoff τ.sConvexComb Q δ := by
         rw [expectedSenderPayoff, ← hQ.iConvexComb_iConvexComb fun ω q => G.senderPayoff ω (δ q),
           hlaw]
@@ -296,8 +235,8 @@ private theorem exists_ncard_le {μ : StdSimplex ℝ Ω} {P : Experiment Ω A}
 the prior. Its signals are recommended actions, and it is optimal for the receiver to follow them.
 It recommends at most as many actions as there are states.
 
-Reference: Kamenica & Gentzkow, *Bayesian Persuasion* (2011), Proposition 1 and Corollary 2. The
-bound by the number of states is not in the printed article. -/
+Reference: Kamenica & Gentzkow, *Bayesian Persuasion* (2011), Proposition 1, Corollary 2 and
+online appendix §4, Proposition 4, for finite actions. -/
 theorem exists_expectedSenderPayoff_eq (μ : StdSimplex ℝ Ω) :
     ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
       G.expectedSenderPayoff μ P id = concaveEnvelope G.senderValue μ ∧
@@ -318,8 +257,112 @@ theorem exists_senderValue_lt_iff (μ : StdSimplex ℝ Ω) :
   obtain ⟨P, hP, hval, -⟩ := G.exists_expectedSenderPayoff_eq μ
   exact ⟨P, hP, hval ▸ h⟩
 
-end PersuasionGame
+end SenderReceiverGame
 
 end
+
+/-! ### Compatibility with the original persuasion API
+
+The constructor and eliminators can be exported directly. Field notation for a value whose
+type is the abbreviation `PersuasionGame` needs a parameter with that type in this namespace.
+-/
+
+/-- The original name of the payoff environment for Bayesian persuasion. -/
+public abbrev PersuasionGame (Ω A : Type*) := SenderReceiverGame Ω A
+
+namespace PersuasionGame
+
+@[expose] public section
+
+open Convexity MathlibExtras
+
+export SenderReceiverGame (mk rec recOn casesOn noConfusion noConfusionType)
+
+namespace mk
+export SenderReceiverGame.mk (inj injEq)
+end mk
+
+variable {Ω A S : Type*} (G : PersuasionGame Ω A)
+
+/-- Original projection for the sender payoff. -/
+@[simp]
+abbrev senderPayoff (self : PersuasionGame Ω A) := SenderReceiverGame.senderPayoff self
+
+/-- Original projection for the receiver payoff. -/
+@[simp]
+abbrev receiverPayoff (self : PersuasionGame Ω A) := SenderReceiverGame.receiverPayoff self
+
+/-- Original name for a receiver best action. -/
+abbrev IsBestResponse (μ : StdSimplex ℝ Ω) (a : A) := SenderReceiverGame.IsBestResponse G μ a
+
+/-- Original name for optimality of a deterministic reply. -/
+abbrev IsOptimalRule (μ : StdSimplex ℝ Ω) (P : Experiment Ω S) (δ : S → A) :=
+  SenderReceiverGame.IsOptimalRule G μ P δ
+
+/-- Deterministic sender payoff with the original unfolding equation for downstream rewrites. -/
+noncomputable def expectedSenderPayoff (μ : StdSimplex ℝ Ω) (P : Experiment Ω S) (δ : S → A) : ℝ :=
+  μ.iConvexComb fun ω => (P ω).iConvexComb fun s => G.senderPayoff ω (δ s)
+
+/-- Original name for the optimistic payoff at a belief. -/
+noncomputable abbrev senderValue (μ : StdSimplex ℝ Ω) := SenderReceiverGame.senderValue G μ
+
+/-- Direct recommendations from a deterministic rule remain optimal. -/
+theorem IsOptimalRule.postprocess {G : PersuasionGame Ω A} {μ : StdSimplex ℝ Ω}
+    {P : Experiment Ω S} {δ : S → A} (hδ : G.IsOptimalRule μ P δ) :
+    G.IsOptimalRule μ (P.postprocess (.deterministic δ)) id :=
+  SenderReceiverGame.IsOptimalRule.postprocess hδ
+
+/-- Direct recommendations preserve the sender payoff. -/
+theorem expectedSenderPayoff_postprocess (μ : StdSimplex ℝ Ω) (P : Experiment Ω S) (δ : S → A) :
+    G.expectedSenderPayoff μ (P.postprocess (.deterministic δ)) id =
+      G.expectedSenderPayoff μ P δ :=
+  SenderReceiverGame.expectedSenderPayoff_postprocess G μ P δ
+
+variable [Finite A]
+
+/-- A finite nonempty action space admits a best action. -/
+theorem exists_isBestResponse [Nonempty A] (μ : StdSimplex ℝ Ω) : ∃ a, G.IsBestResponse μ a :=
+  SenderReceiverGame.exists_isBestResponse G μ
+
+/-- Any receiver best action gives at most the optimistic sender payoff. -/
+theorem iConvexComb_le_senderValue {μ : StdSimplex ℝ Ω} {a : A} (ha : G.IsBestResponse μ a) :
+    (μ.iConvexComb fun ω => G.senderPayoff ω a) ≤ G.senderValue μ :=
+  SenderReceiverGame.iConvexComb_le_senderValue G ha
+
+/-- Some receiver best action attains the optimistic sender payoff. -/
+theorem exists_isBestResponse_eq_senderValue [Nonempty A] (μ : StdSimplex ℝ Ω) :
+    ∃ a, G.IsBestResponse μ a ∧ (μ.iConvexComb fun ω => G.senderPayoff ω a) = G.senderValue μ :=
+  SenderReceiverGame.exists_isBestResponse_eq_senderValue G μ
+
+/-- A uniform upper bound for the sender's indirect payoff. -/
+theorem bddAbove_range_senderValue [Finite Ω] [Nonempty A] :
+    BddAbove (Set.range G.senderValue) :=
+  SenderReceiverGame.bddAbove_range_senderValue G
+
+variable [Finite Ω] [Nonempty A]
+
+/-- The concave envelope bounds every optimal reply. -/
+theorem expectedSenderPayoff_le {μ : StdSimplex ℝ Ω} {P : Experiment Ω S} {δ : S → A}
+    (hδ : G.IsOptimalRule μ P δ) :
+    G.expectedSenderPayoff μ P δ ≤ concaveEnvelope G.senderValue μ :=
+  SenderReceiverGame.expectedSenderPayoff_le G hδ
+
+/-- An optimal experiment needs at most as many recommendations as states. -/
+theorem exists_expectedSenderPayoff_eq (μ : StdSimplex ℝ Ω) :
+    ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
+      G.expectedSenderPayoff μ P id = concaveEnvelope G.senderValue μ ∧
+      {a | ∃ ω, (P ω).weights a ≠ 0}.ncard ≤ Nat.card Ω :=
+  SenderReceiverGame.exists_expectedSenderPayoff_eq G μ
+
+/-- Strict benefit from persuasion is equivalent to strict gain by concavification. -/
+theorem exists_senderValue_lt_iff (μ : StdSimplex ℝ Ω) :
+    (∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
+      G.senderValue μ < G.expectedSenderPayoff μ P id) ↔
+      G.senderValue μ < concaveEnvelope G.senderValue μ :=
+  SenderReceiverGame.exists_senderValue_lt_iff G μ
+
+end
+
+end PersuasionGame
 
 end GameTheoryLib

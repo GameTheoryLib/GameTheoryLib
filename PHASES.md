@@ -23,6 +23,7 @@ proved results.
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9C | Which population states are stable, and does the population reach them? | `Population/` |
 | [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
+| [11. Strategic communication](#11-strategic-communication) | 11A | How do receiver incentives and sender commitment shape communication? | `Information/` |
 
 ## Working one subphase at a time
 
@@ -1124,9 +1125,9 @@ Capacity saddle points (`[PW25]` §5.2) remain a [further direction](ROADMAP.md#
     (`expectedSenderPayoff_le`, `exists_expectedSenderPayoff_eq`). An optimal experiment recommends an
     action, and at most as many actions as there are states.
 - [x] **Compare with cheap talk.** Without commitment, both players choose
-  [rules](GameTheoryLib/Information/Communication/CheapTalk.lean), and in an equilibrium neither gains by
-  a change. There is always a babbling equilibrium (`IsBestResponse.isCheapTalkEquilibrium`). No
-  equilibrium gives the sender more than the best experiment
+  [rules](GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean), and in an equilibrium
+  neither gains by a change. A prior best action and any message law give a babbling equilibrium
+  (`IsBestResponse.isCheapTalkEquilibrium`). No equilibrium gives the sender more than the best experiment
   (`IsCheapTalkEquilibrium.le_concaveEnvelope`).
 
 **Examples.** A [prosecutor](GameTheoryLib/Examples/Information/Prosecutor.lean) chooses an investigation,
@@ -1138,7 +1139,7 @@ but a partial message is an equilibrium and helps both players. A sender can hav
 [good news](GameTheoryLib/Examples/Information/UnsharedNews.lean) to share and still gain from no experiment.
 
 **Plan and reading.** [Implementation plan](plans/5E.md) · [Notes on the paper](plans/KG11-errata.md) ·
-[Consumer tests](tests/InformationConsumer.lean) · `[KG11]`, `[CS82]`, and `[ALB17]`.
+[Consumer tests](tests/InformationConsumer.lean) · `[KG11]` §I and `[YB24]` §18.1.
 
 ---
 
@@ -1973,6 +1974,31 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 
 **Plan & Read.** [Implementation and handoff notes](plans/10E2.md).
 `[MS06]` §§5.5 and 5.7, especially Propositions 5.7.3–5.7.5 and p. 199.
+
+---
+
+## 11 Strategic communication
+
+### 11A Sender–receiver games and labeled posterior beliefs
+
+- [x] [Reverse Bayes' rule](GameTheoryLib/Information/Experiments/Posterior.lean) to realize
+  a prescribed law of labels and their posterior beliefs whenever they average to the prior
+  (`exists_isPosterior_of_iConvexComb_eq`). Only the laws need finite support.
+- [x] Share [policy payoffs](GameTheoryLib/Information/Communication/Basic.lean)
+  between [cheap talk](GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean)
+  and persuasion. Characterize [best replies](GameTheoryLib/Information/Communication/BestResponse.lean)
+  by weighted deviations or posterior best actions on the support. Prove that a sampled best
+  reply gives an obedient recommendation, preserving both payoffs.
+- [x] Prove the [commitment bound](GameTheoryLib/Information/Communication/Persuasion.lean)
+  for any receiver best response in the finite model and apply it to
+  [cheap talk](GameTheoryLib/Information/Communication/CheapTalk.lean). Check both direct payoffs for
+  [biased advice](GameTheoryLib/Examples/Information/BiasedAdvice.lean) in the
+  [example suite](tests/Examples/InformationConsumer.lean).
+
+**Plan and reading.** [11A](plans/11A.md) · [Consumers](tests/InformationConsumer.lean) ·
+`[YB24]` §18.1, `[MSZ20]` Theorems 5.18 and 7.45, `[KG11]` §I.
+The next step is to characterize sender deviations at positive-prior states and relate
+the two policies to the normal-form game.
 
 ---
 

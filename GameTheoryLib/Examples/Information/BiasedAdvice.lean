@@ -1,6 +1,7 @@
 module
 
-public import GameTheoryLib.Information.Communication.CheapTalk
+public import GameTheoryLib.Information.Communication.CheapTalkEquilibrium
+public import Mathlib.Geometry.Convex.ConvexSpace.Barycenter
 
 import GameTheoryLib.MathlibExtras.StdSimplex
 import Mathlib.Tactic.FinCases
@@ -23,11 +24,11 @@ namespace GameTheoryLib.Examples.BiasedAdvice
 
 @[expose] public section
 
-open Convexity MathlibExtras PersuasionGame
+open Convexity MathlibExtras SenderReceiverGame
 
 /-- Both players lose the squared distance between the action `a / 2` and the action that they like
 best. This is the state for the receiver and the state plus `3 / 5` for the sender. -/
-noncomputable def game : PersuasionGame (Fin 3) (Fin 5) where
+noncomputable def game : SenderReceiverGame (Fin 3) (Fin 5) where
   senderPayoff ω a := -((a : ℝ) / 2 - (ω + 3 / 5)) ^ 2
   receiverPayoff ω a := -((a : ℝ) / 2 - ω) ^ 2
 
@@ -81,6 +82,8 @@ theorem not_isCheapTalkEquilibrium_of_reveals {M : Type*} {σ : Experiment (Fin 
       exact (ite_eq_right (not_not.mpr h₁)).trans (ite_eq_left hm)
   have hs := h.1 ![σ 1, σ 1, σ 2]
   have hr := h.2 (.deterministic d)
+  unfold senderPolicyPayoff at hs
+  unfold receiverPolicyPayoff at hr
   simp only [hd, iConvexComb_single] at hr
   rw [iConvexComb_prior, iConvexComb_prior] at hs hr
   have e₀ : Experiment.postprocess ![σ 1, σ 1, σ 2] ρ 0 = σ.postprocess ρ 1 := rfl

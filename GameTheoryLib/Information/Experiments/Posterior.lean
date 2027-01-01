@@ -74,36 +74,38 @@ theorem IsPosterior.iConvexComb_eq (hq : IsPosterior μ P q) :
   simpa only [iConvexComb_ite, mul_one, iConvexComb_const] using
     hq.iConvexComb_iConvexComb fun ω' _ => if ω' = ω then 1 else 0
 
+/-- Regard the posterior as a channel from signals to states. Its posterior under the signal
+law recovers the original experiment, including admissible choices at null states. -/
+theorem IsPosterior.reverse (hq : IsPosterior μ P q) :
+    IsPosterior (μ.iConvexComb P) q P := by
+  classical
+  intro ω f
+  rw [hq.iConvexComb_eq, ← iConvexComb_ite]
+  have h := hq.iConvexComb_iConvexComb fun ω' s => if ω' = ω then f s else 0
+  simp only [iConvexComb_ite] at h
+  rw [h]
+  refine iConvexComb_congr fun ω' _ => ?_
+  by_cases hω : ω' = ω <;> simp [hω]
+
+/-- Realize a splitting with the prescribed signal law and posterior at each label. Different
+labels can name the same belief, and beliefs at labels of probability zero are unrestricted.
+
+Reference: Kamenica & Gentzkow, *Bayesian Persuasion* (2011), Proposition 1, splitting
+construction with arbitrary labels and finitely supported laws. -/
+theorem exists_isPosterior_of_iConvexComb_eq {τ : StdSimplex ℝ S} (h : τ.iConvexComb q = μ) :
+    ∃ P : Experiment Ω S, μ.iConvexComb P = τ ∧ IsPosterior μ P q := by
+  subst μ
+  obtain ⟨P, hP⟩ := exists_isPosterior τ q
+  exact ⟨P, hP.iConvexComb_eq, hP.reverse⟩
+
 /-- Every way to write the prior as an average of beliefs comes from an experiment. Its signals are
 the posterior beliefs, and `τ` is their law.
 
 Reference: Kamenica & Gentzkow, *Bayesian Persuasion* (2011), Proposition 1. -/
-theorem exists_isPosterior_id [Finite Ω] (τ : StdSimplex ℝ (StdSimplex ℝ Ω)) :
+theorem exists_isPosterior_id (τ : StdSimplex ℝ (StdSimplex ℝ Ω)) :
     ∃ P : Experiment Ω (StdSimplex ℝ Ω),
-      τ.sConvexComb.iConvexComb P = τ ∧ IsPosterior τ.sConvexComb P id := by
-  classical
-  let := Fintype.ofFinite Ω
-  choose P hP using fun ω =>
-    exists_mul_iConvexComb_eq τ (L := fun q => q.weights ω) fun q => q.weights_nonneg ω
-  have hw (ω : Ω) (q : StdSimplex ℝ Ω) :
-      τ.sConvexComb.weights ω * (P ω).weights q = τ.weights q * q.weights ω := by
-    have h := hP ω fun q' => if q' = q then 1 else 0
-    have h₁ : (fun q' : StdSimplex ℝ Ω => q'.weights ω * if q' = q then 1 else 0) =
-        fun q' => if q' = q then q.weights ω else 0 := by
-      ext q'
-      split_ifs with hq <;> simp [hq]
-    rw [h₁, iConvexComb_ite, iConvexComb_ite, mul_one] at h
-    rw [← h, ← iConvexComb_id, weights_iConvexComb_apply]
-    rfl
-  have hlaw (q : StdSimplex ℝ Ω) (f : Ω → ℝ) :
-      (τ.sConvexComb.iConvexComb fun ω => (P ω).weights q * f ω) =
-        τ.weights q * q.iConvexComb f := by
-    simp_rw [iConvexComb_eq_univ_sum, ← mul_assoc, hw, mul_assoc, ← Finset.mul_sum]
-  have h₁ : τ.sConvexComb.iConvexComb P = τ := by
-    ext q
-    rw [weights_iConvexComb_apply]
-    simpa using hlaw q fun _ => 1
-  exact ⟨P, h₁, fun q f => by rw [h₁, hlaw, id]⟩
+      τ.sConvexComb.iConvexComb P = τ ∧ IsPosterior τ.sConvexComb P id :=
+  exists_isPosterior_of_iConvexComb_eq (iConvexComb_id τ)
 
 end
 

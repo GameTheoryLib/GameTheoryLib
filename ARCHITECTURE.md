@@ -216,13 +216,16 @@ GameTheoryLib/
 │   ├── Experiments.lean                (umbrella)
 │   ├── Experiments/                      comparison of experiments (Phase 5D)
 │   │   ├── Defs.lean                       channels, randomized rules, garbling and risk
-│   │   ├── Posterior.lean                  Bayes' rule & splittings of the prior
+│   │   ├── Posterior.lean                  Bayes' rule, reversal and labeled splittings
 │   │   ├── Blackwell.lean                  simulation, risk-set inclusion and optimal risks
 │   │   └── BlackwellConverse.lean          garbling from Bayes risks, finite states and signals
 │   ├── Communication.lean              (umbrella)
-│   └── Communication/                    strategic communication (Phase 5E)
-│       ├── Persuasion.lean                 PersuasionGame, optimal experiments & their value
-│       └── CheapTalk.lean                  equilibria without commitment & babbling
+│   └── Communication/                    strategic communication
+│       ├── Basic.lean                      SenderReceiverGame and both policy payoffs
+│       ├── BestResponse.lean               receiver optimality and obedient recommendations
+│       ├── CheapTalkEquilibrium.lean       policy Nash equilibrium and babbling
+│       ├── Persuasion.lean                 optimal experiments and the value of commitment
+│       └── CheapTalk.lean                  comparison with commitment and the original API
 ├── Repeated.lean                       (umbrella)
 ├── Repeated/                           stochastic games and repeated play
 │   ├── Approachability.lean            (umbrella)
