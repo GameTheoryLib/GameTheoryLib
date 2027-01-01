@@ -88,6 +88,13 @@ theorem Refinement.canGuarantee [LE C] (r : Refinement fine coarse) {c : C}
   rw [r.totalCost_lift]
   exact hp q
 
+/-- Mutually decodable signals give the same guarantees against a fixed adversary
+observation, even when the two policy spaces have different sizes. -/
+theorem Refinement.canGuarantee_iff [LE C] (r : Refinement fine coarse)
+    (s : Refinement coarse fine) {c : C} :
+    G.CanGuarantee x₀ fine J c ↔ G.CanGuarantee x₀ coarse J c :=
+  ⟨fun h => s.canGuarantee h, fun h => r.canGuarantee h⟩
+
 section PolicyGame
 
 variable (G : DynamicGame T X (U × W) C) (x₀ : X)
@@ -118,6 +125,15 @@ theorem Refinement.upperValue_le [Lattice C] [Finite (Policy Z U)] [Nonempty (Po
     (G.policyGame x₀ fine J).upperValue ≤ (G.policyGame x₀ coarse J).upperValue :=
   ZeroSumGame.upperValue_le_of_map r.lift fun p q => by
     simp only [policyGame, r.totalCost_lift, le_refl]
+
+/-- Recoding a signal without losing information preserves the upper security value.
+The decoders only have to agree on observations of histories. -/
+theorem Refinement.upperValue_eq [Lattice C] [Finite (Policy Z U)] [Nonempty (Policy Z U)]
+    {fine : Observation X (U × W) Y} {coarse : Observation X (U × W) Z}
+    (J : AdversaryObservation X U W V) (r : Refinement fine coarse)
+    (s : Refinement coarse fine) :
+    (G.policyGame x₀ fine J).upperValue = (G.policyGame x₀ coarse J).upperValue :=
+  le_antisymm (r.upperValue_le G x₀ J) (s.upperValue_le G x₀ J)
 
 end PolicyGame
 

@@ -92,6 +92,23 @@ example [LE C] (sensor : (t : Fin T) → X → Y t) {c : C}
     G.CanGuarantee x₀ fullHistory J c :=
   ((historyRefines stateFeedback).trans (stateRefinesOutput sensor)).canGuarantee h
 
+-- A redundant bit gives extra policy inputs, but the controller can compute it from the signal.
+example [LE C] (bit : (t : Fin T) → Y t → Bool) (c : C) :
+    G.CanGuarantee x₀ (Y := fun t => Y t × Bool)
+        (fun t h => (fine t h, bit t (fine t h))) J c ↔ G.CanGuarantee x₀ fine J c := by
+  let tagged : Observation X (U × W) (fun t => Y t × Bool) :=
+    fun t h => (fine t h, bit t (fine t h))
+  let forget : Refinement tagged fine := ⟨fun _ => Prod.fst, fun _ _ => rfl⟩
+  let recover : Refinement fine tagged := ⟨fun t y => (y, bit t y), fun _ _ => rfl⟩
+  exact forget.canGuarantee_iff recover
+
+-- The value comparison also works when costs are only lattice ordered.
+example [Lattice C] [Finite (Policy Y U)] [Nonempty (Policy Y U)]
+    [Finite (Policy Z U)] [Nonempty (Policy Z U)] [Finite (Policy V W)] [Nonempty (Policy V W)]
+    (s : Refinement coarse fine) :
+    (G.policyGame x₀ fine J).upperValue = (G.policyGame x₀ coarse J).upperValue :=
+  r.upperValue_eq G x₀ J s
+
 end Observations
 
 section PolicyValues
