@@ -763,6 +763,17 @@ run_cmd do
 #print axioms GameTheoryLib.SenderReceiverGame.isNashEquilibrium_iff_isCheapTalkEquilibrium
 #print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.le_of_isStackelbergEquilibrium
 
+-- Phase 11C · Cheap-talk outcomes and off-path beliefs
+#print axioms GameTheoryLib.MathlibExtras.mem_support_iConvexComb_iff
+#print axioms GameTheoryLib.Experiment.IsPosterior.congr
+#print axioms GameTheoryLib.Experiment.IsPosterior.support_subset
+#print axioms GameTheoryLib.SenderReceiverGame.outcomeLaw_eq_iff
+#print axioms GameTheoryLib.SenderReceiverGame.IsWeakPerfectBayesianEquilibrium.isCheapTalkEquilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_iff
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_of_retraction
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_of_fullSupport
+#print axioms GameTheoryLib.SenderReceiverGame.exists_isCheapTalkEquilibrium_outcomeLaw_iff
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -883,6 +894,11 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BiasedAdvice.isCheapTalkEquilibrium_advice
 #print axioms GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_direct
 #print axioms GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_of_reveals
+#print axioms GameTheoryLib.Examples.OffPathAdvice.isCheapTalkEquilibrium
+#print axioms GameTheoryLib.Examples.OffPathAdvice.not_isWeakPerfectBayesianEquilibrium_receiver
+#print axioms GameTheoryLib.Examples.OffPathAdvice.not_isWeakPerfectBayesianEquilibrium_sender
+#print axioms GameTheoryLib.Examples.OffPathAdvice.isWeakPerfectBayesianEquilibrium
+#print axioms GameTheoryLib.Examples.OffPathAdvice.outcomeLaw_eq
 #print axioms GameTheoryLib.Examples.RandomizedAdvice.isCheapTalkEquilibrium_coin
 #print axioms GameTheoryLib.Examples.RandomizedAdvice.expectedSenderPayoff_ne_half
 #print axioms GameTheoryLib.Examples.RandomizedAdvice.postprocess_ne_coin

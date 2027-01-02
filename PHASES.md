@@ -23,7 +23,7 @@ proved results.
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9C | Which population states are stable, and does the population reach them? | `Population/` |
 | [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
-| [11. Strategic communication](#11-strategic-communication) | 11A–11B | How do local incentives and sender commitment shape communication? | `Information/` |
+| [11. Strategic communication](#11-strategic-communication) | 11A–11C | How do local incentives and sender commitment shape communication? | `Information/` |
 
 ## Working one subphase at a time
 
@@ -2015,6 +2015,22 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 **Plan and reading.** [11B](plans/11B.md) · [Consumers](tests/InformationConsumer.lean) ·
 [Worked games](tests/Examples/InformationConsumer.lean) ·
 [`[YB24]` §18.1](plans/YB24-errata.md) · [`[MSZ20]` Theorems 5.18, 7.44–7.45 and 9.53](plans/MSZ20-errata.md).
+
+### 11C Cheap-talk outcomes and off-path beliefs
+
+- [x] Prove that the [joint law of state, message and action](GameTheoryLib/Information/Communication/Outcome.lean)
+  identifies both policies on the path of play and determines both expected payoffs.
+- [x] [Characterize fixed Nash pairs that admit weak perfect Bayesian beliefs](GameTheoryLib/Information/Communication/WeakPerfectBayesian.lean).
+  Prove equality of the attainable joint laws on the same alphabets
+  (`exists_isCheapTalkEquilibrium_outcomeLaw_iff`). With full prior support
+  the sender policy can stay fixed.
+- [x] Show in [off-path advice](GameTheoryLib/Examples/Information/OffPathAdvice.lean)
+  that an unused reply and a null type's message can each require correction.
+  Verify an explicit repair preserving the full outcome.
+
+**Plan and reading.** [11C](plans/11C.md) · [Consumers](tests/InformationConsumer.lean) ·
+[Worked game](tests/Examples/InformationConsumer.lean) · `[YB24]` §18.1 ·
+[`[MSZ20]` §7.4 and Theorem 9.53](plans/MSZ20-errata.md#beliefs-in-an-assessment).
 
 ---
 

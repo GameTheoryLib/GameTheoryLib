@@ -89,6 +89,34 @@ example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_n
 
 end BinarySensor
 
+section OffPathAdvice
+
+open GameTheoryLib.Examples.OffPathAdvice SenderReceiverGame
+
+-- Both bits occur. The empty message leaves room for an irrational Nash reply.
+example (b : Bool) : none ∉ (prior.iConvexComb (sender b)).weights.support := by
+  rw [reached_iff]
+  simp
+
+example : game.IsCheapTalkEquilibrium prior (sender false) (receiver none) ∧
+    ¬ ∃ q, game.IsWeakPerfectBayesianEquilibrium prior (sender false) (receiver none) q :=
+  ⟨isCheapTalkEquilibrium false none, fun ⟨q, h⟩ =>
+    not_isWeakPerfectBayesianEquilibrium_receiver prior _ q h⟩
+
+-- No choice of new replies alone works at the old outcome.
+example {ρ : Experiment (Option Bool) (Option Bool)}
+    (he : outcomeLaw prior (sender false) (receiver none) = outcomeLaw prior (sender false) ρ) :
+    ¬ ∃ q, game.IsWeakPerfectBayesianEquilibrium prior (sender false) ρ q :=
+  fun ⟨q, h⟩ => not_isWeakPerfectBayesianEquilibrium_sender q he h
+
+-- Either fallback bit works once the null type sends the high bit.
+example (i : Bool) : game.IsCheapTalkEquilibrium prior (sender true) (receiver (some i)) ∧
+    outcomeLaw prior (sender true) (receiver (some i)) =
+      outcomeLaw prior (sender false) (receiver none) :=
+  ⟨(isWeakPerfectBayesianEquilibrium i).isCheapTalkEquilibrium, (outcomeLaw_eq i).symm⟩
+
+end OffPathAdvice
+
 section Prosecutor
 
 open GameTheoryLib.Examples.Prosecutor

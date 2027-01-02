@@ -154,7 +154,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   with Blackwell comparison for Bayes and minimax risk, the converse
   for Bayes risk with finite states and signals, posterior splitting, and
   sender–receiver games with local cheap-talk incentives, a normal-form
-  policy game and Bayesian persuasion.
+  policy game, equivalence of Nash and weak perfect Bayesian outcomes in
+  cheap talk, and Bayesian persuasion.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),

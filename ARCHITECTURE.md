@@ -223,7 +223,9 @@ GameTheoryLib/
 │   └── Communication/                    strategic communication
 │       ├── Basic.lean                      SenderReceiverGame and both policy payoffs
 │       ├── BestResponse.lean               receiver optimality and obedient recommendations
+│       ├── Outcome.lean                    joint law and identification of on-path policies
 │       ├── CheapTalkEquilibrium.lean       local deviations, equilibrium and babbling
+│       ├── WeakPerfectBayesian.lean        off-path beliefs and equivalence of Nash outcomes
 │       ├── PolicyGame.lean                 policy Nash and Stackelberg bridges
 │       ├── Persuasion.lean                 optimal experiments and the value of commitment
 │       └── CheapTalk.lean                  comparison with commitment and the original API
@@ -465,8 +467,10 @@ Active module flow:
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
   MathlibExtras/StdSimplex + Information/Experiments/Blackwell ──► Information/Experiments/BlackwellConverse
   Information/Experiments/Defs ──► Information/Communication/Basic
+  Information/Communication/Basic ──► Information/Communication/Outcome
   Information/Experiments/{Blackwell, Posterior} + Information/Communication/Basic ──► Information/Communication/BestResponse
   Information/Communication/BestResponse ──► Information/Communication/{CheapTalkEquilibrium, Persuasion}
+  Information/Communication/{CheapTalkEquilibrium, Outcome} ──► Information/Communication/WeakPerfectBayesian
   NormalForm/Stackelberg + Information/Communication/CheapTalkEquilibrium ──► Information/Communication/PolicyGame
   MathlibExtras/{ConcaveEnvelope, SmallSupport} ──► Information/Communication/Persuasion
   Information/Communication/{CheapTalkEquilibrium, Persuasion} ──► Information/Communication/CheapTalk

@@ -13,9 +13,10 @@ statistical channels and information design govern optimality and equilibrium.
         how to simulate a garbled signal and compares optimal risks.
         \leanmod{GameTheoryLib.Information.Experiments.BlackwellConverse}
         recovers the garbling from the comparison of Bayes risks.
-  \item \textbf{Strategic communication (Phases~5E, 11A and~11B).}
+  \item \textbf{Strategic communication (Phases~5E and 11A--11C).}
         \leanmod{GameTheoryLib.Information.Communication} characterizes cheap-talk
-        equilibria by local incentives and computes the value of persuasion.
+        equilibria by local incentives, identifies their weak perfect Bayesian
+        outcomes and computes the value of persuasion.
 \end{itemize}
 Consistent with \texttt{ARCHITECTURE.md}, teams and experiments are formulated
 in cost/loss-minimizing form, whereas strategic communication (persuasion and
@@ -448,6 +449,99 @@ cheap talk) uses payoff-maximizing form.
   Apply Theorem~\ref{thm:receiver-optimality} to the receiver. With direct
   recommendations the receiver already best responds and the sender can
   choose any action as a message.
+\end{proof}
+
+\begin{lemma}[Identification from the joint law]
+  \label{lem:communication-law}
+  \lean{GameTheoryLib.SenderReceiverGame.outcomeLaw, GameTheoryLib.SenderReceiverGame.iConvexComb_outcomeLaw, GameTheoryLib.SenderReceiverGame.weights_outcomeLaw, GameTheoryLib.SenderReceiverGame.outcomeLaw_eq_iff, GameTheoryLib.SenderReceiverGame.senderPolicyPayoff_eq_of_outcomeLaw_eq, GameTheoryLib.SenderReceiverGame.receiverPolicyPayoff_eq_of_outcomeLaw_eq}
+  \leanok
+  \uses{def:sender-receiver}
+  For a fixed prior, two policy pairs induce the same joint law
+  \[
+    \pi(\omega,m,a)=\mu_0(\omega)\sigma(m\mid\omega)\rho(a\mid m)
+  \]
+  exactly when the sender policies agree at every positive-prior state
+  and the receiver policies agree at every reached message. Equality of
+  these laws implies equality of both players' expected payoffs.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Sum over actions and cancel the positive prior weight to identify each
+  relevant sender row. For any reached message there is a state with
+  $\mu_0(\omega)\sigma(m\mid\omega)>0$. Cancel this factor in the joint
+  law to identify the receiver row. Conversely, these rows suffice to
+  compute every positive mass. Integrating the two payoff functions
+  against the common law gives the last assertion.
+\end{proof}
+
+\begin{definition}[Weak perfect Bayesian equilibrium in cheap talk]
+  \label{def:cheap-talk-assessment}
+  \lean{GameTheoryLib.SenderReceiverGame.IsWeakPerfectBayesianEquilibrium}
+  \leanok
+  \uses{def:sender-receiver, lem:bayes-plausibility}
+  An assessment $(\sigma,\rho,q)$ specifies a belief $q_m$ at every
+  message. At each reached message it follows Bayes' rule. At every
+  message, each action used by the receiver belongs to $R(q_m)$.
+  At every state, including states of prior probability zero, each
+  message used by the sender maximizes the sender's conditional payoff.
+  We adapt rationality from~\cite[Definitions~7.41, 7.43 and 7.48]{MaschlerSolanZamir2020}.
+  The weak notion leaves out the consistency condition for sequential
+  equilibrium in Definition~7.49 of that reference.
+\end{definition}
+
+\begin{theorem}[Nash and weak perfect Bayesian outcomes in cheap talk]
+  \label{thm:cheap-talk-outcomes}
+  \lean{GameTheoryLib.Experiment.IsPosterior.congr, GameTheoryLib.Experiment.IsPosterior.support_subset, GameTheoryLib.SenderReceiverGame.IsWeakPerfectBayesianEquilibrium.isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_iff, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_of_retraction, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_of_fullSupport, GameTheoryLib.SenderReceiverGame.exists_isCheapTalkEquilibrium_outcomeLaw_iff}
+  \leanok
+  \uses{def:cheap-talk-assessment, thm:cheap-talk-local, lem:communication-law}
+  The two equilibrium concepts implement exactly the same joint laws on
+  $\Omega\times M\times A$. With full prior support the sender policy can
+  stay fixed. A given Nash pair admits such beliefs without changing either
+  policy exactly when the sender optimizes at null states and, for each
+  unused message, some single belief justifies every action in the reply.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Restricting rationality to the path gives Theorem~\ref{thm:cheap-talk-local}.
+  For a fixed Nash pair this leaves just the two stated requirements.
+  Beliefs chosen separately at unused messages preserve Bayes' rule.
+
+  Start from any Nash pair. The supports of the sender rows at the finitely
+  many positive-prior states have a finite nonempty union, exactly the set
+  of reached messages. For every unused message copy
+  both the reply and the posterior of a reached message. Every reply is
+  now optimal for its belief. Since the reached posteriors average to the
+  prior, none can put mass on a null state.
+  Since messages have no direct cost, every new reply was already available
+  to the sender. At each null state choose a best reached message. This
+  maximizes over all messages because every unused reply is a copy.
+  The changes preserve Bayes' rule at reached messages and the joint law
+  by Lemma~\ref{lem:communication-law}.
+\end{proof}
+
+\begin{proposition}[Off-path advice]
+  \label{prop:off-path-advice}
+  \lean{GameTheoryLib.Examples.OffPathAdvice.game, GameTheoryLib.Examples.OffPathAdvice.prior, GameTheoryLib.Examples.OffPathAdvice.sender, GameTheoryLib.Examples.OffPathAdvice.receiver, GameTheoryLib.Examples.OffPathAdvice.reached_iff, GameTheoryLib.Examples.OffPathAdvice.isCheapTalkEquilibrium, GameTheoryLib.Examples.OffPathAdvice.not_isWeakPerfectBayesianEquilibrium_receiver, GameTheoryLib.Examples.OffPathAdvice.not_isWeakPerfectBayesianEquilibrium_sender, GameTheoryLib.Examples.OffPathAdvice.isWeakPerfectBayesianEquilibrium, GameTheoryLib.Examples.OffPathAdvice.outcomeLaw_eq}
+  \leanok
+  \uses{def:cheap-talk-assessment, thm:cheap-talk-local, lem:communication-law}
+  Both policies may need to change to implement a Nash outcome in weak
+  perfect Bayesian equilibrium. Let the state be $0$ almost surely.
+  The sender is indifferent there and wants action $1$ in the null state
+  $1$. The receiver values either bit at one and abstention at zero.
+  The sender sends a fair bit in state $0$ and sends $0$ in state $1$.
+  The receiver follows each bit and abstains after an empty message.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  The on-path tests hold, yet no belief justifies abstention. Both bits
+  are reached, so their replies are fixed by the joint law. Sending $0$
+  in state $1$ is therefore strictly suboptimal even after changing the
+  unused reply. Send $1$ in that state, play either bit after the empty
+  message and use the prior at every message. All choices are now optimal
+  and the joint law is unchanged.
 \end{proof}
 
 \begin{proposition}[The policy game]

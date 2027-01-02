@@ -4,7 +4,7 @@ These are GameTheoryLib's working notes on Maschler, Solan & Zamir, *Game
 Theory*, 2nd edition, Cambridge University Press (2020). “Proved” refers to the
 Lean statement or counterexample. Numbers and pages follow the printed book.
 These notes cover the indifference principle and typewise deviations for
-[cheap talk](11B.md), and §§14.1–14.7 and selected exercises for
+[cheap talk](11B.md), [off-path beliefs](11C.md), and §§14.1–14.7 and selected exercises for
 [approachability](5B.md) and [repeated games with incomplete information](5H.md).
 
 Blackwell's Theorem 14.14 stands. The library proves it for every B-set, and Theorem 14.24 for convex
@@ -13,6 +13,7 @@ targets.
 | Finding | Printed book | Status |
 |---|---|---|
 | [Deviation in the indifference proof](#deviation-in-the-indifference-proof) | Proof of Theorem 5.18, pp. 158–159 | Notation slips |
+| [Beliefs in an assessment](#beliefs-in-an-assessment) | Equations (7.33) and (7.41), pp. 286, 288 | Notation slips |
 | [Target inside a ball](#target-inside-a-ball) | Proof of Theorem 14.14, p. 589 | Missing step, counterexample and repaired theorem proved |
 | [Cross-references](#cross-references) | pp. 588, 597, 602 and 615–627 | Misprints |
 | [Proposition 14.36](#proposition-1436) | p. 603 | Misprints, not in Lean |
@@ -37,6 +38,28 @@ The Lean result `isSenderBestResponse_iff_interim` allows zero-probability
 states by restricting this test to the prior's support. The receiver's
 corresponding restriction is to reached messages, as in Theorems 7.44–7.45
 (p. 287).
+
+## Beliefs in an assessment
+
+Definition 7.41 reserves $\mu_\sigma$ for the partial belief system induced
+by $\sigma$ at reached information sets. In (7.33) on p. 286 the left side
+takes a belief system $\mu$ as an argument, but the sum on the right uses
+$`\mu_{\sigma,U_i}(x)`$. Read the coefficient as $`\mu_{U_i}(x)`$ for the
+belief supplied to Definition 7.43. Otherwise the formula cannot evaluate
+a deviation at an unreached information set with a specified belief.
+
+Likewise, in (7.41) on p. 288 read the left side as $\mu(U)$, the belief
+at $U$ in the complete system of Definition 7.49. The right side is the limit of beliefs
+induced by the completely mixed profiles. At an unreached information set
+the printed $\mu_\sigma(U)$ need not be defined.
+
+The [cheap-talk specialization](../GameTheoryLib/Information/Communication/WeakPerfectBayesian.lean)
+uses a supplied belief at every message and imposes Bayes' rule where
+defined. It makes no claim of consistency in the sense of Definition 7.49.
+Remark 7.42 assumes positive chance probabilities. The library allows null
+states and requires sender optimality even there in the refined assessment.
+The [worked game](../GameTheoryLib/Examples/Information/OffPathAdvice.lean)
+shows why the sender may then have to change policy at those states.
 
 ## Target inside a ball
 

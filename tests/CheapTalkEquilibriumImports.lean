@@ -2,6 +2,7 @@ import GameTheoryLib.Information.Communication.CheapTalkEquilibrium
 
 assert_not_imported GameTheoryLib.Information.Communication.Persuasion
 assert_not_imported GameTheoryLib.Information.Communication.PolicyGame
+assert_not_imported GameTheoryLib.Information.Communication.WeakPerfectBayesian
 assert_not_imported GameTheoryLib.MathlibExtras.ConcaveEnvelope
 assert_not_imported GameTheoryLib.NormalForm.TwoPlayer
 

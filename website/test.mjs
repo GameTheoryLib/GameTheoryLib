@@ -628,7 +628,10 @@ test('both graph views distinguish static teams from Blackwell experiments', () 
   }
   assert.match(umbrella.summary, /Radner.*Blackwell/)
   const groups = {
-    Communication: ['Basic', 'BestResponse', 'CheapTalkEquilibrium', 'PolicyGame', 'Persuasion', 'CheapTalk'],
+    Communication: [
+      'Basic', 'BestResponse', 'Outcome', 'CheapTalkEquilibrium', 'WeakPerfectBayesian',
+      'PolicyGame', 'Persuasion', 'CheapTalk',
+    ],
     Experiments: ['Defs', 'Posterior', 'Blackwell'],
     Teams: ['Defs', 'Radner'],
   }

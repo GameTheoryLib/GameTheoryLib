@@ -32,6 +32,12 @@ example (P : Experiment Ω S) : ∃ q : S → StdSimplex ℝ Ω, (μ.iConvexComb
 
 variable {σ : Experiment Ω M} {ρ : Experiment M A} {q : M → StdSimplex ℝ Ω}
 
+example (hq : IsPosterior μ σ q) {σ' : Experiment Ω M} {q' : M → StdSimplex ℝ Ω}
+    (hs : ∀ ω ∈ μ.weights.support, σ' ω = σ ω)
+    (hb : ∀ m ∈ (μ.iConvexComb σ).weights.support, q' m = q m) :
+    IsPosterior μ σ' q' :=
+  hq.congr hs hb
+
 example (hq : IsPosterior μ σ q) :
     G.receiverPolicyPayoff μ σ ρ = (μ.iConvexComb σ).iConvexComb fun m =>
       (ρ m).iConvexComb fun a => (q m).iConvexComb fun ω => G.receiverPayoff ω a :=
@@ -138,6 +144,56 @@ example (ν : StdSimplex ℝ M) (p : StdSimplex ℝ A)
 example [Finite A] [Nonempty A] [Nonempty M] : ∃ (σ : Experiment Ω M) (ρ : Experiment M A),
     G.IsCheapTalkEquilibrium μ σ ρ :=
   G.exists_isCheapTalkEquilibrium μ
+
+-- The joint law also evaluates objectives that depend directly on the message.
+example (f : M → ℝ) :
+    ((outcomeLaw μ σ ρ).iConvexComb fun t => f t.2.1) = (μ.iConvexComb σ).iConvexComb f := by
+  simp only [iConvexComb_outcomeLaw, iConvexComb_const, iConvexComb_assoc]
+
+example (ω : Ω) (m : M) (a : A) (hm : (σ ω).weights m = 0) :
+    (outcomeLaw μ σ ρ).weights (ω, m, a) = 0 := by
+  rw [weights_outcomeLaw, hm, zero_mul, mul_zero]
+
+-- Every Nash payoff pair can be implemented with rational behavior everywhere.
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) :
+    ∃ (σ' : Experiment Ω M) (ρ' : Experiment M A) (q : M → StdSimplex ℝ Ω),
+      G.IsWeakPerfectBayesianEquilibrium μ σ' ρ' q ∧
+      (G.senderPolicyPayoff μ σ' ρ', G.receiverPolicyPayoff μ σ' ρ') =
+      (G.senderPolicyPayoff μ σ ρ, G.receiverPolicyPayoff μ σ ρ) := by
+  obtain ⟨σ', ρ', q, hp, he⟩ := h.exists_isWeakPerfectBayesianEquilibrium
+  exact ⟨σ', ρ', q, hp, Prod.ext (G.senderPolicyPayoff_eq_of_outcomeLaw_eq he.symm)
+    (G.receiverPolicyPayoff_eq_of_outcomeLaw_eq he.symm)⟩
+
+-- Even at unused messages, copied beliefs can be kept on the prior's support.
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (hq : IsPosterior μ σ q)
+    (r : M → M) (hr : ∀ m, r m ∈ (μ.iConvexComb σ).weights.support)
+    (hfix : ∀ m ∈ (μ.iConvexComb σ).weights.support, r m = m) :
+    ∃ σ', G.IsWeakPerfectBayesianEquilibrium μ σ' (ρ ∘ r) (q ∘ r) ∧
+      ∀ m, ((q ∘ r) m).weights.support ⊆ μ.weights.support := by
+  obtain ⟨σ', hp, -⟩ := h.exists_isWeakPerfectBayesianEquilibrium_of_retraction hq r hr hfix
+  exact ⟨σ', hp, fun m => hq.support_subset (hr m)⟩
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (hμ : ∀ ω, ω ∈ μ.weights.support) :
+    ∃ ρ' q, G.IsWeakPerfectBayesianEquilibrium μ σ ρ' q ∧
+      ∀ m ∈ (μ.iConvexComb σ).weights.support, ρ m = ρ' m := by
+  obtain ⟨ρ', q, hp, he⟩ := h.exists_isWeakPerfectBayesianEquilibrium_of_fullSupport hμ
+  exact ⟨ρ', q, hp, (outcomeLaw_eq_iff.mp he).2⟩
+
+-- With full support and a justification for each unused reply, both policies stay fixed.
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (hμ : ∀ ω, ω ∈ μ.weights.support)
+    (hr : ∀ m ∉ (μ.iConvexComb σ).weights.support, ∃ ν : StdSimplex ℝ Ω,
+      ∀ a ∈ (ρ m).weights.support, G.IsBestResponse ν a) :
+    ∃ q, G.IsWeakPerfectBayesianEquilibrium μ σ ρ q :=
+  h.exists_isWeakPerfectBayesianEquilibrium_iff.mpr ⟨fun ω hω => (hω (hμ ω)).elim, hr⟩
+
+example (π : StdSimplex ℝ (Ω × M × A)) (h : ∃ σ ρ,
+    G.IsCheapTalkEquilibrium μ σ ρ ∧ outcomeLaw μ σ ρ = π) :
+    ∃ σ ρ q, G.IsWeakPerfectBayesianEquilibrium μ σ ρ q ∧ outcomeLaw μ σ ρ = π :=
+  (G.exists_isCheapTalkEquilibrium_outcomeLaw_iff μ π).mp h
+
+example (h : G.IsWeakPerfectBayesianEquilibrium μ σ ρ q) :
+    G.IsOptimalRule μ (σ.postprocess ρ) id :=
+  h.isCheapTalkEquilibrium.isOptimalRule
 
 -- The follower optimizes the same payoff as the receiver. Neither policy space needs to
 -- be finite, and the sender and receiver may have different universe levels.

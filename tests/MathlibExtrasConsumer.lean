@@ -1024,6 +1024,12 @@ section StdSimplex
 
 open Convexity MeasureTheory
 
+-- The support of a mixture is the union over its positive-weight rows.
+example {ι X : Type*} (p : StdSimplex ℝ ι) (q : ι → StdSimplex ℝ X) (x : X) :
+    x ∈ (p.iConvexComb q).weights.support ↔
+      ∃ i ∈ p.weights.support, x ∈ (q i).weights.support :=
+  mem_support_iConvexComb_iff
+
 example {R : Type*} [CommSemiring R] [PartialOrder R] [IsStrictOrderedRing R] (x : Fin 3 → Bool) :
     independentProduct (fun i => .single (x i)) = (.single x : StdSimplex R (Fin 3 → Bool)) :=
   independentProduct_single x
