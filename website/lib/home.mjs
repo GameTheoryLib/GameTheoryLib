@@ -1,6 +1,6 @@
 import {
   blueprintIndex, codebox, count, docsIndex, esc, formatDoc,
-  icon, layout, link, modulePage, orderedPillars, page, repo, supportPillars,
+  icon, layout, link, modulePage, orderedPillars, page, proposalUrl, repo, supportPillars,
 } from './html.mjs'
 import { bibtex, fullName, projectMeta } from './meta.mjs'
 import { paperMaps } from './papers.mjs'
@@ -189,6 +189,7 @@ export function home(data) {
       <div class="section-head">
         <h2>Library pillars</h2>
         ${link(docsIndex, 'API reference')}
+        <a class="button" href="${proposalUrl}" target="_blank" rel="noopener">Propose a formalization ${icon('north', 14)}</a>
       </div>
       <div class="pillar-list">${grouped.map(([p, mods]) => pillarRow(data, p, mods)).join('')}</div>
     </section>

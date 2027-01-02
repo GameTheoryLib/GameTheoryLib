@@ -9,6 +9,7 @@ export const count = (n, kind) => `${n} ${kind}${n === 1 ? '' : 's'}`
 export const supportPillars = ['MathlibExtras', 'Examples']
 export const orderedPillars = data => [...data.pillars.filter(p => !supportPillars.includes(p)), ...supportPillars]
 export const repo = projectMeta.repo
+export const proposalUrl = `${repo}/issues/new?template=propose-theorem.yml`
 // Only deployed main builds can link to a known revision in the canonical repository.
 export const publishedRevision = process.env.GITHUB_REPOSITORY === new URL(repo).pathname.slice(1) &&
   process.env.GITHUB_REF === 'refs/heads/main' ? process.env.GITHUB_SHA : null

@@ -1,13 +1,22 @@
 ## Change
 
-<!-- What does this change and why? For a theorem, state its assumptions, textbook/paper reference, and how to use it. -->
+<!-- What changed and why? Link any proposal. Flag changes to public statements and affected callers. -->
 
-## Checklist
+## Mathematics and sources
 
-- [ ] `node check.mjs` passes locally (Lean build, `-EhasSorry`, axiom audit, consumer tests, website tests)
-- [ ] New public declarations include clear Lean docstrings (`/-- ... -/`)
-- [ ] Headline theorems listed in `Audit.lean` (and any axiom changes explained below)
+<!--
+Omit this section if there is no new mathematical content.
+For each main result, give its Lean name, assumptions and conclusion.
+For each source, give the version and exact location. Summarize the claim or
+argument you used and explain any adaptations. See REFERENCES.md.
+For a library corollary, name the Lean results it follows from.
+For an independent result, briefly explain the argument.
+-->
 
 ## Verification
 
-<!-- Which checks ran? Mention any skipped checks, changed axiom reports, or UI checks. -->
+<!--
+Report checks and results. Use `node check.mjs` for Lean, tests or build changes
+and `node check.mjs --site` for docs, blueprint or website only.
+For a typo or minor wording fix, "CI only" is enough.
+-->

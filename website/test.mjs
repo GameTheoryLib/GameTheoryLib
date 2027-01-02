@@ -1321,6 +1321,16 @@ test('the homepage lists games before support code, with counts and main results
   assert.equal(html.split('class="pillar-highlights"').length - 1, data.pillars.length - 2, 'Give each game pillar a few main results in home.mjs')
 })
 
+test('the homepage, Get Started and Progress link to the library proposal form', () => {
+  const template = 'propose-theorem.yml'
+  assert.ok(existsSync(root + '.github/ISSUE_TEMPLATE/' + template))
+  const url = `${projectMeta.repo}/issues/new?template=${template}`
+  for (const file of ['index.html', 'start.html', 'progress.html']) {
+    const proposals = [...read(file).matchAll(/<a [^>]*href="([^"]+)"[^>]*>\s*(?:<strong>)?Propose a formalization\s*</g)]
+    assert.deepEqual(proposals.map(m => m[1]), [url], file)
+  }
+})
+
 test('the progress page opens as one closed section per pillar and lists every theorem once', () => {
   const html = read('progress.html')
   const pillars = [...html.matchAll(/<details class="audit-pillar" id="audit-(\w+)">/g)].map(m => m[1])
@@ -1333,10 +1343,13 @@ test('the progress page opens as one closed section per pillar and lists every t
   assert.equal(rows.filter(m => m[1]).length, data.theorems.filter(d => d.audited).length)
 })
 
-test('the start page separates using the library from working on it, with checked code', () => {
+test('Get Started separates library usage from contributions and links the guide before local checks', () => {
   const html = read('start.html')
   assert.ok(html.indexOf('id="use"') < html.indexOf('id="develop"'))
   assert.ok(!html.slice(html.indexOf('id="use"'), html.indexOf('id="develop"')).includes('check.mjs'))
+  const develop = html.slice(html.indexOf('id="develop"'))
+  const guide = develop.indexOf(`${projectMeta.repo}/blob/main/CONTRIBUTING.md#your-first-contribution`)
+  assert.ok(guide >= 0 && guide < develop.indexOf('node check.mjs --cache'))
   assert.ok(html.includes('pennies_no_pure_nash') && existsSync(root + 'tests/Formalize/Starter.lean'))
 })
 

@@ -5,8 +5,13 @@ dynamic games, control systems, optimization, and information theory.
 Read [ARCHITECTURE.md](ARCHITECTURE.md) for the representation-first
 layout and conventions, [REFERENCES.md](REFERENCES.md) for canonical textbooks
 and citation keys, [PHASES.md](PHASES.md) for the research subphases,
-[ROADMAP.md](ROADMAP.md) for milestones, and [CONTRIBUTING.md](CONTRIBUTING.md)
-for contributor details.
+[ROADMAP.md](ROADMAP.md) for milestones, and
+[CONTRIBUTING.md](CONTRIBUTING.md#your-first-contribution) for when to open
+an issue.
+
+Before implementing a change that needs discussion, confirm that a maintainer
+has agreed on scope. This includes work too large to review in one sitting,
+even within existing theory. Link any proposal in the PR.
 
 ## Source authority
 
@@ -33,7 +38,8 @@ readings, fill gaps when a source is unavailable, or cross-check details.
 
 - Before starting a new subphase or branch, run `git fetch origin`, branch
   from `origin/main`, and check the latest phase/subphase numbering in
-  [PHASES.md](PHASES.md).
+  [PHASES.md](PHASES.md). When `origin` is a personal fork, fetch `upstream`
+  and branch from `upstream/main` as in the [fork setup](CONTRIBUTING.md#start-a-branch).
 - Work on **one subphase** from [PHASES.md](PHASES.md) at a time unless asked otherwise.
 - Before writing Lean code, inspect existing definitions, the subphase's readings,
   and pinned Mathlib `v4.36.0` under `.lake/packages/mathlib`.
@@ -125,7 +131,10 @@ readings, fill gaps when a source is unavailable, or cross-check details.
 
 - Give every module a `/-! # Title ... -/` header and every public definition,
   structure, inductive type, and non-`@[simp]` theorem a `/-- ... -/` docstring.
-- For textbook or paper theorems, end the docstring with:
+- Follow [Citing a result](REFERENCES.md#citing-a-result) in the PR. Identify
+  the claim or argument used from each source you checked and explain any
+  adaptations. For a library corollary, name the declarations it uses.
+- End textbook or paper theorem docstrings with
   `Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.`
   Omit `Reference:` on internal helper lemmas.
 - **Math in Markdown:** GitHub applies Markdown before it reads `$...$`, which drops
@@ -145,8 +154,9 @@ readings, fill gaps when a source is unavailable, or cross-check details.
   (keeping [tests/Consumer.lean](tests/Consumer.lean) as a concise root-import
   quickstart) and worked examples under `tests/Examples/<Pillar>Consumer.lean`
   (keeping [tests/ExamplesConsumer.lean](tests/ExamplesConsumer.lean) as a small
-  umbrella smoke test). List headline/landmark theorems in [Audit.lean](Audit.lean)
-  under the matching phase or worked-example pillar subsection.
+  umbrella smoke test). [Audit.lean](Audit.lean) checks every declaration
+  automatically. Add `#print axioms` only for landmark theorems under the
+  matching phase or worked-example pillar subsection.
 - Keep sections in `tests/Examples/<Pillar>Consumer.lean` and
   [tests/MathlibExtrasConsumer.lean](tests/MathlibExtrasConsumer.lean),
   tables in [REFERENCES.md](REFERENCES.md), and entries in
@@ -171,7 +181,8 @@ readings, fill gaps when a source is unavailable, or cross-check details.
     touched no Lean, `tests/`, `Audit.lean`, `lakefile.toml`, or `check.mjs`
     files (~3s; skips Lean while checking module/bibliography conventions, the
     catalog fingerprint, links, `doc-gen4` anchors, blueprint macros, and graph
-    invariants):
+    invariants). For a typo or minor wording fix alone, you can leave the
+    site check to CI.
 
 ```sh
 node check.mjs --site

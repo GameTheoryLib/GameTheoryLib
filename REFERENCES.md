@@ -43,13 +43,43 @@ same bibliography entry, keep one copy and preserve its citation key.
 
 ## Citing a result
 
-End the Lean docstring with the source and a precise locator.
+For each main result in a PR, name the Lean declaration and explain its
+assumptions and conclusion. A few sentences usually suffice.
+
+- **Published results and preprints.** Identify the source you checked by
+  register key or by author, title and edition or version. Give a precise
+  locator such as a theorem, definition, equation or page. Summarize the claim
+  in your own words, including its hypotheses. Say which part you formalized
+  and whether you changed conventions, specialized, generalized or corrected it.
+  Point out any extra assumptions and label conditional results explicitly.
+- **Proofs and examples.** Identify the specific argument, model or example
+  you used from each source and explain any adaptations. For indirect citations,
+  name what you actually checked and mark the original as historical.
+- **Library corollaries and independent results.** Name the Lean results used
+  or briefly explain the independent argument. No external citation is needed
+  for a claim derived entirely within the library.
+
+For example, Bertsekas and Rhodes `[BR73]` (§II, p. 118, equations (3)–(6))
+seek a feedback law that minimizes the worst-case cost over a prescribed set
+of uncertainty vectors. Each vector specifies the initial state, disturbances
+and measurement noise. In [Dynamic/Guarantees](GameTheoryLib/Dynamic/Guarantees.lean),
+`CanGuarantee` fixes the initial state and asks whether one controller policy
+meets a cost bound against every adversary policy. The adversary can choose
+each action based on the signal it receives at that step.
+
+With the adversary's information and the move order fixed, the library's
+`Refinement.canGuarantee` uses `Refinement.totalCost_lift` to show that finer
+controller observations preserve every such bound.
+
+For a sourced definition or result, end its Lean docstring with the reference.
+Record any material difference from the source in the docstring itself.
 
 ```text
 Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.
 ```
 
-Register each cited work here and in [the blueprint bibliography](blueprint/src/references.bib).
+Give each new source a [role and scope](#choosing-a-role) here and register
+it in [the blueprint bibliography](blueprint/src/references.bib).
 Use the same title, allowing for an omitted subtitle, and say which direction,
 special case or adaptation the source supports. Keep the short keys here and
 the existing BibTeX keys in the blueprint. Put the publication year in

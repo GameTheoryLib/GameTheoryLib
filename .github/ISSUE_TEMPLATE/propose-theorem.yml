@@ -1,0 +1,39 @@
+name: Propose or claim a mathematical contribution
+description: Discuss a new result, model or research direction, or claim a roadmap item.
+title: "[Proposal] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If an [issue already covers this work](https://github.com/GameTheoryLib/GameTheoryLib/issues), comment there.
+        For a new proposal, wait for a maintainer to agree on scope before starting the implementation.
+        Small lemmas and examples using existing definitions can [go straight to a PR](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/CONTRIBUTING.md#your-first-contribution).
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to contribute and why?
+      description: Mention a roadmap item if relevant. A game or application that would use the result is helpful.
+    validations:
+      required: true
+  - type: textarea
+    id: statement
+    attributes:
+      label: Proposed statement or definition
+      description: Plain language is fine. Give the main assumptions and conclusion, or describe the model and its conventions.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources or starting point
+      description: |
+        For a published result, give the author, title, edition or year and theorem, section or page if known.
+        You can also name existing Lean results, describe an independent argument or ask for help finding a reference.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and approach
+      description: Suggest a module, dependencies, proof outline, first PR or exclusions. Mention any open design questions.
