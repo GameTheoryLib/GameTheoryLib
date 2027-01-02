@@ -3,21 +3,40 @@
 These are GameTheoryLib's working notes on Maschler, Solan & Zamir, *Game
 Theory*, 2nd edition, Cambridge University Press (2020). “Proved” refers to the
 Lean statement or counterexample. Numbers and pages follow the printed book.
-Only §§14.1–14.7 and the exercises that these notes and the Lean files cite were read with these notes in mind, for the
-Lean formalizations of [approachability](5B.md) and of
-[repeated games with incomplete information](5H.md).
+These notes cover the indifference principle and typewise deviations for
+[cheap talk](11B.md), and §§14.1–14.7 and selected exercises for
+[approachability](5B.md) and [repeated games with incomplete information](5H.md).
 
 Blackwell's Theorem 14.14 stands. The library proves it for every B-set, and Theorem 14.24 for convex
 targets.
 
 | Finding | Printed book | Status |
 |---|---|---|
+| [Deviation in the indifference proof](#deviation-in-the-indifference-proof) | Proof of Theorem 5.18, pp. 158–159 | Notation slips |
 | [Target inside a ball](#target-inside-a-ball) | Proof of Theorem 14.14, p. 589 | Missing step, counterexample and repaired theorem proved |
 | [Cross-references](#cross-references) | pp. 588, 597, 602 and 615–627 | Misprints |
 | [Proposition 14.36](#proposition-1436) | p. 603 | Misprints, not in Lean |
 | [Exercise 14.29 (d)](#exercise-1429-d) | p. 622 | False for $p\ne1/2$, counterexample proved, corrected set |
 | [Exercise 14.33 (k)](#exercise-1433-k) | p. 627 | Misprint, corrected in Lean |
 | [Exercise 14.33 (o)](#exercise-1433-o) | p. 627 | Holds up to every $\varepsilon>0$. Proved for a strategy that depends on $\varepsilon$ |
+
+## Deviation in the indifference proof
+
+The proof of Theorem 5.18 defines the deviating strategy as $\sigma_i$.
+Read the coefficient in (5.44) as $\sigma_i(t_i)$ and the coefficients
+inside the sums in (5.45)–(5.46) as $`\sigma_i^*(t_i)`$, consistently
+with (5.47). The player subscript is missing in those sums. The last
+paragraph on p. 159 calls the same deviation $\sigma_i'$.
+The statement and proof argument stand.
+
+For [cheap talk](../GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean),
+apply indifference separately at each positive-prior state. The proof of
+Theorem 9.53 (pp. 365–367) explicitly needs positive probability to lift
+an improvement by one type to an improvement before learning the type.
+The Lean result `isSenderBestResponse_iff_interim` allows zero-probability
+states by restricting this test to the prior's support. The receiver's
+corresponding restriction is to reached messages, as in Theorems 7.44–7.45
+(p. 287).
 
 ## Target inside a ball
 

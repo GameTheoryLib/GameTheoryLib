@@ -1,10 +1,14 @@
 module
 
+public import GameTheoryLib.Information.Communication.Basic
+public import GameTheoryLib.Information.Communication.BestResponse
 public import GameTheoryLib.Information.Communication.CheapTalk
+public import GameTheoryLib.Information.Communication.CheapTalkEquilibrium
 public import GameTheoryLib.Information.Communication.Persuasion
+public import GameTheoryLib.Information.Communication.PolicyGame
 
 /-!
 # Strategic communication
 
-Bayesian persuasion by a sender who commits to an experiment, and cheap talk without commitment.
+Sender–receiver games, cheap-talk incentives, policy games and Bayesian persuasion.
 -/

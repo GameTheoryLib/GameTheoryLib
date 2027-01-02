@@ -216,13 +216,17 @@ GameTheoryLib/
 │   ├── Experiments.lean                (umbrella)
 │   ├── Experiments/                      comparison of experiments (Phase 5D)
 │   │   ├── Defs.lean                       channels, randomized rules, garbling and risk
-│   │   ├── Posterior.lean                  Bayes' rule & splittings of the prior
+│   │   ├── Posterior.lean                  Bayes' rule, reversal and labeled splittings
 │   │   ├── Blackwell.lean                  simulation, risk-set inclusion and optimal risks
 │   │   └── BlackwellConverse.lean          garbling from Bayes risks, finite states and signals
 │   ├── Communication.lean              (umbrella)
-│   └── Communication/                    strategic communication (Phase 5E)
-│       ├── Persuasion.lean                 PersuasionGame, optimal experiments & their value
-│       └── CheapTalk.lean                  equilibria without commitment & babbling
+│   └── Communication/                    strategic communication
+│       ├── Basic.lean                      SenderReceiverGame and both policy payoffs
+│       ├── BestResponse.lean               receiver optimality and obedient recommendations
+│       ├── CheapTalkEquilibrium.lean       local deviations, equilibrium and babbling
+│       ├── PolicyGame.lean                 policy Nash and Stackelberg bridges
+│       ├── Persuasion.lean                 optimal experiments and the value of commitment
+│       └── CheapTalk.lean                  comparison with commitment and the original API
 ├── Repeated.lean                       (umbrella)
 ├── Repeated/                           stochastic games and repeated play
 │   ├── Approachability.lean            (umbrella)
@@ -409,7 +413,7 @@ GameTheoryLib/
     ├── ExtensiveForm.lean              (umbrella)
     ├── ExtensiveForm/                    extensive-form tree benchmarks
     ├── Information.lean                (umbrella)
-    ├── Information/                      team & statistical-experiment benchmarks
+    ├── Information/                      teams, experiments, cheap talk and persuasion
     ├── MeanField.lean                  (umbrella)
     ├── MeanField/                        mean field game benchmarks
     ├── Coalitional.lean                (umbrella)
@@ -460,8 +464,12 @@ Active module flow:
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
   MathlibExtras/StdSimplex + Information/Experiments/Blackwell ──► Information/Experiments/BlackwellConverse
-  MathlibExtras/{ConcaveEnvelope, SmallSupport} + Information/Experiments/Posterior ──► Information/Communication/Persuasion
-  Information/Experiments/Blackwell + Information/Communication/Persuasion ──► Information/Communication/CheapTalk
+  Information/Experiments/Defs ──► Information/Communication/Basic
+  Information/Experiments/{Blackwell, Posterior} + Information/Communication/Basic ──► Information/Communication/BestResponse
+  Information/Communication/BestResponse ──► Information/Communication/{CheapTalkEquilibrium, Persuasion}
+  NormalForm/Stackelberg + Information/Communication/CheapTalkEquilibrium ──► Information/Communication/PolicyGame
+  MathlibExtras/{ConcaveEnvelope, SmallSupport} ──► Information/Communication/Persuasion
+  Information/Communication/{CheapTalkEquilibrium, Persuasion} ──► Information/Communication/CheapTalk
   NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn
   ExtensiveForm/Basic ──► ExtensiveForm/PerfectRecall ──► ExtensiveForm/Kuhn
@@ -692,6 +700,16 @@ library grows.
   theorem assumes joint convexity of expected cost on the feasible product
   and differentiability within it at the candidate. The state space may
   be infinite because the prior has finite support.
+* **[`SenderReceiverGame Ω A`](GameTheoryLib/Information/Communication/Basic.lean)**
+  records both payoffs. Supply a prior and two experiments for the sender's
+  messages and the receiver's replies. Under `GameTheoryLib.Information.Communication`,
+  import [CheapTalkEquilibrium](GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean)
+  for cheap talk alone, [PolicyGame](GameTheoryLib/Information/Communication/PolicyGame.lean)
+  for the normal form, or [Persuasion](GameTheoryLib/Information/Communication/Persuasion.lean)
+  for committed experiments. [CheapTalk](GameTheoryLib/Information/Communication/CheapTalk.lean)
+  compares the two models and retains the original `PersuasionGame` API.
+  The old and new names are definitionally equal. When mixing them in a
+  proof, `change` the goal to the spelling expected by `rw`.
 * **[`Experiment Θ Y`](GameTheoryLib/Information/Experiments/Defs.lean)** abbreviates
   `Θ → Convexity.StdSimplex ℝ Y`. A randomized rule is an `Experiment Y A`.
   `P.postprocess K` runs `P` first and mixes the rows of `K` using the

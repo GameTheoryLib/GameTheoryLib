@@ -154,6 +154,33 @@ theorem iConvexComb_max_iff (p : StdSimplex R ι) (f : ι → R) :
           _ ≤ p.iConvexComb f := iConvexComb_mono fun i hi => h i hi j
       _ = p.iConvexComb f := iConvexComb_const q _
 
+/-- An iterated average is maximal over all choices of the inner laws exactly when every
+positive-weight row mixes only maximizers of its own function. -/
+theorem iConvexComb_iConvexComb_max_iff [PosMulReflectLE R] {X : ι → Type*}
+    (p : StdSimplex R ι) (q : ∀ i, StdSimplex R (X i)) (f : ∀ i, X i → R) :
+    (∀ r : ∀ i, StdSimplex R (X i), (p.iConvexComb fun i => (r i).iConvexComb (f i)) ≤
+      p.iConvexComb fun i => (q i).iConvexComb (f i)) ↔
+      ∀ i ∈ p.weights.support, ∀ x ∈ (q i).weights.support, ∀ y, f i y ≤ f i x := by
+  classical
+  constructor
+  · intro h i hi
+    apply (iConvexComb_max_iff (q i) (f i)).mp
+    intro r
+    let w (s : ∀ j, StdSimplex R (X j)) (j : ι) := p.weights j * (s j).iConvexComb (f j)
+    have hrow := h (Function.update q i r)
+    simp only [iConvexComb_eq_sum p, Finsupp.sum, smul_eq_mul] at hrow
+    have heq : ∑ j ∈ p.weights.support.erase i, w (Function.update q i r) j =
+        ∑ j ∈ p.weights.support.erase i, w q j := by
+      refine Finset.sum_congr rfl fun j hj => ?_
+      simp only [w, Function.update_of_ne (Finset.mem_erase.mp hj).1]
+    rw [← Finset.add_sum_erase _ (w (Function.update q i r)) hi,
+      ← Finset.add_sum_erase _ (w q) hi, heq, add_le_add_iff_right] at hrow
+    simp only [w, Function.update_self] at hrow
+    exact le_of_mul_le_mul_left hrow
+      ((p.weights_nonneg i).lt_of_ne' (Finsupp.mem_support_iff.mp hi))
+  · exact fun h r => iConvexComb_mono fun i hi =>
+      (iConvexComb_max_iff (q i) (f i)).mpr (h i hi) (r i)
+
 /-- The total weight that a finitely supported law gives to a set of points. -/
 noncomputable def eventWeight (p : StdSimplex R ι) (s : Set ι) : R :=
   p.iConvexComb (s.indicator fun _ => 1)

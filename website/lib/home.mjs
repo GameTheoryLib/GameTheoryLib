@@ -27,7 +27,8 @@ const highlights = {
     ['DynamicGame.isFeedbackNash_iff_isSubgamePerfect', 'Feedback Nash as subgame perfection'],
   ],
   Information: [
-    ['PersuasionGame.exists_expectedSenderPayoff_eq', 'Optimal Bayesian persuasion'],
+    ['SenderReceiverGame.isCheapTalkEquilibrium_iff_of_isPosterior', 'Local incentives in cheap talk'],
+    ['SenderReceiverGame.exists_expectedSenderPayoff_eq', 'Optimal Bayesian persuasion'],
     ['Experiment.IsGarblingOf.riskSet_subset', 'Garbling cannot reduce risk'],
     ['StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal', 'Radner’s theorem for teams'],
   ],

@@ -4,7 +4,9 @@ These are GameTheoryLib's working notes from the [Lean formalization](5E.md) of 
 *Bayesian Persuasion*, American Economic Review 101(6), 2590–2615 (2011). “Proved” refers to the Lean
 statement or counterexample. Numbers and pages follow the published article. They were checked in the
 text of its PDF, for the introduction, §§I–III and the proofs of Propositions 1 and 2 and Lemma 3. The
-online appendix was not read.
+[online appendix](https://assets.aeaweb.org/asset-server/articles-attachments/aer/data/oct2011/20090933_app.pdf#page=10)
+was checked separately in 11A for §4, Proposition 4. It bounds the number of signals by the
+number of states. The Lean proof uses a linear dependence among recommendation columns.
 
 The results that the library uses, Proposition 1 and Corollary 2, stand. Corollary 2, and the parts of
 Proposition 1 that it needs, are proved for finitely many actions. The equivalence in Proposition 1 for

@@ -1,0 +1,105 @@
+# YB24 · Errata and proof notes
+
+These are GameTheoryLib's working notes on Yüksel & Başar, *Stochastic Teams,
+Games, and Control under Information Constraints* (Birkhäuser, 2024). Page
+numbers refer to the printed book. [11A](11A.md) and [11B](11B.md) use the
+noiseless policy game of §18.1 with finitely supported laws and negated costs. The calculations
+and counterexamples below are informal. Links identify the results proved in Lean.
+
+## Integration variables
+
+On p. 668 the formula for the common cost integrates over the state, signal
+and action. The sentence below names just the signal and source spaces.
+For a randomized decoder the joint law is on
+$\mathbb{M}\times\mathbb{X}\times\mathbb{M}$, since §18.1 takes actions
+in the source space. An integral over just the signal and source requires
+averaging the cost over the decoder's action law first. The
+[policy game](../GameTheoryLib/Information/Communication/PolicyGame.lean)
+uses the composed channel and allows a separate action type.
+
+## Babbling needs a prior best action
+
+Proposition 18.1.1 (p. 669) needs an attainment hypothesis in the general
+model of pp. 666–669. Take a source concentrated at zero, a single message,
+real actions, zero sender cost and receiver cost $1/(1+u^2)$. Every randomized
+reply has strictly positive expected cost. Some sufficiently large constant
+action costs less, so the receiver has no best response.
+
+Given a prior best action and any message law,
+[`IsBestResponse.isCheapTalkEquilibrium`](../GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean)
+proves the construction. Finite nonempty actions suffice for attainment.
+Theorem `exists_isCheapTalkEquilibrium` uses that condition and a nonempty
+message space. Theorem `isCheapTalkEquilibrium_const_iff` also allows
+randomization over prior best actions.
+
+## Average over the posterior
+
+In Remark 18.1.1 (p. 670) the displayed objective leaves the state $m$ free.
+For a selected receiver reply $a(q)$ at each posterior $q$, the sender minimizes
+
+```math
+\int \left(\int c^e(m,a(q))\,q(dm)\right)\eta(dq),
+\qquad \int q\,\eta(dq)=P_0.
+```
+
+The inner integral averages over the state given the signal. For randomized
+replies also average over the action law. [Posterior.lean](../GameTheoryLib/Information/Experiments/Posterior.lean)
+proves the finite-support averaging identity and realizes a prescribed law
+of labels. With a fixed message alphabet, the labels must fit that alphabet.
+
+## Ties and atoms in scalar cheap talk
+
+Equation (18.2) on p. 671 gives the sender ideal action $m-b$.
+[BiasedAdvice](../GameTheoryLib/Examples/Information/BiasedAdvice.lean) uses
+$m+3/5$, so its bias in the book's convention is $-3/5$.
+
+The proof of Theorem 18.2.2 (p. 672) uses strict sender preferences.
+Nash optimality gives weak inequalities. For two distinct reached actions
+$u<v$, the threshold $t=(u+v)/2+b$ separates their source values up to ties.
+Taking conditional means gives $u\le t\le v$, hence $v-u\ge 2|b|$.
+This agrees with (18.9) on p. 682.
+
+Equality can matter. Give 0 and 1 equal probability, set $b=1/2$ and let
+the receiver use real actions. Truthful messages followed by actions 0 and 1
+are an equilibrium. Type 0 strictly prefers 0 and type 1 is indifferent.
+Dropping the singleton bin at 1 as suggested in Remark 18.2.6 (p. 682)
+leaves a single message. The receiver's optimal action becomes $1/2$ and
+the loss rises from 0 to $1/4$. The two equilibria have different payoffs.
+
+## Randomization at a threshold
+
+For Theorem 18.2.3 (p. 673), interpreting equivalence as matching the payoffs
+of a **deterministic** quantizer fails for sources with atoms. A quantizer
+that permits splitting an atom at a threshold avoids this objection.
+
+Give 0, 1 and 2 equal probability and take $b=3/40$. Types 0 and 2 send low
+and high respectively. Type 1 sends low with probability $1/3$. The posterior
+means are $1/4$ and $8/5$. Their midpoint is $37/40$, the ideal action of
+type 1. Thus the split is optimal and both extreme types strictly prefer
+their assigned reply. The receiver's mean squared loss is
+$(1/4+2/5)/3=13/60$. A deterministic partition gives loss 0 with three
+singletons, $1/6$ when pooling a neighboring pair, and $2/3$ when pooling
+the extremes or pooling all three. No deterministic partition matches $13/60$.
+
+## Bin edges and separating hyperplanes
+
+- On p. 675, the fixed-point equation following (18.4)–(18.5) should use the
+  next edge $m_{k+1}$ in the second conditional mean, in place of $m_k+1$.
+  The interior edge indices run from 1 through $N-1$. The endpoints are fixed.
+- In Lemma 18.2.1(ii) on p. 682 the two inequalities are reversed for $h$
+  as defined in (18.10). Expanding the squares gives
+  $c^e(m,u^\alpha)-c^e(m,u^\beta)=2h(m)$.
+  Thus $h(m)\le 0$ in the first bin and $h(m)\ge 0$ in the second.
+
+## What full revelation identifies
+
+The proof of Theorem 18.2.16 (pp. 683–684) identifies an optimal outcome.
+With finite second moments, unrestricted Euclidean receiver actions and
+enough signals to reveal the state, the posterior mean minimizes receiver
+loss. Orthogonality makes sender loss equal to receiver loss plus the squared
+norm of the bias. The minimum forces the receiver to recover the state almost
+surely. Distinct policy pairs can implement this outcome, for example by
+permuting two message labels and changing the decoder accordingly. The
+uniqueness claim needs this distinction. The argument also requires the
+posterior mean to be feasible, which is an additional condition for a
+discrete action set.
