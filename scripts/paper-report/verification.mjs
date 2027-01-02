@@ -7,13 +7,26 @@ const fromCatalog = Symbol('fromCatalog')
 /** Project the already fingerprint-checked website catalog onto the inspector format.
  * The paper graph retains its curated edges. Catalog 'uses' has different semantics. */
 export function catalogInspection({ items }) {
-  const declarations = items.map(({ id, kind, file, line, axioms }) =>
-    ({ id, kind, module: file.name, line, axioms }))
+  const declarations = items.map(({ id, kind, file, line, axioms, statement }) =>
+    ({ id, kind, module: file.name, line, axioms, statement }))
   return { [fromCatalog]: true, declarations }
 }
 
 function strings(xs) {
   return Array.isArray(xs) && xs.every(x => typeof x === 'string' && x.trim())
+}
+
+/**
+ * The statement that Lean printed, without the noise of its first line: the short name, no list of
+ * universes, and `Type*` for a universe that Lean named itself and only one variable uses.
+ */
+export function readableStatement({ id, kind, statement }) {
+  if (!statement) return null
+  const text = statement.replace(id, () => id.split('.').at(-1)).replace(/^(\S+?)\.\{[^}]*\}/, '$1')
+  const uses = universe => text.split(new RegExp('\\b' + universe + '\\b')).length - 1
+  const keyword = { Definition: 'def', Type: 'structure' }[kind] ?? String(kind ?? '').toLowerCase()
+  return (keyword + ' ' + text).replace(/([({][^(){}: ]+ : [^(){}]*)\b(Type|Sort) (u_\d+)(?=[)}])/g,
+    (all, before, sort, universe) => uses(universe) === 1 ? before + sort + '*' : all)
 }
 
 /** Index only machine evidence. An absent axiom list and an inspected [] differ. */
@@ -85,4 +98,44 @@ export function reportAudit(nodes, inspect, unexpectedAxioms) {
   }
   const summary = `${status} · ${checked}/${total} results checked · ${detail}`
   return { status, source, checked, total, missing, summary }
+}
+
+/**
+ * Machine-check `manifest.provenance.nonVacuityWitness.leanDecl` against the compiled inspection.
+ * Returns null when no witness is declared in the manifest.
+ */
+export function verifyWitness(manifest, declMap, trackedLeanIds) {
+  const decl = manifest?.provenance?.nonVacuityWitness?.leanDecl
+  if (!decl) return null
+  if (!declMap || declMap.size === 0) {
+    return { status: 'Unverified', decl, axioms: null, referencesResult: false, detail: 'no inspection supplied' }
+  }
+  const d = declMap.get(decl)
+  if (!d) {
+    return { status: 'Missing', decl, axioms: null, referencesResult: false, detail: 'declaration not found in inspection' }
+  }
+  const audit = declarationAudit(d)
+  const usesLocal = Array.isArray(d.usesLocal) ? d.usesLocal : []
+  const referencesResult = usesLocal.some(u => trackedLeanIds.has(u))
+  if (audit.verification === 'Failed') {
+    return {
+      status: 'Failed',
+      decl,
+      axioms: audit.axioms,
+      unexpectedAxioms: audit.unexpectedAxioms,
+      referencesResult,
+      detail: 'unexpected axioms: ' + audit.unexpectedAxioms.join(', '),
+    }
+  }
+  if (audit.verification === 'Unverified') {
+    return { status: 'Unverified', decl, axioms: null, referencesResult, detail: 'missing axiom list' }
+  }
+  return {
+    status: 'Verified',
+    decl,
+    axioms: audit.axioms,
+    unexpectedAxioms: [],
+    referencesResult,
+    detail: referencesResult ? 'compiled · standard axioms · applies paper result' : 'compiled · standard axioms',
+  }
 }

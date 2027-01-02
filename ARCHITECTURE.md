@@ -718,6 +718,16 @@ library grows.
   theorem assumes joint convexity of expected cost on the feasible product
   and differentiability within it at the candidate. The state space may
   be infinite because the prior has finite support.
+* **[`SenderReceiverGame Ω A`](GameTheoryLib/Information/Communication/Basic.lean)**
+  records both payoffs. Supply a prior and two experiments for the sender's
+  messages and the receiver's replies. Under `GameTheoryLib.Information.Communication`,
+  import [CheapTalkEquilibrium](GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean)
+  for cheap talk alone, [PolicyGame](GameTheoryLib/Information/Communication/PolicyGame.lean)
+  for the normal form, or [Persuasion](GameTheoryLib/Information/Communication/Persuasion.lean)
+  for committed experiments. [CheapTalk](GameTheoryLib/Information/Communication/CheapTalk.lean)
+  compares the two models and retains the original `PersuasionGame` API.
+  The old and new names are definitionally equal. When mixing them in a
+  proof, `change` the goal to the spelling expected by `rw`.
 * **[`Experiment Θ Y`](GameTheoryLib/Information/Experiments/Defs.lean)** abbreviates
   `Θ → Convexity.StdSimplex ℝ Y`. A randomized rule is an `Experiment Y A`.
   `P.postprocess K` runs `P` first and mixes the rows of `K` using the

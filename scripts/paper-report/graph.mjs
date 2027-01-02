@@ -1,7 +1,9 @@
 import { execFileSync } from 'node:child_process'
+import { lanePath, orderRows } from './lanes.mjs'
 import { linkFindings } from './references.mjs'
 import { getFindings } from './render-readme.mjs'
-import { declarationAudit, indexInspection, reportAudit } from './verification.mjs'
+import { resolveResultId } from './validate.mjs'
+import { declarationAudit, indexInspection, readableStatement, reportAudit, verifyWitness } from './verification.mjs'
 
 export { STANDARD_AXIOMS } from './verification.mjs'
 
@@ -215,7 +217,7 @@ export function buildGraph(manifest, inspect = null) {
   )
 
   for (const [i, r] of (manifest.results ?? []).entries()) {
-    const id = r.id || r.leanDecl || r.label.toLowerCase().replace(/[^a-z0-9]+/g, '_')
+    const id = resolveResultId(r)
     if (byId.has(id)) throw new Error('Duplicate paper result: ' + id)
     if (!Object.hasOwn(STATUS_STYLE, r.status) || r.status === 'library') {
       throw new Error(`Invalid paper status for ${id}: ${r.status}`)
@@ -232,6 +234,7 @@ export function buildGraph(manifest, inspect = null) {
       line: r.line ?? inspected?.line ?? null,
       summary: r.summary ?? inspected?.doc?.split(/\n\s*\n/)[0] ?? '',
       statement: r.statement ?? r.summary ?? '',
+      leanStatement: inspected ? readableStatement(inspected) : null,
       ...declarationAudit(r.status === 'out_of_scope' ? null : inspected),
       errataIds: findingsOf[i].map(f => findings[f].id),
       isLibrary: false,
@@ -245,10 +248,10 @@ export function buildGraph(manifest, inspect = null) {
   const rawEdges = []
   const usedLibIds = new Set()
 
-  // 1. Explicit manifest dependencies.
+  // 1. Explicit manifest dependencies (supports both `dependsOn` and `uses`).
   for (const r of manifest.results ?? []) {
-    const targetId = r.id || r.leanDecl || r.label.toLowerCase().replace(/[^a-z0-9]+/g, '_')
-    for (const dep of r.dependsOn ?? []) {
+    const targetId = resolveResultId(r)
+    for (const dep of [...(r.dependsOn ?? []), ...(r.uses ?? [])]) {
       if (byId.has(dep)) rawEdges.push([dep, targetId])
       else if (trackedByLeanId.has(dep)) rawEdges.push([trackedByLeanId.get(dep), targetId])
     }
@@ -276,10 +279,14 @@ export function buildGraph(manifest, inspect = null) {
   // Add GameTheoryLib foundation nodes at the top of the blueprint graph.
   const docsBase = manifest.gtlDocsBase ?? 'https://gametheorylib.org/docs/'
   const blueprintBase = manifest.gtlBlueprintBase ?? 'https://gametheorylib.org/blueprint/'
+  const inspectedLibModules = (inspect?.libraryModules && typeof inspect.libraryModules === 'object')
+    ? inspect.libraryModules
+    : {}
   for (const libId of [...usedLibIds].sort()) {
     const meta = libMeta.get(libId) ?? {}
     const id = 'lib:' + libId
     const fallbackSummary = `Library foundation from GameTheoryLib (${libId}).`
+    const libModule = meta.module || inspectedLibModules[libId] || ''
     const node = {
       id,
       label: meta.label ?? shortLibLabel(libId),
@@ -293,8 +300,8 @@ export function buildGraph(manifest, inspect = null) {
       ...declarationAudit(declMap.get(libId)),
       errataIds: [],
       isLibrary: true,
-      docsUrl: meta.docsUrl ?? (meta.module
-        ? `${docsBase}${meta.module.replaceAll('.', '/')}.html#${libId}`
+      docsUrl: meta.docsUrl ?? (libModule
+        ? `${docsBase.endsWith('/') ? docsBase : docsBase + '/'}${libModule.replaceAll('.', '/')}.html#${libId}`
         : gtlDocsUrl(libId, docsBase)),
       blueprintUrl: meta.blueprintUrl ?? gtlBlueprintUrl(meta.blueprintLabel, blueprintBase),
     }
@@ -415,6 +422,7 @@ export function buildGraph(manifest, inspect = null) {
     width: Math.ceil(totalW),
     height: Math.ceil(totalH),
     verification: reportAudit(nodes, inspect, unexpectedAxioms),
+    witnessAudit: verifyWitness(manifest, declMap, new Set(trackedByLeanId.keys())),
     hasUnexpectedAxioms: unexpectedAxioms.length > 0,
     unexpectedAxioms,
     inspected: declMap.size > 0,
@@ -463,6 +471,51 @@ export function renderDot(graph) {
  * Uses native Graphviz `dot -Tsvg` if `useDot` is true and `dot` is on PATH;
  * otherwise uses the built-in zero-dependency blueprint SVG renderer.
  */
+/** The same graph with less space between its rows and nodes, and a free lane for each long arrow. */
+export function compactGraph(graph, { xGap = 12, yGap = 34, pad = 18, lane = 8 } = {}) {
+  const byRank = []
+  for (const [id, p] of graph.positions) (byRank[p.rank] ??= []).push(id)
+  const cx = id => graph.positions.get(id).cx
+  const { rows, lanes, route } = orderRows(byRank.filter(Boolean).map(row => row.sort((a, b) => cx(a) - cx(b))), graph.edges)
+  const size = id => lanes.has(id) ? { w: lane, h: 0 } : graph.positions.get(id)
+  const widthOf = row => row.reduce((sum, id) => sum + size(id).w, 0) + (row.length - 1) * xGap
+  const width = Math.max(...rows.map(widthOf)) + 2 * pad
+  const positions = new Map(), stops = new Map()
+  let y = pad
+  for (const row of rows) {
+    const height = Math.max(...row.map(id => size(id).h))
+    let x = (width - widthOf(row)) / 2
+    for (const id of row) {
+      const { w } = size(id)
+      stops.set(id, { x: x + w / 2, top: y, bottom: y + height })
+      if (!lanes.has(id)) positions.set(id, { ...graph.positions.get(id), cx: x + w / 2, cy: y + height / 2 })
+      x += w + xGap
+    }
+    y += height + yGap
+  }
+  // Spread the arrows over the lower side of their source and the upper side of their target.
+  const routes = graph.edges.map(([u, v]) => route(u, v))
+  const spread = (id, next) => {
+    const ends = [...new Set(next)].sort((a, b) => stops.get(a).x - stops.get(b).x)
+    const span = Math.min(positions.get(id).w * 0.42, (ends.length - 1) * 18)
+    return new Map(ends.map((end, i) => [end, ends.length > 1 ? -span / 2 + i / (ends.length - 1) * span : 0]))
+  }
+  const paths = new Map()
+  for (const r of routes) {
+    const u = r[0], v = r.at(-1), from = positions.get(u), to = positions.get(v)
+    const dx = spread(u, routes.filter(q => q[0] === u).map(q => q[1])).get(r[1])
+    const dy = spread(v, routes.filter(q => q.at(-1) === v).map(q => q.at(-2))).get(r.at(-2))
+    const drop = (id, p, d) => graph.byId.get(id).kind === 'theorem' ? p.h / 2 * (1 - Math.sqrt(1 - (d / (p.w / 2)) ** 2)) : 0
+    paths.set(u + '\n' + v, lanePath([
+      { x: from.cx + dx, top: from.cy + from.h / 2 - drop(u, from, dx) + 1, bottom: stops.get(u).bottom },
+      ...r.slice(1, -1).map(id => stops.get(id)),
+      // The last stretch is straight, so that the arrowhead points down.
+      { x: to.cx + dy, top: stops.get(v).top - 9, bottom: to.cy - to.h / 2 + drop(v, to, dy) - 3.5 },
+    ]))
+  }
+  return { ...graph, positions, paths, width: Math.ceil(width), height: Math.ceil(y - yGap + pad) }
+}
+
 export function renderBlueprintSvg(graph, { interactive = false, useDot = false } = {}) {
   if (useDot && !interactive) {
     try {
@@ -587,7 +640,7 @@ export function renderBlueprintSvg(graph, { interactive = false, useDot = false 
     const pu = graph.positions.get(u)
     const pv = graph.positions.get(v)
     if (!pu || !pv) continue
-    const d = routeEdge(u, v)
+    const d = graph.paths?.get(u + '\n' + v) ?? routeEdge(u, v)
     const attrs = interactive ? ` data-from="${xmlEsc(u)}" data-to="${xmlEsc(v)}"` : ''
     parts.push(`  <path class="bp-edge"${attrs} d="${d}" marker-end="url(#bp-arrow)"/>`)
   }
