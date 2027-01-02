@@ -115,29 +115,21 @@ theorem IsCheapTalkEquilibrium.exists_relabel (h : G.IsCheapTalkEquilibrium μ �
     ∃ (σ' : Experiment Ω N) (g : N → M), G.IsCheapTalkEquilibrium μ σ' (ρ ∘ g) ∧
       (G.senderPolicyPayoff μ σ' (ρ ∘ g), G.receiverPolicyPayoff μ σ' (ρ ∘ g)) =
       (G.senderPolicyPayoff μ σ ρ, G.receiverPolicyPayoff μ σ ρ) := by
-  classical
-  let τ := μ.iConvexComb σ
-  obtain ⟨m₀, hm₀⟩ := Finsupp.support_nonempty_iff.mpr τ.weights_ne_zero
-  let : Nonempty τ.weights.support := ⟨⟨m₀, hm₀⟩⟩
-  let f (m : M) := if hm : m ∈ τ.weights.support then e ⟨m, hm⟩ else e ⟨m₀, hm₀⟩
-  let g (n : N) : M := (Function.invFun e n).val
-  have hgf (m : M) (hm : m ∈ τ.weights.support) : g (f m) = m := by
-    simp only [f, dite_eq_left hm, g, Function.leftInverse_invFun e.injective _]
+  obtain ⟨τ, g, hg, hmem⟩ := exists_map_eq_of_support_embedding (μ.iConvexComb σ) e
   obtain ⟨q, hq⟩ := Experiment.exists_isPosterior μ σ
   have hs := (G.isCheapTalkEquilibrium_iff_isCheapTalkSplitting hq).mp h
-  have hs' : G.IsCheapTalkSplitting μ (τ.map f) (q ∘ g) (ρ ∘ g) := by
-    have hmem (n : N) : g n ∈ τ.weights.support := (Function.invFun e n).property
+  have hs' : G.IsCheapTalkSplitting μ τ (q ∘ g) (ρ ∘ g) := by
     refine ⟨?_, fun n _ ω hω j => hs.sender_optimal (g n) (hmem n) ω hω (g j),
       fun n _ => hs.receiver_optimal (g n) (hmem n)⟩
-    rw [iConvexComb_map, ← hs.barycenter]
-    exact iConvexComb_congr fun m hm => congrArg q (hgf m (Finsupp.mem_support_iff.mpr hm))
+    have hb := hs.barycenter
+    rw [← hg, iConvexComb_map] at hb
+    exact hb
   obtain ⟨σ', he, hq', h'⟩ := G.isCheapTalkSplitting_iff.mp hs'
   refine ⟨σ', g, h', ?_⟩
   rw [G.senderPolicyPayoff_eq_of_isPosterior hq', G.senderPolicyPayoff_eq_of_isPosterior hq,
     G.receiverPolicyPayoff_eq_of_isPosterior hq', G.receiverPolicyPayoff_eq_of_isPosterior hq,
-    he, iConvexComb_map, iConvexComb_map]
-  apply Prod.ext <;> refine iConvexComb_congr fun m hm => ?_ <;>
-    simp only [Function.comp_apply, hgf m (Finsupp.mem_support_iff.mpr hm)]
+    he, ← hg, iConvexComb_map, iConvexComb_map]
+  rfl
 
 variable (G μ)
 

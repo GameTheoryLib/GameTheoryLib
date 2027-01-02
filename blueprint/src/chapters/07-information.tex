@@ -13,11 +13,12 @@ statistical channels and information design govern optimality and equilibrium.
         how to simulate a garbled signal and compares optimal risks.
         \leanmod{GameTheoryLib.Information.Experiments.BlackwellConverse}
         recovers the garbling from the comparison of Bayes risks.
-  \item \textbf{Strategic communication (Phases~5E and 11A--11G).}
+  \item \textbf{Strategic communication (Phases~5E and 11A--11H).}
         \leanmod{GameTheoryLib.Information.Communication} characterizes cheap-talk
         equilibria by local incentives, identifies their weak perfect Bayesian
         outcomes, bounds the number of messages, derives quadratic action
-        thresholds and computes the value of persuasion.
+        thresholds and compares cheap talk with commitment on a fixed
+        alphabet under both receiver tie rules.
 \end{itemize}
 Consistent with \texttt{ARCHITECTURE.md}, teams and experiments are formulated
 in cost/loss-minimizing form, whereas strategic communication (persuasion and
@@ -665,9 +666,26 @@ cheap talk) uses payoff-maximizing form.
   the average of the conditional receiver payoff.
 \end{proof}
 
+\begin{lemma}[Compact receiver best-response graph]
+  \label{lem:policy-compact}
+  \lean{GameTheoryLib.SenderReceiverGame.continuous_senderPolicyPayoff, GameTheoryLib.SenderReceiverGame.continuous_receiverPolicyPayoff, GameTheoryLib.SenderReceiverGame.isCompact_setOf_isReceiverBestResponse}
+  \leanok
+  \uses{def:sender-receiver}
+  For finite message and action types the two payoffs are continuous in
+  the policy pair. The graph of receiver best responses is compact.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  The policies form a compact product of simplices. Each payoff is a
+  finite sum of products of coordinates since only the prior support
+  enters. Comparison with each fixed reply gives a closed inequality.
+  Their intersection is compact.
+\end{proof}
+
 \begin{theorem}[Compact cheap-talk payoffs and optimal equilibria]
   \label{thm:optimal-cheap-talk}
-  \lean{GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_relabel, GameTheoryLib.SenderReceiverGame.cheapTalkPayoffs, GameTheoryLib.SenderReceiverGame.cheapTalkPayoffs_mono, GameTheoryLib.SenderReceiverGame.cheapTalkPayoffs_eq_fin, GameTheoryLib.SenderReceiverGame.isCompact_setOf_isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.isCompact_cheapTalkPayoffs, GameTheoryLib.SenderReceiverGame.exists_senderOptimal_isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.exists_receiverOptimal_isCheapTalkEquilibrium}
+  \lean{GameTheoryLib.MathlibExtras.exists_map_eq_of_support_embedding, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_relabel, GameTheoryLib.SenderReceiverGame.cheapTalkPayoffs, GameTheoryLib.SenderReceiverGame.cheapTalkPayoffs_mono, GameTheoryLib.SenderReceiverGame.cheapTalkPayoffs_eq_fin, GameTheoryLib.SenderReceiverGame.isCompact_setOf_isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.isCompact_cheapTalkPayoffs, GameTheoryLib.SenderReceiverGame.exists_senderOptimal_isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.exists_receiverOptimal_isCheapTalkEquilibrium}
   \leanok
   \uses{thm:cheap-talk-support, thm:cheap-talk-splitting}
   The equilibrium payoff set increases under alphabet inclusion and
@@ -678,14 +696,14 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{proof}
   \leanok
+  \uses{lem:policy-compact}
   Embed the reached labels into the target alphabet, copying a reached
   reply at spare labels. This preserves incentives and both payoffs.
   Theorem~\ref{thm:cheap-talk-support} therefore reduces the payoff set on
   an infinite alphabet to that on $d+1$ messages. For finite messages and
-  actions, policies form a compact product of simplices. Both payoffs
-  are continuous as finite sums over the prior support, messages and
-  actions. Each fixed policy deviation gives a closed inequality. Their
-  intersection is compact, as is its image under the payoff map. Babbling
+  actions, intersect the graph of Lemma~\ref{lem:policy-compact} with
+  the closed sender deviation inequalities. The resulting set is compact,
+  as is its image under the payoff map. Babbling
   gives nonemptiness, so both coordinate functions attain their maxima.
 \end{proof}
 
@@ -1151,4 +1169,150 @@ cheap talk) uses payoff-maximizing form.
   The column means are $1/4,5/4,7/4$. Rounding each up gives
   $1/2,3/2,2$ and attains the bound. Rounding each down also maximizes
   receiver payoff but gives the sender only $-91/100$.
+\end{proof}
+
+\subsection{The value of commitment on a fixed alphabet}
+
+\begin{definition}[Selection and the commitment value]
+  \label{def:policy-commitment}
+  \lean{GameTheoryLib.SenderReceiverGame.senderValueFor, GameTheoryLib.SenderReceiverGame.commitmentPayoffs, GameTheoryLib.SenderReceiverGame.commitmentValue}
+  \leanok
+  \uses{prop:communication-policy-game, def:bayesian-persuasion, def:stackelberg}
+  Assume $A$ is finite and nonempty and $M$ is nonempty. For a tie rule
+  $r$ write $v_r(q)$ for the extreme of
+  $\sum_\omega q(\omega)u_S(\omega,a)$ over $a\in R(q)$. The optimistic
+  rule takes the maximum, so $v_+=\hat u$. The pessimistic rule takes the
+  minimum. Write $C_r(M)$ for the sender payoffs of policy pairs in which
+  the receiver best responds under rule $r$. The sender's commitment
+  value is $V_r(M)=\sup C_r(M)$. This is a supremum over announced
+  experiments, as in~\cite[equation~(4.13)]{BasarOlsder1999} for security.
+  See also~\cite[Remark~9.2.4 and \S18.1]{YukselBasar2024}.
+\end{definition}
+
+\begin{theorem}[Selecting a reply]
+  \label{thm:policy-selection}
+  \lean{GameTheoryLib.SenderReceiverGame.senderValueFor_pessimistic_le, GameTheoryLib.SenderReceiverGame.exists_isBestResponse_eq_senderValueFor, GameTheoryLib.SenderReceiverGame.senderValueFor_le_senderValue, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.iConvexComb_senderValueFor_le, GameTheoryLib.SenderReceiverGame.isStackelbergResponse_policyGame_iff, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.isStackelbergResponse_iff, GameTheoryLib.SenderReceiverGame.exists_isStackelbergResponse_policyGame, GameTheoryLib.SenderReceiverGame.isStackelbergResponse_postprocess}
+  \leanok
+  \uses{def:policy-commitment, thm:receiver-optimality, lem:optimistic-reply}
+  Given a message law $\tau$ and posteriors $q_m$ for an experiment,
+  a best reply satisfies rule $r$ exactly when the sender payoff equals
+  $\sum_m\tau_m v_r(q_m)$. Equivalently, every action used at a reached
+  message gives the selected payoff there. Such a deterministic reply
+  exists. Directly recommending the sampled action preserves the rule.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Select a best action attaining the indicated extreme at each posterior.
+  Every best reply gives an average between the two extremes.
+  Equality requires equality at every positive weight in the message
+  and reply lotteries. After pooling recommendations, a best reply
+  improving the selected extreme could be simulated before pooling,
+  contradicting the original selection.
+\end{proof}
+
+\begin{theorem}[Alphabet size and concavification]
+  \label{thm:commitment-alphabet}
+  \lean{GameTheoryLib.SenderReceiverGame.mem_commitmentPayoffs_iff, GameTheoryLib.SenderReceiverGame.mem_commitmentPayoffs_of_embedding, GameTheoryLib.SenderReceiverGame.commitmentPayoffs_mono, GameTheoryLib.SenderReceiverGame.commitmentValue_mono, GameTheoryLib.SenderReceiverGame.commitmentValue_of_subsingleton, GameTheoryLib.SenderReceiverGame.exists_ge_mem_commitmentPayoffs, GameTheoryLib.SenderReceiverGame.isLUB_commitmentPayoffs, GameTheoryLib.SenderReceiverGame.commitmentValue_eq_concaveEnvelope}
+  \leanok
+  \uses{thm:policy-selection, lem:prior-face, lem:bayes-plausibility}
+  The set $C_r(M)$ consists exactly of the averages of $v_r$ over
+  splittings of the prior labeled by $M$. It grows under embeddings.
+  One message gives $V_r(M)=v_r(\mu_0)$. For $d$ positive-prior states
+  and at least $\min(d,|A|)$ messages,
+  \[
+     V_r(M)=\operatorname{cav}(v_r)(\mu_0).
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:small-mixture}
+  Bayes' rule in both directions and Theorem~\ref{thm:policy-selection}
+  give the splitting formula. Relabeling the support preserves averages.
+  A singleton alphabet forces its only posterior to be the prior.
+  To approximate the unrestricted supremum, start with any splitting.
+  Implement it and recommend the sampled action. Reweight the resulting
+  posteriors using Lemma~\ref{lem:small-mixture} with objective $v_r$.
+  This preserves the prior and weakly increases the selected average
+  using at most $d$ of the action labels. The reverse bound follows
+  from Lemma~\ref{lem:prior-face} since $v_r\le\hat u$.
+\end{proof}
+
+\begin{theorem}[Attainment and security]
+  \label{thm:policy-attainment}
+  \lean{GameTheoryLib.SenderReceiverGame.isStackelbergEquilibrium_policyGame_iff, GameTheoryLib.SenderReceiverGame.exists_isStackelbergEquilibrium_policyGame_iff, GameTheoryLib.SenderReceiverGame.isStackelbergEquilibrium_optimistic_iff, GameTheoryLib.SenderReceiverGame.isStackelbergEquilibrium_iff_eq_concaveEnvelope, GameTheoryLib.SenderReceiverGame.optimistic_commitmentValue_mem, GameTheoryLib.SenderReceiverGame.exists_isStackelbergEquilibrium_optimistic, GameTheoryLib.SenderReceiverGame.le_optimistic_commitmentValue_iff, GameTheoryLib.SenderReceiverGame.pessimistic_commitmentValue_le_optimistic, GameTheoryLib.SenderReceiverGame.lt_pessimistic_commitmentValue_iff, GameTheoryLib.SenderReceiverGame.exists_isStackelbergEquilibrium_pessimistic_iff}
+  \leanok
+  \uses{thm:commitment-alphabet, thm:concavification}
+  A selected pair is a Stackelberg equilibrium exactly when its sender
+  payoff equals $V_r(M)$. Optimistic equilibrium exists on every nonempty
+  alphabet, with a deterministic receiver. The sender can guarantee
+  strictly more than $z$ against every best reply exactly when $z<V_-(M)$.
+  A policy securing $V_-(M)$ itself exists exactly when a pessimistic
+  equilibrium exists. Always $V_-(M)\le V_+(M)$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:policy-compact}
+  Each experiment has a selected reply and all its selected replies
+  give the same sender payoff. Thus the equilibrium condition says the
+  selected payoff is an upper bound. For finite $M$ maximize $U_S$
+  on the compact graph of Lemma~\ref{lem:policy-compact}. For infinite
+  $M$ embed the support of an optimal splitting from
+  Theorem~\ref{thm:concavification}. A deterministic favorable reply
+  preserves the maximum. For security, compare each best reply with a
+  minimizing best reply to the same experiment and use the defining
+  property of the supremum.
+\end{proof}
+
+\begin{theorem}[When commitment helps]
+  \label{thm:commitment-comparison}
+  \lean{GameTheoryLib.SenderReceiverGame.senderCheapTalkValue, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.le_senderCheapTalkValue, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.le_commitmentValue_of_indifferent, GameTheoryLib.SenderReceiverGame.exists_isCheapTalkEquilibrium_eq_senderCheapTalkValue, GameTheoryLib.SenderReceiverGame.senderValue_le_senderCheapTalkValue, GameTheoryLib.SenderReceiverGame.senderCheapTalkValue_le_optimistic, GameTheoryLib.SenderReceiverGame.senderCheapTalkValue_mono, GameTheoryLib.SenderReceiverGame.senderCheapTalkValue_eq_fin, GameTheoryLib.SenderReceiverGame.senderCheapTalkValue_eq_optimistic_iff, GameTheoryLib.SenderReceiverGame.senderCheapTalkValue_lt_optimistic_iff}
+  \leanok
+  \uses{thm:optimal-cheap-talk, thm:policy-attainment}
+  The largest cheap-talk sender payoff $B(M)$ increases weakly under
+  embeddings and stabilizes at $d$ labels. It satisfies
+  $\hat u(\mu_0)\le B(M)\le V_+(M)$. The second inequality is an equality
+  exactly when an optimistic policy equilibrium also satisfies the
+  sender's incentive constraints. It is strict exactly when a single
+  experiment and best reply beat all cheap-talk equilibria on $M$.
+  A given equilibrium payoff is also bounded by $V_-(M)$ if all receiver
+  best actions at each reached posterior give the same sender payoff.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:cheap-talk-support, thm:policy-selection}
+  Apply Theorem~\ref{thm:cheap-talk-support} to a sender optimum and
+  relabel. Babbling can use the best prior tie for the sender. Each
+  equilibrium already gives a receiver best response, so it is bounded
+  by the optimistic maximum. Attainment of both maxima gives the two
+  tests. Under the last hypothesis the given reply satisfies either
+  selection rule, regardless of replies at unused messages.
+\end{proof}
+
+\begin{proposition}[A security value without a maximizing experiment]
+  \label{prop:prosecutor-commitment}
+  \lean{GameTheoryLib.Examples.Prosecutor.investigationAt, GameTheoryLib.Examples.Prosecutor.expectedSenderPayoff_investigationAt, GameTheoryLib.Examples.Prosecutor.senderValueFor_pessimistic_eq, GameTheoryLib.Examples.Prosecutor.lt_twice_of_mem_pessimistic, GameTheoryLib.Examples.Prosecutor.isReceiverBestResponse_investigationAt_iff, GameTheoryLib.Examples.Prosecutor.add_mem_commitmentPayoffs, GameTheoryLib.Examples.Prosecutor.isStackelbergEquilibrium_investigation, GameTheoryLib.Examples.Prosecutor.optimistic_commitmentValue_eq, GameTheoryLib.Examples.Prosecutor.pessimistic_commitmentValue_eq, GameTheoryLib.Examples.Prosecutor.not_exists_isStackelbergEquilibrium_pessimistic, GameTheoryLib.Examples.Prosecutor.senderPolicyPayoff_eq_zero_of_isCheapTalkEquilibrium, GameTheoryLib.Examples.Prosecutor.commitment_gap_eq}
+  \leanok
+  \uses{prop:persuasion-and-cheaptalk-examples, thm:commitment-comparison, thm:policy-attainment}
+  In the prosecutor game with $0<p\le 1/2$ and at least two messages,
+  $V_+(M)=V_-(M)=2p$. Only the optimistic rule admits an equilibrium.
+  If $p<1/2$ every cheap-talk equilibrium gives zero convictions, so the
+  optimistic gain is exactly $2p$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Under pessimism the judge convicts only for posterior guilt $q>1/2$.
+  Then $\mathbf{1}_{q>1/2}\le 2q$ with equality only at $q=0$.
+  Since the mean is $p>0$, the expected conviction rate is strictly
+  below $2p$. Accuse every guilty defendant and a prior mass $t$ of
+  innocent defendants with $0\le t<p$. Both verdicts are strict and the
+  conviction rate $p+t$ approaches $2p$. At $t=p$ the favorable judge
+  convicts on accusation. In cheap talk let $x,y$ be the conviction
+  rates conditional on innocence and guilt. Imitation implies $x\ge y$,
+  and receiver optimality gives $(1-p)x\le py$. Hence $x=y=0$ for
+  $p<1/2$.
 \end{proof}

@@ -101,7 +101,7 @@ and references.
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
 | [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [existence of equilibria](GameTheoryLib/Population/Equilibrium.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean), and [logit equilibria](GameTheoryLib/Population/Logit.lean) | **Proved** · 9A–9C |
 | [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean), [optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean), [pure](GameTheoryLib/Repeated/Discounted/PureFolk.lean) and [mixed-minmax folk theorems](GameTheoryLib/Repeated/Discounted/MixedFolk.lean), [public monitoring and self-generation](GameTheoryLib/Repeated/PublicMonitoring.lean), [public monitoring folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean), [belief-free equilibria and strong self-generation](GameTheoryLib/Repeated/PrivateMonitoring.lean), [stochastic-game folk theorems](GameTheoryLib/Repeated/StochasticFolk.lean) | **Proved** · 10A, 10B1, 10B2, 10C, 10D, 10E1, 10E2 |
-| [11. Strategic communication](PHASES.md#11-strategic-communication) | [Sender–receiver games](GameTheoryLib/Information/Communication/Basic.lean), [local incentives](GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean), [weak perfect Bayesian outcomes](GameTheoryLib/Information/Communication/WeakPerfectBayesian.lean), [message bounds](GameTheoryLib/Information/Communication/CheapTalkSupport.lean), [optimal equilibria](GameTheoryLib/Information/Communication/OptimalCheapTalk.lean), [quadratic cheap talk](GameTheoryLib/Information/Communication/ScalarCheapTalk.lean), [biased advice](GameTheoryLib/Examples/Information/BiasedAdviceCheapTalk.lean) and [optimal persuasion](GameTheoryLib/Information/Communication/Persuasion.lean) | **Proved** · 11A–11G |
+| [11. Strategic communication](PHASES.md#11-strategic-communication) | [Sender–receiver games](GameTheoryLib/Information/Communication/Basic.lean), [local incentives](GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean), [weak perfect Bayesian outcomes](GameTheoryLib/Information/Communication/WeakPerfectBayesian.lean), [message bounds](GameTheoryLib/Information/Communication/CheapTalkSupport.lean), [optimal equilibria](GameTheoryLib/Information/Communication/OptimalCheapTalk.lean), [quadratic cheap talk](GameTheoryLib/Information/Communication/ScalarCheapTalk.lean), [biased advice](GameTheoryLib/Examples/Information/BiasedAdviceCheapTalk.lean), [optimal persuasion](GameTheoryLib/Information/Communication/Persuasion.lean) and [policy commitment](GameTheoryLib/Information/Communication/Commitment.lean) | **Proved** · 11A–11H |
 
 ---
 
@@ -799,6 +799,22 @@ action space when starting from a given best response.
 In [loan approval](GameTheoryLib/Examples/Information/LoanApproval.lean)
 the sender value is unbounded across beliefs. At a two-state prior the optimum
 is $3/4$ and requires two signals.
+
+In [11H](plans/11H.md), each experiment admits a
+[Stackelberg response](GameTheoryLib/Information/Communication/StackelbergResponse.lean)
+under either tie rule with finite nonempty actions. For any nonempty message
+alphabet, the sender attains the [optimistic commitment value](GameTheoryLib/Information/Communication/Commitment.lean).
+This equals the [best cheap-talk payoff](GameTheoryLib/Information/Communication/CommitmentComparison.lean)
+exactly when some optimal pair also satisfies sender incentives. One message
+gives the prior value. With at least as many labels as the smaller of the
+prior support size and the action count, each supremum equals the concave
+envelope of its selected posterior payoff.
+
+For the [prosecutor](GameTheoryLib/Examples/Information/ProsecutorCommitment.lean)
+with guilt probability $0<p<1/2$, every cheap-talk equilibrium gives zero
+convictions. With two or more messages both commitment values equal $2p$.
+Under adverse ties every investigation falls short. Any strictly lower
+target can be guaranteed. Nonattainment also holds at $p=1/2$.
 
 ### How the Upcoming Tracks Connect
 

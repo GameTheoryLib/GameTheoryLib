@@ -230,13 +230,17 @@ GameTheoryLib/
 │       ├── WeakPerfectBayesian.lean        off-path beliefs and equivalence of Nash outcomes
 │       ├── CheapTalkSplitting.lean         posterior lotteries and sender incentives
 │       ├── CheapTalkSupport.lean           message bounds, relabeling and equilibrium payoffs
+│       ├── PolicyTopology.lean             continuous payoffs and compact receiver response graph
 │       ├── OptimalCheapTalk.lean           compact payoff sets and optimal equilibria
 │       ├── Quadratic.lean                 posterior means, payoff identity and action geometry
 │       ├── ScalarCheapTalk.lean           thresholds, spacing, pooling and source recovery
 │       ├── PolicyGame.lean                 policy Nash and Stackelberg bridges
 │       ├── PersuasionSupport.lean          reducing signals with a fixed receiver policy
 │       ├── Persuasion.lean                 favorable ties, optimal experiments and posterior lotteries
-│       └── CheapTalk.lean                  comparison with commitment and the original API
+│       ├── CheapTalk.lean                  persuasion bound and the original API
+│       ├── StackelbergResponse.lean        posterior tests for both receiver tie rules
+│       ├── Commitment.lean                 fixed-alphabet values, guarantees and attainment
+│       └── CommitmentComparison.lean       best cheap-talk payoff and gains from commitment
 ├── Repeated.lean                       (umbrella)
 ├── Repeated/                           stochastic games and repeated play
 │   ├── Approachability.lean            (umbrella)
@@ -482,7 +486,8 @@ Active module flow:
   Information/Communication/CheapTalkEquilibrium ──► Information/Communication/CheapTalkSplitting
   MathlibExtras/StdSimplex ──► MathlibExtras/SmallSupport
   MathlibExtras/SmallSupport + Information/Communication/CheapTalkSplitting ──► Information/Communication/CheapTalkSupport
-  Information/Communication/CheapTalkSupport ──► Information/Communication/OptimalCheapTalk
+  Information/Communication/BestResponse ──► Information/Communication/PolicyTopology
+  Information/Communication/{CheapTalkSupport, PolicyTopology} ──► Information/Communication/OptimalCheapTalk
   MathlibExtras/StdSimplex ──► MathlibExtras/SquaredLoss
   MathlibExtras/SquaredLoss + Information/Communication/CheapTalkEquilibrium ──► Information/Communication/Quadratic
   MathlibExtras/FinsetSpacing + Information/Communication/Quadratic ──► Information/Communication/ScalarCheapTalk
@@ -490,6 +495,9 @@ Active module flow:
   MathlibExtras/SmallSupport + Information/Communication/BestResponse ──► Information/Communication/PersuasionSupport
   MathlibExtras/ConcaveEnvelope + Information/Communication/PersuasionSupport ──► Information/Communication/Persuasion
   Information/Communication/{CheapTalkEquilibrium, Persuasion} ──► Information/Communication/CheapTalk
+  Information/Communication/{PolicyGame, Persuasion} ──► Information/Communication/StackelbergResponse
+  Information/Communication/{StackelbergResponse, PolicyTopology} ──► Information/Communication/Commitment
+  Information/Communication/{OptimalCheapTalk, Commitment} ──► Information/Communication/CommitmentComparison
   NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn
   ExtensiveForm/Basic ──► ExtensiveForm/PerfectRecall ──► ExtensiveForm/Kuhn
@@ -735,6 +743,15 @@ library grows.
   even at null states. The older `exists_expectedSenderPayoff_eq` keeps its
   finite-state bound. For a given best reply, [signal reduction](GameTheoryLib/Information/Communication/PersuasionSupport.lean)
   alone needs neither a finite action type nor the concave envelope.
+* **[Commitment](GameTheoryLib/Information/Communication/Commitment.lean)**
+  uses the existing `TieBreaking` and Stackelberg predicates on `policyGame`.
+  Policies are lotteries at each input, so a finite alphabet can still give
+  infinitely many policies. For finite nonempty actions and nonempty messages,
+  `G.commitmentValue μ M rule` is the supremum of payoffs from selected
+  responses. An equilibrium must attain it. Import
+  [CommitmentComparison](GameTheoryLib/Information/Communication/CommitmentComparison.lean)
+  to compare it with `G.senderCheapTalkValue μ M`. The two standalone theories
+  remain independent of the normal-form bridge.
 * **[Quadratic communication](GameTheoryLib/Information/Communication/Quadratic.lean)**
   uses the existing `SenderReceiverGame` with negative squared distances.
   The state determines a source value `x ω`. The sender targets `x ω + b`,

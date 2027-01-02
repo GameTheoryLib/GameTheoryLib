@@ -1,5 +1,9 @@
 import GameTheoryLib.Information.Communication.CheapTalk
 
+assert_not_imported GameTheoryLib.Information.Communication.PolicyGame
+assert_not_imported GameTheoryLib.Information.Communication.Commitment
+assert_not_imported GameTheoryLib.NormalForm.Stackelberg
+
 -- The old leaf exposed persuasion and the envelope as well as policy Nash equilibrium.
 open GameTheoryLib GameTheoryLib.PersuasionGame GameTheoryLib.MathlibExtras Convexity
 

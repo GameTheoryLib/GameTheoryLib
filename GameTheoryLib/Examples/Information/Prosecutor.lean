@@ -40,7 +40,8 @@ variable (μ : StdSimplex ℝ (Fin 2))
 private theorem total : μ.weights 0 + μ.weights 1 = 1 := by
   simp [← Fin.sum_univ_two]
 
-private theorem receiver_eq (a : Fin 2) :
+/-- The judge's expected payoff from a verdict is its probability of being correct. -/
+theorem receiver_eq (a : Fin 2) :
     (μ.iConvexComb fun ω => game.receiverPayoff ω a) = μ.weights a := by
   rw [iConvexComb_eq_univ_sum, Fin.sum_univ_two]
   fin_cases a <;> simp [game]
@@ -72,13 +73,18 @@ theorem senderValue_eq : game.senderValue μ = if 1 / 2 ≤ μ.weights 1 then 1 
     rw [receiver_eq, receiver_eq] at this
     linarith
 
-/-- The best investigation: it always accuses the guilty, and accuses the innocent with the
+/-- Accuse every guilty defendant and a total prior mass `t` of innocent defendants. -/
+noncomputable def investigationAt (t : ℝ) (ht : 0 ≤ t) (ht₀ : t ≤ μ.weights 0) :
+    Experiment (Fin 2) (Fin 2) :=
+  ![.duple 1 0 (s := t / μ.weights 0) (t := 1 - t / μ.weights 0)
+      (div_nonneg ht (μ.weights_nonneg 0))
+      (sub_nonneg.mpr (div_le_one_of_le₀ ht₀ (μ.weights_nonneg 0)))
+      (by ring), .single 1]
+
+/-- The best investigation under favorable ties accuses the innocent with
 probability `x / (1 - x)`. -/
 noncomputable def investigation (h : μ.weights 1 ≤ 1 / 2) : Experiment (Fin 2) (Fin 2) :=
-  ![.duple 1 0 (s := μ.weights 1 / μ.weights 0) (t := 1 - μ.weights 1 / μ.weights 0)
-      (div_nonneg (μ.weights_nonneg 1) (μ.weights_nonneg 0))
-      (sub_nonneg.mpr (div_le_one_of_le₀ (by linarith [total μ]) (μ.weights_nonneg 0)))
-      (by ring), .single 1]
+  investigationAt μ (μ.weights 1) (μ.weights_nonneg 1) (by linarith [total μ])
 
 /-- The judge follows the accusation. -/
 theorem isOptimalRule_investigation (h : μ.weights 1 ≤ 1 / 2) :
@@ -86,20 +92,24 @@ theorem isOptimalRule_investigation (h : μ.weights 1 ≤ 1 / 2) :
   have hμ := total μ
   have h₀ : 0 < μ.weights 0 := by linarith
   intro s b
-  simp only [iConvexComb_eq_univ_sum μ, Fin.sum_univ_two, investigation]
+  simp only [iConvexComb_eq_univ_sum μ, Fin.sum_univ_two, investigation, investigationAt]
   fin_cases s <;> fin_cases b <;> simp [game, StdSimplex.duple]
   all_goals field_simp
   all_goals linarith
 
+/-- Following the accusation gives the prosecutor the total mass accused. -/
+theorem expectedSenderPayoff_investigationAt {t : ℝ} (ht : 0 ≤ t) (ht₀ : t ≤ μ.weights 0) :
+    game.expectedSenderPayoff μ (investigationAt μ t ht ht₀) id = t + μ.weights 1 := by
+  simp only [expectedSenderPayoff, iConvexComb_eq_univ_sum, Fin.sum_univ_two, investigationAt]
+  suffices μ.weights 0 * (t / μ.weights 0) = t by simp [game, StdSimplex.duple, this]
+  rcases (μ.weights_nonneg 0).eq_or_lt with h₀ | h₀
+  · simp [← ht.antisymm (ht₀.trans_eq h₀.symm)]
+  · field_simp
+
 /-- With this investigation, the judge convicts with probability `2 * x`. -/
 theorem expectedSenderPayoff_investigation (h : μ.weights 1 ≤ 1 / 2) :
     game.expectedSenderPayoff μ (investigation μ h) id = 2 * μ.weights 1 := by
-  have hμ := total μ
-  have h₀ : 0 < μ.weights 0 := by linarith
-  simp only [expectedSenderPayoff, iConvexComb_eq_univ_sum, Fin.sum_univ_two, investigation]
-  simp [game, StdSimplex.duple]
-  field_simp
-  ring
+  rw [investigation, expectedSenderPayoff_investigationAt, two_mul]
 
 /-- No investigation is better: the concave envelope of the prosecutor's value is `2 * x`. -/
 theorem concaveEnvelope_eq (h : μ.weights 1 ≤ 1 / 2) :

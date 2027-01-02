@@ -75,6 +75,23 @@ theorem eq_single_iff_forall_mem_support {p : StdSimplex R ι} {a : ι} :
       congrArg StdSimplex.single (h i (Finsupp.mem_support_iff.mpr hi))).trans
         (iConvexComb_const p _)
 
+/-- Relabel the support of a lottery in a new type. Mapping back recovers the
+original lottery, and even unused labels map to points in its support. -/
+theorem exists_map_eq_of_support_embedding {κ : Type*} (p : StdSimplex R ι)
+    (e : p.weights.support ↪ κ) :
+    ∃ (r : StdSimplex R κ) (g : κ → ι), r.map g = p ∧ ∀ j, g j ∈ p.weights.support := by
+  classical
+  obtain ⟨i₀, hi₀⟩ := p.support_weights_nonempty
+  let : Nonempty p.weights.support := ⟨⟨i₀, hi₀⟩⟩
+  let f (i : ι) := if hi : i ∈ p.weights.support then e ⟨i, hi⟩ else e ⟨i₀, hi₀⟩
+  let g (j : κ) : ι := (Function.invFun e j).val
+  refine ⟨p.map f, g, ?_, fun j => (Function.invFun e j).property⟩
+  rw [← ((p.map f).map g).iConvexComb_single, iConvexComb_map, iConvexComb_map]
+  refine Eq.trans ?_ p.iConvexComb_single
+  refine iConvexComb_congr fun i hi => congrArg StdSimplex.single ?_
+  simp only [f, dite_eq_left (Finsupp.mem_support_iff.mpr hi), g,
+    Function.leftInverse_invFun e.injective _]
+
 /-- The mass of a point in a mixture is the average of its conditional masses.
 The index type and the outcome type may be different. -/
 theorem weights_iConvexComb_apply {X : Type*} (p : StdSimplex R ι)

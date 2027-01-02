@@ -1112,6 +1112,14 @@ example {ι : Type*} (p : StdSimplex ℝ ι) (f : ι → ℝ) {c : ℝ} (h : ∀
   (iConvexComb_eq_iff_of_le p (g := fun _ => c) (fun i _ => h i)).mp
     (he.trans (iConvexComb_const p c).symm)
 
+example {ι κ : Type*} (p : StdSimplex ℝ ι) (e : p.weights.support ↪ κ) :
+    ∃ (r : StdSimplex ℝ κ) (g : κ → ι), (∀ j, g j ∈ p.weights.support) ∧
+      ∀ f : ι → ℝ, r.iConvexComb (f ∘ g) = p.iConvexComb f := by
+  obtain ⟨r, g, hr, hg⟩ := exists_map_eq_of_support_embedding p e
+  refine ⟨r, g, hg, fun f => ?_⟩
+  rw [← hr, iConvexComb_map]
+  rfl
+
 -- The support of a mixture is the union over its positive-weight rows.
 example {ι X : Type*} (p : StdSimplex ℝ ι) (q : ι → StdSimplex ℝ X) (x : X) :
     x ∈ (p.iConvexComb q).weights.support ↔

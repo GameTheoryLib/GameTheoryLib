@@ -23,7 +23,7 @@ proved results.
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9C | Which population states are stable, and does the population reach them? | `Population/` |
 | [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
-| [11. Strategic communication](#11-strategic-communication) | 11A–11G | How do local incentives and sender commitment shape communication? | `Information/` |
+| [11. Strategic communication](#11-strategic-communication) | 11A–11H | How do local incentives and sender commitment shape communication? | `Information/` |
 
 ## Working one subphase at a time
 
@@ -2112,6 +2112,28 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 [`[YB24]` Remark 18.1.1](plans/YB24-errata.md#average-over-the-posterior) ·
 [`[MSZ20]` Exercise 14.33](plans/MSZ20-errata.md#exercise-1433-b) ·
 [`[KG11]` §I and online appendix §4](plans/KG11-errata.md).
+
+### 11H Policy commitment and receiver tie breaking
+
+- [x] Characterize [Stackelberg responses](GameTheoryLib/Information/Communication/StackelbergResponse.lean)
+  under both rules by posterior choices and by average payoff. A deterministic
+  reply exists for each experiment with finite nonempty actions.
+- [x] Compute [commitment values](GameTheoryLib/Information/Communication/Commitment.lean)
+  on a fixed message alphabet. Show monotonicity, equality with the appropriate
+  envelope for sufficiently many labels, and optimistic attainment on every
+  nonempty alphabet. Share the [compactness proof](GameTheoryLib/Information/Communication/PolicyTopology.lean)
+  with optimal cheap talk.
+- [x] [Compare optimal payoffs](GameTheoryLib/Information/Communication/CommitmentComparison.lean)
+  with and without commitment. Characterize zero and strict optimistic gains,
+  and distinguish approximate security from exact pessimistic attainment.
+- [x] Prove [pessimistic nonattainment](GameTheoryLib/Examples/Information/ProsecutorCommitment.lean)
+  with binary states and actions. Compute the exact gain over cheap talk.
+
+**Plan and reading.** [11H](plans/11H.md) · [Consumers](tests/InformationConsumer.lean) ·
+[Worked games](tests/Examples/InformationConsumer.lean) · [Import test](tests/CommitmentImports.lean) ·
+[`[YB24]` Remark 9.2.4 and §18.1](plans/YB24-errata.md#selection-in-the-policy-game) ·
+[`[BO99]` §§3.6 and 4.4](plans/BO99-errata.md) ·
+[`[MSZ20]` Exercise 14.33(b)](plans/MSZ20-errata.md#exercise-1433-b).
 
 ---
 

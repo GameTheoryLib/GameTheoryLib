@@ -60,6 +60,23 @@ uses finite nonempty actions and finitely supported laws. The
 [signal bound](../GameTheoryLib/Information/Communication/PersuasionSupport.lean)
 counts positive-prior states, so it remains useful on an infinite state space.
 
+## Selection in the policy game
+
+The Stackelberg display on p. 670 points to Remark 9.2.4 (p. 342).
+Definition 9.2.5 assumes a unique follower reaction. The remark
+discusses security and cooperation when reactions are not unique.
+The same qualification appears in the footnote to (10.3) on p. 356.
+These distinctions matter even for binary messages and actions.
+
+In [11H](11H.md) the two rules minimize or maximize the sender payoff
+over receiver best actions at every reached posterior. This yields a
+best reply to each experiment. An optimal experiment is a further
+requirement. For the [prosecutor](../GameTheoryLib/Examples/Information/ProsecutorCommitment.lean)
+with prior guilt probability $0<p\le 1/2$ and at least two messages,
+both values are $2p$. Only favorable selection attains the supremum.
+This qualifies the optimization interpretation of Remark 18.1.1.
+It does not contradict the definition of a Stackelberg pair.
+
 ## Ties and atoms in scalar cheap talk
 
 Equation (18.2) on p. 671 gives the sender ideal action $m-b$. Use

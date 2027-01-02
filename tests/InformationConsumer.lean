@@ -426,6 +426,157 @@ example {P : Experiment Ω S} {δ : S → A} (hδ : G.IsOptimalRule μ P δ) {a 
 
 end Communication
 
+section Commitment
+
+open Convexity Experiment MathlibExtras SenderReceiverGame
+
+variable {Ω A M N : Type*} (G : SenderReceiverGame Ω A) (μ : StdSimplex ℝ Ω)
+  {σ : Experiment Ω M} {ρ : Experiment M A} {q : M → StdSimplex ℝ Ω}
+  {rule : TieBreaking} {v : ℝ}
+
+-- Direct recommendations preserve both selections without any finite types.
+example (h : (G.policyGame μ M).IsStackelbergResponse rule σ ρ) :
+    (G.policyGame μ A).IsStackelbergResponse rule (σ.postprocess ρ) (.deterministic id) :=
+  isStackelbergResponse_postprocess h
+
+variable [Finite A]
+
+example [Finite M] : IsCompact {p : Experiment Ω M × Experiment M A |
+    G.IsReceiverBestResponse μ p.1 p.2 ∧ v ≤ G.senderPolicyPayoff μ p.1 p.2} := by
+  simp only [Set.ofPred_and]
+  exact (G.isCompact_setOf_isReceiverBestResponse μ M).inter_right
+    (isClosed_le continuous_const (G.continuous_senderPolicyPayoff μ M))
+
+example [Finite M] : Continuous (fun p : Experiment Ω M × Experiment M A =>
+    G.senderPolicyPayoff μ p.1 p.2 + G.receiverPolicyPayoff μ p.1 p.2) :=
+  (G.continuous_senderPolicyPayoff μ M).add (G.continuous_receiverPolicyPayoff μ M)
+
+example {a : A} (ha : G.IsBestResponse μ a) :
+    G.senderValueFor .pessimistic μ ≤ G.senderValueFor .optimistic μ :=
+  (G.senderValueFor_pessimistic_le ha).trans (G.iConvexComb_le_senderValue ha)
+
+example (h : G.IsReceiverBestResponse μ σ ρ) (hq : IsPosterior μ σ q) :
+    ((μ.iConvexComb σ).iConvexComb fun m => G.senderValueFor .pessimistic (q m)) ≤
+      G.commitmentValue μ M .optimistic :=
+  (h.iConvexComb_senderValueFor_le hq).trans h.le_optimistic_commitmentValue
+
+-- Uniqueness matters only at reached signals. No test is made at spare labels.
+example (h : G.IsReceiverBestResponse μ σ ρ) (hq : IsPosterior μ σ q)
+    (hu : ∀ m ∈ (μ.iConvexComb σ).weights.support, ∃! a, G.IsBestResponse (q m) a) :
+    G.senderPolicyPayoff μ σ ρ ≤ G.commitmentValue μ M .pessimistic := by
+  apply h.le_commitmentValue_of_indifferent hq
+  intro m hm a b ha hb
+  rw [(hu m hm).unique ha hb]
+
+example (h : (G.policyGame μ M).IsStackelbergResponse rule σ ρ) (hq : IsPosterior μ σ q)
+    {m : M} (hm : m ∈ (μ.iConvexComb σ).weights.support) {a : A} (ha : a ∈ (ρ m).weights.support) :
+    ((q m).iConvexComb fun ω => G.senderPayoff ω a) = G.senderValueFor rule (q m) := by
+  have hr := ((G.isStackelbergResponse_policyGame_iff rule hq).mp h).1
+  exact (hr.isStackelbergResponse_iff rule hq).mp h m hm a ha
+
+example (h : (G.policyGame μ M).IsStackelbergEquilibrium rule σ ρ) :
+    G.senderPolicyPayoff μ σ ρ = G.commitmentValue μ M rule ∧
+      G.senderPolicyPayoff μ σ ρ ≤ concaveEnvelope (G.senderValueFor rule) μ :=
+  ⟨(G.isStackelbergEquilibrium_policyGame_iff.mp h).2,
+    G.le_concaveEnvelope_of_mem_commitmentPayoffs ⟨σ, ρ, h.1, rfl⟩⟩
+
+variable [Nonempty A]
+
+example : G.senderValueFor rule μ ≤ G.senderValue μ :=
+  G.senderValueFor_le_senderValue rule μ
+
+example : ∃ a, G.IsBestResponse μ a ∧
+    (μ.iConvexComb fun ω => G.senderPayoff ω a) = G.senderValueFor rule μ :=
+  G.exists_isBestResponse_eq_senderValueFor rule μ
+
+example (P : Experiment Ω M) :
+    ∃ δ, G.expectedSenderPayoff μ P δ ≤ G.commitmentValue μ M rule := by
+  obtain ⟨δ, hd⟩ := G.exists_isStackelbergResponse_policyGame μ rule P
+  exact ⟨δ, (G.senderPolicyPayoff_deterministic μ P δ).symm.trans_le
+    (G.senderPolicyPayoff_le_commitmentValue hd)⟩
+
+example {τ : StdSimplex ℝ M} (ht : τ.iConvexComb q = μ) (e : τ.weights.support ↪ N) :
+    ∃ (r : StdSimplex ℝ N) (p : N → StdSimplex ℝ Ω), r.iConvexComb p = μ ∧
+      (r.iConvexComb fun i => G.senderValueFor rule (p i)) =
+        τ.iConvexComb fun i => G.senderValueFor rule (q i) :=
+  G.mem_commitmentPayoffs_iff.mp (G.mem_commitmentPayoffs_of_embedding ht e rule)
+
+-- A posterior lottery on any alphabet can be weakly improved using a small alphabet.
+example (e : Fin (min μ.weights.support.card (Nat.card A)) ↪ N)
+    (hv : v ∈ G.commitmentPayoffs μ M rule) : v ≤ G.commitmentValue μ N rule := by
+  obtain ⟨τ, q, ht, rfl⟩ := G.mem_commitmentPayoffs_iff.mp hv
+  obtain ⟨w, hw, hle⟩ := G.exists_ge_mem_commitmentPayoffs ht e rule
+  exact hle.trans (le_csSup (G.bddAbove_commitmentPayoffs μ N rule) hw)
+
+example (e : Fin (min μ.weights.support.card (Nat.card A)) ↪ M) :
+    (∃ σ ρ, (G.policyGame μ M).IsStackelbergEquilibrium rule σ ρ) ↔
+      concaveEnvelope (G.senderValueFor rule) μ ∈ G.commitmentPayoffs μ M rule := by
+  rw [G.exists_isStackelbergEquilibrium_policyGame_iff, G.commitmentValue_eq_concaveEnvelope e]
+
+example (e : Fin (min μ.weights.support.card (Nat.card A)) ↪ M) :
+    IsGreatest (G.commitmentPayoffs μ M .optimistic) (concaveEnvelope G.senderValue μ) := by
+  have : Nonempty M := (G.isLUB_commitmentPayoffs e .optimistic).nonempty.elim
+    fun _ ⟨σ, _, _, _⟩ => (μ.iConvexComb σ).nonempty
+  have he := G.optimistic_commitmentValue_mem μ M
+  rw [G.commitmentValue_eq_concaveEnvelope e] at he
+  exact ⟨he, (G.isLUB_commitmentPayoffs e .optimistic).1⟩
+
+example : G.commitmentValue μ Unit .optimistic = G.senderValue μ :=
+  G.commitmentValue_of_subsingleton μ Unit .optimistic
+
+example (e : Fin μ.weights.support.card ↪ M) :
+    G.senderCheapTalkValue μ M = G.senderCheapTalkValue μ (Fin μ.weights.support.card) :=
+  G.senderCheapTalkValue_eq_fin μ e
+
+variable [Nonempty M]
+
+example : G.senderValueFor rule μ ≤ G.commitmentValue μ M rule :=
+  le_csSup (G.bddAbove_commitmentPayoffs μ M rule) (G.senderValueFor_mem_commitmentPayoffs μ M rule)
+
+omit [Nonempty A] [Nonempty M] in
+example (e : M ↪ N) (h : v ∈ G.commitmentPayoffs μ M rule) :
+    v ∈ G.commitmentPayoffs μ N rule :=
+  G.commitmentPayoffs_mono μ rule e h
+
+example (e : M ↪ N) : G.senderCheapTalkValue μ M ≤ G.commitmentValue μ N .optimistic :=
+  (G.senderCheapTalkValue_le_optimistic μ M).trans (G.commitmentValue_mono μ .optimistic e)
+
+example (e : M ↪ N) : G.senderValue μ ≤ G.senderCheapTalkValue μ N :=
+  (G.senderValue_le_senderCheapTalkValue μ M).trans (G.senderCheapTalkValue_mono μ e)
+
+example : ∃ (σ : Experiment Ω M) (ρ : Experiment M A), G.IsReceiverBestResponse μ σ ρ ∧
+    G.commitmentValue μ M .pessimistic ≤ G.senderPolicyPayoff μ σ ρ :=
+  (G.le_optimistic_commitmentValue_iff μ M).mp (G.pessimistic_commitmentValue_le_optimistic μ M)
+
+example (h : ¬ ∃ σ ρ, (G.policyGame μ M).IsStackelbergEquilibrium .pessimistic σ ρ)
+    (P : Experiment Ω M) : ∃ ρ, G.IsReceiverBestResponse μ P ρ ∧
+      G.senderPolicyPayoff μ P ρ < G.commitmentValue μ M .pessimistic := by
+  by_contra! hle
+  exact h ((G.exists_isStackelbergEquilibrium_pessimistic_iff μ M).mpr ⟨P, hle⟩)
+
+-- Epsilon security even if there is no pessimistic Stackelberg equilibrium.
+example {ε : ℝ} (hε : 0 < ε) : ∃ σ : Experiment Ω M, ∀ ρ, G.IsReceiverBestResponse μ σ ρ →
+    G.commitmentValue μ M .pessimistic - ε < G.senderPolicyPayoff μ σ ρ :=
+  G.lt_pessimistic_commitmentValue_iff.mp (sub_lt_self _ hε)
+
+example : IsLUB (G.commitmentPayoffs μ M rule) (G.commitmentValue μ M rule) :=
+  isLUB_csSup (G.commitmentPayoffs_nonempty μ M rule) (G.bddAbove_commitmentPayoffs μ M rule)
+
+example (h : G.senderCheapTalkValue μ M = G.commitmentValue μ M .optimistic) :
+    ∃ (σ : Experiment Ω M) (ρ : Experiment M A), G.IsCheapTalkEquilibrium μ σ ρ ∧
+      G.senderPolicyPayoff μ σ ρ = G.commitmentValue μ M .optimistic := by
+  obtain ⟨σ, ρ, he, hs⟩ := (G.senderCheapTalkValue_eq_optimistic_iff μ M).mp h
+  obtain ⟨hr, hv⟩ := G.isStackelbergEquilibrium_optimistic_iff.mp he
+  exact ⟨σ, ρ, ⟨hs, hr⟩, hv⟩
+
+example (h : G.senderCheapTalkValue μ M < G.commitmentValue μ M .optimistic) :
+    ∃ (σ : Experiment Ω M) (ρ : Experiment M A),
+      G.IsReceiverBestResponse μ σ ρ ∧ ¬ G.IsCheapTalkEquilibrium μ σ ρ := by
+  obtain ⟨σ, ρ, hr, hgt⟩ := (G.senderCheapTalkValue_lt_optimistic_iff μ M).mp h
+  exact ⟨σ, ρ, hr, fun he => (hgt σ ρ he).false⟩
+
+end Commitment
+
 section Quadratic
 
 open Convexity SenderReceiverGame

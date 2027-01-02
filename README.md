@@ -163,6 +163,10 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   With finite nonempty actions, [optimal persuasion](GameTheoryLib/Information/Communication/Persuasion.lean)
   needs at most one signal per state of positive prior probability, even with
   [unbounded payoffs on an infinite state space](GameTheoryLib/Examples/Information/LoanApproval.lean).
+  [Commitment on a fixed alphabet](GameTheoryLib/Information/Communication/CommitmentComparison.lean)
+  compares the best cheap-talk payoff with optimistic persuasion. Under adverse
+  ties the [prosecutor](GameTheoryLib/Examples/Information/ProsecutorCommitment.lean)
+  can approach the same persuasion value without attaining it.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),
