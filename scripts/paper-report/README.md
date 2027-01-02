@@ -4,13 +4,15 @@ Zero-dependency Lean 4 + Node.js 20+ toolkit for turning a `GameTheoryLib` paper
 into human-readable, referee-ready deliverables:
 
 - **`dep_graph.html` + `dep_graph.svg` + `dep_graph.dot`** — Full-screen interactive classical Lean
-  blueprint dependency graph (pan/zoom, search, status filters, `GameTheoryLib` toggle, collapsible
-  legend, and click-to-open KaTeX statement + errata modals), plus static SVG/DOT exports.
-- **`README.md`** — GitHub front page with an axiom check, visual scorecard,
+  blueprint dependency graph with lane-routed arrows (pan/zoom, search, status filters,
+  `GameTheoryLib` toggle, collapsible legend, click-to-open KaTeX statement + errata modals, and
+  1-click SVG export), plus static SVG/DOT exports.
+- **`README.md`** — GitHub front page with an axiom & non-vacuity witness check, visual scorecard,
   "What Lean found" highlights, embedded `dep_graph.svg`, and paper-to-Lean status table.
-- **`AUDIT_REPORT.html`** — Zero-install single-file interactive report with pan/zoom blueprint graph,
-  collapsible legend, click-to-open LaTeX statement modals, side-by-side errata cards with
-  copy-pasteable LaTeX fixes, KaTeX math, dark mode, and Print-to-PDF support.
+- **`AUDIT_REPORT.html`** — Zero-install single-file interactive report: a map of the whole paper that opens
+  the steps of a chosen proof as readable cards, a card for every result with its maths and its Lean
+  statement, side-by-side errata cards with
+  copy-pasteable LaTeX fixes, Copy BibTeX, KaTeX math, dark mode, and Print-to-PDF support.
 - **`AUDIT_REPORT.tex`** — Referee-ready LaTeX source (standard packages: `amsmath`, `booktabs`,
   `longtable`, `needspace`, `tcolorbox`, `tikz`) with an axiom check, TikZ blueprint graph,
   results table linked to numbered findings, typeset blind LaTeX audit, and references to the paper
@@ -48,9 +50,22 @@ path. Choose a prefix that covers every in-scope result. For example, inspecting
 `GameTheoryLib.Papers.MondererShapley1996b` misses the sample's results in other
 namespaces. The bundled reports use `--catalog` to cover those results.
 
-Both HTML pages share the sizing, pan and zoom code in `graph-view.mjs`. A graph too wide for the
-screen starts at a readable size for the reader to drag or pinch, and "Fit" in the report shows all of
-it. Reports generated before this code was added need regenerating to work well on a phone.
+The report's map and cards are in `cards.mjs`, which takes plain card data and does not read
+`paper.json`. Choosing a result on the map opens its last step: the result and what it directly rests
+on. "Show the whole proof" adds the earlier steps. `lanes.mjs` gives every arrow that passes a row a
+free lane there, so no arrow runs behind a node. Link to a proof with `AUDIT_REPORT.html#proof-<id>`.
+The design follows the [proof figures](https://vineethsvarma.github.io/simulators/proof-figures/) of
+Vineeth S. Varma.
+
+Both `--catalog` and `InspectPaper.lean` export the complete pretty-printed Lean statements
+(including structure fields and definition bodies) so result cards show collapsible Lean 4 code.
+`InspectPaper.lean` also accepts `--lib Prefix1,Prefix2` (defaulting to `GameTheoryLib`) and
+records `leanVersion` and `libraryModules` for deep doc-gen4 links. When
+`provenance.nonVacuityWitness.leanDecl` is declared, the generator verifies that the witness
+compiled with only standard axioms.
+
+`graph-view.mjs` sizes, pans and zooms the full-screen graph. A graph too wide for the screen starts at
+a readable size for the reader to drag or pinch.
 
 ## What the axiom check covers
 
@@ -114,8 +129,9 @@ node scripts/paper-report/generate.mjs --catalog \
 | `lean`, `gtlRev` | no | Lean version (e.g. `"4.36.0"`) and pinned `GameTheoryLib` commit |
 | `checkFile` | no | Axiom-check file name (e.g. `"Check.lean"` or `"Axioms.lean"`) |
 | `libraryNodes` | no | Optional list of `GameTheoryLib` declarations (`{ id, label, kind, module, blueprintLabel, summary }`) to show as top-layer blueprint foundations |
-| `results` | yes | Ordered paper entries: `{ id, label, kind ("definition"\|"theorem"), status ("proved"\|"fixed"\|"counterexample"\|"out_of_scope"), leanDecl, file, line, summary, statement, dependsOn[], usesLibrary[] }` |
+| `results` | yes | Ordered paper entries: `{ id, label, kind ("definition"\|"theorem"), status ("proved"\|"fixed"\|"counterexample"\|"out_of_scope"), leanDecl, file, line, summary, statement, dependsOn[]/uses[], usesLibrary[] }` |
 | `results[].anchor` | no | Stable HTML fragment for published rows. Defaults to `result-1`, `result-2`, etc. |
+| `private` | no | When `true`, emits `<meta name="robots" content="noindex, nofollow">` on `AUDIT_REPORT.html` and `dep_graph.html` |
 | `errata` | no | Audit finding cards: `{ id, kind ("counterexample"\|"fixed"\|"strengthening"\|"omitted_case"), title, paperRef, resultId, leanDecl, file, line, printed, issue, counterexample, latexFix, leanSnippet, blindTranslation }` |
 | `modelingAssumptions` | no | Explicit modeling deltas beyond the paper: `{ scope, paper, lean, boundary }` |
 | `blindAuditProtocol` | no | Optional 1–2 sentence metadata note explaining how `BLIND_AUDIT.md` was produced and checked |
