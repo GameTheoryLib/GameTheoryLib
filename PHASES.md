@@ -23,7 +23,7 @@ proved results.
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9C | Which population states are stable, and does the population reach them? | `Population/` |
 | [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
-| [11. Strategic communication](#11-strategic-communication) | 11A–11I | How do local incentives and sender commitment shape communication? | `Information/` |
+| [11. Strategic communication](#11-strategic-communication) | 11A–11J | How do local incentives and sender commitment shape communication? | `Information/` |
 
 ## Working one subphase at a time
 
@@ -2155,6 +2155,28 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 [Worked games](tests/Examples/InformationConsumer.lean) · [Import test](tests/SequentialEquilibriumImports.lean) ·
 [`[MSZ20]` §7.4](plans/MSZ20-errata.md#completely-mixed-approximations) ·
 `[YB24]` §§10.2.3, 10.2.8 and 18.1.
+
+### 11J Measurable communication and continuous quadratic cheap talk
+
+- [x] Define [policy equilibrium for Markov kernels](GameTheoryLib/Information/Communication/KernelCheapTalk.lean).
+  Require [finite equilibrium loss](GameTheoryLib/Examples/Information/InfiniteLoss.lean)
+  and allow infinite deviation loss. Prove invariance to valid payoff bounds
+  and almost sure encoder equality. Verify deterministic policies by integrated incentives.
+- [x] Realize [discrete channels as kernels](GameTheoryLib/Information/Experiments/Kernel.lean).
+  Prove [equivalence of equilibrium tests](GameTheoryLib/Information/Communication/KernelBridge.lean)
+  for countable discrete states, a finitely supported prior, finite messages
+  and actions, and payoff bounds on the prior support.
+- [x] Solve the [boundary equations](GameTheoryLib/Information/Communication/UniformPartition.lean).
+  Characterize [uniform interval equilibria](GameTheoryLib/Information/Communication/UniformCheapTalk.lean)
+  with arbitrary Markov replies against all unilateral Markov deviations.
+  Every equilibrium reply puts unit mass on the bin midpoint.
+  Prove the [sharp bin count and strict loss ranking](GameTheoryLib/Information/Communication/UniformBinCount.lean).
+- [x] Verify [two-bin advice](GameTheoryLib/Examples/Information/UniformAdvice.lean)
+  at bias $1/8$ and exclude two positive-length bins at $1/4$.
+
+**Plan and reading.** [11J](plans/11J.md) · [Consumers](tests/InformationConsumer.lean) ·
+[Worked games](tests/Examples/InformationConsumer.lean) · [Import test](tests/UniformCheapTalkImports.lean) ·
+[`[YB24]` §§18.1–18.2.1, Theorem 18.2.13](plans/YB24-errata.md#uniform-intervals-and-uniqueness).
 
 ---
 

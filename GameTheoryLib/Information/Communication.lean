@@ -8,6 +8,8 @@ public import GameTheoryLib.Information.Communication.CheapTalkSplitting
 public import GameTheoryLib.Information.Communication.CheapTalkSupport
 public import GameTheoryLib.Information.Communication.Commitment
 public import GameTheoryLib.Information.Communication.CommitmentComparison
+public import GameTheoryLib.Information.Communication.KernelBridge
+public import GameTheoryLib.Information.Communication.KernelCheapTalk
 public import GameTheoryLib.Information.Communication.OptimalCheapTalk
 public import GameTheoryLib.Information.Communication.Outcome
 public import GameTheoryLib.Information.Communication.Persuasion
@@ -19,10 +21,13 @@ public import GameTheoryLib.Information.Communication.ScalarCheapTalk
 public import GameTheoryLib.Information.Communication.SequentialEquilibrium
 public import GameTheoryLib.Information.Communication.SequentialOutcome
 public import GameTheoryLib.Information.Communication.StackelbergResponse
+public import GameTheoryLib.Information.Communication.UniformBinCount
+public import GameTheoryLib.Information.Communication.UniformCheapTalk
+public import GameTheoryLib.Information.Communication.UniformPartition
 public import GameTheoryLib.Information.Communication.WeakPerfectBayesian
 
 /-!
 # Strategic communication
 
-Sender–receiver games, cheap-talk equilibria and their payoffs, and Bayesian persuasion.
+Sender–receiver games, discrete and measurable cheap talk, and Bayesian persuasion.
 -/

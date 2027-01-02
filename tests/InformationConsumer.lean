@@ -886,6 +886,210 @@ example (hz : z ∈ μ.weights.support) (hu' : u ∈ (σ.postprocess ρ z).weigh
 
 end ScalarCheapTalk
 
+section KernelCheapTalk
+
+open Convexity MathlibExtras MeasureTheory ProbabilityTheory SenderReceiverGame
+open scoped ENNReal
+
+-- Countably many possible inputs and an infinite action space.
+example (κ : Kernel ℕ Bool) [IsMarkovKernel κ] :
+    ∃ P : Experiment ℕ Bool, P.toKernel = κ := Experiment.exists_toKernel_eq κ
+
+example (σ : Experiment ℕ Bool) (x : ℕ) :
+    σ.toKernel x = (toPMF (σ x)).toMeasure := σ.toKernel_apply x
+
+example (μ : StdSimplex ℝ ℕ) (σ : Experiment ℕ Bool) (ρ : Experiment Bool ℝ)
+    (G : SenderReceiverGame ℕ ℝ) (s : ℝ) (hs : ∀ x a, G.senderPayoff x a ≤ s) :
+    kernelRisk (toPMF μ).toMeasure σ.toKernel ρ.toKernel s G.senderPayoff =
+      ENNReal.ofReal (s - G.senderPolicyPayoff μ σ ρ) :=
+  kernelRisk_toKernel μ σ ρ hs
+
+example (μ : StdSimplex ℝ ℕ) (σ : Experiment ℕ Bool) (ρ : Experiment Bool ℝ)
+    (G : SenderReceiverGame ℕ ℝ) (s : ℝ) (hs : ∀ x ∈ μ.weights.support, ∀ a, G.senderPayoff x a ≤ s) :
+    kernelRisk (toPMF μ).toMeasure σ.toKernel ρ.toKernel s G.senderPayoff =
+      ENNReal.ofReal (s - G.senderPolicyPayoff μ σ ρ) :=
+  kernelRisk_toKernel_of_support μ σ ρ hs
+
+example (G : SenderReceiverGame ℕ ℝ) (μ : StdSimplex ℝ ℕ)
+    (σ : Experiment ℕ Bool) (ρ : Experiment Bool ℝ) (s r : ℝ)
+    (h : G.IsKernelCheapTalkEquilibrium (toPMF μ).toMeasure σ.toKernel ρ.toKernel s r) :
+    G.IsCheapTalkEquilibrium μ σ ρ := h.isCheapTalkEquilibrium
+
+-- A finite action menu gives the converse, even with the infinite state type.
+example (G : SenderReceiverGame ℕ Bool) (μ : StdSimplex ℝ ℕ)
+    (σ : Experiment ℕ Bool) (ρ : Experiment Bool Bool) (s r : ℝ)
+    (hs : ∀ x a, G.senderPayoff x a ≤ s) (hr : ∀ x a, G.receiverPayoff x a ≤ r)
+    (h : G.IsCheapTalkEquilibrium μ σ ρ) :
+    G.IsKernelCheapTalkEquilibrium (toPMF μ).toMeasure σ.toKernel ρ.toKernel s r :=
+  (G.isKernelCheapTalkEquilibrium_toKernel_iff μ σ ρ hs hr).mpr h
+
+variable (G : SenderReceiverGame ℝ ℝ) (μ : Measure ℝ) [IsProbabilityMeasure μ]
+  (σ : Kernel ℝ Bool) (ρ : Kernel Bool ℝ) [IsMarkovKernel σ] [IsMarkovKernel ρ]
+
+example (h : G.IsKernelCheapTalkEquilibrium μ σ ρ 0 0) :
+    G.IsKernelCheapTalkEquilibrium μ σ ρ 1 1 :=
+  h.change_bounds_ae (h.sender_le.mono fun _ hx a => (hx a).trans zero_le_one)
+    (h.receiver_le.mono fun _ hx a => (hx a).trans zero_le_one)
+
+example (h : G.IsKernelCheapTalkEquilibrium μ σ ρ 0 0)
+    (hs : ∀ x a, G.senderPayoff x a ≤ 1) (hr : ∀ x a, G.receiverPayoff x a ≤ 1) :
+    G.IsKernelCheapTalkEquilibrium μ σ ρ 1 1 :=
+  h.change_bounds hs hr
+
+example (hs : ∀ x a, G.senderPayoff x a ≤ 0) :
+    kernelRisk μ σ ρ 1 G.senderPayoff = kernelRisk μ σ ρ 0 G.senderPayoff + 1 := by
+  simpa using kernelRisk_change_bound (μ := μ) (σ := σ) (ρ := ρ) hs zero_le_one
+
+example (h : G.IsKernelCheapTalkEquilibrium μ σ ρ 0 0) :
+    kernelRisk μ σ ρ 1 G.senderPayoff = kernelRisk μ σ ρ 0 G.senderPayoff + 1 := by
+  simpa using kernelRisk_change_bound_ae (σ := σ) (ρ := ρ) h.sender_le zero_le_one
+
+example (τ : Kernel ℝ Bool) [IsMarkovKernel τ] (h : G.IsKernelCheapTalkEquilibrium μ σ ρ 0 0)
+    (he : ∀ᵐ x ∂μ, σ x = τ x) :
+    G.IsKernelCheapTalkEquilibrium μ τ ρ 0 0 ∧
+    kernelRisk μ σ ρ 0 G.senderPayoff = kernelRisk μ τ ρ 0 G.senderPayoff :=
+  ⟨h.congr_ae_sender he, kernelRisk_congr_ae_sender ρ _ _ he⟩
+
+example (f : ℝ → Bool) (hf : Measurable f) (ν : Bool → Measure ℝ)
+    (hcell : ∀ m, ∀ᵐ x ∂ν m, f x = m) :
+    kernelRisk (Measure.sum ν) (Kernel.deterministic f hf) ρ 0 G.receiverPayoff =
+      ∑' m, ∫⁻ x, ∫⁻ a, ENNReal.ofReal (0 - G.receiverPayoff x a) ∂ρ m ∂ν m :=
+  kernelRisk_eq_tsum hf ρ _ _ rfl hcell
+
+-- A fixed pointwise alternative yields an almost sure comparison.
+example (f : ℝ → Bool) (hf : Measurable f) (g : Bool → ℝ) (hg : Measurable g)
+    (h : G.IsKernelCheapTalkEquilibrium μ (Kernel.deterministic f hf)
+      (Kernel.deterministic g hg) 0 0) :
+    ∀ᵐ x ∂μ, G.senderPayoff x (g true) ≤ G.senderPayoff x (g (f x)) :=
+  h.ae_prefer true
+
+-- The two inequalities for constant payoffs hold on every measurable fiber.
+example (f : ℝ → Bool) (hf : Measurable f) (g : Bool → ℝ) (hg : Measurable g)
+    (ν : Bool → Measure ℝ) (hsum : μ = Measure.sum ν)
+    (hcell : ∀ i, ∀ᵐ x ∂ν i, f x = i) :
+    (⟨fun _ _ => 0, fun _ _ => 0⟩ : SenderReceiverGame ℝ ℝ).IsKernelCheapTalkEquilibrium
+      μ (Kernel.deterministic f hf) (Kernel.deterministic g hg) 0 0 :=
+  isKernelCheapTalkEquilibrium_deterministic hf hg measurable_const measurable_const
+    (ae_of_all _ fun _ _ => le_rfl) (ae_of_all _ fun _ _ => le_rfl)
+    (by simp [kernelRisk]) (by simp [kernelRisk]) hsum hcell
+    (ae_of_all _ fun _ _ => le_rfl) (fun _ _ => le_rfl)
+
+end KernelCheapTalk
+
+section UniformCheapTalk
+
+open SenderReceiverGame SenderReceiverGame.IntervalPartition Set ProbabilityTheory MeasureTheory
+
+variable {n k : ℕ} (P : IntervalPartition n) (Q : IntervalPartition k) (b : ℝ)
+
+example : 0 < n := P.pos
+example : StrictMonoOn P.cut (Iic n) := P.strictMonoOn_cut
+example : StrictMono P.midpoint := P.strictMono_midpoint
+example : ⋃ i, P.bin i = Ioc 0 1 := P.iUnion_bin
+example : Pairwise (Function.onFun Disjoint P.bin) := P.pairwiseDisjoint_bin
+example : Measurable P.encode := P.measurable_encode
+example (i : Fin n) (x : ℝ) (hx : x ∈ P.bin i) : P.encode x = i := P.encode_eq hx
+example (i : Fin n) : 0 < P.width i := P.width_pos i
+example : ∑ i, P.width i = 1 := P.sum_width
+example : 0 ≤ P.distortion := P.distortion_nonneg
+
+-- Every bin is reached. Only the receiver's comparison with the midpoint rule is needed.
+example (ρ : Kernel (Fin n) ℝ) [IsMarkovKernel ρ]
+    (h : kernelRisk uniformPrior P.encoder ρ 0 (quadratic id b).receiverPayoff ≤
+      kernelRisk uniformPrior P.encoder (decoder P.midpoint) 0 (quadratic id b).receiverPayoff) :
+    ρ = decoder P.midpoint := eq_decoder_midpoint_of_le h
+
+example (ρ : Kernel (Fin n) ℝ) [IsMarkovKernel ρ] :
+    kernelRisk uniformPrior P.encoder ρ 0 (quadratic id b).receiverPayoff =
+      ENNReal.ofReal P.distortion +
+        ∑ i, ∫⁻ a, ENNReal.ofReal (P.width i * (P.midpoint i - a) ^ 2) ∂ρ i :=
+  P.receiverRisk_kernel b ρ
+
+example (ρ : Kernel (Fin n) ℝ) [IsMarkovKernel ρ]
+    (h : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder ρ 0 0) :
+    ρ = decoder P.midpoint ∧ ∀ i ≤ n, P.cut i = uniformCut b n i :=
+  (P.equilibrium_iff_kernel b ρ).mp h
+
+example (ρ : Kernel (Fin n) ℝ) (τ : Kernel (Fin k) ℝ) [IsMarkovKernel ρ] [IsMarkovKernel τ]
+    (h : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder ρ 0 0)
+    (hQ : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior Q.encoder τ 0 0)
+    (hkn : k < n) :
+    kernelRisk uniformPrior P.encoder ρ 0 (quadratic id b).receiverPayoff <
+      kernelRisk uniformPrior Q.encoder τ 0 (quadratic id b).receiverPayoff :=
+  (risk_lt_of_more_bins_kernel h hQ hkn).2
+
+example : ¬ ∃ (P : IntervalPartition 2) (ρ : Kernel (Fin 2) ℝ) (_ : IsMarkovKernel ρ),
+    (quadratic id (1 / 4 : ℝ)).IsKernelCheapTalkEquilibrium uniformPrior P.encoder ρ 0 0 := by
+  rw [exists_uniform_kernel_equilibrium_iff (by decide)]
+  norm_num
+
+example (hb : b ≠ 0) (ρ : Kernel (Fin n) ℝ) [IsMarkovKernel ρ]
+    (h : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder ρ 0 0) :
+    n ≤ ⌈(Real.sqrt (1 + 2 / |b|) - 1) / 2⌉₊ :=
+  (isGreatest_uniform_kernel_binCount hb).2 ⟨P, ρ, inferInstance, h⟩
+
+example (h : P.HasIndifferentCuts b) (i : ℕ) (hi : i + 1 < n) :
+    P.cut (i + 2) - P.cut (i + 1) = P.cut (i + 1) - P.cut i + 4 * b :=
+  P.hasIndifferentCuts_iff_width.mp h i hi
+
+example (h : P.HasIndifferentCuts b) (i : Fin n) (x : ℝ) (hx : x ∈ P.bin i) (j : Fin n) :
+    (quadratic id b).senderPayoff x (P.midpoint j) ≤ (quadratic id b).senderPayoff x (P.midpoint i) :=
+  P.hasIndifferentCuts_iff_prefer.mp h i x ⟨hx.1.le, hx.2⟩ j
+
+example (h : P.HasIndifferentCuts b) :
+    P.distortion = 1 / (12 * (n : ℝ) ^ 2) + ((n : ℝ) ^ 2 - 1) * b ^ 2 / 3 :=
+  h.distortion_eq
+
+example (g : Fin n → ℝ) :
+    kernelRisk uniformPrior P.encoder (decoder g) 0 (quadratic id b).senderPayoff =
+      ENNReal.ofReal (P.distortion + ∑ i, P.width i * (P.midpoint i + b - g i) ^ 2) :=
+  P.senderRisk b g
+
+example (g : Fin n → ℝ) :
+    kernelRisk uniformPrior P.encoder (decoder g) 0 (quadratic id b).receiverPayoff =
+      ENNReal.ofReal (P.distortion + ∑ i, P.width i * (P.midpoint i - g i) ^ 2) :=
+  P.receiverRisk g
+
+example : kernelRisk uniformPrior P.encoder (decoder P.midpoint) 0
+    (quadratic id b).senderPayoff = ENNReal.ofReal (P.distortion + b ^ 2) :=
+  P.senderRisk_midpoint b
+
+example : kernelRisk uniformPrior P.encoder (decoder P.midpoint) 0
+    (quadratic id b).receiverPayoff = ENNReal.ofReal P.distortion :=
+  P.receiverRisk_midpoint b
+
+example (g : Fin n → ℝ) (h : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder
+    (decoder g) 0 0) : g = P.midpoint ∧ P.HasIndifferentCuts b :=
+  ⟨eq_midpoint_of_equilibrium h, P.hasIndifferentCuts_iff_cut.mpr ((P.equilibrium_iff b g).mp h).2⟩
+
+example (h : P.HasIndifferentCuts b) (hQ : Q.HasIndifferentCuts b) (hkn : k < n) :
+    P.distortion < Q.distortion := h.distortion_lt hQ hkn
+
+example (h : P.HasIndifferentCuts b) (hQ : Q.HasIndifferentCuts b) (hkn : k < n) :
+    kernelRisk uniformPrior P.encoder (decoder P.midpoint) 0 (quadratic id b).senderPayoff <
+      kernelRisk uniformPrior Q.encoder (decoder Q.midpoint) 0 (quadratic id b).senderPayoff :=
+  (risk_lt_of_more_bins h.equilibrium hQ.equilibrium hkn).1
+
+-- Strictness at the threshold matters for either sign of the bias.
+example : ¬ ∃ (P : IntervalPartition 2) (g : Fin 2 → ℝ),
+    (quadratic id (-1 / 4 : ℝ)).IsKernelCheapTalkEquilibrium uniformPrior P.encoder (decoder g) 0 0 := by
+  rw [exists_two_bin_equilibrium_iff]
+  norm_num
+
+example (hn : 0 < n) : ∃ (P : IntervalPartition n) (g : Fin n → ℝ),
+    (quadratic id (0 : ℝ)).IsKernelCheapTalkEquilibrium uniformPrior P.encoder (decoder g) 0 0 :=
+  (exists_uniform_equilibrium_iff hn 0).mpr (by simp)
+
+example (hb : b ≠ 0) : IsGreatest {n : ℕ | ∃ (P : IntervalPartition n) (g : Fin n → ℝ),
+    (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder (decoder g) 0 0}
+    ⌈(Real.sqrt (1 + 2 / |b|) - 1) / 2⌉₊ := isGreatest_uniform_binCount hb
+
+example (hb : b ≠ 0) (h : P.HasIndifferentCuts b) :
+    n ≤ ⌈(Real.sqrt (1 + 2 / |b|) - 1) / 2⌉₊ :=
+  (exists_uniform_equilibrium_iff_le_ceil P.pos hb).mp ⟨P, _, h.equilibrium⟩
+
+end UniformCheapTalk
+
 section Teams
 
 variable {N Ω : Type*} {Y E : N → Type*} (T : StaticTeam N Ω Y E)

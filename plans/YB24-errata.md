@@ -4,7 +4,7 @@ These are GameTheoryLib's working notes on Yüksel & Başar, *Stochastic Teams,
 Games, and Control under Information Constraints* (Birkhäuser, 2024). Page
 numbers refer to the printed book. [11A](11A.md) and [11B](11B.md) use the
 noiseless policy game of §18.1 with finitely supported laws and negated costs.
-[11E](11E.md) and [11F](11F.md) check the quadratic case in §18.2. Links identify the results
+[11E](11E.md), [11F](11F.md) and [11J](11J.md) check the quadratic case in §18.2. Links identify the results
 proved in Lean. Throughout these notes $b$ denotes the book's bias.
 
 ## Integration variables
@@ -17,6 +17,23 @@ in the source space. An integral over just the signal and source requires
 averaging the cost over the decoder's action law first. The
 [policy game](../GameTheoryLib/Information/Communication/PolicyGame.lean)
 uses the composed channel and allows a separate action type.
+
+## Finite losses at equilibrium
+
+The cost map in §9.2, equation (9.2), p. 337, is real-valued. Compare
+Definition 9.2.3 on p. 340 and the signaling policies in (18.1), p. 669.
+The [kernel model](../GameTheoryLib/Information/Communication/KernelCheapTalk.lean)
+keeps finite expected losses at the proposed equilibrium and allows
+infinite losses for deviations. This extension is a library convention.
+For each payoff the bound must hold simultaneously for all actions at
+almost every state, so that a state-dependent action cannot select an
+exception to the bound.
+
+The [infinite-loss example](../GameTheoryLib/Examples/Information/InfiniteLoss.lean)
+explains why this matters. Even with a zero-loss separating equilibrium,
+pooling can give infinite expected loss against every receiver deviation.
+Comparisons in the extended order alone then accept a strictly dominated
+action. Finiteness of some other policy pair would not exclude it.
 
 ## Babbling needs a prior best action
 
@@ -148,6 +165,33 @@ sender payoff obstruction on a countably infinite alphabet.
   proves the first inequality after multiplying by two and shifting the
   origin to the first action. Swapping the actions gives the second.
   Averaging both gives (18.9) with its printed weak inequality.
+
+## Uniform intervals and uniqueness
+
+Theorem 18.2.13 (pp. 680–681), attributed by the book to Crawford and
+Sobel (1982), reference 189, uses the nonzero bias convention stated
+on p. 671. The printed ceiling is correct. For uniform bins of positive
+length the conditional mean in (18.4) is the midpoint. With the **book's**
+bias, (18.5) gives $\ell_{i+1}=\ell_i-4b$. Summing the widths to one
+gives $\ell_i=1/n+2b(n+1-2i)$ for $1\le i\le n$. The shortest width is
+$1/n-2|b|(n-1)$, so equality in $2|b|n(n-1)\le 1$ loses a bin.
+For instance $|b|=1/4$ permits one bin. For $b=0$ every finite positive
+count works and the displayed ceiling formula is undefined.
+
+Read uniqueness for a fixed count as uniqueness of the **ordered cuts
+and induced actions**. Exchanging labels and changing the reply rule
+accordingly gives another policy pair. A cutoff type is indifferent and
+has probability zero. Assigning it to the other bin leaves both players'
+incentives unchanged. This is a scope qualification for the term
+“unique equilibrium” in the text.
+
+The [interval characterization](../GameTheoryLib/Information/Communication/UniformCheapTalk.lean)
+uses the opposite bias sign and right-closed bins. The
+[maximum and loss comparison](../GameTheoryLib/Information/Communication/UniformBinCount.lean)
+concern these interval encoders with arbitrary Markov receivers. Matching
+the midpoint loss forces each receiver law to put unit mass at the
+midpoint. Both players may deviate to any Markov policy. Classification
+of arbitrary measurable encoders remains open here.
 
 ## What full revelation identifies
 
