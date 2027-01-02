@@ -1,17 +1,21 @@
 module
 
 public import GameTheoryLib.Examples.Information.BiasedAdvice
+public import GameTheoryLib.Examples.Information.BiasedAdviceCheapTalk
+public import GameTheoryLib.Examples.Information.BiasedAdvicePersuasion
 public import GameTheoryLib.Examples.Information.BinarySensor
 public import GameTheoryLib.Examples.Information.NonconvexTeam
+public import GameTheoryLib.Examples.Information.OffPathAdvice
+public import GameTheoryLib.Examples.Information.PartialDisclosure
 public import GameTheoryLib.Examples.Information.Prosecutor
+public import GameTheoryLib.Examples.Information.RandomizedAdvice
 public import GameTheoryLib.Examples.Information.TeamEstimation
+public import GameTheoryLib.Examples.Information.ThresholdAdvice
 public import GameTheoryLib.Examples.Information.UnsharedNews
 
 /-!
 # Information and team examples
 
-Quadratic team estimation from private bits, a nonconvex counterexample
-separating person-by-person and team optimality, binary symmetric sensor
-garblings, persuasion of a judge, news that no experiment can use, and biased
-advice.
+Worked games and counterexamples for team decisions, statistical experiments,
+cheap talk and persuasion.
 -/

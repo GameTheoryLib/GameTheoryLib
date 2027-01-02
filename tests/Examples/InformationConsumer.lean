@@ -1,5 +1,6 @@
 import GameTheoryLib.Information
 import GameTheoryLib.Examples.Information
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples
@@ -10,13 +11,129 @@ section BiasedAdvice
 
 open GameTheoryLib.Examples.BiasedAdvice
 
+-- The original discrete advice game uses the same positive bias convention.
+example : game = SenderReceiverGame.quadraticOn (fun i : Fin 3 => (i : ℝ))
+    (fun a : Fin 5 => (a : ℝ) / 2) (3 / 5) := by
+  simp only [game, SenderReceiverGame.quadraticOn, Real.norm_eq_abs, sq_abs]
+  congr 1 <;> funext i a <;> rw [← neg_sub, neg_sq]
+
 -- The best experiment gives the sender at least as much as the advice.
 example : (-79 / 150 : ℝ) ≤ concaveEnvelope game.senderValue prior := by
-  rw [← sender_payoffs.1]
-  refine le_of_eq_of_le ?_ isCheapTalkEquilibrium_advice.le_concaveEnvelope
-  refine Convexity.iConvexComb_congr fun ω _ => ?_
-  rw [Experiment.postprocess, ← Convexity.iConvexComb_assoc]
-  simp only [Experiment.deterministic, Convexity.iConvexComb_single]
+  simpa only [game.senderPolicyPayoff_deterministic, sender_payoffs.1] using
+    isCheapTalkEquilibrium_advice.le_concaveEnvelope
+
+-- Announcing the sampled action preserves both payoffs and receiver obedience.
+example : game.IsOptimalRule prior (advice.postprocess (.deterministic reply)) id :=
+  isCheapTalkEquilibrium_advice.isOptimalRule
+
+example : game.expectedSenderPayoff prior (advice.postprocess (.deterministic reply)) id =
+    -79 / 150 := by
+  simp [sender_payoffs.1]
+
+example : game.expectedReceiverPayoff prior (advice.postprocess (.deterministic reply)) id =
+    -1 / 6 := by
+  calc
+    _ = game.expectedReceiverPayoff prior advice reply := by simp
+    _ = -1 / 6 := receiver_payoffs.1
+
+-- The profitable deviation (action index 1, corresponding to 1/2) is never recommended.
+example (ω : Fin 3) : (advice.postprocess (.deterministic reply) ω).weights 1 = 0 := by
+  fin_cases ω <;> simp [advice, Experiment.postprocess, Experiment.deterministic, reply]
+
+-- Obedience and payoff preservation can hold even when the sender gains a deviation.
+example : ¬ game.IsCheapTalkEquilibrium prior (advice.postprocess (.deterministic reply))
+    (.deterministic id) :=
+  not_isCheapTalkEquilibrium_direct
+
+example : (game.policyGame prior (Fin 2)).toStrategicGame.IsNashEquilibrium
+    ((game.policyGame prior (Fin 2)).profile advice (.deterministic reply)) :=
+  (game.isNashEquilibrium_iff_isCheapTalkEquilibrium prior _ _).mpr isCheapTalkEquilibrium_advice
+
+example : prior.weights.support = Finset.univ :=
+  Finset.eq_univ_of_forall mem_support_prior
+
+example : (prior.iConvexComb fun ω => (ω : ℝ)) = 1 := by
+  rw [iConvexComb_prior]
+  norm_num
+
+example : (-896 / 975, -7 / 15) ∈ game.cheapTalkPayoffs prior (Fin 2) :=
+  ⟨_, _, isCheapTalkEquilibrium_mixedAdvice, payoffs_mixedAdvice⟩
+
+example : game.cheapTalkPayoffs prior Unit = {(-77 / 75, -2 / 3)} :=
+  cheapTalkPayoffs_eq_singleton Unit
+
+-- Enlarging the alphabet from two labels to countably many adds no payoff pairs.
+example : game.cheapTalkPayoffs prior ℕ = game.cheapTalkPayoffs prior (Fin 2) := by
+  rw [cheapTalkPayoffs_eq Fin.valEmbedding, cheapTalkPayoffs_eq (Function.Embedding.refl _)]
+
+variable {M : Type*} {σ : Experiment (Fin 3) M} {ρ : Experiment M (Fin 5)}
+
+example (h : game.IsCheapTalkEquilibrium prior σ ρ)
+    (hp : σ.postprocess ρ ≠ fun _ => .single 2)
+    (ha : σ.postprocess ρ ≠ advice.postprocess (.deterministic reply)) :
+    σ.postprocess ρ = mixedAdvice.postprocess mixedReply :=
+  ((postprocess_cases h).resolve_left hp).resolve_left ha
+
+example (h : game.IsCheapTalkEquilibrium prior σ ρ) :
+    (game.senderPolicyPayoff prior σ ρ, game.receiverPolicyPayoff prior σ ρ) ∈
+      game.cheapTalkPayoffs prior (Fin 2) := by
+  rw [cheapTalkPayoffs_eq (Function.Embedding.refl _)]
+  exact payoffs_mem h
+
+example (h : game.IsCheapTalkEquilibrium prior σ ρ) :
+    game.senderPolicyPayoff prior σ ρ ≤ game.expectedSenderPayoff prior advice reply ∧
+    game.receiverPolicyPayoff prior σ ρ ≤ game.expectedReceiverPayoff prior advice reply :=
+  ⟨(senderPolicyPayoff_le h).trans_eq sender_payoffs.1.symm,
+    (receiverPolicyPayoff_le h).trans_eq receiver_payoffs.1.symm⟩
+
+example (hσ : ∀ m ω ω', ω ≠ ω' → (σ ω).weights m = 0 ∨ (σ ω').weights m = 0)
+    (hr : game.IsReceiverBestResponse prior σ ρ) :
+    σ.postprocess ρ = .deterministic truthReply ∧
+      game.senderPolicyPayoff prior σ ρ = -9 / 25 :=
+  ⟨postprocess_of_reveals hσ hr, senderPolicyPayoff_of_reveals hσ hr⟩
+
+example (hσ : ∀ m ω ω', ω ≠ ω' → (σ ω).weights m = 0 ∨ (σ ω').weights m = 0)
+    (hr : game.IsReceiverBestResponse prior σ ρ) :
+    game.senderPolicyPayoff prior σ ρ <
+      game.senderPolicyPayoff prior noisyReport (.deterministic noisyReply) :=
+  senderPolicyPayoff_lt_noisyReport hσ hr (isReceiverBestResponse_noisyReport_iff.mpr rfl)
+
+-- The strict improvement survives every choice of best responses.
+example {δ δ' : Experiment (Fin 3) (Fin 5)}
+    (ht : game.IsReceiverBestResponse prior (.deterministic id) δ)
+    (hn : game.IsReceiverBestResponse prior noisyReport δ') :
+    game.senderPolicyPayoff prior noisyReport δ' -
+      game.senderPolicyPayoff prior (.deterministic id) δ = 1 / 300 := by
+  rw [senderPolicyPayoff_noisyReport hn, isReceiverBestResponse_truth_iff.mp ht,
+    SenderReceiverGame.senderPolicyPayoff, iConvexComb_prior]
+  norm_num [Experiment.postprocess, Experiment.deterministic, truthReply, game]
+
+example (q : Convexity.StdSimplex ℝ (Fin 3)) :
+    game.senderValue q ≤ concaveEnvelope game.senderValue prior := by
+  rw [concaveEnvelope_eq]
+  exact senderValue_le q
+
+example : game.senderValue prior < game.expectedSenderPayoff prior optimalReport ![0, 2, 3] := by
+  rw [senderValue_prior, rounding_down.2]
+  norm_num
+
+-- Rounding up is an optimistic Stackelberg response, even among randomized policies.
+example : (game.policyGame prior (Fin 3)).IsStackelbergResponse .optimistic optimalReport
+    (.deterministic optimalReply) := by
+  refine ⟨game.isReceiverBestResponse_deterministic_iff.mpr isOptimalRule_optimalReport, ?_⟩
+  intro δ (h : game.IsReceiverBestResponse prior optimalReport δ)
+  change game.senderPolicyPayoff prior optimalReport δ ≤
+    game.senderPolicyPayoff prior optimalReport (.deterministic optimalReply)
+  rw [game.senderPolicyPayoff_deterministic, expectedSenderPayoff_optimalReport,
+    ← concaveEnvelope_eq]
+  exact h.le_concaveEnvelope
+
+example (h : game.IsCheapTalkEquilibrium prior σ ρ) :
+    concaveEnvelope game.senderValue prior - game.senderPolicyPayoff prior advice
+      (.deterministic reply) ≤
+    concaveEnvelope game.senderValue prior - game.senderPolicyPayoff prior σ ρ := by
+  rw [commitment_gap_eq]
+  exact commitment_gap_le h
 
 end BiasedAdvice
 
@@ -64,6 +181,66 @@ example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_n
 
 end BinarySensor
 
+section OffPathAdvice
+
+open GameTheoryLib.Examples.OffPathAdvice SenderReceiverGame
+
+-- Both bits occur. The empty message leaves room for an irrational Nash reply.
+example (b : Bool) : none ∉ (prior.iConvexComb (sender b)).weights.support := by
+  rw [reached_iff]
+  simp
+
+example : game.IsCheapTalkEquilibrium prior (sender false) (receiver none) ∧
+    ¬ ∃ q, game.IsWeakPerfectBayesianEquilibrium prior (sender false) (receiver none) q :=
+  ⟨isCheapTalkEquilibrium false none, fun ⟨q, h⟩ =>
+    not_isWeakPerfectBayesianEquilibrium_receiver prior _ q h⟩
+
+-- No choice of new replies alone works at the old outcome.
+example {ρ : Experiment (Option Bool) (Option Bool)}
+    (he : outcomeLaw prior (sender false) (receiver none) = outcomeLaw prior (sender false) ρ) :
+    ¬ ∃ q, game.IsWeakPerfectBayesianEquilibrium prior (sender false) ρ q :=
+  fun ⟨q, h⟩ => not_isWeakPerfectBayesianEquilibrium_sender q he h
+
+-- Either fallback bit works once the null type sends the high bit.
+example (i : Bool) : game.IsCheapTalkEquilibrium prior (sender true) (receiver (some i)) ∧
+    outcomeLaw prior (sender true) (receiver (some i)) =
+      outcomeLaw prior (sender false) (receiver none) :=
+  ⟨(isWeakPerfectBayesianEquilibrium i).isCheapTalkEquilibrium, (outcomeLaw_eq i).symm⟩
+
+end OffPathAdvice
+
+section PartialDisclosure
+
+open GameTheoryLib.Examples.PartialDisclosure
+
+example : (prior.iConvexComb partialReport).weights.support.card = 3 ∧
+    (prior.iConvexComb fullReport).weights.support.card = 2 := by
+  rw [support_partialReport, support_fullReport]
+  norm_num
+
+-- Dropping the neutral message strictly improves receiver welfare.
+example : game.IsCheapTalkEquilibrium prior fullReport (.deterministic id) ∧
+    game.receiverPolicyPayoff prior partialReport (.deterministic id) <
+      game.receiverPolicyPayoff prior fullReport (.deterministic id) := by
+  refine ⟨isCheapTalkReduction_fullReport.equilibrium, ?_⟩
+  have hp := congrArg Prod.snd payoffs_partialReport
+  have hf := congrArg Prod.snd payoffs_fullReport
+  dsimp only at hp hf
+  rw [hp, hf]
+  norm_num
+
+-- The original pair is attainable on three messages and impossible on two.
+example : (0, 3 / 4) ∈ game.cheapTalkPayoffs prior (Option Bool) ∧
+    (0, 3 / 4) ∉ game.cheapTalkPayoffs prior Bool := by
+  refine ⟨⟨partialReport, .deterministic id, isCheapTalkEquilibrium_partialReport,
+    payoffs_partialReport⟩, ?_⟩
+  rintro ⟨σ, ρ, h, he⟩
+  have hcard := three_le_card_of_payoffs h.2 (congrArg Prod.fst he) (congrArg Prod.snd he)
+  have hle := hcard.trans (Finset.card_le_univ _)
+  norm_num at hle
+
+end PartialDisclosure
+
 section Prosecutor
 
 open GameTheoryLib.Examples.Prosecutor
@@ -75,6 +252,33 @@ example (μ : Convexity.StdSimplex ℝ (Fin 2)) (h : μ.weights 1 = 3 / 10) :
   norm_num
 
 end Prosecutor
+
+section RandomizedAdvice
+
+open GameTheoryLib.Examples.RandomizedAdvice
+
+-- A randomized equilibrium produces a payoff no deterministic reply can reproduce.
+example : (game.policyGame (.single ()) Bool).toStrategicGame.IsNashEquilibrium
+    ((game.policyGame (.single ()) Bool).profile (fun _ => coin) (fun _ => coin)) :=
+  (game.isNashEquilibrium_iff_isCheapTalkEquilibrium _ _ _).mpr isCheapTalkEquilibrium_coin
+
+example {M : Type*} {σ : Experiment Unit M} {r : M → Bool}
+    (h : game.IsCheapTalkEquilibrium (.single ()) σ (.deterministic r)) :
+    game.expectedSenderPayoff (.single ()) σ r ≠
+      game.senderPolicyPayoff (.single ()) (fun _ => coin) (fun _ => coin) := by
+  rw [senderPolicyPayoff_coin]
+  exact expectedSenderPayoff_ne_half h.1
+
+-- Both actions have positive probability, yet direct recommendations fail.
+example (a : Bool) :
+    (Experiment.postprocess (fun _ : Unit => coin) (fun _ => coin) ()).weights a = 1 / 2 := by
+  rw [Experiment.postprocess, Convexity.iConvexComb_const]
+  norm_num [coin, Convexity.StdSimplex.weights_barycenter_apply]
+
+example : ¬ game.IsCheapTalkEquilibrium (.single ()) (fun _ => coin) (.deterministic id) :=
+  fun h => postprocess_ne_coin h.1 (Experiment.postprocess_id _)
+
+end RandomizedAdvice
 
 section Teams
 
@@ -111,6 +315,57 @@ example : ¬ ConvexOn ℝ NonconvexTeam.team.feasible NonconvexTeam.team.expecte
   NonconvexTeam.not_convexOn_expectedCost
 
 end Teams
+
+section ThresholdAdvice
+
+open Convexity GameTheoryLib.Examples.ThresholdAdvice
+
+-- Both a truthful policy and one-message pooling are equilibria at equality.
+example : (binary.policyGame coin (Fin 2)).toStrategicGame.IsNashEquilibrium
+    ((binary.policyGame coin (Fin 2)).profile (.deterministic id)
+      (.deterministic (fun i => (i : ℝ)))) :=
+  (binary.isNashEquilibrium_iff_isCheapTalkEquilibrium _ _ _).mpr isCheapTalkEquilibrium_truth
+
+example : (binary.policyGame coin Unit).toStrategicGame.IsNashEquilibrium
+    ((binary.policyGame coin Unit).profile (fun _ => .single ()) (fun _ => .single (1 / 2))) :=
+  (binary.isNashEquilibrium_iff_isCheapTalkEquilibrium _ _ _).mpr isCheapTalkEquilibrium_pool
+
+example : binary.receiverPolicyPayoff coin (fun _ => .single ()) (fun _ => .single (1 / 2)) <
+    binary.receiverPolicyPayoff coin (.deterministic id) (.deterministic (fun i => (i : ℝ))) := by
+  rw [receiverPayoffs_binary.1, receiverPayoffs_binary.2]
+  norm_num
+
+-- The two actions at state one attain the theoretical maximum.
+example : (report.postprocess (.deterministic reply) 1).weights.support.card = 2 := by
+  have he : (report.postprocess (.deterministic reply) 1).weights.support =
+      {reply false, reply true} := by
+    ext a
+    rw [Experiment.postprocess, mem_support_iConvexComb_iff]
+    simp [Experiment.deterministic, report, Finsupp.mem_support_iff, StdSimplex.duple,
+      Finsupp.single_apply, Bool.exists_bool]
+  have hne : reply false ≠ reply true := by norm_num [reply]
+  rw [he, Finset.card_pair hne]
+
+example : game.receiverPolicyPayoff prior report (.deterministic reply) = -13 / 60 :=
+  receiverPolicyPayoff_report
+
+-- Even on an infinite alphabet a deterministic encoder cannot match the sender payoff.
+example {f : Fin 3 → ℕ} {ρ : Experiment ℕ ℝ}
+    (h : game.IsCheapTalkEquilibrium prior (.deterministic f) ρ) :
+    game.senderPolicyPayoff prior (.deterministic f) ρ ≠
+      game.senderPolicyPayoff prior report (.deterministic reply) := by
+  have h₁ := h.2
+  have h₂ := isCheapTalkEquilibrium_report.2
+  unfold game at h₁ h₂ ⊢
+  rw [h₁.quadratic_payoff_eq, h₂.quadratic_payoff_eq, ne_eq, sub_left_inj]
+  exact receiverPolicyPayoff_ne_report h.2
+
+example {M : Type*} {f : Fin 3 → M} {ρ : Experiment M ℝ}
+    (h : game.IsCheapTalkEquilibrium prior (.deterministic f) ρ) :
+    game.receiverPolicyPayoff prior (.deterministic f) ρ ∈ ({0, -1 / 6, -2 / 3} : Set ℝ) :=
+  receiverPolicyPayoff_deterministic_mem h.2
+
+end ThresholdAdvice
 
 section UnsharedNews
 

@@ -7,5 +7,5 @@ public import GameTheoryLib.Information.Teams
 /-!
 # Information structures
 
-Radner team optimality, Blackwell comparison of experiments, Bayesian persuasion and cheap talk.
+Radner team optimality, Blackwell comparison and sender–receiver games with or without commitment.
 -/

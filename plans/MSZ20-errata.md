@@ -3,21 +3,64 @@
 These are GameTheoryLib's working notes on Maschler, Solan & Zamir, *Game
 Theory*, 2nd edition, Cambridge University Press (2020). “Proved” refers to the
 Lean statement or counterexample. Numbers and pages follow the printed book.
-Only §§14.1–14.7 and the exercises that these notes and the Lean files cite were read with these notes in mind, for the
-Lean formalizations of [approachability](5B.md) and of
-[repeated games with incomplete information](5H.md).
+These notes cover the indifference principle and typewise deviations for
+[cheap talk](11B.md), [off-path beliefs](11C.md), and §§14.1–14.7 and selected exercises for
+[approachability](5B.md) and [repeated games with incomplete information](5H.md).
 
 Blackwell's Theorem 14.14 stands. The library proves it for every B-set, and Theorem 14.24 for convex
 targets.
 
 | Finding | Printed book | Status |
 |---|---|---|
+| [Deviation in the indifference proof](#deviation-in-the-indifference-proof) | Proof of Theorem 5.18, pp. 158–159 | Notation slips |
+| [Beliefs in an assessment](#beliefs-in-an-assessment) | Equations (7.33) and (7.41), pp. 286, 288 | Notation slips |
 | [Target inside a ball](#target-inside-a-ball) | Proof of Theorem 14.14, p. 589 | Missing step, counterexample and repaired theorem proved |
 | [Cross-references](#cross-references) | pp. 588, 597, 602 and 615–627 | Misprints |
 | [Proposition 14.36](#proposition-1436) | p. 603 | Misprints, not in Lean |
 | [Exercise 14.29 (d)](#exercise-1429-d) | p. 622 | False for $p\ne1/2$, counterexample proved, corrected set |
+| [Exercise 14.33 (b)](#exercise-1433-b) | pp. 625–626, equation (14.132) | Null-event qualification |
 | [Exercise 14.33 (k)](#exercise-1433-k) | p. 627 | Misprint, corrected in Lean |
 | [Exercise 14.33 (o)](#exercise-1433-o) | p. 627 | Holds up to every $\varepsilon>0$. Proved for a strategy that depends on $\varepsilon$ |
+
+## Deviation in the indifference proof
+
+The proof of Theorem 5.18 defines the deviating strategy as $\sigma_i$.
+Read the coefficient in (5.44) as $\sigma_i(t_i)$ and the coefficients
+inside the sums in (5.45)–(5.46) as $`\sigma_i^*(t_i)`$, consistently
+with (5.47). The player subscript is missing in those sums. The last
+paragraph on p. 159 calls the same deviation $\sigma_i'$.
+The statement and proof argument stand.
+
+For [cheap talk](../GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean),
+apply indifference separately at each positive-prior state. The proof of
+Theorem 9.53 (pp. 365–367) explicitly needs positive probability to lift
+an improvement by one type to an improvement before learning the type.
+The Lean result `isSenderBestResponse_iff_interim` allows zero-probability
+states by restricting this test to the prior's support. The receiver's
+corresponding restriction is to reached messages, as in Theorems 7.44–7.45
+(p. 287).
+
+## Beliefs in an assessment
+
+Definition 7.41 reserves $\mu_\sigma$ for the partial belief system induced
+by $\sigma$ at reached information sets. In (7.33) on p. 286 the left side
+takes a belief system $\mu$ as an argument, but the sum on the right uses
+$`\mu_{\sigma,U_i}(x)`$. Read the coefficient as $`\mu_{U_i}(x)`$ for the
+belief supplied to Definition 7.43. Otherwise the formula cannot evaluate
+a deviation at an unreached information set with a specified belief.
+
+Likewise, in (7.41) on p. 288 read the left side as $\mu(U)$, the belief
+at $U$ in the complete system of Definition 7.49. The right side is the limit of beliefs
+induced by the completely mixed profiles. At an unreached information set
+the printed $\mu_\sigma(U)$ need not be defined.
+
+The [cheap-talk specialization](../GameTheoryLib/Information/Communication/WeakPerfectBayesian.lean)
+uses a supplied belief at every message and imposes Bayes' rule where
+defined. It makes no claim of consistency in the sense of Definition 7.49.
+Remark 7.42 assumes positive chance probabilities. The library allows null
+states and requires sender optimality even there in the refined assessment.
+The [worked game](../GameTheoryLib/Examples/Information/OffPathAdvice.lean)
+shows why the sender may then have to change policy at those states.
 
 ## Target inside a ball
 
@@ -102,6 +145,20 @@ tangent for its own game, so this is an isolated slip.
 [HiddenState.lean](../GameTheoryLib/Examples/Repeated/HiddenState.lean) proves the counterexample
 (`not_isApproachable_of_subset_below`). For the corrected corner, it proves that every mixture has a
 response among the vectors below the corner (`isResponsive_below`), so this larger set is approachable.
+
+## Exercise 14.33 (b)
+
+The splitting in (14.132) divides by $p_k$. This formula applies to
+states that can actually be drawn. To specify a policy also at a null
+state, choose any lottery there. The assertion about conditioning on
+label $l$ likewise determines the posterior only when $\alpha_l>0$.
+Neither qualification changes the guarantee in the exercise.
+
+The [division-free identity](../GameTheoryLib/Information/Experiments/Posterior.lean)
+`IsPosterior.weights_mul_weights` covers both cases. In the book's notation
+it reads $\alpha_l p_k^l=p_k\lambda_l^k$. For [cheap talk](11D.md) this
+identifies the state and label pairs subject to sender incentives. An
+unused label can still be a profitable deviation.
 
 ## Exercise 14.33 (k)
 

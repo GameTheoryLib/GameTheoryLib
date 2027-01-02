@@ -1,8 +1,10 @@
 module
 
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Geometry.Convex.ConvexSpace.Module
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
+import GameTheoryLib.MathlibExtras.StdSimplex
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.FieldSimp
@@ -12,12 +14,15 @@ import Mathlib.Tactic.Linarith
 # Sums with few terms
 
 A nonnegative combination of vectors in dimension `d` can be replaced by one with the same sum and
-at most `d` positive weights, without decreasing a given linear objective.
+at most `d` positive weights, without decreasing a given linear objective. For a mixture
+of probability laws, the dimension can be taken to be the size of the mixture's support.
 -/
 
 namespace GameTheoryLib.MathlibExtras
 
 public section
+
+section Linear
 
 variable {ι E : Type*} [Fintype ι] [AddCommGroup E] [Module ℝ E]
 
@@ -101,6 +106,91 @@ theorem exists_ncard_support_le [FiniteDimensional ℝ E] (x : ι → E) (φ : E
         (fun i hi => hφ i (hsub.1 hi)) rfl
       exact ⟨w₂, hw₂, fun i hi => hz i (by_contra fun h' => hsub.1 h' hi), hx₂.trans hx,
         hv.trans hv₂, hcard⟩
+
+end Linear
+
+open Convexity
+
+variable {ι X : Type*}
+
+/-- A reweighting that preserves the mixture and uses at most the size of its support
+plus an allowance of `extra` components for additional constraints. -/
+structure IsSupportReduction (p : StdSimplex ℝ ι) (q : ι → StdSimplex ℝ X)
+    (p' : StdSimplex ℝ ι) (extra : ℕ := 0) : Prop where
+  /-- No new component enters the mixture. -/
+  support_subset : p'.weights.support ⊆ p.weights.support
+  /-- The mixture is unchanged. -/
+  iConvexComb_eq : p'.iConvexComb q = p.iConvexComb q
+  /-- The number of retained components respects the bound. -/
+  card_le : p'.weights.support.card ≤ (p.iConvexComb q).weights.support.card + extra
+
+/-- Preserve a mixture of laws and `k` further averages without decreasing a linear
+objective. Each extra average increases the bound on support size by one. -/
+theorem exists_isSupportReduction_of_moments {k : ℕ} (p : StdSimplex ℝ ι)
+    (q : ι → StdSimplex ℝ X) (u : Fin k → ι → ℝ) (v : ι → ℝ) :
+    ∃ p', IsSupportReduction p q p' k ∧ (∀ j, p'.iConvexComb (u j) = p.iConvexComb (u j)) ∧
+      p.iConvexComb v ≤ p'.iConvexComb v := by
+  classical
+  let S := (p.iConvexComb q).weights.support
+  let I := p.weights.support
+  let x (i : I) : S ⊕ Fin k → ℝ := Sum.elim (fun s => (q i).weights s) (fun j => u j i)
+  let φ : (S ⊕ Fin k → ℝ) →ₗ[ℝ] ℝ := ∑ s : S, LinearMap.proj (.inl s)
+  have hφ (i : I) : φ (x i) = 1 := by
+    have hsub : (q i).weights.support ⊆ S :=
+      fun s hs => mem_support_iConvexComb_iff.mpr ⟨i, i.property, hs⟩
+    simp only [φ, LinearMap.sum_apply, LinearMap.proj_apply, x, Sum.elim_inl, Finset.sum_coe_sort]
+    exact (Finsupp.sum_of_support_subset (q i).weights hsub (fun _ z => z)
+      (fun _ _ => rfl)).symm.trans (q i).total
+  obtain ⟨w, hw, -, hx, hv, hc⟩ := exists_ncard_support_le x φ (fun i => v i)
+    (w := fun i => p.weights i) (fun i => p.weights_nonneg i) fun i _ => (hφ i).symm ▸ one_pos
+  have htotal : ∑ i, w i = 1 := by
+    have h := congrArg φ hx
+    simp only [map_sum, map_smul, hφ, smul_eq_mul, mul_one, Finset.sum_coe_sort] at h
+    exact h.trans p.total
+  let t : StdSimplex ℝ I := ⟨Finsupp.equivFunOnFinite.symm w, hw, by
+    rw [Finsupp.sum_fintype _ _ fun _ => rfl]
+    exact htotal⟩
+  let p' := t.map (Subtype.val : I → ι)
+  have hs : p'.weights.support = t.weights.support.image Subtype.val :=
+    Finsupp.support_mapDomain_of_nonneg t.nonneg _
+  have hsub : p'.weights.support ⊆ p.weights.support := by
+    rw [hs]
+    exact Finset.image_subset_iff.mpr fun i _ => i.property
+  have hcoord (j : S ⊕ Fin k) :
+      ∑ i, w i * x i j = ∑ i : I, p.weights i * x i j := by
+    simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using congrFun hx j
+  refine ⟨p', ⟨hsub, ?_, ?_⟩, ?_, ?_⟩
+  · ext s
+    by_cases h : s ∈ S
+    · rw [weights_iConvexComb_apply, weights_iConvexComb_apply, iConvexComb_map,
+        iConvexComb_eq_sum p, Finsupp.sum, ← Finset.sum_coe_sort, iConvexComb_eq_univ_sum t]
+      exact hcoord (.inl ⟨s, h⟩)
+    · have h' : s ∉ (p'.iConvexComb q).weights.support := by
+        intro hm
+        obtain ⟨i, hi, hsi⟩ := mem_support_iConvexComb_iff.mp hm
+        exact h (mem_support_iConvexComb_iff.mpr ⟨i, hsub hi, hsi⟩)
+      rw [Finsupp.notMem_support_iff.mp h', Finsupp.notMem_support_iff.mp h]
+  · rw [hs]
+    refine Finset.card_image_le.trans ?_
+    have ht : (t.weights.support : Set I) = {i | w i ≠ 0} :=
+      Set.ext fun _ => Finsupp.mem_support_iff
+    rw [← ht, Set.ncard_coe_finset, Module.finrank_pi, Fintype.card_sum, Fintype.card_coe,
+      Fintype.card_fin] at hc
+    exact hc
+  · intro j
+    rw [iConvexComb_map, iConvexComb_eq_sum p, Finsupp.sum, ← Finset.sum_coe_sort,
+      iConvexComb_eq_univ_sum t]
+    exact hcoord (.inr j)
+  · rw [iConvexComb_map, iConvexComb_eq_univ_sum t, iConvexComb_eq_sum p, Finsupp.sum,
+      ← Finset.sum_coe_sort]
+    exact hv
+
+/-- Reduce a mixture of finitely supported laws without decreasing the average of a
+given function of the label. Neither the label type nor the outcome type need be finite. -/
+theorem exists_isSupportReduction (p : StdSimplex ℝ ι) (q : ι → StdSimplex ℝ X) (v : ι → ℝ) :
+    ∃ p', IsSupportReduction p q p' ∧ p.iConvexComb v ≤ p'.iConvexComb v := by
+  obtain ⟨p', h, -, hv⟩ := exists_isSupportReduction_of_moments p q (k := 0) Fin.elim0 v
+  exact ⟨p', h, hv⟩
 
 end
 

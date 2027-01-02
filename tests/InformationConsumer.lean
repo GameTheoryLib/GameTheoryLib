@@ -1,14 +1,331 @@
 import GameTheoryLib.Information
 import GameTheoryLib.Dynamic.Observation
+import Mathlib.Tactic.NormNum
 
 open GameTheoryLib
 
 section Communication
 
-open Convexity Experiment MathlibExtras PersuasionGame
+open Convexity Experiment MathlibExtras SenderReceiverGame
 
-variable {Ω A S M : Type*} [Finite Ω] [Finite A] [Nonempty A] (G : PersuasionGame Ω A)
+variable {Ω A S M : Type*} (G : SenderReceiverGame Ω A)
   (μ : StdSimplex ℝ Ω)
+
+-- A splitting preserves the labels even if two of them name the same belief.
+example (τ : StdSimplex ℝ ℕ) :
+    ∃ P : Experiment Ω ℕ, μ.iConvexComb P = τ ∧ IsPosterior μ P (fun _ => μ) :=
+  exists_isPosterior_of_iConvexComb_eq (iConvexComb_const τ μ)
+
+example (τ : StdSimplex ℝ (StdSimplex ℝ ℕ)) :
+    ∃ P : Experiment ℕ (StdSimplex ℝ ℕ),
+      τ.sConvexComb.iConvexComb P = τ ∧ IsPosterior τ.sConvexComb P id :=
+  exists_isPosterior_id τ
+
+-- A posterior for one channel is a channel with the original conditional laws in reverse.
+example {P : Experiment Ω M} {q : M → StdSimplex ℝ Ω} (h : IsPosterior μ P q) :
+    IsPosterior (μ.iConvexComb P) q P := h.reverse
+
+-- The posterior beliefs average to the prior, for infinitely many signals too.
+example (P : Experiment Ω S) : ∃ q : S → StdSimplex ℝ Ω, (μ.iConvexComb P).iConvexComb q = μ := by
+  obtain ⟨q, hq⟩ := exists_isPosterior μ P
+  exact ⟨q, hq.iConvexComb_eq⟩
+
+variable {σ : Experiment Ω M} {ρ : Experiment M A} {q : M → StdSimplex ℝ Ω}
+
+-- A common joint mass gives both conditionals even at zero-probability events.
+example (hq : IsPosterior μ σ q) (ω : Ω) (m : M) (a : A) :
+    (outcomeLaw μ σ ρ).weights (ω, m, a) =
+      (μ.iConvexComb σ).weights m * (q m).weights ω * (ρ m).weights a := by
+  rw [weights_outcomeLaw, hq.weights_mul_weights, mul_assoc]
+
+example (hq : IsPosterior μ σ q) {ω : Ω} {m : M} (hω : ω ∈ μ.weights.support)
+    (hm : m ∈ (σ ω).weights.support) : ω ∈ (q m).weights.support :=
+  (hq.mem_support_iff.mpr ⟨hω, hm⟩).2
+
+example {q' : M → StdSimplex ℝ Ω} (hq : IsPosterior μ σ q) (hq' : IsPosterior μ σ q')
+    {m : M} (hm : m ∈ (μ.iConvexComb σ).weights.support) : q m = q' m :=
+  hq.eq_of_mem_support hq' hm
+
+example (hq : IsPosterior μ σ q) {σ' : Experiment Ω M} {q' : M → StdSimplex ℝ Ω}
+    (hs : ∀ ω ∈ μ.weights.support, σ' ω = σ ω)
+    (hb : ∀ m ∈ (μ.iConvexComb σ).weights.support, q' m = q m) :
+    IsPosterior μ σ' q' :=
+  hq.congr hs hb
+
+example (hq : IsPosterior μ σ q) :
+    G.receiverPolicyPayoff μ σ ρ = (μ.iConvexComb σ).iConvexComb fun m =>
+      (ρ m).iConvexComb fun a => (q m).iConvexComb fun ω => G.receiverPayoff ω a :=
+  G.receiverPolicyPayoff_eq_of_isPosterior hq ρ
+
+example (hq : IsPosterior μ σ q) (h : G.IsReceiverBestResponse μ σ ρ)
+    {m : M} (hm : m ∈ (μ.iConvexComb σ).weights.support)
+    {a : A} (ha : a ∈ (ρ m).weights.support) : G.IsBestResponse (q m) a :=
+  (G.isReceiverBestResponse_iff_of_isPosterior hq).mp h m hm a ha
+
+example (hq : IsPosterior μ σ q) {δ : M → A}
+    (h : ∀ m ∈ (μ.iConvexComb σ).weights.support, G.IsBestResponse (q m) (δ m)) :
+    G.IsReceiverBestResponse μ σ (.deterministic δ) :=
+  G.isReceiverBestResponse_deterministic_iff.mpr ((G.isOptimalRule_iff_of_isPosterior hq).mpr h)
+
+-- A policy can be checked directly against weighted pure deviations, with no choice of beliefs.
+example (h : ∀ m, ∀ a ∈ (ρ m).weights.support, ∀ b,
+    (μ.iConvexComb fun ω => (σ ω).weights m * G.receiverPayoff ω b) ≤
+      μ.iConvexComb fun ω => (σ ω).weights m * G.receiverPayoff ω a) :
+    G.IsOptimalRule μ (σ.postprocess ρ) id :=
+  (G.isReceiverBestResponse_iff.mpr h).isOptimalRule
+
+-- Strict comparisons on the entire alphabet rule out other randomized replies.
+example {δ : M → A} (hδ : ∀ m a, a ≠ δ m →
+    (μ.iConvexComb fun ω => (σ ω).weights m * G.receiverPayoff ω a) <
+      μ.iConvexComb fun ω => (σ ω).weights m * G.receiverPayoff ω (δ m)) :
+    ∃! ρ, G.IsReceiverBestResponse μ σ ρ :=
+  ⟨.deterministic δ, (G.isReceiverBestResponse_iff_of_strict hδ).mpr rfl,
+    fun _ h => (G.isReceiverBestResponse_iff_of_strict hδ).mp h⟩
+
+-- At the only reached message the receiver can randomize between two tied best actions.
+-- The other messages all prescribe a strictly worse action.
+example (μ : StdSimplex ℝ ℕ) :
+    let G : SenderReceiverGame ℕ (Fin 3) := ⟨fun _ a => a.val, fun _ a => if a = 2 then 0 else 1⟩
+    let σ : Experiment ℕ ℕ := fun _ => .single 0
+    let ρ : Experiment ℕ (Fin 3) := fun m =>
+      if m = 0 then .duple 0 1 (s := 1/2) (t := 1/2) (by norm_num) (by norm_num)
+        (by norm_num) else .single 2
+    G.IsReceiverBestResponse μ σ ρ := by
+  intro G σ ρ
+  apply G.isReceiverBestResponse_iff.mpr
+  intro m a ha b
+  by_cases hm : m = 0
+  · subst m
+    have ha₂ : a ≠ 2 := by
+      rintro rfl
+      simp [ρ, StdSimplex.duple, Finsupp.mem_support_iff] at ha
+    by_cases hb : b = 2 <;> simp [σ, G, ha₂, hb]
+  · simp [σ, hm]
+
+-- Payoff maximization and the loss convention of the experiments API.
+example : G.senderPolicyPayoff μ σ ρ = -σ.avgRisk (fun ω a => -G.senderPayoff ω a) μ ρ :=
+  G.senderPolicyPayoff_eq_neg_avgRisk μ σ ρ
+
+example : G.receiverPolicyPayoff μ σ ρ = -σ.avgRisk (fun ω a => -G.receiverPayoff ω a) μ ρ :=
+  G.receiverPolicyPayoff_eq_neg_avgRisk μ σ ρ
+
+-- At a positive-prior state the sender is indifferent between all used messages.
+example (hs : G.IsSenderBestResponse μ σ ρ) {ω : Ω} (hω : ω ∈ μ.weights.support)
+    {m n : M} (hm : m ∈ (σ ω).weights.support) (hn : n ∈ (σ ω).weights.support) :
+    (ρ m).iConvexComb (G.senderPayoff ω) = (ρ n).iConvexComb (G.senderPayoff ω) :=
+  (hs.payoff_eq hω hm).trans (hs.payoff_eq hω hn).symm
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) {ω : Ω} (hω : ω ∈ μ.weights.support)
+    {m : M} (hm : m ∈ (σ ω).weights.support) (n : M) :
+    (ρ n).iConvexComb (G.senderPayoff ω) ≤ (ρ m).iConvexComb (G.senderPayoff ω) :=
+  G.isSenderBestResponse_iff.mp h.1 ω hω m hm n
+
+-- A type can imitate the whole lottery of another type, even a null type.
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) {ω : Ω} (hω : ω ∈ μ.weights.support) (ω' : Ω) :
+    (σ.postprocess ρ ω').iConvexComb (G.senderPayoff ω) ≤
+      (σ.postprocess ρ ω).iConvexComb (G.senderPayoff ω) :=
+  G.isSenderBestResponse_iff_interim.mp h.1 ω hω (σ ω')
+
+-- Type true would prefer to send true, but only type false occurs. At the unused
+-- message true, the receiver plays a strictly dominated action.
+example :
+    let G : SenderReceiverGame Bool Bool :=
+      ⟨fun ω a => if ω = a then 1 else 0, fun _ a => if a then 0 else 1⟩
+    G.IsCheapTalkEquilibrium (.single false) (fun _ => .single false) (.deterministic id) := by
+  intro G
+  rw [G.isCheapTalkEquilibrium_iff]
+  norm_num [G, Experiment.deterministic, Bool.forall_bool]
+
+-- Any assigned beliefs at null messages are allowed in the posterior test.
+example (hq : IsPosterior μ σ q)
+    (hs : ∀ ω ∈ μ.weights.support, ∀ m ∈ (σ ω).weights.support, ∀ n,
+      (ρ n).iConvexComb (G.senderPayoff ω) ≤ (ρ m).iConvexComb (G.senderPayoff ω))
+    (hr : ∀ m ∈ (μ.iConvexComb σ).weights.support, ∀ a ∈ (ρ m).weights.support,
+      G.IsBestResponse (q m) a) : G.IsCheapTalkEquilibrium μ σ ρ :=
+  (G.isCheapTalkEquilibrium_iff_of_isPosterior hq).mpr ⟨hs, hr⟩
+
+example {s : Ω → M} {r : M → A} :
+    G.IsCheapTalkEquilibrium μ (.deterministic s) (.deterministic r) ↔
+      (∀ ω ∈ μ.weights.support, ∀ n, G.senderPayoff ω (r n) ≤ G.senderPayoff ω (r (s ω))) ∧
+      G.IsOptimalRule μ (.deterministic s) r := by
+  rw [G.isCheapTalkEquilibrium_deterministic_iff]
+  simp [Experiment.deterministic]
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ)
+    (hs : ∀ ω ∈ μ.weights.support, ∀ a ∈ (σ.postprocess ρ ω).weights.support, ∀ b,
+      G.senderPayoff ω b ≤ G.senderPayoff ω a) :
+    G.IsCheapTalkEquilibrium μ (σ.postprocess ρ) (.deterministic id) :=
+  h.2.isCheapTalkEquilibrium_postprocess_iff.mpr hs
+
+example (ν : StdSimplex ℝ M) (p : StdSimplex ℝ A)
+    (h : G.IsCheapTalkEquilibrium μ (fun _ => ν) (fun _ => p)) :
+    ∀ a ∈ p.weights.support, G.IsBestResponse μ a :=
+  (G.isCheapTalkEquilibrium_const_iff μ ν p).mp h
+
+-- Cheap talk with any nonempty message type has an equilibrium given finite nonempty actions.
+example [Finite A] [Nonempty A] [Nonempty M] : ∃ (σ : Experiment Ω M) (ρ : Experiment M A),
+    G.IsCheapTalkEquilibrium μ σ ρ :=
+  G.exists_isCheapTalkEquilibrium μ
+
+-- The joint law also evaluates objectives that depend directly on the message.
+example (f : M → ℝ) :
+    ((outcomeLaw μ σ ρ).iConvexComb fun t => f t.2.1) = (μ.iConvexComb σ).iConvexComb f := by
+  simp only [iConvexComb_outcomeLaw, iConvexComb_const, iConvexComb_assoc]
+
+example (ω : Ω) (m : M) (a : A) (hm : (σ ω).weights m = 0) :
+    (outcomeLaw μ σ ρ).weights (ω, m, a) = 0 := by
+  rw [weights_outcomeLaw, hm, zero_mul, mul_zero]
+
+-- Every Nash payoff pair can be implemented with rational behavior everywhere.
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) :
+    ∃ (σ' : Experiment Ω M) (ρ' : Experiment M A) (q : M → StdSimplex ℝ Ω),
+      G.IsWeakPerfectBayesianEquilibrium μ σ' ρ' q ∧
+      (G.senderPolicyPayoff μ σ' ρ', G.receiverPolicyPayoff μ σ' ρ') =
+      (G.senderPolicyPayoff μ σ ρ, G.receiverPolicyPayoff μ σ ρ) := by
+  obtain ⟨σ', ρ', q, hp, he⟩ := h.exists_isWeakPerfectBayesianEquilibrium
+  exact ⟨σ', ρ', q, hp, Prod.ext (G.senderPolicyPayoff_eq_of_outcomeLaw_eq he.symm)
+    (G.receiverPolicyPayoff_eq_of_outcomeLaw_eq he.symm)⟩
+
+-- Even at unused messages, copied beliefs can be kept on the prior's support.
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (hq : IsPosterior μ σ q)
+    (r : M → M) (hr : ∀ m, r m ∈ (μ.iConvexComb σ).weights.support)
+    (hfix : ∀ m ∈ (μ.iConvexComb σ).weights.support, r m = m) :
+    ∃ σ', G.IsWeakPerfectBayesianEquilibrium μ σ' (ρ ∘ r) (q ∘ r) ∧
+      ∀ m, ((q ∘ r) m).weights.support ⊆ μ.weights.support := by
+  obtain ⟨σ', hp, -⟩ := h.exists_isWeakPerfectBayesianEquilibrium_of_retraction hq r hr hfix
+  exact ⟨σ', hp, fun m => hq.support_subset (hr m)⟩
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (hμ : ∀ ω, ω ∈ μ.weights.support) :
+    ∃ ρ' q, G.IsWeakPerfectBayesianEquilibrium μ σ ρ' q ∧
+      ∀ m ∈ (μ.iConvexComb σ).weights.support, ρ m = ρ' m := by
+  obtain ⟨ρ', q, hp, he⟩ := h.exists_isWeakPerfectBayesianEquilibrium_of_fullSupport hμ
+  exact ⟨ρ', q, hp, (outcomeLaw_eq_iff.mp he).2⟩
+
+-- With full support and a justification for each unused reply, both policies stay fixed.
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (hμ : ∀ ω, ω ∈ μ.weights.support)
+    (hr : ∀ m ∉ (μ.iConvexComb σ).weights.support, ∃ ν : StdSimplex ℝ Ω,
+      ∀ a ∈ (ρ m).weights.support, G.IsBestResponse ν a) :
+    ∃ q, G.IsWeakPerfectBayesianEquilibrium μ σ ρ q :=
+  h.exists_isWeakPerfectBayesianEquilibrium_iff.mpr ⟨fun ω hω => (hω (hμ ω)).elim, hr⟩
+
+example (π : StdSimplex ℝ (Ω × M × A)) (h : ∃ σ ρ,
+    G.IsCheapTalkEquilibrium μ σ ρ ∧ outcomeLaw μ σ ρ = π) :
+    ∃ σ ρ q, G.IsWeakPerfectBayesianEquilibrium μ σ ρ q ∧ outcomeLaw μ σ ρ = π :=
+  (G.exists_isCheapTalkEquilibrium_outcomeLaw_iff μ π).mp h
+
+example (h : G.IsWeakPerfectBayesianEquilibrium μ σ ρ q) :
+    G.IsOptimalRule μ (σ.postprocess ρ) id :=
+  h.isCheapTalkEquilibrium.isOptimalRule
+
+-- A posterior lottery implements its sender payoff on the original alphabet.
+example {τ : StdSimplex ℝ M} (h : G.IsCheapTalkSplitting μ τ q ρ) :
+    ∃ σ, G.IsCheapTalkEquilibrium μ σ ρ ∧ G.senderPolicyPayoff μ σ ρ =
+      τ.iConvexComb fun m => (ρ m).iConvexComb fun a => (q m).iConvexComb fun ω =>
+        G.senderPayoff ω a := by
+  obtain ⟨σ, he, hq, hn⟩ := G.isCheapTalkSplitting_iff.mp h
+  exact ⟨σ, hn, by rw [G.senderPolicyPayoff_eq_of_isPosterior hq, he]⟩
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (hq : IsPosterior μ σ q)
+    {τ : StdSimplex ℝ M} (hsub : τ.weights.support ⊆ (μ.iConvexComb σ).weights.support)
+    (hb : τ.iConvexComb q = μ) : G.IsCheapTalkSplitting μ τ q ρ :=
+  ((G.isCheapTalkEquilibrium_iff_isCheapTalkSplitting hq).mp h).reweight hsub hb
+
+-- Comparing only reached labels is sufficient when unused replies are free.
+example {τ : StdSimplex ℝ M} (hb : τ.iConvexComb q = μ)
+    (hr : ∀ m ∈ τ.weights.support, ∀ a ∈ (ρ m).weights.support, G.IsBestResponse (q m) a)
+    (hs : ∀ m ∈ τ.weights.support, ∀ ω ∈ (q m).weights.support, ∀ n ∈ τ.weights.support,
+      (ρ n).iConvexComb (G.senderPayoff ω) ≤ (ρ m).iConvexComb (G.senderPayoff ω)) :
+    ∃ ρ', G.IsCheapTalkSplitting μ τ q ρ' ∧ ∀ m ∈ τ.weights.support, ρ' m = ρ m :=
+  (G.exists_isCheapTalkSplitting_iff hb hr).mpr hs
+
+-- The same deterministic receiver works after reduction.
+example {r : M → A} (h : G.IsCheapTalkEquilibrium μ σ (.deterministic r)) :
+    ∃ σ', G.IsCheapTalkEquilibrium μ σ' (.deterministic r) ∧
+      G.expectedReceiverPayoff μ σ r ≤ G.expectedReceiverPayoff μ σ' r := by
+  obtain ⟨σ', h'⟩ := h.exists_small_support
+  exact ⟨σ', h'.equilibrium, by simpa using h'.receiver_le⟩
+
+example {σ' : Experiment Ω M} (h : G.IsCheapTalkReduction μ σ ρ σ')
+    (hq : IsPosterior μ σ q) {ω : Ω} (hω : ω ∈ μ.weights.support) :
+    IsPosterior μ σ' q ∧ (σ' ω).weights.support ⊆ (σ ω).weights.support :=
+  ⟨h.isPosterior hq, h.support_subset_of_mem hω⟩
+
+example {σ' : Experiment Ω M} (h : G.IsCheapTalkEquilibrium μ σ ρ)
+    (h' : G.IsCheapTalkEquilibrium μ σ' ρ) {ω : Ω} (hω : ω ∈ μ.weights.support) :
+    (σ.postprocess ρ ω).iConvexComb (G.senderPayoff ω) =
+      (σ'.postprocess ρ ω).iConvexComb (G.senderPayoff ω) :=
+  h.1.interim_payoff_eq h'.1 hω
+
+-- Preserve the probability of one event in addition to the prior.
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (s : Set M) :
+    ∃ σ', G.IsCheapTalkReduction μ σ ρ σ' 1 ∧
+      eventWeight (μ.iConvexComb σ') s = eventWeight (μ.iConvexComb σ) s := by
+  obtain ⟨σ', h', he⟩ := h.exists_small_support_of_moments (k := 1)
+    (fun _ => s.indicator fun _ => 1)
+  exact ⟨σ', h', he 0⟩
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) :
+    ∃ σ', G.IsCheapTalkReduction μ σ ρ σ' 1 ∧
+      (G.senderPolicyPayoff μ σ' ρ, G.receiverPolicyPayoff μ σ' ρ) =
+        (G.senderPolicyPayoff μ σ ρ, G.receiverPolicyPayoff μ σ ρ) := by
+  obtain ⟨σ', h', he⟩ := h.exists_small_support_eq
+  exact ⟨σ', h', Prod.ext h'.senderPolicyPayoff_eq he⟩
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) {N : Type*}
+    (e : (μ.iConvexComb σ).weights.support ↪ N) :
+    (G.senderPolicyPayoff μ σ ρ, G.receiverPolicyPayoff μ σ ρ) ∈ G.cheapTalkPayoffs μ N := by
+  obtain ⟨σ', g, h', he⟩ := h.exists_relabel e
+  exact ⟨σ', ρ ∘ g, h', he⟩
+
+example (n : ℕ) : G.cheapTalkPayoffs μ (Fin n) ⊆ G.cheapTalkPayoffs μ ℕ :=
+  G.cheapTalkPayoffs_mono μ Fin.valEmbedding
+
+example : G.cheapTalkPayoffs μ ℕ = G.cheapTalkPayoffs μ (Fin (μ.weights.support.card + 1)) :=
+  G.cheapTalkPayoffs_eq_fin μ Fin.valEmbedding
+
+example [Finite A] [Finite M] :
+    IsCompact {p : Experiment Ω M × Experiment M A | G.IsCheapTalkEquilibrium μ p.1 p.2} :=
+  G.isCompact_setOf_isCheapTalkEquilibrium μ M
+
+example [Finite A] : IsClosed (G.cheapTalkPayoffs μ ℕ) :=
+  (G.isCompact_cheapTalkPayoffs μ ℕ).isClosed
+
+-- Each player separately attains a maximum, even with arbitrarily many messages.
+example [Finite A] [Nonempty A] :
+    ∃ p ∈ G.cheapTalkPayoffs μ ℕ, ∀ r ∈ G.cheapTalkPayoffs μ ℕ, r.1 ≤ p.1 := by
+  obtain ⟨σ, ρ, h, hmax⟩ := G.exists_senderOptimal_isCheapTalkEquilibrium μ ℕ
+  refine ⟨_, ⟨σ, ρ, h, rfl⟩, ?_⟩
+  rintro _ ⟨σ', ρ', h', rfl⟩
+  exact hmax σ' ρ' h'
+
+example [Finite A] [Nonempty A] [Nonempty M] :
+    ∃ p ∈ G.cheapTalkPayoffs μ M, ∀ r ∈ G.cheapTalkPayoffs μ M, r.2 ≤ p.2 := by
+  obtain ⟨σ, ρ, h, hmax⟩ := G.exists_receiverOptimal_isCheapTalkEquilibrium μ M
+  refine ⟨_, ⟨σ, ρ, h, rfl⟩, ?_⟩
+  rintro _ ⟨σ', ρ', h', rfl⟩
+  exact hmax σ' ρ' h'
+
+-- The follower optimizes the same payoff as the receiver. Neither policy space needs to
+-- be finite, and the sender and receiver may have different universe levels.
+example (h : G.IsReceiverBestResponse μ σ ρ) :
+    (G.policyGame μ M).IsFollowerBestResponse σ ρ := by
+  simpa using h
+
+example : (G.policyGame μ M).payoff₁ σ ρ + (G.policyGame μ M).payoff₂ σ ρ =
+    G.senderPolicyPayoff μ σ ρ + G.receiverPolicyPayoff μ σ ρ := by
+  simp
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) {σ' : Experiment Ω M} {ρ' : Experiment M A}
+    (hs : (G.policyGame μ M).IsStackelbergEquilibrium .optimistic σ' ρ') :
+    G.senderPolicyPayoff μ σ ρ ≤ G.senderPolicyPayoff μ σ' ρ' :=
+  h.2.le_of_isStackelbergEquilibrium hs
+
+example {Ω A : Type} (G : SenderReceiverGame Ω A) (μ : StdSimplex ℝ Ω)
+    (σ : Experiment Ω M) (ρ : Experiment M A) (h : G.IsCheapTalkEquilibrium μ σ ρ) :
+    (G.policyGame μ M).toStrategicGame.IsNashEquilibrium ((G.policyGame μ M).profile σ ρ) :=
+  (G.isNashEquilibrium_iff_isCheapTalkEquilibrium μ σ ρ).mpr h
+
+variable [Finite Ω] [Finite A] [Nonempty A]
 
 -- An experiment never hurts a sender who can choose it.
 example : ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
@@ -16,24 +333,186 @@ example : ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
   obtain ⟨P, hP, h, -⟩ := G.exists_expectedSenderPayoff_eq μ
   exact ⟨P, hP, h ▸ le_concaveEnvelope G.bddAbove_range_senderValue μ⟩
 
+-- A single optimal experiment dominates every randomized best reply on this message space.
+example : ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
+    ∀ (σ : Experiment Ω M) (ρ : Experiment M A), G.IsReceiverBestResponse μ σ ρ →
+      G.senderPolicyPayoff μ σ ρ ≤ G.expectedSenderPayoff μ P id := by
+  obtain ⟨P, hP, heq, -⟩ := G.exists_expectedSenderPayoff_eq μ
+  exact ⟨P, hP, fun _ _ h => h.le_concaveEnvelope.trans_eq heq.symm⟩
+
 -- A linear function above the sender's value bounds their payoff under every experiment.
 example {P : Experiment Ω S} {δ : S → A} (hδ : G.IsOptimalRule μ P δ) {a : Ω → ℝ}
     (ha : ∀ q, G.senderValue q ≤ q.iConvexComb a) :
     G.expectedSenderPayoff μ P δ ≤ μ.iConvexComb a :=
   (G.expectedSenderPayoff_le hδ).trans (concaveEnvelope_le_iConvexComb ha μ)
 
--- Cheap talk with any nonempty set of messages has an equilibrium.
-example [Nonempty M] : ∃ (σ : Experiment Ω M) (ρ : Experiment M A),
-    G.IsCheapTalkEquilibrium μ σ ρ := by
-  obtain ⟨a, ha⟩ := G.exists_isBestResponse μ
-  exact ⟨_, _, ha.isCheapTalkEquilibrium (.single (Classical.arbitrary M))⟩
-
--- The posterior beliefs average to the prior, for infinitely many signals too.
-example (P : Experiment Ω S) : ∃ q : S → StdSimplex ℝ Ω, (μ.iConvexComb P).iConvexComb q = μ := by
-  obtain ⟨q, hq⟩ := exists_isPosterior μ P
-  exact ⟨q, hq.iConvexComb_eq⟩
-
 end Communication
+
+section Quadratic
+
+open Convexity SenderReceiverGame
+open scoped RealInnerProductSpace
+
+attribute [local instance] ConvexSpace.ofModule
+
+variable {Ω A M E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  {x : Ω → E} {b : E} {μ : StdSimplex ℝ Ω} {σ : Experiment Ω M} {ρ : Experiment M E}
+
+-- The menu may be discrete and the posterior mean may be infeasible.
+example (y : A → E) (a : A) (ha : ∀ c, ‖μ.iConvexComb x - y a‖ ≤ ‖μ.iConvexComb x - y c‖) :
+    (quadraticOn x y b).IsBestResponse μ a :=
+  isBestResponse_quadraticOn_iff.mpr ha
+
+-- A singleton menu can force the sender's ideal action, violating the unrestricted bound.
+example : let G := quadraticOn (fun _ : Unit => (0 : ℝ)) (fun _ : Unit => 1) 1
+    G.IsBestResponse (.single ()) () ∧ -‖(1 : ℝ)‖ ^ 2 < G.senderPayoff () () := by
+  refine ⟨isBestResponse_quadraticOn_iff.mpr fun _ => le_rfl, ?_⟩
+  norm_num [quadraticOn]
+
+example (a : E) (ha : (quadratic x b).IsBestResponse μ a) : a = μ.iConvexComb x :=
+  isBestResponse_quadratic_iff.mp ha
+
+example (ν : StdSimplex ℝ M) :
+    (quadratic x b).IsCheapTalkEquilibrium μ (fun _ => ν) (fun _ => .single (μ.iConvexComb x)) :=
+  isCheapTalkEquilibrium_quadratic_const x b μ ν
+
+-- An arbitrary stochastic reply must concentrate on the posterior mean on path.
+example {q : M → StdSimplex ℝ Ω} (hq : Experiment.IsPosterior μ σ q)
+    (h : (quadratic x b).IsReceiverBestResponse μ σ ρ)
+    (m : M) (hm : m ∈ (μ.iConvexComb σ).weights.support) :
+    ρ m = .single ((q m).iConvexComb x) :=
+  (isReceiverBestResponse_quadratic_iff hq).mp h m hm
+
+example {q : M → StdSimplex ℝ Ω} (hq : Experiment.IsPosterior μ σ q)
+    (h : (quadratic x b).IsReceiverBestResponse μ σ ρ)
+    (u : E) (hu : u ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support) :
+    ∃ m ∈ (μ.iConvexComb σ).weights.support, u = (q m).iConvexComb x :=
+  (h.quadratic_mem_iff hq).mp hu
+
+-- The two players rank experiments the same way when the receiver best responds.
+example {τ : Experiment Ω M} {δ : Experiment M E}
+    (h : (quadratic x b).IsReceiverBestResponse μ σ ρ)
+    (h' : (quadratic x b).IsReceiverBestResponse μ τ δ) :
+    (quadratic x b).senderPolicyPayoff μ σ ρ ≤ (quadratic x b).senderPolicyPayoff μ τ δ ↔
+      (quadratic x b).receiverPolicyPayoff μ σ ρ ≤ (quadratic x b).receiverPolicyPayoff μ τ δ := by
+  rw [h.quadratic_payoff_eq, h'.quadratic_payoff_eq, sub_le_sub_iff_right]
+
+example (h : (quadratic x b).IsReceiverBestResponse μ σ ρ) :
+    (quadratic x b).senderPolicyPayoff μ σ ρ ≤ -‖b‖ ^ 2 :=
+  h.quadratic_payoff_le
+
+example (h : (quadratic x b).IsReceiverBestResponse μ σ ρ) :
+    (quadratic x b).senderPolicyPayoff μ σ ρ = -‖b‖ ^ 2 ↔
+      (quadratic x b).receiverPolicyPayoff μ σ ρ = 0 := by
+  rw [h.quadratic_payoff_eq_iff, quadratic_receiverPolicyPayoff_eq_zero_iff]
+
+example (he : ∀ ω ∈ μ.weights.support, σ.postprocess ρ ω = .single (x ω)) :
+    (quadratic x b).IsReceiverBestResponse μ σ ρ :=
+  fun _ => (quadratic_receiverPolicyPayoff_nonpos ..).trans_eq
+    (quadratic_receiverPolicyPayoff_eq_zero_iff.mpr he).symm
+
+variable (h : (quadratic x b).IsCheapTalkEquilibrium μ σ ρ)
+  {u v : E} {ω : Ω} (hω : ω ∈ μ.weights.support)
+  (hu : u ∈ (σ.postprocess ρ ω).weights.support)
+  (hv : v ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support)
+
+include h hω hu hv
+
+example : (quadratic x b).senderPayoff ω v ≤ (quadratic x b).senderPayoff ω u :=
+  h.quadratic_prefer hω hu hv
+
+example : 2 * ⟪x ω + b - u, v - u⟫ ≤ ‖v - u‖ ^ 2 :=
+  h.quadratic_halfspace hω hu hv
+
+example : 2 * |⟪b, v - u⟫| ≤ ‖v - u‖ ^ 2 :=
+  h.quadratic_projected_bias_le
+    (MathlibExtras.mem_support_iConvexComb_iff.mpr ⟨ω, hω, hu⟩) hv
+
+end Quadratic
+
+section ScalarCheapTalk
+
+open Convexity SenderReceiverGame
+
+variable {Ω M : Type*} {x : Ω → ℝ} {μ : StdSimplex ℝ Ω} {σ : Experiment Ω M}
+  {ρ : Experiment M ℝ} {ω z : Ω} {b u v l r : ℝ}
+
+example (δ : M → ℝ) (h : (quadratic x b).IsOptimalRule μ σ δ) (m : M) :
+    (μ.iConvexComb σ).weights m * δ m = μ.iConvexComb fun i => (σ i).weights m * x i :=
+  isOptimalRule_quadratic_iff.mp h m
+
+-- At the threshold the sender really is indifferent.
+example (huv : u < v) (ht : x ω + b = (u + v) / 2) :
+    (quadratic x b).senderPayoff ω u = (quadratic x b).senderPayoff ω v :=
+  ((quadratic_prefer_upper_iff huv).mpr ht.ge).antisymm
+    ((quadratic_prefer_lower_iff huv).mpr ht.le)
+
+-- Even if there are null states, a code with room for all states suffices.
+example (hgap : ∀ i ∈ μ.weights.support, ∀ j ∈ μ.weights.support,
+    x i < x j → 2 * |b| ≤ x j - x i) :
+    ∃ (s : Experiment Ω Ω) (d : Experiment Ω ℝ), (quadratic x b).IsCheapTalkEquilibrium μ s d ∧
+      ∀ i ∈ μ.weights.support, s.postprocess d i = .single (x i) :=
+  (exists_quadratic_recovery_iff id (fun _ _ _ _ he => congrArg x he)).mpr hgap
+
+variable (h : (quadratic x b).IsCheapTalkEquilibrium μ σ ρ)
+
+include h
+
+example : (μ.iConvexComb (σ.postprocess ρ)).iConvexComb id = μ.iConvexComb x :=
+  h.2.quadratic_mean_eq
+
+example (hx : ∀ i ∈ μ.weights.support, x i ∈ Set.Icc l r)
+    (hu : u ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support) : u ∈ Set.Icc l r :=
+  h.2.quadratic_mem_Icc hx hu
+
+example (hu : u ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support)
+    (hv : v ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support) (huv : u < v) :
+    2 * |b| ≤ v - u :=
+  h.quadratic_spacing hu hv huv
+
+example (hx : ∀ i ∈ μ.weights.support, x i ∈ Set.Icc l r) :
+    (((μ.iConvexComb (σ.postprocess ρ)).weights.support.card - 1 : ℕ) : ℝ) *
+      (2 * |b|) ≤ r - l :=
+  h.quadratic_card_bound hx
+
+example (hx : ∀ i ∈ μ.weights.support, x i ∈ Set.Icc l r) (hw : r - l < 2 * |b|) :
+    ∀ i ∈ μ.weights.support, σ.postprocess ρ i = .single (μ.iConvexComb x) :=
+  fun _ => h.quadratic_pooling hx hw
+
+example (hω : ω ∈ μ.weights.support) : (σ.postprocess ρ ω).weights.support.card ≤ 2 :=
+  h.quadratic_card_le_two hω
+
+example (hω : ω ∈ μ.weights.support) (hz : z ∈ μ.weights.support)
+    (he : ∀ i ∈ μ.weights.support, σ.postprocess ρ i = .single (x i)) (hlt : x ω < x z) :
+    2 * |b| ≤ x z - x ω :=
+  h.quadratic_spacing_of_recovery he hω hz hlt
+
+variable (hω : ω ∈ μ.weights.support) (hu : u ∈ (σ.postprocess ρ ω).weights.support)
+
+include hω hu
+
+example (hv : v ∈ (σ.postprocess ρ ω).weights.support) (hne : u ≠ v) :
+    x ω + b = (u + v) / 2 :=
+  h.quadratic_tie hω hu hv hne
+
+example (hv : v ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support)
+    (hne : v ≠ u) (he : v - u = 2 * b) : x ω = u :=
+  h.quadratic_eq_of_tight_spacing hω hu hv hne he
+
+example (hz : z ∈ μ.weights.support) (hv : v ∈ (σ.postprocess ρ z).weights.support)
+    (huv : u < v) : x ω + b ≤ (u + v) / 2 ∧ (u + v) / 2 ≤ x z + b :=
+  h.quadratic_cutoff hω hz hu hv huv
+
+example (hz : z ∈ μ.weights.support) (hv : v ∈ (σ.postprocess ρ z).weights.support)
+    (hlt : x ω < x z) : u ≤ v :=
+  h.quadratic_mono hω hz hu hv hlt
+
+example (hz : z ∈ μ.weights.support) (hu' : u ∈ (σ.postprocess ρ z).weights.support)
+    (i : Ω) (hi : i ∈ μ.weights.support) (hl : x ω < x i) (hr : x i < x z) :
+    σ.postprocess ρ i = .single u :=
+  h.quadratic_between hω hi hz hu hu' hl hr
+
+end ScalarCheapTalk
 
 section Teams
 

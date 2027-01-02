@@ -37,7 +37,7 @@ const modelRows = [
   ['Extensive-form trees', 'GameTheoryLib.ExtensiveGame', 'ExtensiveGame', 'Payoff (max)', 'Perfect recall, Kuhn’s theorem, backward induction, SPE'],
   ['Static teams', 'GameTheoryLib.StaticTeam', 'StaticTeam', 'Cost (min)', 'Radner person-by-person optimality'],
   ['Statistical experiments', 'GameTheoryLib.Experiment', 'Experiment', 'Risk (min)', 'Blackwell garbling, Bayes and minimax risk'],
-  ['Persuasion & cheap talk', 'GameTheoryLib.PersuasionGame', 'PersuasionGame', 'Payoff (max)', 'Value of Bayesian persuasion, cheap-talk equilibria'],
+  ['Cheap talk & persuasion', 'GameTheoryLib.SenderReceiverGame', 'SenderReceiverGame', 'Payoff (max)', 'Policy equilibria, obedient recommendations, value of persuasion'],
   ['Discounted repeated games', 'GameTheoryLib.RepeatedGame', 'RepeatedGame', 'Payoff (max)', 'One-shot deviations, Nash reversion, penal codes, folk theorems'],
   ['Public monitoring games', 'GameTheoryLib.PublicGame', 'PublicGame', 'Payoff (max)', 'PPE self-generation, Blackwell order, public monitoring folk theorem'],
   ['Private monitoring games', 'GameTheoryLib.PrivateGame', 'PrivateGame', 'Payoff (max)', 'Belief-free equilibria, strong self-generation, marginal order'],
