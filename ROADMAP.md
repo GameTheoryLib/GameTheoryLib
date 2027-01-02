@@ -872,4 +872,8 @@ of arbitrary measurable encoders remains open here.
 
 ## Claiming an Item
 
-Want to formalize one of the planned theorems above? Open a **Propose or claim a theorem** issue with your target Lean statement and textbook reference from [REFERENCES.md](REFERENCES.md), and see [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow.
+To claim an item, comment on its [existing issue](https://github.com/GameTheoryLib/GameTheoryLib/issues)
+or [open a proposal](https://github.com/GameTheoryLib/GameTheoryLib/issues/new?template=propose-theorem.yml).
+An informal statement and the assumptions are enough to start the discussion.
+Agree on scope with a maintainer before starting the implementation.
+See [Your first contribution](CONTRIBUTING.md#your-first-contribution).

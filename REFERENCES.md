@@ -43,13 +43,38 @@ same bibliography entry, keep one copy and preserve its citation key.
 
 ## Citing a result
 
-End the Lean docstring with the source and a precise locator.
+For each main result in a PR, name the Lean declaration and explain its
+assumptions and conclusion. A few sentences usually suffice.
+
+- **Published results and preprints.** Identify the source you checked by
+  register key or by author, title and edition or version. Give a precise
+  locator such as a theorem, definition, equation or page. Summarize the claim
+  in your own words, including its hypotheses. Say which part you formalized
+  and whether you changed conventions, specialized, generalized or corrected it.
+  Point out any extra assumptions and label conditional results explicitly.
+- **Proofs and examples.** Say whether you followed the source's proof, adapted
+  another argument or proved the statement independently. Credit the model,
+  proof or example separately when they come from different places. For indirect
+  citations, name what you actually checked and mark the original as historical.
+- **Library corollaries and independent results.** Name the Lean results used
+  or briefly explain the independent argument. No external citation is needed
+  for a claim derived entirely within the library.
+
+For example, equations (4)–(6) of `[BR73]` (§II, p. 118) describe control
+laws and a worst-case objective. In [Dynamic/Guarantees](GameTheoryLib/Dynamic/Guarantees.lean),
+`CanGuarantee` asks whether one policy meets a cost bound against every
+adversary policy. The library derives `Refinement.canGuarantee` from
+`Refinement.totalCost_lift` with the adversary's information and move order fixed.
+
+For a sourced definition or result, end its Lean docstring with the reference.
+Record any material difference from the source in the docstring itself.
 
 ```text
 Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.
 ```
 
-Register each cited work here and in [the blueprint bibliography](blueprint/src/references.bib).
+Give each new source a [role and scope](#choosing-a-role) here and register
+it in [the blueprint bibliography](blueprint/src/references.bib).
 Use the same title, allowing for an omitted subtitle, and say which direction,
 special case or adaptation the source supports. Keep the short keys here and
 the existing BibTeX keys in the blueprint. Put the publication year in

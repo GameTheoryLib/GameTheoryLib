@@ -1,28 +1,53 @@
 # Contributing to GameTheoryLib
 
-Keep pull requests focused and reviewable in one sitting: a clean theorem, a
-reusable API lemma, a worked counterexample, or a documentation improvement is
-a great start. Check [PHASES.md](PHASES.md) and [ROADMAP.md](ROADMAP.md) for
-open subphases and milestones, and see [AGENTS.md](AGENTS.md) for concise rules
-for coding agents. Open an issue to claim a theorem or discuss a new core
-definition before building on it.
+## Your first contribution
+
+Start with one change that a reviewer can understand in a sitting. Check the
+[issues](https://github.com/GameTheoryLib/GameTheoryLib/issues) and
+[open PRs](https://github.com/GameTheoryLib/GameTheoryLib/pulls) for overlap.
+
+| What you want to do | Where to start |
+|---|---|
+| Fix a bug, improve a proof or documentation, add a test, or use existing definitions for a lemma, corollary or worked example | [Start a branch](#start-a-branch) and open a PR directly. No issue needed. |
+| Claim a [roadmap item](ROADMAP.md), formalize a substantial theorem, or introduce a new model, foundational definition or research direction | [Propose the work](https://github.com/GameTheoryLib/GameTheoryLib/issues/new?template=propose-theorem.yml) or comment on the existing issue. |
+| Change an existing public statement, reorganize the library, or change dependencies or the toolchain | [Discuss the change in an issue](https://github.com/GameTheoryLib/GameTheoryLib/issues/new/choose) and identify affected users. |
+| Formalize a whole paper | [Start a downstream project](#contribute-results-from-a-paper). |
+
+For work that needs discussion, wait for **one maintainer** to agree on scope
+and placement before investing in the implementation. A short issue comment
+is enough. An informal statement with the assumptions and a useful example
+is a good starting point. If you're unsure, ask in an issue.
+
+For example, a corollary comparing two ways to encode a controller's signal
+can go straight to a PR. Even a one-line change to the shared definition of
+[an observation](GameTheoryLib/Dynamic/Observation.lean) needs discussion first.
+
+### AI assistance
+
+We welcome AI-assisted and AI-generated contributions, including proofs,
+examples, documentation and PR descriptions. Please mention substantial
+assistance in a sentence describing what the tool did. As the contributor,
+review the result, check the references, and be ready to explain your choices
+and respond to feedback. The same review standards apply to everyone.
+See [AGENTS.md](AGENTS.md) for instructions for coding agents.
 
 ## Start a branch
 
-Requirements: Git, [Lean via elan](https://lean-lang.org/install/), and
-Node.js 20 or newer (no `npm install` is needed).
+You'll need Git, [Lean via elan](https://lean-lang.org/install/) and Node.js
+20 or newer. [Fork GameTheoryLib](https://github.com/GameTheoryLib/GameTheoryLib/fork)
+and replace `YOUR-USERNAME` below with your GitHub username.
 
 ```sh
-git clone https://github.com/GameTheoryLib/GameTheoryLib.git
+git clone https://github.com/YOUR-USERNAME/GameTheoryLib.git
 cd GameTheoryLib
-git switch main
-git pull --ff-only
-git switch -c feat/my-theorem
+git remote add upstream https://github.com/GameTheoryLib/GameTheoryLib.git
+git fetch upstream
+git switch --no-track -c feat/my-theorem upstream/main
 ```
 
-On a fresh checkout, run `node check.mjs --cache`. It automatically scans all
-`Mathlib.*` imports in the repository, downloads only the matching Mathlib cache
-files, and runs the full verification suite. Keep `lean-toolchain` and
+On a fresh checkout, run `node check.mjs --cache`. It downloads the Mathlib
+cache for the modules we import and runs the full verification suite.
+No `npm install` is needed. Keep `lean-toolchain` and
 `lake-manifest.json` unchanged unless making an intentional dependency update.
 
 ## Develop
@@ -33,6 +58,21 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
 | Cached consumer test suite | `lake test --wfail` |
 | Full Lean + tests + audit | `lake build --wfail GameTheoryLib tests` then `lake env lean -EhasSorry Audit.lean` |
 | Website / blueprint / docs only | `node check.mjs --site` or `node website/build.mjs --serve` |
+
+### What belongs in the PR
+
+- Search Mathlib and GameTheoryLib for existing results. Include the proof,
+  docstrings, any necessary imports and a test using the public API. For
+  theory, use `tests/<Pillar>Consumer.lean` like the
+  [Dynamic suite](tests/DynamicConsumer.lean).
+- For each main result, [explain the sources and any differences](REFERENCES.md#citing-a-result).
+  For a library corollary, naming the declarations it follows from is enough.
+  Update the reference register and bibliography when introducing a source.
+- Maintainers coordinate phase numbering, roadmap and architecture updates,
+  README summaries and blueprint coverage. For a routine lemma you can leave
+  those files alone. For a [full subphase](PHASES.md#working-one-subphase-at-a-time),
+  agree in the issue who will handle the plan, example and
+  [completion checks](PHASES.md#completion-checks).
 
 ### Library conventions
 
@@ -58,13 +98,9 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
   universes with `universe` and bind variables with `variable` or in the
   declaration itself. Avoid explicit `@`-plumbing in public signatures.
   `node check.mjs` builds with `--wfail`.
-- **Docstrings & citations power API docs and the website automatically:** Write a
-  clear module header (`/-! # Title ... -/`) and declaration docstrings
-  (`/-- ... -/`). For textbook or paper results, end the docstring with
-  `Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.`
-  Give each cited work a [role and scope](REFERENCES.md#choosing-a-role) and
-  add its full title and publication year to [the bibliography](blueprint/src/references.bib).
-  Identify the version used when numbering differs between editions or drafts.
+- **Docstrings and citations.** Write a clear module header (`/-! # Title ... -/`)
+  and declaration docstrings (`/-- ... -/`). Follow the
+  [citation format](REFERENCES.md#citing-a-result) for textbook or paper results.
   `doc-gen4` (under `docbuild/`) generates the full `/docs/` API reference and
   [website/Inspect.lean](website/Inspect.lean) extracts summaries and proof
   dependencies — you do **not** need to edit `website/lib/notes.mjs` for new
@@ -81,10 +117,7 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
   and [tests/MathlibExtrasConsumer.lean](tests/MathlibExtrasConsumer.lean),
   tables in [REFERENCES.md](REFERENCES.md), and entries in
   [blueprint/src/references.bib](blueprint/src/references.bib) sorted
-  alphabetically. Keep umbrella docstrings concise at the topic level (without
-  listing every leaf file), and record subphase completion in
-  [PHASES.md](PHASES.md) and [ROADMAP.md](ROADMAP.md) rather than repeating
-  phase-range lists in [README.md](README.md) or [ARCHITECTURE.md](ARCHITECTURE.md).
+  alphabetically. Keep umbrella docstrings concise at the topic level.
 - **Catalog generation & verification:** `website/catalog.json` is generated
   locally (and gitignored) whenever you run `node check.mjs` or
   `node website/build.mjs --refresh`. Keep both `website/catalog.json` and
@@ -126,22 +159,35 @@ New maps and additional numbered claims belong downstream. See the
 
 ## Verify and submit
 
-Run `node check.mjs` before opening a pull request that touches Lean, tests, or
-build configuration (or `node check.mjs --site` for website-, blueprint-, or
-docs-only changes, once a local `website/catalog.json` exists). `node check.mjs`
-checks module/style and statement conventions, builds the library, examples,
-papers, and cached consumer test suites under `tests/` (also runnable via
-`lake test`) with `--wfail` and `-EhasSorry`, runs [Audit.lean](Audit.lean),
-refreshes `website/catalog.json` when Lean sources changed, and runs all
-website tests.
+Run `node check.mjs` for changes to Lean (including `website/Inspect.lean`),
+tests or build configuration. This checks conventions, builds the library
+and consumer tests with `--wfail` and `-EhasSorry`, runs [Audit.lean](Audit.lean),
+refreshes the catalog when needed and runs the website tests.
+For docs, blueprint or website-only changes, use `node check.mjs --site`
+once the local catalog is current.
+
+Stage your changes and check the diff.
 
 ```sh
 git status --short
 git diff --cached --check
 ```
 
-Open a pull request into `main` citing the textbook or paper reference for any
-new mathematical statement. The [Check workflow](.github/workflows/check.yml)
-runs `node check.mjs --cache` and verifies that tracked files stay clean.
-Merging to `main` automatically deploys the verified site via
-[pages.yml](.github/workflows/pages.yml).
+Commit your changes and push your branch with `git push -u origin HEAD`.
+Open a PR against `main` in `GameTheoryLib/GameTheoryLib`. Link any proposal,
+explain what changed and why, and report the checks you ran. Call out changes
+to existing public statements and update their callers.
+
+## Review
+
+We aim to reply within a week. A full review can take longer. If we decline a
+proposal or PR, we'll explain why. For a first contribution, getting feedback
+on one PR before starting related work can save you time.
+
+Before merging, maintainers check that **Lean and website** passes and
+review comments are resolved. An external PR needs one maintainer's approval.
+For mathematical results, reviewers compare the Lean statement and assumptions
+with the cited material and check the example or consumer test.
+The [Check workflow](.github/workflows/check.yml) runs `node check.mjs --cache`
+and verifies that tracked files stay clean. Merging to `main` automatically
+deploys the verified site via [pages.yml](.github/workflows/pages.yml).

@@ -8,6 +8,12 @@ and citation keys, [PHASES.md](PHASES.md) for the research subphases,
 [ROADMAP.md](ROADMAP.md) for milestones, and [CONTRIBUTING.md](CONTRIBUTING.md)
 for contributor details.
 
+Follow [the contribution workflow](CONTRIBUTING.md#your-first-contribution).
+Small fixes and extensions of existing theory can go straight to a PR.
+For substantial contributions, check for an existing proposal and agreed
+scope before implementation. Link the proposal when submitting the PR and
+briefly describe any substantial AI assistance.
+
 ## Source authority
 
 When sources disagree, follow this strict order:
@@ -33,7 +39,8 @@ readings, fill gaps when a source is unavailable, or cross-check details.
 
 - Before starting a new subphase or branch, run `git fetch origin`, branch
   from `origin/main`, and check the latest phase/subphase numbering in
-  [PHASES.md](PHASES.md).
+  [PHASES.md](PHASES.md). When `origin` is a personal fork, fetch `upstream`
+  and branch from `upstream/main` as in the [fork setup](CONTRIBUTING.md#start-a-branch).
 - Work on **one subphase** from [PHASES.md](PHASES.md) at a time unless asked otherwise.
 - Before writing Lean code, inspect existing definitions, the subphase's readings,
   and pinned Mathlib `v4.36.0` under `.lake/packages/mathlib`.
@@ -125,7 +132,10 @@ readings, fill gaps when a source is unavailable, or cross-check details.
 
 - Give every module a `/-! # Title ... -/` header and every public definition,
   structure, inductive type, and non-`@[simp]` theorem a `/-- ... -/` docstring.
-- For textbook or paper theorems, end the docstring with:
+- Follow [Citing a result](REFERENCES.md#citing-a-result) in the PR. Identify
+  the sources actually checked, any changes to the claim and the origin of
+  the proof. For a library corollary, name the existing declarations it uses.
+- End textbook or paper theorem docstrings with
   `Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.`
   Omit `Reference:` on internal helper lemmas.
 - **Math in Markdown:** GitHub applies Markdown before it reads `$...$`, which drops

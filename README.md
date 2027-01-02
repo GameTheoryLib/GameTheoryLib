@@ -20,8 +20,8 @@ communication, extensive-form game trees, repeated/stochastic/monitoring and
 learning games, mean field games, coalitional games, and population games. Each
 subphase pairs a theorem with an example and readings from
 [REFERENCES.md](REFERENCES.md). See [ARCHITECTURE.md](ARCHITECTURE.md) for the
-representation-first pillar architecture, [ROADMAP.md](ROADMAP.md) for
-milestones, and [CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
+representation-first pillar architecture and [ROADMAP.md](ROADMAP.md) for
+milestones.
 
 ## Quick start
 
@@ -44,6 +44,14 @@ The [toolchain](lean-toolchain) pins Lean `v4.36.0` and
 [Mathlib `v4.36.0`](https://github.com/leanprover-community/mathlib4/tree/v4.36.0)
 as the sole direct dependency. Keep [lake-manifest.json](lake-manifest.json) in
 place and reserve `lake update` for deliberate dependency updates.
+
+## Contributing
+
+We welcome first contributions, including AI-assisted work. Send a focused PR
+for a fix, a lemma using existing definitions or a worked example. For a new
+model, major theorem or roadmap item, [propose it first](https://github.com/GameTheoryLib/GameTheoryLib/issues/new?template=propose-theorem.yml).
+See [Your first contribution](CONTRIBUTING.md#your-first-contribution) for
+setup, references and review.
 
 ## Explore locally
 
