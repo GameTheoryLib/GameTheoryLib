@@ -244,7 +244,9 @@ run_cmd do
 
 -- Phase 3 · Dynamic games and information (3A–3D)
 #print axioms GameTheoryLib.DynamicGame.Refinement.canGuarantee
+#print axioms GameTheoryLib.DynamicGame.Refinement.canGuarantee_iff
 #print axioms GameTheoryLib.DynamicGame.Refinement.upperValue_le
+#print axioms GameTheoryLib.DynamicGame.Refinement.upperValue_eq
 #print axioms GameTheoryLib.DynamicGame.isFeedbackSaddle_of_stageSaddle
 #print axioms GameTheoryLib.DynamicGame.isSaddlePoint_of_stageSaddle
 #print axioms GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le
