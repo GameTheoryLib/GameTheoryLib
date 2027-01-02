@@ -137,6 +137,8 @@
     --warning: #ff9f85;
   }
   [data-theme="dark"] [style*="--pillar-accent"] { --pillar-ink: color-mix(in srgb, var(--pillar-accent) 50%, #fff) }
+  [data-theme="dark"] #pillars .button { background: #fff; border-color: #fff; color: var(--accent-fill) }
+  [data-theme="dark"] #pillars .button:hover { color: var(--accent-fill-hover) }
   /* The darkest pillar fills need an edge to stand out from the sidebar. */
   [data-theme="dark"] .ps-pillar-link.active { box-shadow: inset 3px 0 var(--pillar-ink) }
 }

@@ -59,11 +59,17 @@ assumptions and conclusion. A few sentences usually suffice.
   or briefly explain the independent argument. No external citation is needed
   for a claim derived entirely within the library.
 
-For example, equations (4)–(6) of `[BR73]` (§II, p. 118) describe control
-laws and a worst-case objective. In [Dynamic/Guarantees](GameTheoryLib/Dynamic/Guarantees.lean),
-`CanGuarantee` asks whether one policy meets a cost bound against every
-adversary policy. The library derives `Refinement.canGuarantee` from
-`Refinement.totalCost_lift` with the adversary's information and move order fixed.
+For example, Bertsekas and Rhodes `[BR73]` (§II, p. 118, equations (3)–(6))
+seek a feedback law that minimizes the worst-case cost over a prescribed set
+of uncertainty vectors. Each vector specifies the initial state, disturbances
+and measurement noise. In [Dynamic/Guarantees](GameTheoryLib/Dynamic/Guarantees.lean),
+`CanGuarantee` fixes the initial state and asks whether one controller policy
+meets a cost bound against every adversary policy. The adversary can choose
+each action based on the signal it receives at that step.
+
+With the adversary's information and the move order fixed, the library's
+`Refinement.canGuarantee` uses `Refinement.totalCost_lift` to show that finer
+controller observations preserve every such bound.
 
 For a sourced definition or result, end its Lean docstring with the reference.
 Record any material difference from the source in the docstring itself.
