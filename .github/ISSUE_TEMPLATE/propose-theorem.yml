@@ -8,7 +8,7 @@ body:
       value: |
         If an [issue already covers this work](https://github.com/GameTheoryLib/GameTheoryLib/issues), comment there.
         For a new proposal, wait for a maintainer to agree on scope before starting the implementation.
-        Small extensions of existing theory can [go straight to a PR](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/CONTRIBUTING.md#your-first-contribution).
+        Small lemmas and examples using existing definitions can [go straight to a PR](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/CONTRIBUTING.md#your-first-contribution).
   - type: textarea
     id: goal
     attributes:

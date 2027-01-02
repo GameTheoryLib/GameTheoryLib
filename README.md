@@ -47,9 +47,9 @@ place and reserve `lake update` for deliberate dependency updates.
 
 ## Contributing
 
-We welcome first contributions, including AI-assisted work. Send a focused PR
-for a fix, a lemma using existing definitions or a worked example. For a new
-model, major theorem or roadmap item, [propose it first](https://github.com/GameTheoryLib/GameTheoryLib/issues/new?template=propose-theorem.yml).
+Small fixes, lemmas and worked examples can go straight to a PR.
+For a new model, major theorem or roadmap item,
+[propose it first](https://github.com/GameTheoryLib/GameTheoryLib/issues/new?template=propose-theorem.yml).
 See [Your first contribution](CONTRIBUTING.md#your-first-contribution) for
 setup, references and review.
 

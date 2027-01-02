@@ -2,39 +2,39 @@
 
 ## Your first contribution
 
-Start with one change that a reviewer can understand in a sitting. Check the
-[issues](https://github.com/GameTheoryLib/GameTheoryLib/issues) and
+Check the [issues](https://github.com/GameTheoryLib/GameTheoryLib/issues) and
 [open PRs](https://github.com/GameTheoryLib/GameTheoryLib/pulls) for overlap.
 
-| What you want to do | Where to start |
-|---|---|
-| Fix a bug, improve a proof or documentation, add a test, or use existing definitions for a lemma, corollary or worked example | [Start a branch](#start-a-branch) and open a PR directly. No issue needed. |
-| Claim a [roadmap item](ROADMAP.md), formalize a substantial theorem, or introduce a new model, foundational definition or research direction | [Propose the work](https://github.com/GameTheoryLib/GameTheoryLib/issues/new?template=propose-theorem.yml) or comment on the existing issue. |
-| Change an existing public statement, reorganize the library, or change dependencies or the toolchain | [Discuss the change in an issue](https://github.com/GameTheoryLib/GameTheoryLib/issues/new/choose) and identify affected users. |
-| Formalize a whole paper | [Start a downstream project](#contribute-results-from-a-paper). |
+- **[Open a PR directly](#start-a-branch)** for a focused fix, test or
+  documentation improvement. You can also submit a small lemma, corollary
+  or worked example using existing definitions, even in a new file.
+- **Start with an issue** for a [roadmap item](ROADMAP.md), major theorem,
+  new model or shared definition, or changes to existing public statements,
+  library structure, dependencies or the toolchain. If a change is too large
+  to review in one sitting, discuss how to split it first, even within
+  existing theory.
+- **Formalizing a paper?** [Start a downstream project](#contribute-results-from-a-paper).
 
-For work that needs discussion, wait for **one maintainer** to agree on scope
-and placement before investing in the implementation. A short issue comment
-is enough. An informal statement with the assumptions and a useful example
-is a good starting point. If you're unsure, ask in an issue.
+When discussion is needed, join an existing issue or
+[open one](https://github.com/GameTheoryLib/GameTheoryLib/issues/new).
+For a new
+[mathematical proposal](https://github.com/GameTheoryLib/GameTheoryLib/issues/new?template=propose-theorem.yml),
+an informal statement and its assumptions are enough. Before coding,
+agree on scope with a maintainer, including module placement
+and phase numbering where relevant. If you already opened a PR, we can settle
+scope in that thread before detailed review.
 
-For example, a corollary comparing two ways to encode a controller's signal
-can go straight to a PR. Even a one-line change to the shared definition of
-[an observation](GameTheoryLib/Dynamic/Observation.lean) needs discussion first.
-
-### AI assistance
-
-We welcome AI-assisted and AI-generated contributions, including proofs,
-examples, documentation and PR descriptions. Please mention substantial
-assistance in a sentence describing what the tool did. As the contributor,
-review the result, check the references, and be ready to explain your choices
-and respond to feedback. The same review standards apply to everyone.
-See [AGENTS.md](AGENTS.md) for instructions for coding agents.
+AI-assisted and AI-generated contributions are welcome. Disclosure is optional.
+You're responsible for the accuracy and maintainability of your work and for
+checking its references.
 
 ## Start a branch
 
-You'll need Git, [Lean via elan](https://lean-lang.org/install/) and Node.js
-20 or newer. [Fork GameTheoryLib](https://github.com/GameTheoryLib/GameTheoryLib/fork)
+For a typo or minor wording fix, you can edit directly on GitHub and let CI
+run the checks. No local setup is needed.
+
+To work locally, you'll need Git, [Lean via elan](https://lean-lang.org/install/)
+and Node.js 20 or newer. [Fork GameTheoryLib](https://github.com/GameTheoryLib/GameTheoryLib/fork)
 and replace `YOUR-USERNAME` below with your GitHub username.
 
 ```sh
@@ -46,7 +46,8 @@ git switch --no-track -c feat/my-theorem upstream/main
 ```
 
 On a fresh checkout, run `node check.mjs --cache`. It downloads the Mathlib
-cache for the modules we import and runs the full verification suite.
+cache for the modules we import, runs the full checks and generates
+`website/catalog.json` for subsequent `--site` checks.
 No `npm install` is needed. Keep `lean-toolchain` and
 `lake-manifest.json` unchanged unless making an intentional dependency update.
 
@@ -68,11 +69,9 @@ No `npm install` is needed. Keep `lean-toolchain` and
 - For each main result, [explain the sources and any differences](REFERENCES.md#citing-a-result).
   For a library corollary, naming the declarations it follows from is enough.
   Update the reference register and bibliography when introducing a source.
-- Maintainers coordinate phase numbering, roadmap and architecture updates,
-  README summaries and blueprint coverage. For a routine lemma you can leave
-  those files alone. For a [full subphase](PHASES.md#working-one-subphase-at-a-time),
-  agree in the issue who will handle the plan, example and
-  [completion checks](PHASES.md#completion-checks).
+- For a [full subphase](PHASES.md#working-one-subphase-at-a-time), follow the
+  [completion checks](PHASES.md#completion-checks) for the example, blueprint
+  and project documentation.
 
 ### Library conventions
 
@@ -105,11 +104,10 @@ No `npm install` is needed. Keep `lean-toolchain` and
   [website/Inspect.lean](website/Inspect.lean) extracts summaries and proof
   dependencies — you do **not** need to edit `website/lib/notes.mjs` for new
   declarations or modules.
-- **Axiom auditing:** [Audit.lean](Audit.lean) automatically verifies **every**
-  declaration across all `GameTheoryLib/**/*.lean` files against
-  `{propext, Classical.choice, Quot.sound}`. Add a `#print axioms` line in
-  `Audit.lean` only for **headline / landmark theorems**, under the matching
-  phase or worked-example pillar subsection.
+- **Axiom auditing.** [Audit.lean](Audit.lean) automatically checks every
+  library declaration against `{propext, Classical.choice, Quot.sound}`.
+  Add `#print axioms` only for landmark theorems. Routine lemmas and
+  corollaries need no edits to `Audit.lean`.
 - **Consumer tests & merge-friendly organization:** Add worked-example checks
   to the matching per-pillar suite under `tests/Examples/<Pillar>Consumer.lean`
   (keeping [tests/ExamplesConsumer.lean](tests/ExamplesConsumer.lean) as a small
@@ -164,7 +162,7 @@ tests or build configuration. This checks conventions, builds the library
 and consumer tests with `--wfail` and `-EhasSorry`, runs [Audit.lean](Audit.lean),
 refreshes the catalog when needed and runs the website tests.
 For docs, blueprint or website-only changes, use `node check.mjs --site`
-once the local catalog is current.
+once the local catalog is current. For minor wording fixes, CI alone is fine.
 
 Stage your changes and check the diff.
 
@@ -180,14 +178,15 @@ to existing public statements and update their callers.
 
 ## Review
 
-We aim to reply within a week. A full review can take longer. If we decline a
-proposal or PR, we'll explain why. For a first contribution, getting feedback
-on one PR before starting related work can save you time.
+If you plan several related PRs, consider getting feedback on the first one
+before starting the rest.
 
-Before merging, maintainers check that **Lean and website** passes and
-review comments are resolved. An external PR needs one maintainer's approval.
-For mathematical results, reviewers compare the Lean statement and assumptions
-with the cited material and check the example or consumer test.
+Reviewers compare mathematical statements and assumptions with the cited
+material and check the example or consumer test. If we decline a proposal or
+PR, we'll explain why.
+
+Before merging, maintainers check that **Lean and website** passes and review
+comments are resolved. An external PR needs one maintainer's approval.
 The [Check workflow](.github/workflows/check.yml) runs `node check.mjs --cache`
 and verifies that tracked files stay clean. Merging to `main` automatically
 deploys the verified site via [pages.yml](.github/workflows/pages.yml).
