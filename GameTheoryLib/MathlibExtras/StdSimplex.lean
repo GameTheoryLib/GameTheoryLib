@@ -39,9 +39,41 @@ theorem convex_range_weights [Semiring R] [PartialOrder R] [IsOrderedRing R]
   · exact ⟨fun _ _ => Finset.sum_add_distrib, fun _ _ => by
       simp only [Pi.smul_apply, Finset.smul_sum]⟩
 
+/-- Given two probability laws there is a point in the first support where
+the second law puts at most as much mass as the first. -/
+theorem exists_mem_support_weights_le [Semiring R] [LinearOrder R] [IsStrictOrderedRing R]
+    (p q : StdSimplex R ι) : ∃ i ∈ p.weights.support, q.weights i ≤ p.weights i := by
+  classical
+  by_contra! h
+  obtain ⟨i, hi⟩ := p.support_weights_nonempty
+  have ht : (∑ j ∈ p.weights.support, p.weights j) = 1 := p.total
+  have hq : (∑ j ∈ p.weights.support ∪ q.weights.support, q.weights j) = 1 := by
+    rw [← q.total]
+    exact (Finsupp.sum_of_support_subset _ Finset.subset_union_right
+      (fun _ r => r) (by simp)).symm
+  have hlt : (1 : R) < 1 := calc
+    1 = ∑ j ∈ p.weights.support, p.weights j := ht.symm
+    _ < ∑ j ∈ p.weights.support, q.weights j :=
+      Finset.sum_lt_sum (fun j hj => (h j hj).le) ⟨i, hi, h i hi⟩
+    _ ≤ 1 := (Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left
+      fun j _ _ => q.weights_nonneg j).trans_eq hq
+  exact lt_irrefl _ hlt
+
 section Semiring
 
 variable [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
+
+/-- A law is concentrated at a point iff every point in its support equals that point. -/
+theorem eq_single_iff_forall_mem_support {p : StdSimplex R ι} {a : ι} :
+    p = .single a ↔ ∀ i ∈ p.weights.support, i = a := by
+  constructor
+  · rintro rfl
+    simp
+  · intro h
+    rw [← p.iConvexComb_single]
+    exact (iConvexComb_congr fun i hi =>
+      congrArg StdSimplex.single (h i (Finsupp.mem_support_iff.mpr hi))).trans
+        (iConvexComb_const p _)
 
 /-- The mass of a point in a mixture is the average of its conditional masses.
 The index type and the outcome type may be different. -/
@@ -50,6 +82,23 @@ theorem weights_iConvexComb_apply {X : Type*} (p : StdSimplex R ι)
     (p.iConvexComb q).weights x = p.iConvexComb fun i => (q i).weights x := by
   rw [iConvexComb_eq_sum p (fun i => (q i).weights x)]
   simp [iConvexComb, Finsupp.sum_mapDomain_index, add_smul, Finsupp.sum_apply]
+
+/-- A mixture gives positive mass to a point exactly when some component of positive
+weight gives positive mass to that point. -/
+theorem mem_support_iConvexComb_iff {X : Type*} {p : StdSimplex R ι}
+    {q : ι → StdSimplex R X} {x : X} :
+    x ∈ (p.iConvexComb q).weights.support ↔
+      ∃ i ∈ p.weights.support, x ∈ (q i).weights.support := by
+  rw [Finsupp.mem_support_iff, weights_iConvexComb_apply, iConvexComb_eq_sum, Finsupp.sum]
+  constructor
+  · intro hx
+    by_contra! h
+    exact hx (Finset.sum_eq_zero fun i hi => by
+      rw [Finsupp.notMem_support_iff.mp (h i hi), smul_zero])
+  · rintro ⟨i, hi, hx⟩
+    exact (Finset.sum_pos' (fun j _ => mul_nonneg (p.weights_nonneg j) ((q j).weights_nonneg x))
+      ⟨i, hi, mul_pos ((p.weights_nonneg i).lt_of_ne' (Finsupp.mem_support_iff.mp hi))
+        (((q i).weights_nonneg x).lt_of_ne' (Finsupp.mem_support_iff.mp hx))⟩).ne'
 
 /-- In a mixture that records the branch, each atom has exactly one source. -/
 theorem weights_iConvexComb_sigma {X : ι → Type*} (p : StdSimplex R ι)
@@ -277,6 +326,21 @@ theorem exists_mul_iConvexComb_eq (p : StdSimplex K ι) {L : ι → K} (hL : ∀
       rw [smul_eq_mul, ← mul_assoc, ← mul_assoc, mul_inv_cancel₀ h.ne', one_mul, mul_assoc]
 
 end Conditioning
+
+/-- An average of nonpositive terms vanishes exactly when each term on the support does. -/
+theorem iConvexComb_eq_zero_iff_of_nonpos [Ring R] [PartialOrder R] [IsStrictOrderedRing R]
+    [NoZeroDivisors R] (p : StdSimplex R ι) {f : ι → R} (h : ∀ i ∈ p.weights.support, f i ≤ 0) :
+    p.iConvexComb f = 0 ↔ ∀ i ∈ p.weights.support, f i = 0 := by
+  simp +contextual [iConvexComb_eq_sum, Finsupp.sum, Finsupp.mem_support_iff,
+    Finset.sum_eq_zero_iff_of_nonpos
+      (fun i hi => mul_nonpos_of_nonneg_of_nonpos (p.weights_nonneg i) (h i hi))]
+
+/-- Averaging commutes with negation. -/
+theorem iConvexComb_neg [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
+    {E : Type*} [AddCommGroup E] [Module R E] [ConvexSpace R E] [IsModuleConvexSpace R E]
+    (p : StdSimplex R ι) (f : ι → E) :
+    (p.iConvexComb fun i => -f i) = -p.iConvexComb f := by
+  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_neg, Finset.sum_neg_distrib]
 
 /-- Scalars factor out of averages. -/
 theorem iConvexComb_const_mul [CommSemiring R] [PartialOrder R] [IsStrictOrderedRing R]

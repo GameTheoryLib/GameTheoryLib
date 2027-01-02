@@ -101,7 +101,7 @@ and references.
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
 | [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [existence of equilibria](GameTheoryLib/Population/Equilibrium.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean), and [logit equilibria](GameTheoryLib/Population/Logit.lean) | **Proved** · 9A–9C |
 | [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean), [optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean), [pure](GameTheoryLib/Repeated/Discounted/PureFolk.lean) and [mixed-minmax folk theorems](GameTheoryLib/Repeated/Discounted/MixedFolk.lean), [public monitoring and self-generation](GameTheoryLib/Repeated/PublicMonitoring.lean), [public monitoring folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean), [belief-free equilibria and strong self-generation](GameTheoryLib/Repeated/PrivateMonitoring.lean), [stochastic-game folk theorems](GameTheoryLib/Repeated/StochasticFolk.lean) | **Proved** · 10A, 10B1, 10B2, 10C, 10D, 10E1, 10E2 |
-| [11. Strategic communication](PHASES.md#11-strategic-communication) | [Labeled splittings](GameTheoryLib/Information/Experiments/Posterior.lean), [sender–receiver payoffs](GameTheoryLib/Information/Communication/Basic.lean), [optimal replies](GameTheoryLib/Information/Communication/BestResponse.lean), [cheap-talk incentives](GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean) and [the policy game](GameTheoryLib/Information/Communication/PolicyGame.lean) | **Proved** · 11A–11B |
+| [11. Strategic communication](PHASES.md#11-strategic-communication) | [Sender–receiver games](GameTheoryLib/Information/Communication/Basic.lean), [local incentives](GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean), [weak perfect Bayesian outcomes](GameTheoryLib/Information/Communication/WeakPerfectBayesian.lean), [message bounds](GameTheoryLib/Information/Communication/CheapTalkSupport.lean), [optimal equilibria](GameTheoryLib/Information/Communication/OptimalCheapTalk.lean), [quadratic cheap talk](GameTheoryLib/Information/Communication/ScalarCheapTalk.lean) and [biased advice](GameTheoryLib/Examples/Information/BiasedAdviceCheapTalk.lean) | **Proved** · 11A–11F |
 
 ---
 
@@ -746,6 +746,47 @@ the sender can now recommend $1/2$ in state $0$. In
 a fair receiver lottery gives a sender payoff that no deterministic
 equilibrium reply can reproduce, even with more messages.
 
+In [11C](plans/11C.md), weak perfect Bayesian equilibrium and policy Nash
+equilibrium in cheap talk implement the same [joint laws of state, message
+and action](GameTheoryLib/Information/Communication/Outcome.lean). Copying
+a reached reply and belief at an unused message creates no new opportunity
+for the sender. A sender type of prior probability zero can choose a best
+reached message without changing the law. [Off-path advice](GameTheoryLib/Examples/Information/OffPathAdvice.lean)
+shows why both changes can be necessary. The refinement requires Bayes'
+rule on path and optimal choices everywhere. Consistency under completely
+mixed perturbations is outside this result.
+
+In [11D](plans/11D.md), each message has a [posterior and a reply
+lottery](GameTheoryLib/Information/Communication/CheapTalkSplitting.lean).
+Reweighting the reached messages while keeping the average posterior fixed
+preserves incentives. For $d$ positive-prior states, [the support bound](GameTheoryLib/Information/Communication/CheapTalkSupport.lean)
+gives at most $d$ reached messages with the same receiver policy and the
+same payoff for each such sender type while weakly
+improving the receiver payoff. Matching both payoffs exactly can require
+$d+1$ messages, as [partial disclosure](GameTheoryLib/Examples/Information/PartialDisclosure.lean)
+shows for a fair bit. With finite actions this exact bound makes the entire
+payoff set compact, including for infinite message alphabets. If both actions
+and messages are available, each player has an [optimal equilibrium](GameTheoryLib/Information/Communication/OptimalCheapTalk.lean).
+
+In [11E](plans/11E.md), a [quadratic receiver](GameTheoryLib/Information/Communication/Quadratic.lean)
+with unrestricted actions chooses the posterior mean. This gives the
+sender the receiver's payoff minus the squared bias. In [scalar cheap
+talk](GameTheoryLib/Information/Communication/ScalarCheapTalk.lean),
+distinct reached actions are at least twice the bias magnitude apart.
+With enough labels, the source can be recovered in equilibrium exactly
+when distinct positive-probability source values satisfy that same bound.
+[Threshold advice](GameTheoryLib/Examples/Information/ThresholdAdvice.lean)
+shows why equality and randomization at atoms matter.
+
+In [11F](plans/11F.md), the [five-action advice game](GameTheoryLib/Examples/Information/BiasedAdviceCheapTalk.lean)
+has exactly three equilibrium action laws with two or more messages.
+One always leads to action 1. In another, both players randomize.
+The partition that separates type 0 maximizes both players' payoffs.
+With [commitment](GameTheoryLib/Examples/Information/BiasedAdvicePersuasion.lean),
+the sender can attain $-31/100$ if the receiver rounds up at ties, a gain of
+$13/60$ over the best cheap talk. A different experiment with a unique
+receiver reply improves on full revelation by $1/300$.
+
 ### How the Upcoming Tracks Connect
 
 * **Information structures.** [5E](plans/5E.md) mixes the rows of an experiment
@@ -755,8 +796,10 @@ equilibrium reply can reproduce, even with more messages.
   ([1C](PHASES.md#1c-minimax-theorems)) and metric projection
   ([2C](PHASES.md#2c-continuous-games-and-variational-inequalities)), while
   [5E (strategic communication)](PHASES.md#5e-strategic-communication-games)
-  uses the experiments of [5D](PHASES.md#5d-information-theoretic-games). A sender who commits is a
-  leader as in [2B](PHASES.md#2b-stackelberg-games), but the two models are not linked in Lean.
+  uses the experiments of [5D](PHASES.md#5d-information-theoretic-games). In the
+  [policy game](GameTheoryLib/Information/Communication/PolicyGame.lean), the sender
+  who commits is the leader of [2B](PHASES.md#2b-stackelberg-games). The receiver's
+  best replies are exactly the follower's best replies.
 
 ### Further Directions
 

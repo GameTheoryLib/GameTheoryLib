@@ -23,7 +23,7 @@ proved results.
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9C | Which population states are stable, and does the population reach them? | `Population/` |
 | [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
-| [11. Strategic communication](#11-strategic-communication) | 11A–11B | How do local incentives and sender commitment shape communication? | `Information/` |
+| [11. Strategic communication](#11-strategic-communication) | 11A–11F | How do local incentives and sender commitment shape communication? | `Information/` |
 
 ## Working one subphase at a time
 
@@ -2015,6 +2015,79 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 **Plan and reading.** [11B](plans/11B.md) · [Consumers](tests/InformationConsumer.lean) ·
 [Worked games](tests/Examples/InformationConsumer.lean) ·
 [`[YB24]` §18.1](plans/YB24-errata.md) · [`[MSZ20]` Theorems 5.18, 7.44–7.45 and 9.53](plans/MSZ20-errata.md).
+
+### 11C Cheap-talk outcomes and off-path beliefs
+
+- [x] Prove that the [joint law of state, message and action](GameTheoryLib/Information/Communication/Outcome.lean)
+  identifies both policies on the path of play and determines both expected payoffs.
+- [x] [Characterize fixed Nash pairs that admit weak perfect Bayesian beliefs](GameTheoryLib/Information/Communication/WeakPerfectBayesian.lean).
+  Prove equality of the attainable joint laws on the same alphabets
+  (`exists_isCheapTalkEquilibrium_outcomeLaw_iff`). With full prior support
+  the sender policy can stay fixed.
+- [x] Show in [off-path advice](GameTheoryLib/Examples/Information/OffPathAdvice.lean)
+  that an unused reply and a null type's message can each require correction.
+  Verify an explicit repair preserving the full outcome.
+
+**Plan and reading.** [11C](plans/11C.md) · [Consumers](tests/InformationConsumer.lean) ·
+[Worked game](tests/Examples/InformationConsumer.lean) · `[YB24]` §18.1 ·
+[`[MSZ20]` §7.4 and Theorem 9.53](plans/MSZ20-errata.md#beliefs-in-an-assessment).
+
+### 11D Posterior lotteries and small cheap-talk equilibria
+
+- [x] [Represent equilibrium by a labeled posterior lottery](GameTheoryLib/Information/Communication/CheapTalkSplitting.lean)
+  with a reply lottery at each label. Distinguish fixed receiver policies
+  from free choice of replies at unused labels.
+- [x] [Reduce the message support](GameTheoryLib/Information/Communication/CheapTalkSupport.lean)
+  on the original alphabet, holding the receiver policy fixed. With $d$ states
+  of positive prior probability, $d$ messages suffice to preserve each such
+  sender type's payoff and weakly improve receiver welfare. Match both
+  expected payoffs exactly with $d+1$ messages. Use [one extra coordinate
+  per additional moment](GameTheoryLib/MathlibExtras/SmallSupport.lean).
+- [x] Prove [compactness of the payoff set and optimal equilibria](GameTheoryLib/Information/Communication/OptimalCheapTalk.lean)
+  for finite actions, with nonempty action and message types for existence.
+  The state and message types can be infinite.
+- [x] In [partial disclosure](GameTheoryLib/Examples/Information/PartialDisclosure.lean),
+  prove that the payoff pair $(0,3/4)$ requires three messages for a fair bit.
+  Full disclosure uses two and raises the receiver payoff to one.
+
+**Plan and reading.** [11D](plans/11D.md) · [Consumers](tests/InformationConsumer.lean) ·
+[Worked game](tests/Examples/InformationConsumer.lean) ·
+[`[YB24]` §18.1](plans/YB24-errata.md#average-over-the-posterior) ·
+[`[MSZ20]` Exercise 14.33(b)](plans/MSZ20-errata.md#exercise-1433-b).
+
+### 11E Quadratic cheap talk
+
+- [x] Prove [variance decomposition](GameTheoryLib/MathlibExtras/SquaredLoss.lean)
+  and [posterior optimality](GameTheoryLib/Information/Communication/Quadratic.lean)
+  for quadratic preferences in a real inner product space. Distinguish nearest
+  feasible actions from unrestricted mean replies. Prove the payoff identity,
+  recovery criterion and separating half-spaces for unrestricted actions.
+- [x] Prove [scalar cutoffs, sorting, sharp spacing and recovery](GameTheoryLib/Information/Communication/ScalarCheapTalk.lean).
+  Count distinct reached actions using the [interval bound](GameTheoryLib/MathlibExtras/FinsetSpacing.lean).
+  Show that a sufficiently large bias forces the prior mean action.
+- [x] In [threshold advice](GameTheoryLib/Examples/Information/ThresholdAdvice.lean),
+  show that dropping a boundary atom changes payoffs. Verify a randomized
+  equilibrium with a receiver payoff impossible under any deterministic report.
+
+**Plan and reading.** [11E](plans/11E.md) · [Consumers](tests/InformationConsumer.lean) ·
+[Worked game](tests/Examples/InformationConsumer.lean) ·
+[`[YB24]` §§18.2.1–18.2.3](plans/YB24-errata.md#ties-and-atoms-in-scalar-cheap-talk).
+
+### 11F Sharp bounds for biased advice
+
+- [x] Prove a [support comparison for probability laws](GameTheoryLib/MathlibExtras/StdSimplex.lean)
+  and a [strict test for a unique receiver reply](GameTheoryLib/Information/Communication/BestResponse.lean).
+- [x] Classify the [equilibrium action laws and payoffs](GameTheoryLib/Examples/Information/BiasedAdviceCheapTalk.lean)
+  of [biased advice](GameTheoryLib/Examples/Information/BiasedAdvice.lean) with randomized
+  policies on arbitrary alphabets. Two messages suffice for all three pairs.
+  The partition earns the largest payoffs for both players.
+- [x] Compute the [optimistic persuasion value](GameTheoryLib/Examples/Information/BiasedAdvicePersuasion.lean)
+  $-31/100$ and the sharp gain $13/60$ over cheap talk. Exhibit a noisy report
+  that beats full revelation by $1/300$ even with a unique receiver reply.
+
+**Plan and reading.** [11F](plans/11F.md) · [Worked game](tests/Examples/InformationConsumer.lean) ·
+[Import test](tests/Examples/BiasedAdviceImports.lean) ·
+[`[YB24]` Theorem 18.2.16](plans/YB24-errata.md#what-full-revelation-identifies).
 
 ---
 
