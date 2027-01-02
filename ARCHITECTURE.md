@@ -422,7 +422,7 @@ GameTheoryLib/
     ├── ExtensiveForm.lean              (umbrella)
     ├── ExtensiveForm/                    extensive-form tree benchmarks
     ├── Information.lean                (umbrella)
-    ├── Information/                      teams, experiments, cheap talk and persuasion
+    ├── Information/                      teams, experiments, cheap talk, biased advice and persuasion
     ├── MeanField.lean                  (umbrella)
     ├── MeanField/                        mean field game benchmarks
     ├── Coalitional.lean                (umbrella)
@@ -733,6 +733,10 @@ library grows.
   a menu `y : A → E` and `quadratic x b` when every point is feasible.
   Only the latter guarantees that each reached reply is the posterior mean.
   Counts and spacing refer to the support of `μ.iConvexComb (σ.postprocess ρ)`.
+  The finite-menu example [BiasedAdviceCheapTalk](GameTheoryLib/Examples/Information/BiasedAdviceCheapTalk.lean)
+  classifies the conditional action laws `σ.postprocess ρ` without importing
+  persuasion. [BiasedAdvicePersuasion](GameTheoryLib/Examples/Information/BiasedAdvicePersuasion.lean)
+  imports that classification for the commitment comparison.
 * **`ZeroSumStochasticGame S U W`** uses `Convexity.StdSimplex ℝ` for
   transition probabilities and `MixedStrategy` for player actions. A history
   contains the initial state and a finite sequence of observed triples

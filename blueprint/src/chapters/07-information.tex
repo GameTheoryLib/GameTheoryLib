@@ -13,7 +13,7 @@ statistical channels and information design govern optimality and equilibrium.
         how to simulate a garbled signal and compares optimal risks.
         \leanmod{GameTheoryLib.Information.Experiments.BlackwellConverse}
         recovers the garbling from the comparison of Bayes risks.
-  \item \textbf{Strategic communication (Phases~5E and 11A--11E).}
+  \item \textbf{Strategic communication (Phases~5E and 11A--11F).}
         \leanmod{GameTheoryLib.Information.Communication} characterizes cheap-talk
         equilibria by local incentives, identifies their weak perfect Bayesian
         outcomes, bounds the number of messages, derives quadratic action
@@ -380,7 +380,7 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{theorem}[Optimal randomized replies and direct recommendations]
   \label{thm:receiver-optimality}
-  \lean{GameTheoryLib.MathlibExtras.iConvexComb_iConvexComb_max_iff, GameTheoryLib.SenderReceiverGame.receiverPolicyPayoff_eq_of_isPosterior, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff_of_isPosterior, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_deterministic_iff, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.isOptimalRule, GameTheoryLib.SenderReceiverGame.expectedSenderPayoff_postprocess_id, GameTheoryLib.SenderReceiverGame.expectedReceiverPayoff_postprocess_id}
+  \lean{GameTheoryLib.MathlibExtras.iConvexComb_iConvexComb_max_iff, GameTheoryLib.SenderReceiverGame.receiverPolicyPayoff_eq_of_isPosterior, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff_of_isPosterior, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_deterministic_iff, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff_of_strict, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.isOptimalRule, GameTheoryLib.SenderReceiverGame.expectedSenderPayoff_postprocess_id, GameTheoryLib.SenderReceiverGame.expectedReceiverPayoff_postprocess_id}
   \leanok
   \uses{def:sender-receiver, lem:bayes-plausibility}
   A reply is optimal precisely when every action in the support of $\rho(\cdot\mid m)$
@@ -390,7 +390,9 @@ cheap talk) uses payoff-maximizing form.
     \sum_\omega \mu_0(\omega)\sigma(m\mid\omega)u_R(\omega,b)
     \le \sum_\omega \mu_0(\omega)\sigma(m\mid\omega)u_R(\omega,a).
   \]
-  For such a reply the experiment $\rho\circ\sigma$ can recommend the sampled
+  If a rule strictly beats every other action in the weighted test at
+  every label, it is the unique best reply even among stochastic policies.
+  For any optimal reply the experiment $\rho\circ\sigma$ can recommend the sampled
   action directly. Following the recommendation is optimal for the receiver and
   preserves both expected payoffs.
 \end{theorem}
@@ -965,4 +967,94 @@ cheap talk) uses payoff-maximizing form.
   the sender's loss falls from $9/25$ to $1/100$ by recommending $1/2$.
   In~(3), a linear function lies
   above $\hat{u}$ and is equal to it at the prior.
+\end{proof}
+
+\begin{proposition}[Cheap-talk action laws and payoffs in biased advice]
+  \label{prop:biased-advice-cheap-talk}
+  \lean{GameTheoryLib.MathlibExtras.exists_mem_support_weights_le, GameTheoryLib.Examples.BiasedAdvice.mixedAdvice, GameTheoryLib.Examples.BiasedAdvice.mixedReply, GameTheoryLib.Examples.BiasedAdvice.isCheapTalkEquilibrium_mixedAdvice, GameTheoryLib.Examples.BiasedAdvice.payoffs_mixedAdvice, GameTheoryLib.Examples.BiasedAdvice.postprocess_cases, GameTheoryLib.Examples.BiasedAdvice.payoffs_mem, GameTheoryLib.Examples.BiasedAdvice.cheapTalkPayoffs_eq_singleton, GameTheoryLib.Examples.BiasedAdvice.cheapTalkPayoffs_eq, GameTheoryLib.Examples.BiasedAdvice.senderPolicyPayoff_le, GameTheoryLib.Examples.BiasedAdvice.receiverPolicyPayoff_le}
+  \leanok
+  \uses{prop:persuasion-and-cheaptalk-examples, thm:optimal-cheap-talk, thm:cheap-talk-local}
+  In the uniform three-state advice game every equilibrium induces one
+  of three conditional action laws. In order of increasing payoffs for
+  both players, these are
+  \begin{enumerate}
+    \item action $1$ in every state, giving $(-77/75,-2/3)$,
+    \item a low reply $0$ and a high lottery on $1,3/2$ with probabilities
+          $9/13,4/13$, giving $(-896/975,-7/15)$. Type~0 sends the high
+          report with probability $2/5$ and types~1 and~2 always send it,
+    \item the partition separating type~0, giving $(-79/150,-1/6)$.
+  \end{enumerate}
+  The first coordinate is the sender's payoff. A single message allows
+  only the first law. Two messages suffice for all three payoff pairs.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Write $p_i(m)$ for the probability of label $m$ in state $i$. For
+  any $i,j$ some label used by $i$ has $p_i(m)\ge p_j(m)$, by summing
+  over the support of $p_i$. A reached label permits only nearest
+  actions to its mean. A reply using $3/2$ or $2$ requires type~2.
+
+  Suppose a reached reply gives positive probability to $2$. Its support
+  lies in $\{3/2,2\}$. Take a label used by type~1 with $p_1\ge p_2$.
+  Its mean is at most $3/2$, so its reply excludes $2$. It must use
+  $3/2$ or type~1 would prefer the first reply. But then type~2 uses
+  this label and would strictly prefer the first reply, a contradiction.
+
+  If all actions used are at most $1$, take a label used by type~2 with
+  $p_2\ge p_0$. Its mean is at least $1$, so it induces $1$ for sure.
+  Both upper types demand that reply. A label exclusive to type~0
+  induces $0$, which even type~0 likes less than $1$.
+
+  Otherwise both upper types demand a lottery on $\{1,3/2\}$ giving
+  positive probability to $3/2$. Type~2 uses every such label, so
+  indifference fixes the same lottery throughout. A label used by
+  type~0 with $p_0\ge p_2$ has mean at most $1$. Thus only type~0
+  uses it, and its reply is $0$. If type~0 never shares the high reply,
+  the pooled upper mean is $3/2$ and obedience forces that pure action.
+  If type~0 shares it, indifference to $0$ fixes the probability of
+  $3/2$ at $4/13$. The receiver then mixes only at mean $5/4$.
+  Averaging over high labels gives $3/(2+p)=5/4$, where $p$ is the
+  probability that type~0 sends a high label. Thus $p=2/5$.
+  Direct comparison verifies both players' incentives in the mixed
+  construction. Relabeling extends the two-message witnesses.
+\end{proof}
+
+\begin{proposition}[Full revelation and commitment on a discrete menu]
+  \label{prop:biased-advice-commitment}
+  \lean{GameTheoryLib.Examples.BiasedAdvice.truthReply, GameTheoryLib.Examples.BiasedAdvice.postprocess_of_reveals, GameTheoryLib.Examples.BiasedAdvice.senderValue_prior, GameTheoryLib.Examples.BiasedAdvice.senderPolicyPayoff_of_reveals, GameTheoryLib.Examples.BiasedAdvice.isReceiverBestResponse_truth_iff, GameTheoryLib.Examples.BiasedAdvice.noisyReport, GameTheoryLib.Examples.BiasedAdvice.noisyReply, GameTheoryLib.Examples.BiasedAdvice.isReceiverBestResponse_noisyReport_iff, GameTheoryLib.Examples.BiasedAdvice.senderPolicyPayoff_noisyReport, GameTheoryLib.Examples.BiasedAdvice.senderPolicyPayoff_lt_noisyReport, GameTheoryLib.Examples.BiasedAdvice.senderValue_le, GameTheoryLib.Examples.BiasedAdvice.optimalReport, GameTheoryLib.Examples.BiasedAdvice.optimalReply, GameTheoryLib.Examples.BiasedAdvice.isOptimalRule_optimalReport, GameTheoryLib.Examples.BiasedAdvice.expectedSenderPayoff_optimalReport, GameTheoryLib.Examples.BiasedAdvice.rounding_down, GameTheoryLib.Examples.BiasedAdvice.concaveEnvelope_eq, GameTheoryLib.Examples.BiasedAdvice.commitment_gap_le, GameTheoryLib.Examples.BiasedAdvice.commitment_gap_eq}
+  \leanok
+  \uses{prop:biased-advice-cheap-talk, thm:concavification, thm:receiver-optimality}
+  Full revelation gives the sender $-9/25$ in the same game.
+  A noisy report with a unique receiver best reply gives $-107/300$.
+  With sender-favorable tie breaking the value is $-31/100$, exactly
+  $13/60$ above the best cheap-talk payoff.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Full revelation induces the state as action. Let type~1 instead
+  report $0$ with probability $2/5$, with truthful reporting otherwise.
+  The low mean is $2/7$ and the receiver uniquely rounds it to $1/2$.
+  The other replies are $1$ and $2$. Averaging gives the gain $1/300$.
+  Here the mean action used in the proof of
+  \cite[Theorem~18.2.16]{YukselBasar2024} is unavailable.
+
+  For a best action $a$ write $z=\omega-a$. Comparing to $a-1/2$
+  when $a>0$ gives $\mathbb E z\ge-1/4$, also true at $a=0$.
+  For integer $a$ one has $z^2\ge-z$, and for $a=1/2$ or $3/2$
+  one has $z^2\ge1/4$. In both cases
+  $\mathbb E(z+3/5)^2\ge31/100$. Thus the constant $-31/100$
+  majorizes the sender value at every belief. Use the reporting matrix
+  with rows indexed by the state,
+  \[
+    \begin{pmatrix}
+      1&0&0\\
+      1/3&3/8&7/24\\
+      0&1/8&7/8
+    \end{pmatrix}.
+  \]
+  The column means are $1/4,5/4,7/4$. Rounding each up gives
+  $1/2,3/2,2$ and attains the bound. Rounding each down also maximizes
+  receiver payoff but gives the sender only $-91/100$.
 \end{proof}

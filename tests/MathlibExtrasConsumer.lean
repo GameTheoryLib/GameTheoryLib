@@ -1069,6 +1069,11 @@ section StdSimplex
 
 open Convexity MeasureTheory
 
+example {ι : Type*} (p q : StdSimplex ℝ ι) :
+    ∃ i, 0 < p.weights i ∧ q.weights i ≤ p.weights i := by
+  obtain ⟨i, hi, hle⟩ := exists_mem_support_weights_le p q
+  exact ⟨i, (p.weights_nonneg i).lt_of_ne' (Finsupp.mem_support_iff.mp hi), hle⟩
+
 example {ι : Type*} (p : StdSimplex ℝ ι) (a : ι) (h : ∀ i ∈ p.weights.support, i = a) :
     p = .single a :=
   eq_single_iff_forall_mem_support.mpr h

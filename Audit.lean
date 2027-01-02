@@ -812,6 +812,10 @@ run_cmd do
 #print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_pooling
 #print axioms GameTheoryLib.SenderReceiverGame.exists_quadratic_recovery_iff
 
+-- Phase 11F · Comparing probability masses and unique receiver replies
+#print axioms GameTheoryLib.MathlibExtras.exists_mem_support_weights_le
+#print axioms GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff_of_strict
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -932,6 +936,23 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BiasedAdvice.isCheapTalkEquilibrium_advice
 #print axioms GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_direct
 #print axioms GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_of_reveals
+#print axioms GameTheoryLib.Examples.BiasedAdvice.postprocess_of_reveals
+#print axioms GameTheoryLib.Examples.BiasedAdvice.isCheapTalkEquilibrium_mixedAdvice
+#print axioms GameTheoryLib.Examples.BiasedAdvice.payoffs_mixedAdvice
+#print axioms GameTheoryLib.Examples.BiasedAdvice.postprocess_cases
+#print axioms GameTheoryLib.Examples.BiasedAdvice.cheapTalkPayoffs_eq_singleton
+#print axioms GameTheoryLib.Examples.BiasedAdvice.cheapTalkPayoffs_eq
+#print axioms GameTheoryLib.Examples.BiasedAdvice.senderPolicyPayoff_le
+#print axioms GameTheoryLib.Examples.BiasedAdvice.receiverPolicyPayoff_le
+#print axioms GameTheoryLib.Examples.BiasedAdvice.isReceiverBestResponse_truth_iff
+#print axioms GameTheoryLib.Examples.BiasedAdvice.isReceiverBestResponse_noisyReport_iff
+#print axioms GameTheoryLib.Examples.BiasedAdvice.senderPolicyPayoff_lt_noisyReport
+#print axioms GameTheoryLib.Examples.BiasedAdvice.senderValue_le
+#print axioms GameTheoryLib.Examples.BiasedAdvice.isOptimalRule_optimalReport
+#print axioms GameTheoryLib.Examples.BiasedAdvice.rounding_down
+#print axioms GameTheoryLib.Examples.BiasedAdvice.concaveEnvelope_eq
+#print axioms GameTheoryLib.Examples.BiasedAdvice.commitment_gap_le
+#print axioms GameTheoryLib.Examples.BiasedAdvice.commitment_gap_eq
 #print axioms GameTheoryLib.Examples.OffPathAdvice.isCheapTalkEquilibrium
 #print axioms GameTheoryLib.Examples.OffPathAdvice.not_isWeakPerfectBayesianEquilibrium_receiver
 #print axioms GameTheoryLib.Examples.OffPathAdvice.not_isWeakPerfectBayesianEquilibrium_sender

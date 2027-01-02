@@ -23,7 +23,7 @@ proved results.
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9C | Which population states are stable, and does the population reach them? | `Population/` |
 | [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
-| [11. Strategic communication](#11-strategic-communication) | 11A–11E | How do local incentives and sender commitment shape communication? | `Information/` |
+| [11. Strategic communication](#11-strategic-communication) | 11A–11F | How do local incentives and sender commitment shape communication? | `Information/` |
 
 ## Working one subphase at a time
 
@@ -2072,6 +2072,22 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 **Plan and reading.** [11E](plans/11E.md) · [Consumers](tests/InformationConsumer.lean) ·
 [Worked game](tests/Examples/InformationConsumer.lean) ·
 [`[YB24]` §§18.2.1–18.2.3](plans/YB24-errata.md#ties-and-atoms-in-scalar-cheap-talk).
+
+### 11F Sharp bounds for biased advice
+
+- [x] Prove a [support comparison for probability laws](GameTheoryLib/MathlibExtras/StdSimplex.lean)
+  and a [strict test for a unique receiver reply](GameTheoryLib/Information/Communication/BestResponse.lean).
+- [x] Classify the [equilibrium action laws and payoffs](GameTheoryLib/Examples/Information/BiasedAdviceCheapTalk.lean)
+  of [biased advice](GameTheoryLib/Examples/Information/BiasedAdvice.lean) with randomized
+  policies on arbitrary alphabets. Two messages suffice for all three pairs.
+  The partition earns the largest payoffs for both players.
+- [x] Compute the [optimistic persuasion value](GameTheoryLib/Examples/Information/BiasedAdvicePersuasion.lean)
+  $-31/100$ and the sharp gain $13/60$ over cheap talk. Exhibit a noisy report
+  that beats full revelation by $1/300$ even with a unique receiver reply.
+
+**Plan and reading.** [11F](plans/11F.md) · [Worked game](tests/Examples/InformationConsumer.lean) ·
+[Import test](tests/Examples/BiasedAdviceImports.lean) ·
+[`[YB24]` Theorem 18.2.16](plans/YB24-errata.md#what-full-revelation-identifies).
 
 ---
 

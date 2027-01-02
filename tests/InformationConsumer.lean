@@ -74,6 +74,14 @@ example (h : ∀ m, ∀ a ∈ (ρ m).weights.support, ∀ b,
     G.IsOptimalRule μ (σ.postprocess ρ) id :=
   (G.isReceiverBestResponse_iff.mpr h).isOptimalRule
 
+-- Strict comparisons on the entire alphabet rule out other randomized replies.
+example {δ : M → A} (hδ : ∀ m a, a ≠ δ m →
+    (μ.iConvexComb fun ω => (σ ω).weights m * G.receiverPayoff ω a) <
+      μ.iConvexComb fun ω => (σ ω).weights m * G.receiverPayoff ω (δ m)) :
+    ∃! ρ, G.IsReceiverBestResponse μ σ ρ :=
+  ⟨.deterministic δ, (G.isReceiverBestResponse_iff_of_strict hδ).mpr rfl,
+    fun _ h => (G.isReceiverBestResponse_iff_of_strict hδ).mp h⟩
+
 -- At the only reached message the receiver can randomize between two tied best actions.
 -- The other messages all prescribe a strictly worse action.
 example (μ : StdSimplex ℝ ℕ) :

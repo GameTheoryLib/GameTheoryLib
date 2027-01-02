@@ -39,6 +39,26 @@ theorem convex_range_weights [Semiring R] [PartialOrder R] [IsOrderedRing R]
   · exact ⟨fun _ _ => Finset.sum_add_distrib, fun _ _ => by
       simp only [Pi.smul_apply, Finset.smul_sum]⟩
 
+/-- Given two probability laws there is a point in the first support where
+the second law puts at most as much mass as the first. -/
+theorem exists_mem_support_weights_le [Semiring R] [LinearOrder R] [IsStrictOrderedRing R]
+    (p q : StdSimplex R ι) : ∃ i ∈ p.weights.support, q.weights i ≤ p.weights i := by
+  classical
+  by_contra! h
+  obtain ⟨i, hi⟩ := p.support_weights_nonempty
+  have ht : (∑ j ∈ p.weights.support, p.weights j) = 1 := p.total
+  have hq : (∑ j ∈ p.weights.support ∪ q.weights.support, q.weights j) = 1 := by
+    rw [← q.total]
+    exact (Finsupp.sum_of_support_subset _ Finset.subset_union_right
+      (fun _ r => r) (by simp)).symm
+  have hlt : (1 : R) < 1 := calc
+    1 = ∑ j ∈ p.weights.support, p.weights j := ht.symm
+    _ < ∑ j ∈ p.weights.support, q.weights j :=
+      Finset.sum_lt_sum (fun j hj => (h j hj).le) ⟨i, hi, h i hi⟩
+    _ ≤ 1 := (Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left
+      fun j _ _ => q.weights_nonneg j).trans_eq hq
+  exact lt_irrefl _ hlt
+
 section Semiring
 
 variable [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]

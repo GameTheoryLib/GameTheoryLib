@@ -95,6 +95,26 @@ theorem isReceiverBestResponse_deterministic_iff {δ : M → A} :
   rw [G.isReceiverBestResponse_iff]
   simp [Experiment.deterministic, IsOptimalRule]
 
+/-- Strict weighted comparisons at every label determine the entire best reply,
+even among randomized policies. If two actions are available, strictness implies
+that every label is reached. -/
+theorem isReceiverBestResponse_iff_of_strict {δ : M → A}
+    (hδ : ∀ m a, a ≠ δ m →
+      (μ.iConvexComb fun ω => (σ ω).weights m * G.receiverPayoff ω a) <
+        μ.iConvexComb fun ω => (σ ω).weights m * G.receiverPayoff ω (δ m)) :
+    G.IsReceiverBestResponse μ σ ρ ↔ ρ = .deterministic δ := by
+  constructor
+  · intro h
+    funext m
+    exact eq_single_iff_forall_mem_support.mpr fun a ha =>
+      by_contra fun hne => (hδ m a hne).not_ge (G.isReceiverBestResponse_iff.mp h m a ha (δ m))
+  · rintro rfl
+    apply G.isReceiverBestResponse_deterministic_iff.mpr
+    intro m a
+    by_cases ha : a = δ m
+    · rw [ha]
+    exact (hδ m a ha).le
+
 /-- A deterministic rule needs to be a posterior best response only at reached messages. -/
 theorem isOptimalRule_iff_of_isPosterior (hq : Experiment.IsPosterior μ σ q) {δ : M → A} :
     G.IsOptimalRule μ σ δ ↔ ∀ m ∈ (μ.iConvexComb σ).weights.support,

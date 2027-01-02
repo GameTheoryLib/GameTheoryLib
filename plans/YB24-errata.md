@@ -4,7 +4,7 @@ These are GameTheoryLib's working notes on Yüksel & Başar, *Stochastic Teams,
 Games, and Control under Information Constraints* (Birkhäuser, 2024). Page
 numbers refer to the printed book. [11A](11A.md) and [11B](11B.md) use the
 noiseless policy game of §18.1 with finitely supported laws and negated costs.
-[11E](11E.md) checks the quadratic case in §18.2. Links identify the results
+[11E](11E.md) and [11F](11F.md) check the quadratic case in §18.2. Links identify the results
 proved in Lean. Throughout these notes $b$ denotes the book's bias.
 
 ## Integration variables
@@ -145,3 +145,15 @@ can leave the state ambiguous. The [menu test](../tests/InformationConsumer.lean
 uses a singleton action set containing only the sender's ideal point.
 It gives sender loss zero even at nonzero bias. For a restricted menu the
 general conclusion is nearest-point optimality.
+
+The [five-action example](../GameTheoryLib/Examples/Information/BiasedAdvicePersuasion.lean)
+shows why feasibility matters **even when every state is an available action**.
+Take states 0, 1 and 2 equally likely, actions spaced by $1/2$ from 0 to 2,
+and $b=-3/5$ in (18.2). Every fully revealing experiment gives the sender
+$-9/25$. Now let type 1 report 0 with probability $2/5$ and otherwise
+report truthfully. The other types tell the truth. The posterior mean
+at report 0 is $2/7$, so the unique nearest action is $1/2$. The other two
+reports identify their states. The sender gets $-107/300$, a strict gain
+of $1/300$ independent of tie breaking. This limits the extension of
+Theorem 18.2.16 to discrete menus. Its unrestricted mean calculation still applies
+when the posterior means are feasible.

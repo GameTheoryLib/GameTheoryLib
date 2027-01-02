@@ -158,6 +158,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   weak perfect Bayesian outcomes, sharp message bounds and optimal equilibria.
   Quadratic games with unrestricted actions give posterior mean replies,
   action spacing and an exact test for recovery of a scalar source.
+  With a finite action menu, [biased advice](GameTheoryLib/Examples/Information/BiasedAdviceCheapTalk.lean)
+  illustrates all equilibrium payoffs and the [gain from commitment](GameTheoryLib/Examples/Information/BiasedAdvicePersuasion.lean).
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),
