@@ -25,6 +25,16 @@ last claim of Proposition 2 needs a stronger assumption on the actions.
 | [Concave best actions](#concave-best-actions) | After Remark 1, p. 2600 | Missing condition, not in Lean |
 | [Upper bound by the expected state](#upper-bound-by-the-expected-state) | Example, p. 2604 | Wrong set of actions, not in Lean |
 
+## Uniqueness of the investigation
+
+The introduction (p. 2591) calls the optimal investigation unique. The
+[prosecutor example](../GameTheoryLib/Examples/Information/Prosecutor.lean)
+proves its value. Uniqueness would need to specify which experiments count
+as equivalent. Relabeling signals, or splitting one signal into copies in
+fixed proportions independent of the state, preserves the posterior law
+and allows the same decisions. The value proof by itself does not establish
+uniqueness even at the level of posterior laws.
+
 ## Ties after pooling
 
 The [proof of Proposition 1](https://web.stanford.edu/~gentzkow/research/BayesianPersuasion.pdf#page=21)

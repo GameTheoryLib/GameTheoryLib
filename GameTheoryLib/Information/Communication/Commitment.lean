@@ -262,7 +262,8 @@ theorem exists_isStackelbergEquilibrium_policyGame_iff (μ : StdSimplex ℝ Ω) 
 
 omit [Nonempty A] in
 /-- Any receiver best reply is bounded by the optimistic commitment value
-on the very same alphabet. -/
+on the very same alphabet. With an optimistic equilibrium in hand,
+`IsReceiverBestResponse.le_of_isStackelbergEquilibrium` allows arbitrary actions. -/
 theorem IsReceiverBestResponse.le_optimistic_commitmentValue {G : SenderReceiverGame Ω A}
     (h : G.IsReceiverBestResponse μ σ ρ) :
     G.senderPolicyPayoff μ σ ρ ≤ G.commitmentValue μ M .optimistic := by

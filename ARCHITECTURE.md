@@ -240,8 +240,8 @@ GameTheoryLib/
 │       ├── CheapTalkSupport.lean           message bounds, relabeling and equilibrium payoffs
 │       ├── PolicyTopology.lean             continuous payoffs and compact receiver response graph
 │       ├── OptimalCheapTalk.lean           compact payoff sets and optimal equilibria
-│       ├── Quadratic.lean                 posterior means, payoff identity and action geometry
-│       ├── ScalarCheapTalk.lean           thresholds, spacing, pooling and source recovery
+│       ├── Quadratic.lean                  posterior means, payoff identity and action geometry
+│       ├── ScalarCheapTalk.lean            thresholds, spacing, pooling and source recovery
 │       ├── UniformPartition.lean           midpoint incentives and positive bin lengths
 │       ├── UniformCheapTalk.lean           uniform interval equilibria against Markov deviations
 │       ├── UniformBinCount.lean            maximal feasible count and strict loss ranking
@@ -749,6 +749,16 @@ library grows.
   theorem assumes joint convexity of expected cost on the feasible product
   and differentiability within it at the candidate. The state space may
   be infinite because the prior has finite support.
+* **[`SenderReceiverGame Ω A`](GameTheoryLib/Information/Communication/Basic.lean)**
+  records both payoffs. Supply a prior and two experiments for the sender's
+  messages and the receiver's replies. Under `GameTheoryLib.Information.Communication`,
+  import [CheapTalkEquilibrium](GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean)
+  for cheap talk alone, [PolicyGame](GameTheoryLib/Information/Communication/PolicyGame.lean)
+  for the normal form, or [Persuasion](GameTheoryLib/Information/Communication/Persuasion.lean)
+  for committed experiments. [CheapTalk](GameTheoryLib/Information/Communication/CheapTalk.lean)
+  compares the two models and retains the original `PersuasionGame` API.
+  The old and new names are definitionally equal. When mixing them in a
+  proof, `change` the goal to the spelling expected by `rw`.
 * **[`Experiment Θ Y`](GameTheoryLib/Information/Experiments/Defs.lean)** abbreviates
   `Θ → Convexity.StdSimplex ℝ Y`. A randomized rule is an `Experiment Y A`.
   `P.postprocess K` runs `P` first and mixes the rows of `K` using the
@@ -769,7 +779,9 @@ library grows.
   covers the support up to a null endpoint. Only the candidate policies
   are restricted to deterministic intervals and replies.
 * **[Sequential equilibrium](GameTheoryLib/Information/Communication/SequentialEquilibrium.lean)**
-  uses the policies and beliefs of the weak perfect Bayesian assessment.
+  shares the [sequential rationality test](GameTheoryLib/Information/Communication/WeakPerfectBayesian.lean)
+  with weak perfect Bayesian equilibrium. Weak off-path beliefs can charge
+  impossible states. Consistency requires prior support at every message.
   [Posterior consistency](GameTheoryLib/Information/Experiments/Consistency.lean)
   depends only on the experiment and the fixed prior. Completely mixed
   policies require finite message and action types because each row is

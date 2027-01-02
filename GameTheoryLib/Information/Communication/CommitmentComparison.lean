@@ -11,7 +11,9 @@ import GameTheoryLib.MathlibExtras.StdSimplex
 On a common alphabet, optimistic commitment weakly improves on the best
 cheap-talk equilibrium for the sender. Equality is equivalent to an optimal
 commitment satisfying the sender's incentives without commitment. The same
-lower bound under pessimism requires care with receiver ties.
+lower bound can fail under pessimism, as the `RandomizedAdvice` consumer shows.
+See `IsReceiverBestResponse.le_commitmentValue_of_indifferent` for a sufficient
+tie condition and `lt_pessimistic_commitmentValue_iff` for strict guarantees.
 -/
 
 namespace GameTheoryLib.SenderReceiverGame
