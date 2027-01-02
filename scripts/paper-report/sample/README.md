@@ -1,6 +1,6 @@
 # Fictitious Play Property for Games with Identical Interests (Lean 4)
 
-![Axioms Verified](https://img.shields.io/badge/axioms-Verified-146c43) ![Lean v4.36.0](https://img.shields.io/badge/Lean-v4.36.0-4d227a) [![Built with GameTheoryLib](https://img.shields.io/badge/Built%20with-GameTheoryLib-4a237a)](https://gametheorylib.org/) ![Blind LaTeX Audit](https://img.shields.io/badge/blind%20audit-included-9c1963) ![License Apache-2.0](https://img.shields.io/badge/license-Apache-2.0-475569)
+![Axioms Verified](https://img.shields.io/badge/axioms-Verified-146c43) ![Lean v4.36.0](https://img.shields.io/badge/Lean-v4.36.0-4d227a) [![Built with GameTheoryLib](https://img.shields.io/badge/Built%20with-GameTheoryLib-4a237a)](https://gametheorylib.org/) ![Blind LaTeX Audit](https://img.shields.io/badge/blind%20audit-included-9c1963) ![License Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-475569)
 
 Lean 4 formalization of **Dov Monderer, Lloyd S. Shapley**, *Fictitious Play Property for Games with Identical Interests*, Journal of Economic Theory, 68(1), 258–265, (1996), built on [GameTheoryLib](https://github.com/GameTheoryLib/GameTheoryLib).
 
@@ -22,7 +22,7 @@ The report authors classify the paper results below. The axiom check covers the 
 - **Formalization model / tooling:** Human + AI-assisted (GameTheoryLib maintainers)
 - **Blind audit model:** Independent session (no PDF access)
 - **Human semantic review:** GameTheoryLib maintainers
-- **Non-vacuity witness:** [`GameTheoryLib.Papers.MondererShapley1996b.remark2`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87) — Instantiates finite identical-interests coordination games and explicit fictitious play paths.
+- **Non-vacuity witness:** [`GameTheoryLib.Papers.MondererShapley1996b.remark2`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87) *(Verified: compiled · standard axioms)* — Instantiates finite identical-interests coordination games and explicit fictitious play paths.
 - **Errata / author status:** Documented in GameTheoryLib paper notes
 - **License:** Apache-2.0
 
@@ -72,6 +72,7 @@ lake env lean Audit.lean   # print axioms of headline theorems
 Regenerate the reports with fresh axiom evidence.
 
 ```sh
-# From the directory containing paper.json after running node check.mjs at the repository root
-node ../generate.mjs --catalog --manifest paper.json --audit BLIND_AUDIT.md --out .
+# From a GameTheoryLib checkout after running `node check.mjs`:
+node scripts/paper-report/generate.mjs --catalog \
+  --manifest path/to/paper.json --audit path/to/BLIND_AUDIT.md --out path/to/out
 ```
