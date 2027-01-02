@@ -366,15 +366,14 @@ footer { border-top: 1px solid var(--line); background: var(--paper-alt); color:
 .home-section { scroll-margin-top: 24px }
 .section-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
+  align-items: center;
+  gap: .6rem 1rem;
   flex-wrap: wrap;
   padding-bottom: .42rem;
   margin-bottom: .75rem;
   border-bottom: 1px solid var(--line);
 }
-.section-head h2 { margin: 0 }
+.section-head h2 { margin-right: auto }
 
 /* Scalable hairline-separated pillar directory */
 .pillar-row {
@@ -1883,6 +1882,7 @@ input.ps-search {
   .author-list { grid-template-columns: 1fr }
   .home-content { padding-block: 1.5rem 2.6rem }
   .home-section + .home-section { margin-top: 2rem }
+  .section-head .button { width: 100% }
   .page { padding-block: 22px 46px }
   .stats { font-size: .84rem }
   .board th { font-size: .86rem }

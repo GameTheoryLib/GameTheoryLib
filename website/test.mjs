@@ -1321,6 +1321,16 @@ test('the homepage lists games before support code, with counts and main results
   assert.equal(html.split('class="pillar-highlights"').length - 1, data.pillars.length - 2, 'Give each game pillar a few main results in home.mjs')
 })
 
+test('the homepage and Progress link to the library proposal form', () => {
+  const template = 'propose-theorem.yml'
+  assert.ok(existsSync(root + '.github/ISSUE_TEMPLATE/' + template))
+  const url = `${projectMeta.repo}/issues/new?template=${template}`
+  for (const file of ['index.html', 'progress.html']) {
+    const proposals = [...read(file).matchAll(/<a [^>]*href="([^"]+)"[^>]*>Propose a formalization\s*</g)]
+    assert.deepEqual(proposals.map(m => m[1]), [url], file)
+  }
+})
+
 test('the progress page opens as one closed section per pillar and lists every theorem once', () => {
   const html = read('progress.html')
   const pillars = [...html.matchAll(/<details class="audit-pillar" id="audit-(\w+)">/g)].map(m => m[1])

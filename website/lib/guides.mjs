@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { blueprintIndex, blueprintPdf, codebox, count, docsIndex, esc, formatDoc, icon, layout, librarySwitch, link, modulePage, orderedPillars, page, refs, repo, source } from './html.mjs'
+import {
+  blueprintIndex, blueprintPdf, codebox, count, docsIndex, esc, formatDoc, icon, layout,
+  librarySwitch, link, modulePage, orderedPillars, page, proposalUrl, refs, repo, source,
+} from './html.mjs'
 import { lakeSnippet, pinNote } from './formalize.mjs'
 
 function surfaceFigure(data) {
@@ -136,6 +139,7 @@ export function progress(data) {
     ${link(blueprintIndex, 'Open web blueprint')}
     ${link(blueprintPdf, 'Download blueprint.pdf')}
     ${link(`${repo}/blob/main/ROADMAP.md`, 'View ROADMAP.md', 'north')}
+    ${link(proposalUrl, 'Propose a formalization')}
     <h3>Check the library</h3>
     <p>Run <code>node check.mjs</code> to build the package, run the full axiom sweep, compile the consumer tests, and verify this catalog.</p>
     ${link('start.html', 'Try the library')}
