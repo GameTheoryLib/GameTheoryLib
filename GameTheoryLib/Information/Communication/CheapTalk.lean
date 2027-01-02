@@ -17,7 +17,7 @@ public section
 open Convexity MathlibExtras
 
 variable {Ω A M : Type*} {G : SenderReceiverGame Ω A} {μ : StdSimplex ℝ Ω}
-  {σ : Experiment Ω M} {ρ : Experiment M A} [Finite Ω] [Finite A] [Nonempty A]
+  {σ : Experiment Ω M} {ρ : Experiment M A} [Finite A]
 
 /-- No cheap-talk equilibrium gives the sender more than the best experiment to which they
 could commit.
@@ -72,7 +72,7 @@ theorem IsCheapTalkEquilibrium.isOptimalRule {σ : Experiment Ω M} {ρ : Experi
   SenderReceiverGame.IsCheapTalkEquilibrium.isOptimalRule h
 
 /-- The original comparison stated with the expanded sender payoff. -/
-theorem IsCheapTalkEquilibrium.le_concaveEnvelope [Finite Ω] [Finite A] [Nonempty A]
+theorem IsCheapTalkEquilibrium.le_concaveEnvelope [Finite A]
     {σ : Experiment Ω M} {ρ : Experiment M A} (h : G.IsCheapTalkEquilibrium μ σ ρ) :
     (μ.iConvexComb fun ω => (σ.postprocess ρ ω).iConvexComb (G.senderPayoff ω)) ≤
       concaveEnvelope G.senderValue μ :=

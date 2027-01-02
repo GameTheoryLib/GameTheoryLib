@@ -154,12 +154,21 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   with Blackwell comparison for Bayes and minimax risk, the converse
   for Bayes risk with finite states and signals, posterior splitting, and
   sender–receiver games with a normal-form policy game and Bayesian
-  persuasion. Cheap talk covers local incentives, equivalence of Nash and
-  weak perfect Bayesian outcomes, sharp message bounds and optimal equilibria.
+  persuasion. Cheap talk covers local incentives, sharp message bounds and
+  optimal equilibria. With finite messages and actions, Nash, weak perfect
+  Bayesian and [sequential equilibria](GameTheoryLib/Information/Communication/SequentialOutcome.lean)
+  give the same joint outcome laws. Their policies and beliefs can differ.
   Quadratic games with unrestricted actions give posterior mean replies,
   action spacing and an exact test for recovery of a scalar source.
   With a finite action menu, [biased advice](GameTheoryLib/Examples/Information/BiasedAdviceCheapTalk.lean)
   illustrates all equilibrium payoffs and the [gain from commitment](GameTheoryLib/Examples/Information/BiasedAdvicePersuasion.lean).
+  With finite nonempty actions, [optimal persuasion](GameTheoryLib/Information/Communication/Persuasion.lean)
+  needs at most one signal per state of positive prior probability, even with
+  [unbounded payoffs on an infinite state space](GameTheoryLib/Examples/Information/LoanApproval.lean).
+  [Commitment on a fixed alphabet](GameTheoryLib/Information/Communication/CommitmentComparison.lean)
+  compares the best cheap-talk payoff with optimistic persuasion. Under adverse
+  ties the [prosecutor](GameTheoryLib/Examples/Information/ProsecutorCommitment.lean)
+  can approach the same persuasion value without attaining it.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),

@@ -23,7 +23,7 @@ proved results.
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9C | Which population states are stable, and does the population reach them? | `Population/` |
 | [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
-| [11. Strategic communication](#11-strategic-communication) | 11A–11F | How do local incentives and sender commitment shape communication? | `Information/` |
+| [11. Strategic communication](#11-strategic-communication) | 11A–11I | How do local incentives and sender commitment shape communication? | `Information/` |
 
 ## Working one subphase at a time
 
@@ -2088,6 +2088,73 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 **Plan and reading.** [11F](plans/11F.md) · [Worked game](tests/Examples/InformationConsumer.lean) ·
 [Import test](tests/Examples/BiasedAdviceImports.lean) ·
 [`[YB24]` Theorem 18.2.16](plans/YB24-errata.md#what-full-revelation-identifies).
+
+### 11G Persuasion on the support of the prior
+
+- [x] Localize [concavification](GameTheoryLib/MathlibExtras/ConcaveEnvelope.lean)
+  to beliefs supported on the prior support. This permits globally unbounded
+  payoffs and arbitrary state types.
+- [x] [Reduce a signal policy](GameTheoryLib/Information/Communication/PersuasionSupport.lean)
+  facing a randomized best reply. Keep the receiver policy and the posteriors
+  at retained signals. Weakly improve the sender payoff with at most as many
+  signals as positive-prior states, including signals used at null states.
+- [x] With finite nonempty actions, characterize favorable tie breaking and
+  [attain the envelope](GameTheoryLib/Information/Communication/Persuasion.lean)
+  by an obedient experiment and a small posterior lottery. Extend the
+  [cheap-talk bound](GameTheoryLib/Information/Communication/CheapTalk.lean)
+  to arbitrary state types.
+- [x] In [loan approval](GameTheoryLib/Examples/Information/LoanApproval.lean),
+  prove that the value is unbounded across beliefs, compute the optimum $3/4$
+  at the given prior and prove that two signals are necessary.
+
+**Plan and reading.** [11G](plans/11G.md) · [Consumers](tests/InformationConsumer.lean) ·
+[Worked game](tests/Examples/InformationConsumer.lean) ·
+[`[YB24]` Remark 18.1.1](plans/YB24-errata.md#average-over-the-posterior) ·
+[`[MSZ20]` Exercise 14.33](plans/MSZ20-errata.md#exercise-1433-b) ·
+[`[KG11]` §I and online appendix §4](plans/KG11-errata.md).
+
+### 11H Policy commitment and receiver tie breaking
+
+- [x] Characterize [Stackelberg responses](GameTheoryLib/Information/Communication/StackelbergResponse.lean)
+  under both rules by posterior choices and by average payoff. A deterministic
+  reply exists for each experiment with finite nonempty actions.
+- [x] Compute [commitment values](GameTheoryLib/Information/Communication/Commitment.lean)
+  on a fixed message alphabet. Show monotonicity, equality with the appropriate
+  envelope for sufficiently many labels, and optimistic attainment on every
+  nonempty alphabet. Share the [compactness proof](GameTheoryLib/Information/Communication/PolicyTopology.lean)
+  with optimal cheap talk.
+- [x] [Compare optimal payoffs](GameTheoryLib/Information/Communication/CommitmentComparison.lean)
+  with and without commitment. Characterize zero and strict optimistic gains,
+  and distinguish approximate security from exact pessimistic attainment.
+- [x] Prove [pessimistic nonattainment](GameTheoryLib/Examples/Information/ProsecutorCommitment.lean)
+  with binary states and actions. Compute the exact gain over cheap talk.
+
+**Plan and reading.** [11H](plans/11H.md) · [Consumers](tests/InformationConsumer.lean) ·
+[Worked games](tests/Examples/InformationConsumer.lean) · [Import test](tests/CommitmentImports.lean) ·
+[`[YB24]` Remark 9.2.4 and §18.1](plans/YB24-errata.md#selection-in-the-policy-game) ·
+[`[BO99]` §§3.6 and 4.4](plans/BO99-errata.md) ·
+[`[MSZ20]` Exercise 14.33(b)](plans/MSZ20-errata.md#exercise-1433-b).
+
+### 11I Sequential equilibrium in cheap talk
+
+- [x] Characterize [consistent posterior beliefs](GameTheoryLib/Information/Experiments/Consistency.lean)
+  for finite signal types. Construct a common sequence of completely mixed
+  experiments with [prescribed rates at zero weights](GameTheoryLib/MathlibExtras/StdSimplexTopology.lean).
+- [x] Prove that [sequential equilibrium](GameTheoryLib/Information/Communication/SequentialEquilibrium.lean)
+  adds exactly the prior support condition to weak perfect Bayesian equilibrium
+  for finite messages and actions. Characterize which Nash pairs admit such
+  beliefs without changing either policy.
+- [x] Prove [equality of joint laws and payoff sets](GameTheoryLib/Information/Communication/SequentialOutcome.lean)
+  with policy Nash equilibrium. Attain the maximum of any continuous
+  objective on the Nash payoff set in a sequential assessment.
+- [x] In [impossible advice](GameTheoryLib/Examples/Information/ImpossibleAdvice.lean),
+  show how an unused reply can require an impossible belief. Repair the
+  policy while preserving the joint law.
+
+**Plan and reading.** [11I](plans/11I.md) · [Consumers](tests/InformationConsumer.lean) ·
+[Worked games](tests/Examples/InformationConsumer.lean) · [Import test](tests/SequentialEquilibriumImports.lean) ·
+[`[MSZ20]` §7.4](plans/MSZ20-errata.md#completely-mixed-approximations) ·
+`[YB24]` §§10.2.3, 10.2.8 and 18.1.
 
 ---
 

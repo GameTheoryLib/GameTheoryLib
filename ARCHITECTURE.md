@@ -62,7 +62,7 @@ GameTheoryLib/
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
 │   ├── Berge.lean                        Berge's maximum theorem
 │   ├── Brouwer.lean                      Brouwer's fixed-point theorem
-│   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
+│   ├── ConcaveEnvelope.lean              concave envelopes on prior supports & optimal splittings
 │   ├── ConvexApproximation.lean          Euclidean balls and Hausdorff approximation from within
 │   ├── ConvexDuality.lean                Slater's condition, strong duality & convex KKT conditions
 │   ├── CoordinateSeparation.lean         opposite rankings and strict coordinate minima
@@ -115,6 +115,7 @@ GameTheoryLib/
 │   ├── StandardFunction.lean             monotone scalable maps, unique fixed points & convergence
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
+│   ├── StdSimplexTopology.lean           fixed-support limits and positive approximations
 │   ├── StepSizes.lean                    limits along steps with infinite sum
 │   ├── StrongConvexity.lean              quadratic growth at minimizers
 │   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
@@ -219,6 +220,7 @@ GameTheoryLib/
 │   ├── Experiments/                      comparison of experiments (Phase 5D)
 │   │   ├── Defs.lean                       channels, randomized rules, garbling and risk
 │   │   ├── Posterior.lean                  Bayes' rule, reversal and labeled splittings
+│   │   ├── Consistency.lean                posterior limits of completely mixed experiments
 │   │   ├── Blackwell.lean                  simulation, risk-set inclusion and optimal risks
 │   │   └── BlackwellConverse.lean          garbling from Bayes risks, finite states and signals
 │   ├── Communication.lean              (umbrella)
@@ -228,14 +230,21 @@ GameTheoryLib/
 │       ├── Outcome.lean                    joint law and identification of on-path policies
 │       ├── CheapTalkEquilibrium.lean       local deviations, equilibrium and babbling
 │       ├── WeakPerfectBayesian.lean        off-path beliefs and equivalence of Nash outcomes
+│       ├── SequentialEquilibrium.lean      consistency and rationality of assessments
+│       ├── SequentialOutcome.lean          sequential implementation of Nash outcomes and optima
 │       ├── CheapTalkSplitting.lean         posterior lotteries and sender incentives
 │       ├── CheapTalkSupport.lean           message bounds, relabeling and equilibrium payoffs
+│       ├── PolicyTopology.lean             continuous payoffs and compact receiver response graph
 │       ├── OptimalCheapTalk.lean           compact payoff sets and optimal equilibria
 │       ├── Quadratic.lean                  posterior means, payoff identity and action geometry
 │       ├── ScalarCheapTalk.lean            thresholds, spacing, pooling and source recovery
 │       ├── PolicyGame.lean                 policy Nash and Stackelberg bridges
-│       ├── Persuasion.lean                 optimal experiments and the value of commitment
-│       └── CheapTalk.lean                  comparison with commitment and the original API
+│       ├── PersuasionSupport.lean          reducing signals with a fixed receiver policy
+│       ├── Persuasion.lean                 favorable ties, optimal experiments and posterior lotteries
+│       ├── CheapTalk.lean                  persuasion bound and the original API
+│       ├── StackelbergResponse.lean        posterior tests for both receiver tie rules
+│       ├── Commitment.lean                 fixed-alphabet values, guarantees and attainment
+│       └── CommitmentComparison.lean       best cheap-talk payoff and gains from commitment
 ├── Repeated.lean                       (umbrella)
 ├── Repeated/                           stochastic games and repeated play
 │   ├── Approachability.lean            (umbrella)
@@ -473,21 +482,29 @@ Active module flow:
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
   MathlibExtras/StdSimplex + Information/Experiments/Blackwell ──► Information/Experiments/BlackwellConverse
+  MathlibExtras/StdSimplexTopology + Information/Experiments/Posterior ──► Information/Experiments/Consistency
   Information/Experiments/Defs ──► Information/Communication/Basic
   Information/Communication/Basic ──► Information/Communication/Outcome
   Information/Experiments/{Blackwell, Posterior} + Information/Communication/Basic ──► Information/Communication/BestResponse
   Information/Communication/BestResponse ──► Information/Communication/{CheapTalkEquilibrium, Persuasion}
   Information/Communication/{CheapTalkEquilibrium, Outcome} ──► Information/Communication/WeakPerfectBayesian
+  Information/Experiments/Consistency + Information/Communication/WeakPerfectBayesian ──► Information/Communication/SequentialEquilibrium
   Information/Communication/CheapTalkEquilibrium ──► Information/Communication/CheapTalkSplitting
   MathlibExtras/StdSimplex ──► MathlibExtras/SmallSupport
   MathlibExtras/SmallSupport + Information/Communication/CheapTalkSplitting ──► Information/Communication/CheapTalkSupport
-  Information/Communication/CheapTalkSupport ──► Information/Communication/OptimalCheapTalk
+  Information/Communication/BestResponse ──► Information/Communication/PolicyTopology
+  Information/Communication/{CheapTalkSupport, PolicyTopology} ──► Information/Communication/OptimalCheapTalk
+  Information/Communication/{SequentialEquilibrium, CheapTalkSupport, OptimalCheapTalk} ──► Information/Communication/SequentialOutcome
   MathlibExtras/StdSimplex ──► MathlibExtras/SquaredLoss
-  MathlibExtras/SquaredLoss + Information/Communication/CheapTalkSplitting ──► Information/Communication/Quadratic
+  MathlibExtras/SquaredLoss + Information/Communication/CheapTalkEquilibrium ──► Information/Communication/Quadratic
   MathlibExtras/FinsetSpacing + Information/Communication/Quadratic ──► Information/Communication/ScalarCheapTalk
   NormalForm/Stackelberg + Information/Communication/CheapTalkEquilibrium ──► Information/Communication/PolicyGame
-  MathlibExtras/{ConcaveEnvelope, SmallSupport} ──► Information/Communication/Persuasion
+  MathlibExtras/SmallSupport + Information/Communication/BestResponse ──► Information/Communication/PersuasionSupport
+  MathlibExtras/ConcaveEnvelope + Information/Communication/PersuasionSupport ──► Information/Communication/Persuasion
   Information/Communication/{CheapTalkEquilibrium, Persuasion} ──► Information/Communication/CheapTalk
+  Information/Communication/{PolicyGame, Persuasion} ──► Information/Communication/StackelbergResponse
+  Information/Communication/{StackelbergResponse, PolicyTopology} ──► Information/Communication/Commitment
+  Information/Communication/{OptimalCheapTalk, Commitment} ──► Information/Communication/CommitmentComparison
   NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn
   ExtensiveForm/Basic ──► ExtensiveForm/PerfectRecall ──► ExtensiveForm/Kuhn
@@ -736,6 +753,33 @@ library grows.
   `bayesRisk` and `minimaxRisk` take extrema in `EReal` to cover unbounded
   losses and empty rule spaces. No measurable structure or enumeration
   of states, signals or actions is required.
+* **[Sequential equilibrium](GameTheoryLib/Information/Communication/SequentialEquilibrium.lean)**
+  shares the [sequential rationality test](GameTheoryLib/Information/Communication/WeakPerfectBayesian.lean)
+  with weak perfect Bayesian equilibrium. Weak off-path beliefs can charge
+  impossible states. Consistency requires prior support at every message.
+  [Posterior consistency](GameTheoryLib/Information/Experiments/Consistency.lean)
+  depends only on the experiment and the fixed prior. Completely mixed
+  policies require finite message and action types because each row is
+  finitely supported. The state type is arbitrary. The
+  [outcome comparison](GameTheoryLib/Information/Communication/SequentialOutcome.lean)
+  preserves joint laws and payoffs without importing persuasion or the
+  normal-form policy game.
+* **[Persuasion](GameTheoryLib/Information/Communication/Persuasion.lean)**
+  uses the same posterior payoff identities as cheap talk. A fixed prior
+  restricts all reached posteriors to its finite support. For finite nonempty
+  actions, `exists_expectedSenderPayoff_eq_small` counts all recommended actions,
+  even at null states. The older `exists_expectedSenderPayoff_eq` keeps its
+  finite-state bound. For a given best reply, [signal reduction](GameTheoryLib/Information/Communication/PersuasionSupport.lean)
+  alone needs neither a finite action type nor the concave envelope.
+* **[Commitment](GameTheoryLib/Information/Communication/Commitment.lean)**
+  uses the existing `TieBreaking` and Stackelberg predicates on `policyGame`.
+  Policies are lotteries at each input, so a finite alphabet can still give
+  infinitely many policies. For finite nonempty actions and nonempty messages,
+  `G.commitmentValue μ M rule` is the supremum of payoffs from selected
+  responses. An equilibrium must attain it. Import
+  [CommitmentComparison](GameTheoryLib/Information/Communication/CommitmentComparison.lean)
+  to compare it with `G.senderCheapTalkValue μ M`. The two standalone theories
+  remain independent of the normal-form bridge.
 * **[Quadratic communication](GameTheoryLib/Information/Communication/Quadratic.lean)**
   uses the existing `SenderReceiverGame` with negative squared distances.
   The state determines a source value `x ω`. The sender targets `x ω + b`,

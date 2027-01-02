@@ -633,10 +633,12 @@ test('both graph views distinguish static teams from Blackwell experiments', () 
   const groups = {
     Communication: [
       'Basic', 'BestResponse', 'Outcome', 'CheapTalkEquilibrium', 'WeakPerfectBayesian',
-      'CheapTalkSplitting', 'CheapTalkSupport', 'OptimalCheapTalk', 'PolicyGame',
-      'Quadratic', 'ScalarCheapTalk', 'Persuasion', 'CheapTalk',
+      'SequentialEquilibrium', 'SequentialOutcome',
+      'CheapTalkSplitting', 'CheapTalkSupport', 'PolicyTopology', 'OptimalCheapTalk', 'PolicyGame',
+      'Quadratic', 'ScalarCheapTalk', 'PersuasionSupport', 'Persuasion', 'CheapTalk',
+      'StackelbergResponse', 'Commitment', 'CommitmentComparison',
     ],
-    Experiments: ['Defs', 'Posterior', 'Blackwell'],
+    Experiments: ['Defs', 'Posterior', 'Consistency', 'Blackwell'],
     Teams: ['Defs', 'Radner'],
   }
   assert.deepEqual(arch.subgroups, Object.keys(groups))

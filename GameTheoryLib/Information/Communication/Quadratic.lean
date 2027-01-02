@@ -3,7 +3,6 @@ module
 public import GameTheoryLib.Information.Communication.CheapTalkEquilibrium
 public import Mathlib.Analysis.InnerProductSpace.Basic
 
-import GameTheoryLib.Information.Communication.CheapTalkSplitting
 import GameTheoryLib.MathlibExtras.SquaredLoss
 import GameTheoryLib.MathlibExtras.StdSimplex
 import Mathlib.Tactic.Abel

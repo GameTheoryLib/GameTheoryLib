@@ -334,6 +334,91 @@ example {Ω A : Type} (G : SenderReceiverGame Ω A) (μ : StdSimplex ℝ Ω)
     (G.policyGame μ M).toStrategicGame.IsNashEquilibrium ((G.policyGame μ M).profile σ ρ) :=
   (G.isNashEquilibrium_iff_isCheapTalkEquilibrium μ σ ρ).mpr h
 
+-- A second best reply after the action is recommended can be simulated before pooling.
+example (h : G.IsReceiverBestResponse μ σ ρ) {κ : Experiment A A}
+    (hκ : G.IsReceiverBestResponse μ (σ.postprocess ρ) κ) :
+    G.IsReceiverBestResponse μ σ (ρ.postprocess κ) :=
+  h.postprocess hκ
+
+-- No state, action or message enumeration is needed for compression.
+example (h : G.IsReceiverBestResponse μ σ ρ) (hq : IsPosterior μ σ q) :
+    ∃ P, G.IsReceiverBestResponse μ P ρ ∧ IsPosterior μ P q ∧
+      G.senderPolicyPayoff μ σ ρ ≤ G.senderPolicyPayoff μ P ρ ∧
+      {s | ∃ ω, (P ω).weights s ≠ 0}.ncard ≤ μ.weights.support.card := by
+  obtain ⟨P, hp⟩ := h.exists_small_support
+  exact ⟨P, hp.bestResponse, hp.isPosterior hq, hp.sender_le, hp.ncard_le⟩
+
+example {P : Experiment Ω M} (h : G.IsPersuasionReduction μ σ ρ P) (ω : Ω) :
+    (P ω).weights.support ⊆ (μ.iConvexComb σ).weights.support :=
+  (h.row_subset ω).trans h.support_subset
+
+example [Finite A] (h : G.IsCheapTalkEquilibrium μ σ ρ) :
+    G.senderPolicyPayoff μ σ ρ ≤ concaveEnvelope G.senderValue μ :=
+  h.le_concaveEnvelope
+
+example [Finite A] (h : G.IsReceiverBestResponse μ σ ρ)
+    (hlt : G.senderValue μ < G.senderPolicyPayoff μ σ ρ) :
+    2 ≤ (μ.iConvexComb (σ.postprocess ρ)).weights.support.card := by
+  apply (G.isReceiverBestResponse_deterministic_iff.mpr h.isOptimalRule).two_le_card_of_senderValue_lt
+  simpa only [senderPolicyPayoff_deterministic, expectedSenderPayoff_postprocess_id] using hlt
+
+example [Finite A] (h : G.IsReceiverBestResponse μ σ ρ) (hq : IsPosterior μ σ q)
+    (he : G.senderPolicyPayoff μ σ ρ = concaveEnvelope G.senderValue μ) :
+    G.senderPolicyPayoff μ σ ρ = (μ.iConvexComb σ).iConvexComb fun s => G.senderValue (q s) :=
+  (h.senderPolicyPayoff_eq_iConvexComb_senderValue_iff hq).mpr
+    ((h.senderPolicyPayoff_eq_concaveEnvelope_iff hq).mp he).2
+
+section Persuasion
+
+variable [Finite A] [Nonempty A]
+
+-- The optimal rule for a given experiment dominates every stochastic best reply.
+example (hq : IsPosterior μ σ q) :
+    ∃ δ, G.IsOptimalRule μ σ δ ∧ ∀ ρ, G.IsReceiverBestResponse μ σ ρ →
+      G.senderPolicyPayoff μ σ ρ ≤ G.expectedSenderPayoff μ σ δ := by
+  obtain ⟨δ, hd, he⟩ := G.exists_isOptimalRule_eq_iConvexComb_senderValue hq
+  exact ⟨δ, hd, fun _ h => (h.le_iConvexComb_senderValue hq).trans_eq he.symm⟩
+
+-- Every labeled splitting has a direct implementation at the same optimistic value.
+example {τ : StdSimplex ℝ M} (hb : τ.iConvexComb q = μ) :
+    ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
+      ∀ r, IsPosterior μ P r →
+        ((μ.iConvexComb P).iConvexComb fun a => G.senderValue (r a)) =
+          τ.iConvexComb fun s => G.senderValue (q s) := by
+  obtain ⟨σ, he, hq⟩ := exists_isPosterior_of_iConvexComb_eq hb
+  obtain ⟨δ, hd, hv⟩ := G.exists_isOptimalRule_eq_iConvexComb_senderValue hq
+  have hr := G.isReceiverBestResponse_deterministic_iff.mpr hd
+  refine ⟨_, hr.isOptimalRule, fun _ hr' => ?_⟩
+  rw [hr.iConvexComb_senderValue_postprocess_eq hq hr', he]
+  exact (G.senderPolicyPayoff_deterministic μ σ δ).trans hv
+
+example (hq : IsPosterior μ σ q) :
+    (μ.iConvexComb σ).iConvexComb (fun s => G.senderValue (q s)) ≤
+      concaveEnvelope G.senderValue μ :=
+  G.iConvexComb_senderValue_le hq.iConvexComb_eq
+
+example : G.senderValue μ ≤ concaveEnvelope G.senderValue μ :=
+  G.senderValue_le_concaveEnvelope μ
+
+example (p : StdSimplex ℝ (StdSimplex ℝ Ω)) :
+    p.iConvexComb (concaveEnvelope G.senderValue) ≤ concaveEnvelope G.senderValue p.sConvexComb :=
+  iConvexComb_concaveEnvelope_le_of_support p (G.bddAbove_senderValue_of_support _)
+
+example : ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
+    {a | ∃ ω, (P ω).weights a ≠ 0}.ncard ≤ μ.weights.support.card ∧
+    ∀ (σ : Experiment Ω M) (ρ : Experiment M A), G.IsReceiverBestResponse μ σ ρ →
+      G.senderPolicyPayoff μ σ ρ ≤ G.expectedSenderPayoff μ P id := by
+  obtain ⟨P, hP, heq, hc⟩ := G.exists_expectedSenderPayoff_eq_small μ
+  exact ⟨P, hP, hc, fun _ _ h => h.le_concaveEnvelope.trans_eq heq.symm⟩
+
+example (h : G.senderValue μ < concaveEnvelope G.senderValue μ) :
+    ∃ τ : StdSimplex ℝ (StdSimplex ℝ Ω), τ.sConvexComb = μ ∧
+      G.senderValue μ < τ.iConvexComb G.senderValue ∧ τ.weights.support.card ≤ Nat.card A := by
+  obtain ⟨τ, he, hv, hc⟩ := G.exists_splitting_eq_concaveEnvelope μ
+  exact ⟨τ, he, h.trans_eq hv.symm, (le_min_iff.mp hc).2⟩
+
+end Persuasion
+
 variable [Finite Ω] [Finite A] [Nonempty A]
 
 -- An experiment never hurts a sender who can choose it.
@@ -342,13 +427,6 @@ example : ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
   obtain ⟨P, hP, h, -⟩ := G.exists_expectedSenderPayoff_eq μ
   exact ⟨P, hP, h ▸ le_concaveEnvelope G.bddAbove_range_senderValue μ⟩
 
--- A single optimal experiment dominates every randomized best reply on this message space.
-example : ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
-    ∀ (σ : Experiment Ω M) (ρ : Experiment M A), G.IsReceiverBestResponse μ σ ρ →
-      G.senderPolicyPayoff μ σ ρ ≤ G.expectedSenderPayoff μ P id := by
-  obtain ⟨P, hP, heq, -⟩ := G.exists_expectedSenderPayoff_eq μ
-  exact ⟨P, hP, fun _ _ h => h.le_concaveEnvelope.trans_eq heq.symm⟩
-
 -- A linear function above the sender's value bounds their payoff under every experiment.
 example {P : Experiment Ω S} {δ : S → A} (hδ : G.IsOptimalRule μ P δ) {a : Ω → ℝ}
     (ha : ∀ q, G.senderValue q ≤ q.iConvexComb a) :
@@ -356,6 +434,287 @@ example {P : Experiment Ω S} {δ : S → A} (hδ : G.IsOptimalRule μ P δ) {a 
   (G.expectedSenderPayoff_le hδ).trans (concaveEnvelope_le_iConvexComb ha μ)
 
 end Communication
+
+section Sequential
+
+open Convexity Experiment Filter Topology SenderReceiverGame
+
+variable {Ω M A : Type*} {μ : StdSimplex ℝ Ω} {σ : Experiment Ω M}
+  {ρ : Experiment M A} {q : M → StdSimplex ℝ Ω} {G : SenderReceiverGame Ω A}
+
+-- Reconstruct Bayes' rule on path directly from the defining sequence.
+example (h : IsConsistentAssessment μ σ ρ q) : IsPosterior μ σ q := by
+  obtain ⟨S, _, b, hb, hS, _, hq⟩ := h
+  exact isPosterior_of_tendsto (fun n => (hb n).2.2) hS hq
+
+example (h : IsConsistentAssessment μ σ ρ q) (m : M) {ω : Ω} (hω : μ.weights ω = 0) :
+    (q m).weights ω = 0 :=
+  Finsupp.notMem_support_iff.mp fun hw =>
+    Finsupp.mem_support_iff.mp (h.isConsistentPosterior.support_subset m hw) hω
+
+-- With finite-support rows, completely mixed policies rule out infinite output types.
+example (h : G.IsSequentialEquilibrium μ σ ρ q) : Finite M ∧ Finite A :=
+  h.consistent.finite
+
+example (h : σ.IsCompletelyMixed) (hq : IsPosterior μ σ q) (m : M) :
+    (q m).weights.support = μ.weights.support := by
+  apply Finset.Subset.antisymm ((hq.isConsistentPosterior h).support_subset m)
+  intro ω hω
+  exact (hq.mem_support_iff.mpr ⟨hω, Finsupp.mem_support_iff.mpr (h ω m).ne'⟩).2
+
+-- A signal with asymptotic likelihood t in each possible state reveals nothing in the limit.
+example {t : ℕ → ℝ} {S : ℕ → Experiment Ω M} {b : ℕ → M → StdSimplex ℝ Ω}
+    (m : M) (hS : ∀ n, (S n).IsCompletelyMixed) (hb : ∀ n, IsPosterior μ (S n) (b n))
+    (h : ∀ ω ∈ μ.weights.support,
+      Tendsto (fun n => (S n ω).weights m / t n) atTop (𝓝 1)) :
+    Tendsto (fun n => b n m) atTop (𝓝 μ) := by
+  refine tendsto_posterior_of_tendsto_scaled_joint (t := t) one_ne_zero (Finset.Subset.refl _)
+    hb (fun n => (hS n).mem_support μ m) fun ω hω => ?_
+  simpa using (h ω hω).const_mul (μ.weights ω)
+
+-- Two different boundary beliefs at unused messages must come from the same sequence.
+example (p : StdSimplex ℝ ℕ) (h : ∀ x : Bool, x.toNat ∈ p.weights.support) :
+    IsConsistentPosterior p (fun _ => .single (none : Option Bool))
+      (fun m => m.elim p fun x => .single x.toNat) := by
+  apply IsPosterior.isConsistentPosterior_of_support_subset
+  · intro m f
+    rw [iConvexComb_const, MathlibExtras.iConvexComb_const_mul]
+    cases m <;> simp
+  · rintro (_ | x)
+    · exact Finset.Subset.refl _
+    · simpa using h x
+
+variable [Finite M] [Finite A]
+
+example (h : IsPosterior μ σ q) : IsConsistentAssessment μ σ ρ q ↔
+    ∀ m, (q m).weights.support ⊆ μ.weights.support :=
+  isConsistentAssessment_iff.trans (and_iff_right h)
+
+example (h : IsConsistentPosterior μ σ q) :
+    ∃ R : ℕ → Experiment M A, (∀ n, (R n).IsCompletelyMixed) ∧ Tendsto R atTop (𝓝 ρ) := by
+  obtain ⟨_, R, _, hR, _, hlim, _⟩ :=
+    (isConsistentAssessment_iff_isConsistentPosterior (ρ := ρ)).mpr h
+  exact ⟨R, fun n => (hR n).2.1, hlim⟩
+
+example (ω : Ω) (h : IsConsistentPosterior (.single ω) σ q) (m : M) :
+    q m = .single ω :=
+  congrFun (isConsistentPosterior_single_iff.mp h) m
+
+example (p : StdSimplex ℝ M) (hq : IsPosterior μ (fun _ => p) q)
+    (hs : ∀ m, (q m).weights.support ⊆ μ.weights.support) :
+    IsConsistentPosterior μ (fun _ => p) q :=
+  isConsistentPosterior_iff.mpr ⟨hq, hs⟩
+
+example (π : StdSimplex ℝ (Ω × M × A)) :
+    (∃ σ ρ q, G.IsSequentialEquilibrium μ σ ρ q ∧ outcomeLaw μ σ ρ = π) ↔
+      ∃ σ ρ q, G.IsWeakPerfectBayesianEquilibrium μ σ ρ q ∧ outcomeLaw μ σ ρ = π :=
+  (G.exists_isSequentialEquilibrium_outcomeLaw_iff μ π).trans
+    (G.exists_isCheapTalkEquilibrium_outcomeLaw_iff μ π)
+
+example (h : G.IsWeakPerfectBayesianEquilibrium μ σ ρ q)
+    (hμ : ∀ ω, ω ∈ μ.weights.support) : G.IsSequentialEquilibrium μ σ ρ q :=
+  (isSequentialEquilibrium_iff_of_fullSupport hμ).mpr h
+
+example (h : G.IsSequentialEquilibrium μ σ ρ q) :
+    Experiment.IsPosterior μ σ q ∧ G.IsSequentiallyRational σ ρ q :=
+  isWeakPerfectBayesianEquilibrium_iff.mp h.isWeakPerfectBayesianEquilibrium
+
+-- A single supported belief must work for all actions used in an unused reply.
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (hs : ∃ q, G.IsSequentialEquilibrium μ σ ρ q)
+    {m : M} (hm : m ∉ (μ.iConvexComb σ).weights.support) :
+    ∃ ν : StdSimplex ℝ Ω, ν.weights.support ⊆ μ.weights.support ∧
+      ∀ a ∈ (ρ m).weights.support, G.IsBestResponse ν a :=
+  (h.exists_isSequentialEquilibrium_iff.mp hs).2 m hm
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (hq : IsPosterior μ σ q)
+    (r : M → M) (hr : ∀ m, r m ∈ (μ.iConvexComb σ).weights.support)
+    (hfix : ∀ m ∈ (μ.iConvexComb σ).weights.support, r m = m) :
+    ∃ σ', G.IsSequentialEquilibrium μ σ' (ρ ∘ r) (q ∘ r) ∧
+      G.receiverPolicyPayoff μ σ ρ = G.receiverPolicyPayoff μ σ' (ρ ∘ r) := by
+  obtain ⟨σ', hp, he⟩ := h.exists_isSequentialEquilibrium_of_retraction hq r hr hfix
+  exact ⟨σ', hp, G.receiverPolicyPayoff_eq_of_outcomeLaw_eq he⟩
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (hμ : ∀ ω, ω ∈ μ.weights.support) :
+    ∃ ρ' q, G.IsSequentialEquilibrium μ σ ρ' q ∧
+      G.senderPolicyPayoff μ σ ρ = G.senderPolicyPayoff μ σ ρ' := by
+  obtain ⟨ρ', q, hp, he⟩ := h.exists_isSequentialEquilibrium_of_fullSupport hμ
+  exact ⟨ρ', q, hp, G.senderPolicyPayoff_eq_of_outcomeLaw_eq he⟩
+
+variable (G μ) (M : Type*) [Finite M] [Nonempty M] [Nonempty A]
+
+-- Sequential implementation attains the best sender payoff used in the commitment comparison.
+example : ∃ (σ : Experiment Ω M) (ρ : Experiment M A) (q : M → StdSimplex ℝ Ω),
+    G.IsSequentialEquilibrium μ σ ρ q ∧ G.senderPolicyPayoff μ σ ρ = G.senderCheapTalkValue μ M := by
+  obtain ⟨σ, ρ, h, hv⟩ := G.exists_isCheapTalkEquilibrium_eq_senderCheapTalkValue μ M
+  obtain ⟨σ', ρ', q, hp, he⟩ := h.exists_isSequentialEquilibrium
+  exact ⟨σ', ρ', q, hp, (G.senderPolicyPayoff_eq_of_outcomeLaw_eq he).symm.trans hv⟩
+
+-- A payoff pair maximizing combined welfare has a sequential implementation.
+example : ∃ p ∈ G.cheapTalkPayoffs μ M, ∀ r ∈ G.cheapTalkPayoffs μ M, r.1 + r.2 ≤ p.1 + p.2 := by
+  obtain ⟨σ, ρ, q, h, hm⟩ :=
+    G.exists_isSequentialEquilibrium_isMaxOn μ M (continuous_fst.add continuous_snd).continuousOn
+  exact ⟨_, (G.mem_cheapTalkPayoffs_iff_exists_isSequentialEquilibrium μ).mpr
+    ⟨σ, ρ, q, h, rfl⟩, fun _ hr => hm hr⟩
+
+example : ∃ (σ : Experiment Ω M) (ρ : Experiment M A) (q : M → StdSimplex ℝ Ω),
+    G.IsSequentialEquilibrium μ σ ρ q ∧ ∀ p ∈ G.cheapTalkPayoffs μ M,
+      p.2 ≤ G.receiverPolicyPayoff μ σ ρ := by
+  obtain ⟨σ, ρ, q, h, hm⟩ :=
+    G.exists_isSequentialEquilibrium_isMaxOn μ M continuous_snd.continuousOn
+  exact ⟨σ, ρ, q, h, fun _ hr => hm hr⟩
+
+end Sequential
+
+section Commitment
+
+open Convexity Experiment MathlibExtras SenderReceiverGame
+
+variable {Ω A M N : Type*} (G : SenderReceiverGame Ω A) (μ : StdSimplex ℝ Ω)
+  {σ : Experiment Ω M} {ρ : Experiment M A} {q : M → StdSimplex ℝ Ω}
+  {rule : TieBreaking} {v : ℝ}
+
+-- Direct recommendations preserve both selections without any finite types.
+example (h : (G.policyGame μ M).IsStackelbergResponse rule σ ρ) :
+    (G.policyGame μ A).IsStackelbergResponse rule (σ.postprocess ρ) (.deterministic id) :=
+  isStackelbergResponse_postprocess h
+
+variable [Finite A]
+
+example [Finite M] : IsCompact {p : Experiment Ω M × Experiment M A |
+    G.IsReceiverBestResponse μ p.1 p.2 ∧ v ≤ G.senderPolicyPayoff μ p.1 p.2} := by
+  simp only [Set.ofPred_and]
+  exact (G.isCompact_setOf_isReceiverBestResponse μ M).inter_right
+    (isClosed_le continuous_const (G.continuous_senderPolicyPayoff μ M))
+
+example [Finite M] : Continuous (fun p : Experiment Ω M × Experiment M A =>
+    G.senderPolicyPayoff μ p.1 p.2 + G.receiverPolicyPayoff μ p.1 p.2) :=
+  (G.continuous_senderPolicyPayoff μ M).add (G.continuous_receiverPolicyPayoff μ M)
+
+example {a : A} (ha : G.IsBestResponse μ a) :
+    G.senderValueFor .pessimistic μ ≤ G.senderValueFor .optimistic μ :=
+  (G.senderValueFor_pessimistic_le ha).trans (G.iConvexComb_le_senderValue ha)
+
+example (h : G.IsReceiverBestResponse μ σ ρ) (hq : IsPosterior μ σ q) :
+    ((μ.iConvexComb σ).iConvexComb fun m => G.senderValueFor .pessimistic (q m)) ≤
+      G.commitmentValue μ M .optimistic :=
+  (h.iConvexComb_senderValueFor_le hq).trans h.le_optimistic_commitmentValue
+
+-- Uniqueness matters only at reached signals. No test is made at spare labels.
+example (h : G.IsReceiverBestResponse μ σ ρ) (hq : IsPosterior μ σ q)
+    (hu : ∀ m ∈ (μ.iConvexComb σ).weights.support, ∃! a, G.IsBestResponse (q m) a) :
+    G.senderPolicyPayoff μ σ ρ ≤ G.commitmentValue μ M .pessimistic := by
+  apply h.le_commitmentValue_of_indifferent hq
+  intro m hm a b ha hb
+  rw [(hu m hm).unique ha hb]
+
+example (h : (G.policyGame μ M).IsStackelbergResponse rule σ ρ) (hq : IsPosterior μ σ q)
+    {m : M} (hm : m ∈ (μ.iConvexComb σ).weights.support) {a : A} (ha : a ∈ (ρ m).weights.support) :
+    ((q m).iConvexComb fun ω => G.senderPayoff ω a) = G.senderValueFor rule (q m) := by
+  have hr := ((G.isStackelbergResponse_policyGame_iff rule hq).mp h).1
+  exact (hr.isStackelbergResponse_iff rule hq).mp h m hm a ha
+
+example (h : (G.policyGame μ M).IsStackelbergEquilibrium rule σ ρ) :
+    G.senderPolicyPayoff μ σ ρ = G.commitmentValue μ M rule ∧
+      G.senderPolicyPayoff μ σ ρ ≤ concaveEnvelope (G.senderValueFor rule) μ :=
+  ⟨(G.isStackelbergEquilibrium_policyGame_iff.mp h).2,
+    G.le_concaveEnvelope_of_mem_commitmentPayoffs ⟨σ, ρ, h.1, rfl⟩⟩
+
+variable [Nonempty A]
+
+example : G.senderValueFor rule μ ≤ G.senderValue μ :=
+  G.senderValueFor_le_senderValue rule μ
+
+example : ∃ a, G.IsBestResponse μ a ∧
+    (μ.iConvexComb fun ω => G.senderPayoff ω a) = G.senderValueFor rule μ :=
+  G.exists_isBestResponse_eq_senderValueFor rule μ
+
+example (P : Experiment Ω M) :
+    ∃ δ, G.expectedSenderPayoff μ P δ ≤ G.commitmentValue μ M rule := by
+  obtain ⟨δ, hd⟩ := G.exists_isStackelbergResponse_policyGame μ rule P
+  exact ⟨δ, (G.senderPolicyPayoff_deterministic μ P δ).symm.trans_le
+    (G.senderPolicyPayoff_le_commitmentValue hd)⟩
+
+example {τ : StdSimplex ℝ M} (ht : τ.iConvexComb q = μ) (e : τ.weights.support ↪ N) :
+    ∃ (r : StdSimplex ℝ N) (p : N → StdSimplex ℝ Ω), r.iConvexComb p = μ ∧
+      (r.iConvexComb fun i => G.senderValueFor rule (p i)) =
+        τ.iConvexComb fun i => G.senderValueFor rule (q i) :=
+  G.mem_commitmentPayoffs_iff.mp (G.mem_commitmentPayoffs_of_embedding ht e rule)
+
+-- A posterior lottery on any alphabet can be weakly improved using a small alphabet.
+example (e : Fin (min μ.weights.support.card (Nat.card A)) ↪ N)
+    (hv : v ∈ G.commitmentPayoffs μ M rule) : v ≤ G.commitmentValue μ N rule := by
+  obtain ⟨τ, q, ht, rfl⟩ := G.mem_commitmentPayoffs_iff.mp hv
+  obtain ⟨w, hw, hle⟩ := G.exists_ge_mem_commitmentPayoffs ht e rule
+  exact hle.trans (le_csSup (G.bddAbove_commitmentPayoffs μ N rule) hw)
+
+example (e : Fin (min μ.weights.support.card (Nat.card A)) ↪ M) :
+    (∃ σ ρ, (G.policyGame μ M).IsStackelbergEquilibrium rule σ ρ) ↔
+      concaveEnvelope (G.senderValueFor rule) μ ∈ G.commitmentPayoffs μ M rule := by
+  rw [G.exists_isStackelbergEquilibrium_policyGame_iff, G.commitmentValue_eq_concaveEnvelope e]
+
+example (e : Fin (min μ.weights.support.card (Nat.card A)) ↪ M) :
+    IsGreatest (G.commitmentPayoffs μ M .optimistic) (concaveEnvelope G.senderValue μ) := by
+  have : Nonempty M := (G.isLUB_commitmentPayoffs e .optimistic).nonempty.elim
+    fun _ ⟨σ, _, _, _⟩ => (μ.iConvexComb σ).nonempty
+  have he := G.optimistic_commitmentValue_mem μ M
+  rw [G.commitmentValue_eq_concaveEnvelope e] at he
+  exact ⟨he, (G.isLUB_commitmentPayoffs e .optimistic).1⟩
+
+example : G.commitmentValue μ Unit .optimistic = G.senderValue μ :=
+  G.commitmentValue_of_subsingleton μ Unit .optimistic
+
+example (e : Fin μ.weights.support.card ↪ M) :
+    G.senderCheapTalkValue μ M = G.senderCheapTalkValue μ (Fin μ.weights.support.card) :=
+  G.senderCheapTalkValue_eq_fin μ e
+
+variable [Nonempty M]
+
+example : G.senderValueFor rule μ ≤ G.commitmentValue μ M rule :=
+  le_csSup (G.bddAbove_commitmentPayoffs μ M rule) (G.senderValueFor_mem_commitmentPayoffs μ M rule)
+
+omit [Nonempty A] [Nonempty M] in
+example (e : M ↪ N) (h : v ∈ G.commitmentPayoffs μ M rule) :
+    v ∈ G.commitmentPayoffs μ N rule :=
+  G.commitmentPayoffs_mono μ rule e h
+
+example (e : M ↪ N) : G.senderCheapTalkValue μ M ≤ G.commitmentValue μ N .optimistic :=
+  (G.senderCheapTalkValue_le_optimistic μ M).trans (G.commitmentValue_mono μ .optimistic e)
+
+example (e : M ↪ N) : G.senderValue μ ≤ G.senderCheapTalkValue μ N :=
+  (G.senderValue_le_senderCheapTalkValue μ M).trans (G.senderCheapTalkValue_mono μ e)
+
+example : ∃ (σ : Experiment Ω M) (ρ : Experiment M A), G.IsReceiverBestResponse μ σ ρ ∧
+    G.commitmentValue μ M .pessimistic ≤ G.senderPolicyPayoff μ σ ρ :=
+  (G.le_optimistic_commitmentValue_iff μ M).mp (G.pessimistic_commitmentValue_le_optimistic μ M)
+
+example (h : ¬ ∃ σ ρ, (G.policyGame μ M).IsStackelbergEquilibrium .pessimistic σ ρ)
+    (P : Experiment Ω M) : ∃ ρ, G.IsReceiverBestResponse μ P ρ ∧
+      G.senderPolicyPayoff μ P ρ < G.commitmentValue μ M .pessimistic := by
+  by_contra! hle
+  exact h ((G.exists_isStackelbergEquilibrium_pessimistic_iff μ M).mpr ⟨P, hle⟩)
+
+-- Epsilon security even if there is no pessimistic Stackelberg equilibrium.
+example {ε : ℝ} (hε : 0 < ε) : ∃ σ : Experiment Ω M, ∀ ρ, G.IsReceiverBestResponse μ σ ρ →
+    G.commitmentValue μ M .pessimistic - ε < G.senderPolicyPayoff μ σ ρ :=
+  G.lt_pessimistic_commitmentValue_iff.mp (sub_lt_self _ hε)
+
+example : IsLUB (G.commitmentPayoffs μ M rule) (G.commitmentValue μ M rule) :=
+  isLUB_csSup (G.commitmentPayoffs_nonempty μ M rule) (G.bddAbove_commitmentPayoffs μ M rule)
+
+example (h : G.senderCheapTalkValue μ M = G.commitmentValue μ M .optimistic) :
+    ∃ (σ : Experiment Ω M) (ρ : Experiment M A), G.IsCheapTalkEquilibrium μ σ ρ ∧
+      G.senderPolicyPayoff μ σ ρ = G.commitmentValue μ M .optimistic := by
+  obtain ⟨σ, ρ, he, hs⟩ := (G.senderCheapTalkValue_eq_optimistic_iff μ M).mp h
+  obtain ⟨hr, hv⟩ := G.isStackelbergEquilibrium_optimistic_iff.mp he
+  exact ⟨σ, ρ, ⟨hs, hr⟩, hv⟩
+
+example (h : G.senderCheapTalkValue μ M < G.commitmentValue μ M .optimistic) :
+    ∃ (σ : Experiment Ω M) (ρ : Experiment M A),
+      G.IsReceiverBestResponse μ σ ρ ∧ ¬ G.IsCheapTalkEquilibrium μ σ ρ := by
+  obtain ⟨σ, ρ, hr, hgt⟩ := (G.senderCheapTalkValue_lt_optimistic_iff μ M).mp h
+  exact ⟨σ, ρ, hr, fun he => (hgt σ ρ he).false⟩
+
+end Commitment
 
 section Quadratic
 

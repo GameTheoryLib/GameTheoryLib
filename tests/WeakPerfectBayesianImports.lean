@@ -2,6 +2,8 @@ import GameTheoryLib.Information.Communication.WeakPerfectBayesian
 
 assert_not_imported GameTheoryLib.Information.Communication.Persuasion
 assert_not_imported GameTheoryLib.Information.Communication.PolicyGame
+assert_not_imported GameTheoryLib.Information.Communication.SequentialEquilibrium
+assert_not_imported GameTheoryLib.Information.Experiments.Consistency
 assert_not_imported GameTheoryLib.MathlibExtras.ConcaveEnvelope
 assert_not_imported GameTheoryLib.NormalForm.TwoPlayer
 

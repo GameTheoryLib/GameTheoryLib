@@ -47,6 +47,16 @@ theorem exists_isBestResponse [Finite A] [Nonempty A] (μ : StdSimplex ℝ Ω) :
 
 variable {μ : StdSimplex ℝ Ω} {σ : Experiment Ω M} {ρ : Experiment M A} {q : M → StdSimplex ℝ Ω}
 
+/-- Evaluate the sender payoff by averaging the payoff at each posterior and reply
+lottery over reached messages. -/
+theorem senderPolicyPayoff_eq_of_isPosterior (hq : Experiment.IsPosterior μ σ q)
+    (ρ : Experiment M A) :
+    G.senderPolicyPayoff μ σ ρ = (μ.iConvexComb σ).iConvexComb fun m =>
+      (ρ m).iConvexComb fun a => (q m).iConvexComb fun ω => G.senderPayoff ω a := by
+  conv_lhs => simp only [senderPolicyPayoff, Experiment.postprocess, ← iConvexComb_assoc]
+  rw [← hq.iConvexComb_iConvexComb fun ω m => (ρ m).iConvexComb (G.senderPayoff ω)]
+  exact iConvexComb_congr fun m _ => iConvexComb_comm (q m) (ρ m) G.senderPayoff
+
 /-- Compute the receiver payoff by averaging posterior payoffs over the observed messages. -/
 theorem receiverPolicyPayoff_eq_of_isPosterior (hq : Experiment.IsPosterior μ σ q)
     (ρ : Experiment M A) :
@@ -136,6 +146,16 @@ theorem IsReceiverBestResponse.isOptimalRule (h : G.IsReceiverBestResponse μ σ
   intro δ
   simpa only [receiverPolicyPayoff, Experiment.postprocess_assoc, Experiment.postprocess_id]
     using h (ρ.postprocess δ)
+
+/-- If the receiver best responds a second time after seeing the recommended
+action, the composed policy is still a best response to the original experiment. -/
+theorem IsReceiverBestResponse.postprocess (h : G.IsReceiverBestResponse μ σ ρ)
+    {κ : Experiment A A} (hκ : G.IsReceiverBestResponse μ (σ.postprocess ρ) κ) :
+    G.IsReceiverBestResponse μ σ (ρ.postprocess κ) := by
+  intro δ
+  refine (h δ).trans ?_
+  simpa only [receiverPolicyPayoff, Experiment.postprocess_id, Experiment.postprocess_assoc]
+    using hκ (.deterministic id)
 
 /-- Announcing a deterministic best response directly gives an obedient recommendation.
 

@@ -135,6 +135,20 @@ example (h : game.IsCheapTalkEquilibrium prior σ ρ) :
   rw [commitment_gap_eq]
   exact commitment_gap_le h
 
+-- On a common countably infinite alphabet the best-payoff difference is still exact.
+example : game.commitmentValue prior ℕ .optimistic - game.senderCheapTalkValue prior ℕ =
+    13 / 60 := by
+  obtain ⟨σ, ρ, h, he⟩ := game.exists_isCheapTalkEquilibrium_eq_senderCheapTalkValue prior ℕ
+  have hc : game.senderCheapTalkValue prior ℕ =
+      game.senderPolicyPayoff prior advice (.deterministic reply) := by
+    refine le_antisymm ?_
+      (isCheapTalkEquilibrium_advice.le_senderCheapTalkValue.trans
+        (game.senderCheapTalkValue_mono prior Fin.valEmbedding))
+    rw [← he, game.senderPolicyPayoff_deterministic, sender_payoffs.1]
+    exact senderPolicyPayoff_le h
+  rw [game.commitmentValue_eq_concaveEnvelope Fin.valEmbedding, hc]
+  exact commitment_gap_eq
+
 end BiasedAdvice
 
 section BinarySensor
@@ -181,6 +195,65 @@ example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_n
 
 end BinarySensor
 
+section ImpossibleAdvice
+
+open GameTheoryLib.Examples.ImpossibleAdvice SenderReceiverGame
+
+-- The obstruction concerns the entire pair, even allowing an arbitrary new belief system.
+example : game.IsWeakPerfectBayesianEquilibrium prior sender (.deterministic id)
+    (Experiment.deterministic id) ∧
+    ¬ ∃ q, game.IsSequentialEquilibrium prior sender (.deterministic id) q :=
+  ⟨isWeakPerfectBayesianEquilibrium, not_exists_isSequentialEquilibrium⟩
+
+example {σ : Experiment Bool (Fin 4)} {ρ : Experiment (Fin 4) Bool}
+    {q : Fin 4 → Convexity.StdSimplex ℝ Bool} (h : game.IsSequentialEquilibrium prior σ ρ q)
+    (m : Fin 4) : ρ m = .single false ∧ q m = prior := by
+  obtain ⟨rfl, rfl⟩ := (sequential_iff σ ρ q).mp h
+  exact ⟨rfl, rfl⟩
+
+example : ∃ ρ q, game.IsSequentialEquilibrium prior sender ρ q ∧
+    outcomeLaw prior sender (.deterministic id) = outcomeLaw prior sender ρ :=
+  ⟨_, _, isSequentialEquilibrium, outcomeLaw_eq⟩
+
+-- The repaired assessment gives a pure Nash profile in the strategic game of policies.
+example : (game.policyGame prior Bool).toStrategicGame.IsNashEquilibrium
+    ((game.policyGame prior Bool).profile sender (fun _ => .single false)) :=
+  (game.isNashEquilibrium_iff_isCheapTalkEquilibrium _ _ _).mpr
+    isSequentialEquilibrium.isCheapTalkEquilibrium
+
+end ImpossibleAdvice
+
+section LoanApproval
+
+open GameTheoryLib.Examples.LoanApproval
+
+-- Sender value can be bounded locally while unbounded on the whole simplex.
+example : ¬ BddAbove (Set.range game.senderValue) ∧
+    BddAbove (game.senderValue '' {q | q.weights.support ⊆ prior.weights.support}) :=
+  ⟨not_bddAbove_range_senderValue, game.bddAbove_senderValue_of_support _⟩
+
+example {S : Type*} {P : Experiment ℕ S} {q : S → Convexity.StdSimplex ℝ ℕ}
+    (hq : Experiment.IsPosterior prior P q) {s : S} (hs : s ∈ (prior.iConvexComb P).weights.support) :
+    game.senderValue (q s) ≤ (q s).iConvexComb fun n => if n = 1 then 3 else 0 :=
+  senderValue_le (hq.support_subset hs)
+
+example : ∃ P : Experiment ℕ Bool, game.IsOptimalRule prior P id ∧
+    game.senderValue prior < game.expectedSenderPayoff prior P id := by
+  rw [game.exists_senderValue_lt_iff, senderValue_prior, concaveEnvelope_eq]
+  norm_num
+
+-- The explicit report attains the optimum and uses exactly the prior support size.
+example : (prior.iConvexComb report).weights.support.card = prior.weights.support.card := by
+  have hr := game.isReceiverBestResponse_deterministic_iff.mpr isOptimalRule_report
+  have h := two_le_card_of_optimal hr (by
+    rw [game.senderPolicyPayoff_deterministic, expectedSenderPayoff_report, concaveEnvelope_eq])
+  rw [support_prior]
+  simp only [Finset.card_insert_of_notMem (by decide : (0 : ℕ) ∉ ({1} : Finset ℕ)),
+    Finset.card_singleton]
+  exact le_antisymm (by simpa using Finset.card_le_univ (prior.iConvexComb report).weights.support) h
+
+end LoanApproval
+
 section OffPathAdvice
 
 open GameTheoryLib.Examples.OffPathAdvice SenderReceiverGame
@@ -206,6 +279,11 @@ example (i : Bool) : game.IsCheapTalkEquilibrium prior (sender true) (receiver (
     outcomeLaw prior (sender true) (receiver (some i)) =
       outcomeLaw prior (sender false) (receiver none) :=
   ⟨(isWeakPerfectBayesianEquilibrium i).isCheapTalkEquilibrium, (outcomeLaw_eq i).symm⟩
+
+-- The copied belief in the 11C repair never assigns probability to the null type.
+example (i : Bool) :
+    game.IsSequentialEquilibrium prior (sender true) (receiver (some i)) (fun _ => prior) :=
+  isSequentialEquilibrium_iff.mpr ⟨isWeakPerfectBayesianEquilibrium i, fun _ => Finset.Subset.refl _⟩
 
 end OffPathAdvice
 
@@ -251,6 +329,71 @@ example (μ : Convexity.StdSimplex ℝ (Fin 2)) (h : μ.weights 1 = 3 / 10) :
   rw [concaveEnvelope_eq μ (by rw [h]; norm_num), senderValue_eq, h]
   norm_num
 
+variable (μ : Convexity.StdSimplex ℝ (Fin 2))
+
+-- At the threshold the judge can acquit, destroying the favorable value.
+example (h : μ.weights 1 = 1 / 2) :
+    game.senderValueFor .pessimistic μ = 0 ∧ game.senderValue μ = 1 := by
+  rw [senderValueFor_pessimistic_eq, senderValue_eq, h]
+  norm_num
+
+example (h : μ.weights 1 = 3 / 10) :
+    game.commitmentValue μ Unit .optimistic = 0 ∧
+      game.commitmentValue μ (Fin 2) .optimistic = 3 / 5 := by
+  rw [game.commitmentValue_of_subsingleton,
+    optimistic_commitmentValue_eq μ (Function.Embedding.refl _) (by rw [h]; norm_num)]
+  change game.senderValue μ = 0 ∧ _
+  rw [senderValue_eq, h]
+  norm_num
+
+example (h : μ.weights 1 ≤ 1 / 2) :
+    (game.policyGame μ (Fin 2)).IsStackelbergEquilibrium .optimistic
+      (investigation μ h) (.deterministic id) :=
+  isStackelbergEquilibrium_investigation μ h
+
+example {t : ℝ} (ht : 0 ≤ t) (h₀ : t < μ.weights 0) (h₁ : t < μ.weights 1)
+    {ρ : Experiment (Fin 2) (Fin 2)}
+    (hr : game.IsReceiverBestResponse μ (investigationAt μ t ht h₀.le) ρ) :
+    game.senderPolicyPayoff μ (investigationAt μ t ht h₀.le) ρ = t + μ.weights 1 := by
+  rw [(isReceiverBestResponse_investigationAt_iff μ ht h₀ h₁).mp hr,
+    game.senderPolicyPayoff_deterministic]
+  exact expectedSenderPayoff_investigationAt μ ht h₀.le
+
+example (h : μ.weights 1 = 3 / 10) :
+    (59 / 100 : ℝ) ∈ game.commitmentPayoffs μ ℕ .pessimistic := by
+  have hv := add_mem_commitmentPayoffs μ Fin.valEmbedding (by rw [h]; norm_num)
+    (t := 29 / 100) (by norm_num) (by rw [h]; norm_num) .pessimistic
+  norm_num [h] at hv ⊢
+  exact hv
+
+example (h : μ.weights 1 = 3 / 10) :
+    game.commitmentValue μ ℕ .pessimistic = 3 / 5 ∧
+      ¬ ∃ σ ρ, (game.policyGame μ ℕ).IsStackelbergEquilibrium .pessimistic σ ρ := by
+  have hp : 0 < μ.weights 1 := by rw [h]; norm_num
+  have hu : μ.weights 1 ≤ 1 / 2 := by rw [h]; norm_num
+  refine ⟨?_, not_exists_isStackelbergEquilibrium_pessimistic μ Fin.valEmbedding hp hu⟩
+  rw [pessimistic_commitmentValue_eq μ Fin.valEmbedding hp hu, h]
+  norm_num
+
+example {M : Type*} (hp : 0 < μ.weights 1) {v : ℝ}
+    (hv : v ∈ game.commitmentPayoffs μ M .pessimistic) :
+    v < 2 * μ.weights 1 :=
+  lt_twice_of_mem_pessimistic μ hp hv
+
+example {M : Type*} {σ : Experiment (Fin 2) M} {ρ : Experiment M (Fin 2)}
+    (h : game.IsCheapTalkEquilibrium μ σ ρ) (hp : μ.weights 1 < 1 / 2) :
+    game.senderPolicyPayoff μ σ ρ = 0 :=
+  senderPolicyPayoff_eq_zero_of_isCheapTalkEquilibrium μ hp h
+
+example (h : μ.weights 1 = 3 / 10) :
+    game.commitmentValue μ ℕ .optimistic - game.senderCheapTalkValue μ ℕ = 3 / 5 := by
+  rw [commitment_gap_eq μ Fin.valEmbedding (by rw [h]; norm_num), h]
+  norm_num
+
+example (a : Fin 2) :
+    (μ.iConvexComb fun ω => game.receiverPayoff ω a) = μ.weights a :=
+  receiver_eq μ a
+
 end Prosecutor
 
 section RandomizedAdvice
@@ -277,6 +420,34 @@ example (a : Bool) :
 
 example : ¬ game.IsCheapTalkEquilibrium (.single ()) (fun _ => coin) (.deterministic id) :=
   fun h => postprocess_ne_coin h.1 (Experiment.postprocess_id _)
+
+-- Pessimism can leave the sender strictly worse off than even a given Nash pair.
+example : game.commitmentValue (.single ()) Bool .pessimistic <
+    game.senderPolicyPayoff (.single ()) (fun _ => coin) (fun _ => coin) := by
+  rw [senderPolicyPayoff_coin]
+  refine lt_of_le_of_lt (b := 0) (le_of_not_gt fun h => ?_) (by norm_num)
+  obtain ⟨σ, hs⟩ := game.lt_pessimistic_commitmentValue_iff.mp h
+  have hr : game.IsReceiverBestResponse (.single ()) σ (fun _ => .single false) := by
+    intro κ
+    simp [SenderReceiverGame.receiverPolicyPayoff, game]
+  have hpos := hs _ hr
+  simp [SenderReceiverGame.senderPolicyPayoff, Experiment.postprocess, game] at hpos
+
+-- Both a completely mixed assessment and one with an unused message are sequential.
+example : game.IsSequentialEquilibrium (.single ()) (fun _ => coin) (fun _ => coin)
+    (fun _ => .single ()) := by
+  apply isCheapTalkEquilibrium_coin.isSequentialEquilibrium_of_isCompletelyMixed
+  · simp
+  · intro _ m
+    norm_num [coin, Convexity.StdSimplex.weights_barycenter_apply]
+  · intro m f
+    simp
+
+example : game.IsSequentialEquilibrium (.single ()) (fun _ => .single false)
+    (fun _ => coin) (fun _ => .single ()) := by
+  rw [game.isSequentialEquilibrium_const_iff]
+  intro a _ b
+  simp [game]
 
 end RandomizedAdvice
 

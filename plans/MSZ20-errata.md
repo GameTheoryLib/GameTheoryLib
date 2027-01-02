@@ -4,7 +4,8 @@ These are GameTheoryLib's working notes on Maschler, Solan & Zamir, *Game
 Theory*, 2nd edition, Cambridge University Press (2020). “Proved” refers to the
 Lean statement or counterexample. Numbers and pages follow the printed book.
 These notes cover the indifference principle and typewise deviations for
-[cheap talk](11B.md), [off-path beliefs](11C.md), and §§14.1–14.7 and selected exercises for
+[cheap talk](11B.md), [off-path beliefs](11C.md), [sequential equilibrium](11I.md),
+and §§14.1–14.7 and selected exercises for
 [approachability](5B.md) and [repeated games with incomplete information](5H.md).
 
 Blackwell's Theorem 14.14 stands. The library proves it for every B-set, and Theorem 14.24 for convex
@@ -14,6 +15,7 @@ targets.
 |---|---|---|
 | [Deviation in the indifference proof](#deviation-in-the-indifference-proof) | Proof of Theorem 5.18, pp. 158–159 | Notation slips |
 | [Beliefs in an assessment](#beliefs-in-an-assessment) | Equations (7.33) and (7.41), pp. 286, 288 | Notation slips |
+| [Completely mixed approximations](#completely-mixed-approximations) | Examples 7.56 and 7.38, pp. 283–284, 289–290 | Incomplete perturbations and mislabeled moves. The equilibrium conclusions stand. |
 | [Target inside a ball](#target-inside-a-ball) | Proof of Theorem 14.14, p. 589 | Missing step, counterexample and repaired theorem proved |
 | [Cross-references](#cross-references) | pp. 588, 597, 602 and 615–627 | Misprints |
 | [Proposition 14.36](#proposition-1436) | p. 603 | Misprints, not in Lean |
@@ -61,6 +63,42 @@ Remark 7.42 assumes positive chance probabilities. The library allows null
 states and requires sender optimality even there in the refined assessment.
 The [worked game](../GameTheoryLib/Examples/Information/OffPathAdvice.lean)
 shows why the sender may then have to change policy at those states.
+
+## Completely mixed approximations
+
+Definition 7.49 (p. 288) requires a sequence of strategies giving **every**
+action positive probability at **every** information set. The approximating
+profiles need not themselves be optimal.
+
+* **Example 7.56, p. 289.** The displayed probabilities for $B$ and $C$
+  leave one action at zero if the target belief is degenerate. The weight
+  on $A$ is also zero at $k=1$. Let $p$ be the target probability of $x_2$.
+  Normalize the weights $1$, $\varepsilon p+\varepsilon^2$ and
+  $\varepsilon(1-p)+\varepsilon^2$ for $A,B,C$ with
+  $\varepsilon=1/(k+1)$ for $k\ge 1$. Now all weights are positive.
+  Given entry, the posterior $(p+\varepsilon)/(1+2\varepsilon)$ tends to $p$, including at either
+  endpoint. Also mix Player II's target strategy with a uniform lottery
+  of weight $\varepsilon$ if needed. This cannot affect the entry belief.
+* **Example 7.38 continued, p. 290.** Equation (7.42) keeps Player I's
+  two pure continuations fixed. Player II's proposed trembles also have
+  the endpoint problem above. With $p$ the target probability of $x_6$,
+  use the same normalized weights for $b,t,m$ respectively. Perturb each pure continuation
+  of Player I with a uniform lottery of vanishing positive weight. The
+  root lottery already has full support. In Figure 7.16 the two paths to
+  $x_6,x_7$ share the root move $B$, so their relative weights give
+  the same posterior limit as above. The reached beliefs converge by
+  Bayes' rule. The cutoff $p\le 3/5$ is unchanged.
+
+Figure 7.16 and the policy list on p. 283 also fix the labels. On p. 284
+the choice between $T_1$ and $B_1$ at $x_4,x_5$ belongs to Player I's
+second information set. On p. 290 the two continuation moves $B_1,T_2$
+belong to the second and third information sets respectively. The
+alternative to $T_2$ in the final payoff comparison is $B_2$.
+
+These are checks of the textbook trees. The [Lean construction](../GameTheoryLib/MathlibExtras/StdSimplexTopology.lean)
+proves the positive approximation lemma and [11I](11I.md) uses it for the
+one-round game. Nature's law stays fixed, so the [support test](../GameTheoryLib/Information/Experiments/Consistency.lean)
+also applies to ambient state spaces containing impossible states.
 
 ## Target inside a ball
 
@@ -159,6 +197,12 @@ The [division-free identity](../GameTheoryLib/Information/Experiments/Posterior.
 it reads $\alpha_l p_k^l=p_k\lambda_l^k$. For [cheap talk](11D.md) this
 identifies the state and label pairs subject to sender incentives. An
 unused label can still be a profitable deviation.
+
+For [persuasion](11G.md), assign the reweighted signal law itself at
+every null state. This choice keeps the support bound valid even if we
+count the union of all rows of the experiment. Equation (14.132) also
+explains why only the face spanned by the support of $p$ matters for
+(14.131). Every positively weighted component vanishes wherever $p$ does.
 
 ## Exercise 14.33 (k)
 

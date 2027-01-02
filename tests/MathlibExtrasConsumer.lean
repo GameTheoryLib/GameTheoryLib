@@ -64,6 +64,30 @@ example {ι : Type*} [Finite ι] {f : StdSimplex ℝ ι → ℝ} (hf : Continuou
   rwa [iConvexComb_map, show (p.map StdSimplex.single).sConvexComb = p from
     StdSimplex.iConvexComb_single p] at h
 
+-- A linear majorant can be local to the support of an arbitrary prior.
+example {ι : Type*} (p : StdSimplex ℝ ι) {a : ι → ℝ} {f : StdSimplex ℝ ι → ℝ}
+    (hb : BddAbove (f '' {q | q.weights.support ⊆ p.weights.support}))
+    (ha : ∀ q : StdSimplex ℝ ι, q.weights.support ⊆ p.weights.support → f q ≤ q.iConvexComb a)
+    (hp : f p = p.iConvexComb a) : concaveEnvelope f p = f p :=
+  (concaveEnvelope_le_iConvexComb_of_support ha).trans_eq hp.symm |>.antisymm
+    (le_concaveEnvelope_of_support hb)
+
+-- Truncating outside the prior face preserves the envelope, with no global bound.
+example (p : StdSimplex ℝ ℕ) (f : StdSimplex ℝ ℕ → ℝ) :
+    concaveEnvelope (fun q => if q.weights.support ⊆ p.weights.support then f q else 0) p =
+      concaveEnvelope f p :=
+  concaveEnvelope_congr fun _ h => ite_eq_left h
+
+example {ι : Type*} (τ : StdSimplex ℝ ℕ) (q : ℕ → StdSimplex ℝ ι) (f : StdSimplex ℝ ι → ℝ)
+    (hf : BddAbove (f '' {r | r.weights.support ⊆ (τ.iConvexComb q).weights.support})) :
+    (τ.iConvexComb fun i => f (q i)) ≤ concaveEnvelope f (τ.iConvexComb q) :=
+  iConvexComb_le_concaveEnvelope_of_support (τ := τ) (q := q) hf rfl
+
+example (τ : StdSimplex ℝ (StdSimplex ℝ ℕ)) (f : StdSimplex ℝ ℕ → ℝ)
+    (hf : BddAbove (f '' {r | r.weights.support ⊆ τ.sConvexComb.weights.support})) :
+    τ.iConvexComb (concaveEnvelope f) ≤ concaveEnvelope f τ.sConvexComb :=
+  iConvexComb_concaveEnvelope_le_of_support τ hf
+
 -- Four labels suffice for any target in a three-dimensional hull.
 example {K : Set (Fin 3 → ℝ)} {v : Fin 3 → ℝ} (hv : v ∈ convexHull ℝ K) :
     ∃ (p : StdSimplex ℝ (Fin 4)) (z : Fin 4 → Fin 3 → ℝ),
@@ -1083,6 +1107,19 @@ example {ι : Type*} (p : StdSimplex ℝ ι) (f : ι → ℝ) (h : ∀ i ∈ p.w
   simpa only [iConvexComb_neg, neg_eq_zero] using
     iConvexComb_eq_zero_iff_of_nonpos p (f := fun i => -f i) fun i hi => neg_nonpos.mpr (h i hi)
 
+example {ι : Type*} (p : StdSimplex ℝ ι) (f : ι → ℝ) {c : ℝ} (h : ∀ i, f i ≤ c)
+    (he : p.iConvexComb f = c) : ∀ i ∈ p.weights.support, f i = c :=
+  (iConvexComb_eq_iff_of_le p (g := fun _ => c) (fun i _ => h i)).mp
+    (he.trans (iConvexComb_const p c).symm)
+
+example {ι κ : Type*} (p : StdSimplex ℝ ι) (e : p.weights.support ↪ κ) :
+    ∃ (r : StdSimplex ℝ κ) (g : κ → ι), (∀ j, g j ∈ p.weights.support) ∧
+      ∀ f : ι → ℝ, r.iConvexComb (f ∘ g) = p.iConvexComb f := by
+  obtain ⟨r, g, hr, hg⟩ := exists_map_eq_of_support_embedding p e
+  refine ⟨r, g, hg, fun f => ?_⟩
+  rw [← hr, iConvexComb_map]
+  rfl
+
 -- The support of a mixture is the union over its positive-weight rows.
 example {ι X : Type*} (p : StdSimplex ℝ ι) (q : ι → StdSimplex ℝ X) (x : X) :
     x ∈ (p.iConvexComb q).weights.support ↔
@@ -1174,6 +1211,29 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*}
   iConvexComb_independentProduct_mul p i c f hf
 
 end StdSimplex
+
+section StdSimplexTopology
+
+open Convexity Filter Topology
+
+-- Even on an infinite type, limits on a common finite support use Mathlib's simplex topology.
+example {f : ℕ → StdSimplex ℝ ℕ} {p : StdSimplex ℝ ℕ}
+    (hs : ∀ n, (f n).weights.support ⊆ p.weights.support)
+    (h : ∀ x, Tendsto (fun n => (f n).weights x) atTop (𝓝 (p.weights x))) :
+    Tendsto f atTop (𝓝 p) :=
+  tendsto_of_tendsto_weights_of_support_subset hs (Finset.Subset.refl _) h
+
+-- A first-order zero rate is compatible with strict positivity throughout the sequence.
+example {t : ℕ → ℝ} (ht : ∀ n, 0 < t n) (hz : Tendsto t atTop (𝓝 0)) :
+    ∃ f : ℕ → StdSimplex ℝ (Fin 3), (∀ n i, 0 < (f n).weights i) ∧
+      Tendsto (fun n => (f n).weights 1 / t n) atTop (𝓝 2) ∧
+      Tendsto (fun n => (f n).weights 2 / t n) atTop (𝓝 0) := by
+  obtain ⟨f, _, hr⟩ := exists_tendsto_pos_weights (.single (0 : Fin 3))
+    (fun i => if i = 1 then 2 else 0) (by intro i; split <;> norm_num) ht hz
+  exact ⟨fun n => (f n).val, fun n => (f n).property,
+    by simpa using hr 1 (by simp), by simpa using hr 2 (by simp)⟩
+
+end StdSimplexTopology
 
 section StepSizes
 
