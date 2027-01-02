@@ -84,6 +84,7 @@ GameTheoryLib/
 │   ├── GlobalSolution.lean               global solutions of bounded Lipschitz differential equations
 │   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
+│   ├── IntervalSquaredLoss.lean          Lebesgue loss and midpoint optimality on intervals
 │   ├── KKT.lean                          Karush–Kuhn–Tucker theorem without convexity
 │   ├── KakutaniFan.lean                  Kakutani–Fan–Glicksberg & Schauder–Tychonoff fixed points
 │   ├── KyFan.lean                        Ky Fan's inequality & VIs without monotonicity
@@ -114,7 +115,7 @@ GameTheoryLib/
 │   ├── SquaredLoss.lean                  variance decomposition at a barycenter
 │   ├── StandardFunction.lean             monotone scalable maps, unique fixed points & convergence
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
-│   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
+│   ├── StdSimplexPMF.lean                discrete laws and simplex integration identities
 │   ├── StdSimplexTopology.lean           fixed-support limits and positive approximations
 │   ├── StepSizes.lean                    limits along steps with infinite sum
 │   ├── StrongConvexity.lean              quadratic growth at minimizers
@@ -219,6 +220,7 @@ GameTheoryLib/
 │   ├── Experiments.lean                (umbrella)
 │   ├── Experiments/                      comparison of experiments (Phase 5D)
 │   │   ├── Defs.lean                       channels, randomized rules, garbling and risk
+│   │   ├── Kernel.lean                     Markov kernels of discrete channels
 │   │   ├── Posterior.lean                  Bayes' rule, reversal and labeled splittings
 │   │   ├── Consistency.lean                posterior limits of completely mixed experiments
 │   │   ├── Blackwell.lean                  simulation, risk-set inclusion and optimal risks
@@ -229,6 +231,8 @@ GameTheoryLib/
 │       ├── BestResponse.lean               receiver optimality and obedient recommendations
 │       ├── Outcome.lean                    joint law and identification of on-path policies
 │       ├── CheapTalkEquilibrium.lean       local deviations, equilibrium and babbling
+│       ├── KernelCheapTalk.lean            Markov deviations and measurable incentives
+│       ├── KernelBridge.lean               discrete and measurable equilibrium comparison
 │       ├── WeakPerfectBayesian.lean        off-path beliefs and equivalence of Nash outcomes
 │       ├── SequentialEquilibrium.lean      consistency and rationality of assessments
 │       ├── SequentialOutcome.lean          sequential implementation of Nash outcomes and optima
@@ -238,6 +242,9 @@ GameTheoryLib/
 │       ├── OptimalCheapTalk.lean           compact payoff sets and optimal equilibria
 │       ├── Quadratic.lean                 posterior means, payoff identity and action geometry
 │       ├── ScalarCheapTalk.lean           thresholds, spacing, pooling and source recovery
+│       ├── UniformPartition.lean           midpoint incentives and positive bin lengths
+│       ├── UniformCheapTalk.lean           uniform interval equilibria against Markov deviations
+│       ├── UniformBinCount.lean            maximal feasible count and strict loss ranking
 │       ├── PolicyGame.lean                 policy Nash and Stackelberg bridges
 │       ├── PersuasionSupport.lean          reducing signals with a fixed receiver policy
 │       ├── Persuasion.lean                 favorable ties, optimal experiments and posterior lotteries
@@ -431,7 +438,7 @@ GameTheoryLib/
     ├── ExtensiveForm.lean              (umbrella)
     ├── ExtensiveForm/                    extensive-form tree benchmarks
     ├── Information.lean                (umbrella)
-    ├── Information/                      teams, experiments, cheap talk, biased advice and persuasion
+    ├── Information/                      teams, experiments, discrete and uniform advice, persuasion
     ├── MeanField.lean                  (umbrella)
     ├── MeanField/                        mean field game benchmarks
     ├── Coalitional.lean                (umbrella)
@@ -483,7 +490,10 @@ Active module flow:
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
   MathlibExtras/StdSimplex + Information/Experiments/Blackwell ──► Information/Experiments/BlackwellConverse
   MathlibExtras/StdSimplexTopology + Information/Experiments/Posterior ──► Information/Experiments/Consistency
+  MathlibExtras/StdSimplexPMF + Information/Experiments/Defs ──► Information/Experiments/Kernel
   Information/Experiments/Defs ──► Information/Communication/Basic
+  Information/Communication/Basic ──► Information/Communication/KernelCheapTalk
+  Information/Experiments/Kernel + Information/Communication/{CheapTalkEquilibrium, KernelCheapTalk} ──► Information/Communication/KernelBridge
   Information/Communication/Basic ──► Information/Communication/Outcome
   Information/Experiments/{Blackwell, Posterior} + Information/Communication/Basic ──► Information/Communication/BestResponse
   Information/Communication/BestResponse ──► Information/Communication/{CheapTalkEquilibrium, Persuasion}
@@ -498,6 +508,9 @@ Active module flow:
   MathlibExtras/StdSimplex ──► MathlibExtras/SquaredLoss
   MathlibExtras/SquaredLoss + Information/Communication/CheapTalkEquilibrium ──► Information/Communication/Quadratic
   MathlibExtras/FinsetSpacing + Information/Communication/Quadratic ──► Information/Communication/ScalarCheapTalk
+  Information/Communication/ScalarCheapTalk ──► Information/Communication/UniformPartition
+  MathlibExtras/IntervalSquaredLoss + Information/Communication/{UniformPartition, KernelCheapTalk} ──► Information/Communication/UniformCheapTalk
+  Information/Communication/UniformCheapTalk ──► Information/Communication/UniformBinCount
   NormalForm/Stackelberg + Information/Communication/CheapTalkEquilibrium ──► Information/Communication/PolicyGame
   MathlibExtras/SmallSupport + Information/Communication/BestResponse ──► Information/Communication/PersuasionSupport
   MathlibExtras/ConcaveEnvelope + Information/Communication/PersuasionSupport ──► Information/Communication/Persuasion
@@ -541,6 +554,7 @@ Active module flow:
       ──► Repeated/PrivateMonitoring/BlackwellOrder
   NormalForm/ZeroSum/MixedStrategy ──► Repeated/Stochastic/Defs ──► Repeated/Stochastic/{Shapley, Discounted}
   NormalForm/ZeroSum/Minimax ──► Repeated/Stochastic/Shapley ──► Repeated/Stochastic/Optimality
+  MathlibExtras/SimplexSlice ──► MathlibExtras/StdSimplexPMF
   MathlibExtras/StdSimplexPMF ──► MathlibExtras/{TrajectoryMeasure, Hoeffding}
   MathlibExtras/TrajectoryMeasure ──► Repeated/Stochastic/Discounted ──► Repeated/Stochastic/Optimality
   MathlibExtras/StdSimplex ──► MathlibExtras/DiscountedSum
@@ -743,6 +757,17 @@ library grows.
   `bayesRisk` and `minimaxRisk` take extrema in `EReal` to cover unbounded
   losses and empty rule spaces. No measurable structure or enumeration
   of states, signals or actions is required.
+* **[Measurable cheap talk](GameTheoryLib/Information/Communication/KernelCheapTalk.lean)**
+  keeps `SenderReceiverGame` and uses a probability measure and Markov
+  kernels. With measurable payoffs bounded above, `kernelRisk` integrates
+  the shortfall from a valid bound in `ℝ≥0∞`. Changing the bound preserves
+  equilibrium, even for deviations of infinite loss. The
+  [discrete bridge](GameTheoryLib/Information/Communication/KernelBridge.lean)
+  uses [`Experiment.toKernel`](GameTheoryLib/Information/Experiments/Kernel.lean)
+  on countable discrete inputs. The [uniform model](GameTheoryLib/Information/Communication/UniformCheapTalk.lean)
+  uses real states, messages in `Fin n` and real actions. Each partition
+  covers the support up to a null endpoint. Only the candidate policies
+  are restricted to deterministic intervals and replies.
 * **[Sequential equilibrium](GameTheoryLib/Information/Communication/SequentialEquilibrium.lean)**
   uses the policies and beliefs of the weak perfect Bayesian assessment.
   [Posterior consistency](GameTheoryLib/Information/Experiments/Consistency.lean)

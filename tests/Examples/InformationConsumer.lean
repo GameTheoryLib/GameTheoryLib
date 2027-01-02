@@ -538,6 +538,29 @@ example {M : Type*} {f : Fin 3 → M} {ρ : Experiment M ℝ}
 
 end ThresholdAdvice
 
+section UniformAdvice
+
+open GameTheoryLib.Examples.UniformAdvice SenderReceiverGame SenderReceiverGame.IntervalPartition
+
+example : bins.encode (1 / 4) = 0 ∧ bins.encode (1 / 2) = 1 := ⟨encode_quarter, encode_half⟩
+
+example : bins.midpoint 0 = 1 / 8 ∧ bins.midpoint 1 = 5 / 8 := replies
+
+example : (quadratic id (1 / 8 : ℝ)).IsKernelCheapTalkEquilibrium uniformPrior bins.encoder
+    (decoder bins.midpoint) 0 0 := equilibrium
+
+example : kernelRisk uniformPrior bins.encoder (decoder bins.midpoint) 0
+    (quadratic id (1 / 8 : ℝ)).receiverPayoff = ENNReal.ofReal (7 / 192) := receiverRisk_eq
+
+example : kernelRisk uniformPrior bins.encoder (decoder bins.midpoint) 0
+    (quadratic id (1 / 8 : ℝ)).senderPayoff = ENNReal.ofReal (5 / 96) := senderRisk_eq
+
+example (P : IntervalPartition 2) (g : Fin 2 → ℝ) :
+    ¬ (quadratic id (1 / 4 : ℝ)).IsKernelCheapTalkEquilibrium uniformPrior P.encoder
+      (decoder g) 0 0 := fun h => no_two_bins_at_quarter ⟨P, g, h⟩
+
+end UniformAdvice
+
 section UnsharedNews
 
 open GameTheoryLib.Examples.UnsharedNews

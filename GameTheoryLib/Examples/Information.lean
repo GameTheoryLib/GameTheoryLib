@@ -14,6 +14,7 @@ public import GameTheoryLib.Examples.Information.ProsecutorCommitment
 public import GameTheoryLib.Examples.Information.RandomizedAdvice
 public import GameTheoryLib.Examples.Information.TeamEstimation
 public import GameTheoryLib.Examples.Information.ThresholdAdvice
+public import GameTheoryLib.Examples.Information.UniformAdvice
 public import GameTheoryLib.Examples.Information.UnsharedNews
 
 /-!

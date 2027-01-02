@@ -4,7 +4,7 @@ These are GameTheoryLib's working notes on Yüksel & Başar, *Stochastic Teams,
 Games, and Control under Information Constraints* (Birkhäuser, 2024). Page
 numbers refer to the printed book. [11A](11A.md) and [11B](11B.md) use the
 noiseless policy game of §18.1 with finitely supported laws and negated costs.
-[11E](11E.md) and [11F](11F.md) check the quadratic case in §18.2. Links identify the results
+[11E](11E.md), [11F](11F.md) and [11J](11J.md) check the quadratic case in §18.2. Links identify the results
 proved in Lean. Throughout these notes $b$ denotes the book's bias.
 
 ## Integration variables
@@ -148,6 +148,31 @@ sender payoff obstruction on a countably infinite alphabet.
   proves the first inequality after multiplying by two and shifting the
   origin to the first action. Swapping the actions gives the second.
   Averaging both gives (18.9) with its printed weak inequality.
+
+## Uniform intervals and uniqueness
+
+Theorem 18.2.13 (pp. 680–681) uses the nonzero bias convention stated
+on p. 671. The printed ceiling is correct. For uniform bins of positive
+length the conditional mean in (18.4) is the midpoint. With the **book's**
+bias, (18.5) gives $\ell_{i+1}=\ell_i-4b$. Summing the widths to one
+gives $\ell_i=1/n+2b(n+1-2i)$ for $1\le i\le n$. The shortest width is
+$1/n-2|b|(n-1)$, so equality in $2|b|n(n-1)\le 1$ loses a bin.
+For instance $|b|=1/4$ permits one bin. For $b=0$ every finite positive
+count works and the displayed ceiling formula is undefined.
+
+Read uniqueness for a fixed count as uniqueness of the **ordered cuts
+and induced actions**. Exchanging labels and changing the reply rule
+accordingly gives another policy pair. A cutoff type is indifferent and
+has probability zero. Assigning it to the other bin leaves both players'
+incentives unchanged. This is a scope qualification for the term
+“unique equilibrium” in the text.
+
+The [interval characterization](../GameTheoryLib/Information/Communication/UniformCheapTalk.lean)
+uses the opposite bias sign and right-closed bins. The
+[maximum and loss comparison](../GameTheoryLib/Information/Communication/UniformBinCount.lean)
+concern these interval encoders with deterministic real replies. All
+Markov deviations are allowed. The proofs do not establish that every
+measurable equilibrium has this form.
 
 ## What full revelation identifies
 

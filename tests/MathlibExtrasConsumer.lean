@@ -590,6 +590,27 @@ example (X : EdgeFlow G) :
 
 end Graph
 
+section IntervalSquaredLoss
+
+open MeasureTheory Set
+
+example (a : ℝ) :
+    (∫⁻ x in Ioc (0 : ℝ) 1, ENNReal.ofReal ((x - a) ^ 2)) =
+      ENNReal.ofReal (1 / 12 + (1 / 2 - a) ^ 2) := by
+  simpa using lintegral_Ioc_sub_sq (show (0 : ℝ) ≤ 1 from zero_le_one) a
+
+example (l u a : ℝ) :
+    (∫⁻ x in Ioc l u, ENNReal.ofReal ((x - (l + u) / 2) ^ 2)) ≤
+      ∫⁻ x in Ioc l u, ENNReal.ofReal ((x - a) ^ 2) :=
+  lintegral_Ioc_sub_midpoint_sq_le a
+
+example {l u : ℝ} (h : l < u) {a : ℝ} (ha : a ≠ (l + u) / 2) :
+    (∫⁻ x in Ioc l u, ENNReal.ofReal ((x - (l + u) / 2) ^ 2)) <
+      ∫⁻ x in Ioc l u, ENNReal.ofReal ((x - a) ^ 2) :=
+  lintegral_Ioc_sub_midpoint_sq_lt h ha
+
+end IntervalSquaredLoss
+
 section KKT
 
 -- The smallest nonnegative number has the multiplier one.
@@ -1209,6 +1230,15 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*}
     ((independentProduct p).iConvexComb fun x => c (x i) * f x) =
       (p i).iConvexComb c * (independentProduct p).iConvexComb f :=
   iConvexComb_independentProduct_mul p i c f hf
+
+attribute [local instance] ConvexSpace.ofModule in
+example (p : StdSimplex ℝ ℕ) (f : ℕ → ℝ) (hf : ∀ i, 0 ≤ f i) :
+    ∫⁻ x, ENNReal.ofReal (f x) ∂(toPMF p).toMeasure = ENNReal.ofReal (p.iConvexComb f) :=
+  lintegral_toPMF_ofReal p f hf
+
+example (μ : Measure Bool) [IsProbabilityMeasure μ] :
+    ∃ p : StdSimplex ℝ Bool, (toPMF p).toMeasure = μ :=
+  exists_toPMF_toMeasure_eq μ
 
 end StdSimplex
 

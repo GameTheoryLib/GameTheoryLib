@@ -909,6 +909,42 @@ run_cmd do
 #print axioms GameTheoryLib.SenderReceiverGame.exists_isSequentialEquilibrium
 #print axioms GameTheoryLib.SenderReceiverGame.exists_isSequentialEquilibrium_isMaxOn
 
+-- Phase 11J · Measurable communication and uniform quadratic cheap talk
+#print axioms GameTheoryLib.MathlibExtras.lintegral_toPMF_ofReal
+#print axioms GameTheoryLib.MathlibExtras.exists_toPMF_toMeasure_eq
+#print axioms GameTheoryLib.Experiment.exists_toKernel_eq
+#print axioms GameTheoryLib.MathlibExtras.lintegral_Ioc_sub_sq
+#print axioms GameTheoryLib.MathlibExtras.lintegral_Ioc_sub_midpoint_sq_lt
+#print axioms GameTheoryLib.SenderReceiverGame.kernelRisk_change_bound
+#print axioms GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.change_bounds
+#print axioms GameTheoryLib.SenderReceiverGame.kernelRisk_eq_tsum
+#print axioms GameTheoryLib.SenderReceiverGame.isKernelCheapTalkEquilibrium_deterministic
+#print axioms GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.ae_prefer
+#print axioms GameTheoryLib.SenderReceiverGame.kernelRisk_toKernel
+#print axioms GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.isCheapTalkEquilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.isKernelCheapTalkEquilibrium_toKernel_iff
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_iff_width
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_iff_cut
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_iff_prefer
+#print axioms GameTheoryLib.SenderReceiverGame.uniformCut_strict_iff
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.measurable_encode
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.senderRisk
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.receiverRisk
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.senderRisk_midpoint
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.receiverRisk_midpoint
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.eq_midpoint_of_equilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_of_equilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.HasIndifferentCuts.equilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.equilibrium_iff
+#print axioms GameTheoryLib.SenderReceiverGame.uniformPartition_equilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.exists_uniform_equilibrium_iff
+#print axioms GameTheoryLib.SenderReceiverGame.exists_two_bin_equilibrium_iff
+#print axioms GameTheoryLib.SenderReceiverGame.exists_uniform_equilibrium_iff_le_ceil
+#print axioms GameTheoryLib.SenderReceiverGame.isGreatest_uniform_binCount
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.HasIndifferentCuts.distortion_eq
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.HasIndifferentCuts.distortion_lt
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.risk_lt_of_more_bins
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -1089,6 +1125,10 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.ThresholdAdvice.receiverPolicyPayoff_report
 #print axioms GameTheoryLib.Examples.ThresholdAdvice.receiverPolicyPayoff_deterministic_mem
 #print axioms GameTheoryLib.Examples.ThresholdAdvice.receiverPolicyPayoff_ne_report
+#print axioms GameTheoryLib.Examples.UniformAdvice.equilibrium
+#print axioms GameTheoryLib.Examples.UniformAdvice.receiverRisk_eq
+#print axioms GameTheoryLib.Examples.UniformAdvice.senderRisk_eq
+#print axioms GameTheoryLib.Examples.UniformAdvice.no_two_bins_at_quarter
 
 -- Headline worked examples · Repeated
 #print axioms GameTheoryLib.Examples.CournotCollusion.collusion_iff
