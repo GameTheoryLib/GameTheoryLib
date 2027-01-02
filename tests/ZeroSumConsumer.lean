@@ -213,3 +213,16 @@ example {n m p : Type*} {G₁ G₂ : StateQuadraticGame n m p}
   ext1 <;> assumption
 
 end Quadratic
+
+section MatrixValue
+
+open MatrixGame
+
+-- Matching pennies has the value one half.
+example : IsValue (fun u w : Bool => if u = w then (1 : ℝ) else 0) (1 / 2) := by
+  refine ⟨⟨fun _ => 1 / 2, fun _ => by norm_num, by norm_num, fun w => ?_⟩,
+    fun _ => 1 / 2, fun _ => by norm_num, by norm_num, fun u => ?_⟩
+  · cases w <;> norm_num
+  · cases u <;> norm_num
+
+end MatrixValue

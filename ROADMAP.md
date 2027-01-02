@@ -57,7 +57,8 @@ GameTheoryLib/
                   potential, congestion, smooth games, Stackelberg, concave VIs; ZeroSum/ & Decomposition/
   Dynamic/        Discrete-time state-space games, causal observations, invariance & covers, guarantees,
                   minimax DP, feedback Nash, reachability, coupled LQ Riccati equations & H∞ control
-  Information/    Static teams, Radner optimality, Blackwell experiments, Bayesian persuasion and cheap talk
+  Information/    Static teams, Radner optimality, Blackwell experiments, Bayesian persuasion, cheap talk and
+                  Bayesian games
   Repeated/       Discounted repeated games, public and private monitoring, stochastic games & folk
                   theorems, approachability, incomplete information, no-regret and regularized learning
   ExtensiveForm/  Finite trees, chance, information sets, terminal laws, normal-form reduction,
@@ -93,12 +94,12 @@ and references.
 | **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/{Observation,Invariance,InvariantCover}`), add directory umbrellas, and update checks/docs/blueprint | **Done** |
 | [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, the price of anarchy, existence of Nash equilibria, continuous games, and monotone best responses | **Proved** · 2A–2K |
-| [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
+| [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, characterize safety/reachability & invariance codes, find equilibria between future selves, and verify equilibria of differential games | **Proved** · 3A–3F |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
-| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5H |
+| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted and undiscounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, regret matching, Blackwell experiments, strategic communication, Bayesian games and regularized learning | **Proved** · 5A–5H, 5K–5M |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values, the feedback Nash bridge and board games | **Proved** · 6A–6D |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean), a [bridge to population games](GameTheoryLib/MeanField/Population.lean) for one decision time, and [existence](GameTheoryLib/MeanField/Existence.lean) for continuous payoffs and transitions | **Proved** · 7A–7G |
-| [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
+| [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean), and the [nucleolus](GameTheoryLib/Coalitional/Nucleolus.lean) | **Proved** · 8A–8F |
 | [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [existence of equilibria](GameTheoryLib/Population/Equilibrium.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean), and [logit equilibria](GameTheoryLib/Population/Logit.lean) | **Proved** · 9A–9C |
 | [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean), [optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean), [pure](GameTheoryLib/Repeated/Discounted/PureFolk.lean) and [mixed-minmax folk theorems](GameTheoryLib/Repeated/Discounted/MixedFolk.lean), [public monitoring and self-generation](GameTheoryLib/Repeated/PublicMonitoring.lean), [public monitoring folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean), [belief-free equilibria and strong self-generation](GameTheoryLib/Repeated/PrivateMonitoring.lean), [stochastic-game folk theorems](GameTheoryLib/Repeated/StochasticFolk.lean) | **Proved** · 10A, 10B1, 10B2, 10C, 10D, 10E1, 10E2 |
 
@@ -340,6 +341,19 @@ and reusing the code [keeps every trajectory](GameTheoryLib/Dynamic/Reachability
 In the [integer sign example](GameTheoryLib/Examples/Dynamic/SignInvariance.lean),
 one message fails and two suffice.
 
+In 3E, a person plays against their [future selves](GameTheoryLib/Dynamic/FutureSelves/Defs.lean), who
+judge the future differently. [Equilibria exist](GameTheoryLib/Dynamic/FutureSelves/Equilibrium.lean) for
+finitely many actions. If the selves agree up to a factor, an equilibrium is best for all of them. A
+[task with a deadline](GameTheoryLib/Examples/Dynamic/Deadline.lean) shows a self that cannot carry out
+its best plan.
+
+In 3F, time is continuous. A smooth solution of the
+[equation of Isaacs](GameTheoryLib/Dynamic/Differential/Isaacs.lean) gives optimal feedback rules for both
+players, and coupled equations give a [feedback Nash equilibrium](GameTheoryLib/Dynamic/Differential/FeedbackNash.lean)
+of many players. [Linear-quadratic games](GameTheoryLib/Dynamic/Differential/LQ.lean) reduce to a Riccati
+differential equation, which [has a solution](GameTheoryLib/Dynamic/Differential/LQExistence.lean) if the
+effect of the disturbance is costly enough. A [tug of war](GameTheoryLib/Examples/Dynamic/TugOfWar.lean) has an explicit solution.
+
 In 4A, [`MathlibExtras/SchurComplement`](GameTheoryLib/MathlibExtras/SchurComplement.lean)
 and [`MathlibExtras/QuadraticOptimization`](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean)
 provide `IsUnit`-based Schur-complement block inverses, positive definiteness of
@@ -412,6 +426,13 @@ secure that value against every behavioral deviation. In the
 policy costs $1/(2(1-\beta))$ while the value is $\min(1/(2(1-\beta)),1)$.
 5B uses the same path law, as planned in [5A](plans/5A.md).
 
+In 5K, the players care about the average cost of long games. The normalized discounted values
+[converge](GameTheoryLib/Repeated/Stochastic/Asymptotic.lean) as the discount vanishes, and the limit is the
+[uniform value](GameTheoryLib/Repeated/Stochastic/Undiscounted.lean). Each player has one strategy that is almost
+optimal in all long games. It follows a discount rate that [adapts to the past
+payoffs](GameTheoryLib/Repeated/Stochastic/AdaptiveRate.lean). The [Big Match](GameTheoryLib/Examples/Repeated/BigMatch.lean)
+shows that stationary strategies are not enough.
+
 In 5G, any number of players maximize their own discounted payoffs. The
 [value of stationary policies](GameTheoryLib/Repeated/Stochastic/NPlayer/Value.lean)
 is the only solution of the one-step equations and equals the
@@ -462,6 +483,13 @@ $\max(\varepsilon_1,\varepsilon_2)$. In the [matching-pennies cycle](GameTheoryL
 every last pair has gap one while complete periods give the exact fair saddle.
 The [5C notes](plans/5C.md) cover one-step bounds for 5B and independent resampling.
 
+In 5M, the players use [regret matching](GameTheoryLib/Repeated/NoRegret/RegretMatching.lean). The probability of an
+action is proportional to its positive regret. A variant controls the regrets for all switches between two actions. If
+all players use it, the [empirical law of play](GameTheoryLib/Repeated/NoRegret/CorrelatedPlay.lean) converges to the set
+of correlated equilibria. The [simplest procedure](GameTheoryLib/Repeated/NoRegret/Inertia.lean) only looks at switches
+from the last action. It has the same limit if all players follow it. Its [proof](plans/5M.md#the-proof-for-the-procedure-with-inertia)
+compares play in short blocks with independent Markov chains.
+
 In 5D, a [statistical experiment](GameTheoryLib/Information/Experiments/Defs.lean)
 assigns a finitely supported signal law to each state. A decision maker can
 simulate a garbling before applying any randomized rule, recovering its
@@ -480,6 +508,14 @@ many as there are states. Without commitment, every
 [cheap talk equilibrium](GameTheoryLib/Information/Communication/CheapTalk.lean) gives the sender at most
 this value. A [prosecutor](GameTheoryLib/Examples/Information/Prosecutor.lean) can double the
 probability of a conviction.
+
+In 5L, every player has a private type, drawn from a common prior. The
+[Bayesian equilibria](GameTheoryLib/Information/Bayesian/Defs.lean) are the Nash equilibria of the game before the
+types are drawn. They [exist](GameTheoryLib/Information/Bayesian/Existence.lean) for finitely many types and actions,
+because every type can be treated as a player. If the types are only signals, the equilibria are
+[correlated equilibria](GameTheoryLib/Information/Bayesian/Correlated.lean). In
+[quantity competition](GameTheoryLib/Examples/Information/PrivateCost.lean), no firm loses on average if a private
+cost becomes public.
 
 In 5F, [dual averaging](GameTheoryLib/Repeated/NoRegret/DualAveraging.lean) has bounded
 regret for any strongly convex regularizer, and
@@ -614,6 +650,13 @@ empty: for all balanced weights, the weighted sum of the worths is at most the w
 It is enough to check finitely many weights.
 The [pair game](GameTheoryLib/Examples/Coalitional/PairGame.lean) shows the condition for three players.
 
+In 8F, the [nucleolus](GameTheoryLib/Coalitional/Nucleolus.lean) makes the largest complaint of a coalition as small
+as possible, then the second largest, and so on. It is unique, and it lies in the core if the core is not empty.
+[Kohlberg's theorem](GameTheoryLib/Coalitional/Kohlberg.lean) recognizes the prenucleolus by balanced collections,
+without comparing it with other vectors. For [bankruptcy problems](GameTheoryLib/Coalitional/Bankruptcy.lean), the
+nucleolus is the only division in which every two creditors follow the contested garment rule. It gives the three
+divisions for the [widows](GameTheoryLib/Examples/Coalitional/Talmud.lean) in the Talmud.
+
 In 9A, a [population game](GameTheoryLib/Population/Defs.lean) gives the payoff of every action as a
 function of the population state. A state is
 [evolutionarily stable](GameTheoryLib/Population/Stability.lean) if it earns more than the average in
@@ -745,8 +788,8 @@ Both values approach $11/4$, while the pure minmax approaches $1/4$.
 - **Equilibrium dynamics.** Bound the length of a strictly improving best-reply
   path to the unique survivor in a dominance-solvable game. Study order
   independence under strict dominance and give a weak-dominance counterexample.
-- **Continuous-time games.** Extend the discrete-time results to trajectories
-  in continuous time, Isaacs' condition, and Hamilton–Jacobi–Isaacs verification (`[Isa65]`, `[BO99]`).
+- **Differential games without smooth values.** After [3F](PHASES.md#3f-differential-games), study viscosity
+  solutions, pursuit games that end when a target is reached, and random disturbances (`[Isa65]`, `[BO99]`).
 - **Channel capacity and jamming.** After comparison of experiments in
   [5D](PHASES.md#5d-information-theoretic-games), develop finite-channel
   relative entropy, information radius, and adversarial channel models (`[PW25]`).

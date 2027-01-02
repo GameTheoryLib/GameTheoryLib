@@ -3,8 +3,8 @@
 These are GameTheoryLib's working notes on Maschler, Solan & Zamir, *Game
 Theory*, 2nd edition, Cambridge University Press (2020). “Proved” refers to the
 Lean statement or counterexample. Numbers and pages follow the printed book.
-Only §§14.1–14.7 and the exercises that these notes and the Lean files cite were read with these notes in mind, for the
-Lean formalizations of [approachability](5B.md) and of
+Only §§9.4 and 14.1–14.8 and the exercises that these notes and the Lean files cite were read with these notes in
+mind, for the Lean formalizations of [Bayesian games](5L.md), of [approachability](5B.md) and of
 [repeated games with incomplete information](5H.md).
 
 Blackwell's Theorem 14.14 stands. The library proves it for every B-set, and Theorem 14.24 for convex
@@ -12,12 +12,23 @@ targets.
 
 | Finding | Printed book | Status |
 |---|---|---|
+| [Example 9.55](#example-955) | (9.101), p. 371 | Profit corrected in Lean, conclusions stand |
 | [Target inside a ball](#target-inside-a-ball) | Proof of Theorem 14.14, p. 589 | Missing step, counterexample and repaired theorem proved |
 | [Cross-references](#cross-references) | pp. 588, 597, 602 and 615–627 | Misprints |
 | [Proposition 14.36](#proposition-1436) | p. 603 | Misprints, not in Lean |
 | [Exercise 14.29 (d)](#exercise-1429-d) | p. 622 | False for $p\ne1/2$, counterexample proved, corrected set |
 | [Exercise 14.33 (k)](#exercise-1433-k) | p. 627 | Misprint, corrected in Lean |
 | [Exercise 14.33 (o)](#exercise-1433-o) | p. 627 | Holds up to every $\varepsilon>0$. Proved for a strategy that depends on $\varepsilon$ |
+
+## Example 9.55
+
+If the cost of Manufacturer 2 is known to both firms, (9.101) and the table give Manufacturer 1 the expected
+profit $1/8$. The profits in the two cases are $(5/12)^2$ and $(1/4)^2$, and their mean is $17/144$. This is less than
+$1/8$, but still more than $1/9=16/144$. So all comparisons in the example stand.
+
+[PrivateCost.lean](../GameTheoryLib/Examples/Information/PrivateCost.lean) proves the value $17/144$
+(`equilibriumPayoff_costs`). It also proves the comparisons for all pairs of costs in $[0,3/2]$
+(`uninformed_le_private` and `private_le_public`). There the firms are exchanged.
 
 ## Target inside a ball
 

@@ -137,8 +137,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   finite-horizon state-space games, causal observations and policy-lifting
   refinements, worst-case guarantees, minimax dynamic programming, feedback
   Nash verification, controlled invariance, reachability, invariance covers,
-  and zero-sum / coupled non-zero-sum LQ Riccati feedback laws, with
-  solvability conditions.
+  zero-sum / coupled non-zero-sum LQ Riccati feedback laws with solvability
+  conditions, games against future selves, and differential games in continuous time.
 - **[ExtensiveForm](GameTheoryLib/ExtensiveForm.lean)** (including
   [BoardGame](GameTheoryLib/ExtensiveForm/BoardGame.lean) and
   [ZeroSum](GameTheoryLib/ExtensiveForm/ZeroSum.lean)):
@@ -148,12 +148,15 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   bridge to feedback Nash, and Zermelo's theorem for board games.
 - **[Information](GameTheoryLib/Information.lean)** (including
   [Teams](GameTheoryLib/Information/Teams.lean),
-  [Experiments](GameTheoryLib/Information/Experiments.lean), and
-  [Communication](GameTheoryLib/Information/Communication.lean)):
+  [Experiments](GameTheoryLib/Information/Experiments.lean),
+  [Communication](GameTheoryLib/Information/Communication.lean), and
+  [Bayesian](GameTheoryLib/Information/Bayesian.lean)):
   static decentralized teams with Radner optimality, statistical experiments
   with Blackwell comparison for Bayes and minimax risk, the converse
   for Bayes risk with finite states and signals, Bayesian
   persuasion, and cheap talk.
+  The Bayesian games module proves existence of equilibria and relates them
+  to correlated equilibria.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),
@@ -172,13 +175,16 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   belief-free equilibria under private monitoring, two-player strong
   self-generation and comparison of marginal experiments,
   discounted zero-sum stochastic games
-  (Shapley contraction and stationary mixed saddles), values of stationary
+  (Shapley contraction and stationary mixed saddles), the uniform value of
+  zero-sum stochastic games without discounting, values of stationary
   policies with any number of players, existence of stationary mixed Nash
   policies (Fink's theorem), deterministic Nash policies and a rate
   for independent gradient play in Markov potential games, pure self-generation
   and folk theorems for communicating stochastic games, finite-time Hedge
   and dual averaging regret bounds, coarse correlated and zero-sum empirical
-  play, price of anarchy under no-regret play, convergence of dual averaging
+  play, price of anarchy under no-regret play, convergence of empirical
+  play to the set of correlated equilibria under switch regret matching
+  and its inertial variant, convergence of dual averaging
   and fictitious play in games, Blackwell's approachability theorem for convex
   targets and for B-sets, and the theorem of Aumann and Maschler on repeated
   games with one informed player.
@@ -193,7 +199,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   games with transferable utility and the module they form, imputations, the
   core, domination, the Shapley value with its axioms and the potential of Hart
   and Mas-Colell, exact potential games as games whose payoffs are Shapley
-  values, convex games, and the Bondareva–Shapley theorem.
+  values, convex games, the Bondareva–Shapley theorem, the nucleolus with
+  Kohlberg's theorem, and the bankruptcy rule of the Talmud.
 - **[Population](GameTheoryLib/Population.lean)**:
   games in large populations, existence of Nash equilibria, evolutionarily stable states and their
   characterizations, equilibria of contractive games, logit equilibria, and the replicator dynamics

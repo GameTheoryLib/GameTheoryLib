@@ -1,8 +1,170 @@
 import GameTheoryLib.Dynamic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 open GameTheoryLib DynamicGame Invariance
+
+section Differential
+
+open DifferentialGame Matrix Set
+
+variable {X U W : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+  (G : DifferentialGame X (U × W) ℝ) {V V' : ℝ × X → ℝ} {p p' : ℝ → X → U} {q q' : ℝ → X → W}
+
+-- Two solutions of the equation of Isaacs agree where the rules of one can meet those of the other.
+example (h : G.SolvesIsaacs V p q) (h' : G.SolvesIsaacs V' p' q') {s : ℝ}
+    (hs : s ∈ Icc 0 G.horizon) {x : ℝ → X} (hx : G.IsPlay s x fun t => (p t (x t), q' t (x t))) :
+    V' (s, x s) ≤ V (s, x s) :=
+  (h'.le_cost hs hx).trans (h.cost_le hs hx)
+
+-- The value of a linear-quadratic game at the origin is zero.
+example {n m k : Type*} [Fintype n] [Fintype m] [Fintype k] [DecidableEq m]
+    (G : ZeroSumDifferentialLQGame n m k) {γ : ℝ} {P : ℝ → Matrix n n ℝ} (h : G.IsRiccatiSolution γ P)
+    (hγ : γ ≠ 0) (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) (hT : 0 ≤ G.horizon)
+    {x : ℝ → n → ℝ} (hx₀ : x 0 = 0) (hx : (G.toDifferentialGame γ).IsPlay 0 x fun t =>
+      (G.controller P t (x t), G.disturbance γ P t (x t))) :
+    (G.toDifferentialGame γ).cost 0 x
+      (fun t => (G.controller P t (x t), G.disturbance γ P t (x t))) = 0 := by
+  rw [(h.solvesIsaacs hγ hR).cost_eq ⟨le_rfl, hT⟩ hx]
+  simp [ZeroSumDifferentialLQGame.quadraticValue, hx₀]
+
+-- From the origin, a disturbance without energy leaves no output.
+example {n m k : Type*} [Fintype n] [Fintype m] [Fintype k] [DecidableEq m]
+    (G : ZeroSumDifferentialLQGame n m k) {γ : ℝ} {P : ℝ → Matrix n n ℝ} (h : G.IsRiccatiSolution γ P)
+    (hγ : γ ≠ 0) (hR : ∀ t ∈ Ioo 0 G.horizon, (G.R t).PosDef) (hT : 0 ≤ G.horizon)
+    {x : ℝ → n → ℝ} (hx₀ : x 0 = 0)
+    (hx : (G.toDifferentialGame γ).IsPlay 0 x fun t => (G.controller P t (x t), 0)) :
+    (∫ t in (0)..G.horizon, (x t ⬝ᵥ G.Q t *ᵥ x t +
+      G.controller P t (x t) ⬝ᵥ G.R t *ᵥ G.controller P t (x t))) +
+        x G.horizon ⬝ᵥ G.finalQ *ᵥ x G.horizon ≤ 0 := by
+  simpa using h.hinf_bound hγ hR hT hx hx₀ (by simp)
+
+-- If control and disturbance push the same way with the same cost, then every horizon has a solution.
+example {n : Type*} [Fintype n] [DecidableEq n] {T : ℝ} (hT : 0 ≤ T) : ∃ P,
+    (⟨T, 0, 1, 1, 1, 1, 1⟩ : ZeroSumDifferentialLQGame n n n).IsRiccatiSolution 1 P := by
+  obtain ⟨P, hP, -⟩ := ZeroSumDifferentialLQGame.exists_isRiccatiSolution (γ := 1)
+    (G := (⟨T, 0, 1, 1, 1, 1, 1⟩ : ZeroSumDifferentialLQGame n n n)) hT
+    ⟨continuousOn_const, continuousOn_const, continuousOn_const, continuousOn_const,
+      continuousOn_const⟩
+    ⟨fun _ _ => .one, fun _ _ => .one, .one⟩ fun _ _ => by simpa using PosSemidef.zero
+  exact ⟨P, hP⟩
+
+-- A rule that ignores the state has a play if the velocity does not depend on the state.
+example {T : ℝ} (hT : 0 ≤ T) (x₀ : ℝ) :
+    ∃ x : ℝ → ℝ, x 0 = x₀ ∧ (⟨T, fun _ _ a => a, fun _ x _ => x ^ 2, fun _ => 0⟩ :
+      DifferentialGame ℝ ℝ ℝ).IsPlay 0 x fun t => t := by
+  refine DifferentialGame.exists_isPlay (K := 0) (p := fun t _ => t) hT (fun t _ => ?_)
+    (fun _ => continuousOn_id) ?_ x₀
+  · exact LipschitzWith.const t
+  · exact (continuous_snd.pow 2).continuousOn
+
+-- Two players share the work of moving a point to the origin. Both push with strength
+-- `x / (4 - 3 * t)`, and each one's cost from time `t` is `x ^ 2 / (4 - 3 * t)`.
+noncomputable def sharedPush : DifferentialGame ℝ (Fin 2 → ℝ) (Fin 2 → ℝ) where
+  horizon := 1
+  dynamics _ _ a := a 0 + a 1
+  runningCost _ _ a i := a i ^ 2
+  terminalCost x _ := x ^ 2
+
+example : sharedPush.IsFeedbackNash (A := fun _ => ℝ) fun t x _ => -(x / (4 - 3 * t)) := by
+  have hne {t : ℝ} (ht : t ≤ 1) : 4 - 3 * t ≠ 0 := by linarith
+  have hV {t : ℝ} (ht : t < 1) (x v : ℝ) :
+      DifferentiableAt ℝ (fun z : ℝ × ℝ => z.2 ^ 2 / (4 - 3 * z.1)) (t, x) ∧
+        fderiv ℝ (fun z : ℝ × ℝ => z.2 ^ 2 / (4 - 3 * z.1)) (t, x) (1, v) =
+          3 * x ^ 2 / (4 - 3 * t) ^ 2 + 2 * x * v / (4 - 3 * t) := by
+    have h₁ : HasFDerivAt (fun z : ℝ × ℝ => z.2 ^ 2)
+        ((2 * x) • ContinuousLinearMap.snd ℝ ℝ ℝ) (t, x) := by
+      refine (hasFDerivAt_snd.pow 2).congr_fderiv ?_
+      ext <;> simp
+    have h₂ : HasFDerivAt (fun z : ℝ × ℝ => (4 - 3 * z.1)⁻¹)
+        ((3 / (4 - 3 * t) ^ 2) • ContinuousLinearMap.fst ℝ ℝ ℝ) (t, x) := by
+      have h : HasDerivAt (fun r : ℝ => (4 - 3 * r)⁻¹) (3 / (4 - 3 * t) ^ 2) t := by
+        simpa using (((hasDerivAt_id t).const_mul 3).const_sub 4).fun_inv (hne ht.le)
+      exact h.comp_hasFDerivAt (t, x) (f := Prod.fst) hasFDerivAt_fst
+    have h := h₁.fun_mul h₂
+    simp only [← div_eq_mul_inv] at h
+    refine ⟨h.differentiableAt, ?_⟩
+    rw [h.fderiv]
+    have := hne ht.le
+    simp
+    field_simp
+  -- The cost rate is a square plus a multiple of the other player's distance from the rule.
+  have hrate (i : Fin 2) {t : ℝ} (ht : t < 1) (x : ℝ) (a : Fin 2 → ℝ) :
+      (sharedPush.playerGame i).costRate (fun z => z.2 ^ 2 / (4 - 3 * z.1)) t x a =
+        a i ^ 2 + (3 * x ^ 2 / (4 - 3 * t) ^ 2 + 2 * x * (a 0 + a 1) / (4 - 3 * t)) := by
+    rw [costRate, (hV ht x _).2]
+    rfl
+  refine isFeedbackNash_of_stageNash (V := fun _ z => z.2 ^ 2 / (4 - 3 * z.1))
+    (fun i => ⟨?_, fun t ht x => (hV ht.2 x 0).1⟩) (fun i y => ?_) (fun i t ht y => ?_)
+    fun t ht y i (d : ℝ) => ?_
+  · exact ContinuousOn.div (f := fun z : ℝ × ℝ => z.2 ^ 2) (g := fun z => 4 - 3 * z.1)
+      (by fun_prop) (by fun_prop) fun z hz => hne hz.1.2
+  · norm_num [sharedPush]
+  · have := hne (show t < 1 from ht.2).le
+    rw [hrate i ht.2]
+    field_simp
+    ring
+  · change (sharedPush.playerGame i).costRate (fun z => z.2 ^ 2 / (4 - 3 * z.1)) t y
+      (fun _ => -(y / (4 - 3 * t))) ≤ (sharedPush.playerGame i).costRate (fun z => z.2 ^ 2 / (4 - 3 * z.1)) t y
+      (Function.update (fun _ => -(y / (4 - 3 * t))) i d)
+    rw [hrate i ht.2, hrate i ht.2]
+    have := hne (show t < 1 from ht.2).le
+    have key : 0 ≤ (d + y / (4 - 3 * t)) ^ 2 := sq_nonneg _
+    rw [← sub_nonneg]
+    convert key using 1
+    fin_cases i <;> simp <;> field_simp <;> ring
+
+end Differential
+
+section FutureSelves
+
+open Convexity FutureSelvesGame
+
+variable {X A : Type*} [Finite A] [Nonempty A]
+
+-- Under exponential discounting, some policy is best for all selves at once.
+example (T : ℕ) (P : ℕ → X → A → StdSimplex ℝ X) (c : ℕ → X → A → ℝ) (g : X → ℝ) {δ : ℝ}
+    (hδ : 0 ≤ δ) : ∃ p, ∀ t q x, (quasiHyperbolic T P c g 1 δ).selfCost t p x ≤
+      (quasiHyperbolic T P c g 1 δ).selfCost t q x := by
+  obtain ⟨p, hp⟩ := (quasiHyperbolic T P c g 1 δ).exists_isEquilibrium
+  exact ⟨p, hp.selfCost_le (isTimeConsistent_quasiHyperbolic_one T P c g δ hδ)⟩
+
+-- A person who acts only once has no conflict with later selves, whatever the discounting.
+example (P : ℕ → X → A → StdSimplex ℝ X) (c : ℕ → X → A → ℝ) (g : X → ℝ) (β δ : ℝ) :
+    (quasiHyperbolic 1 P c g β δ).IsTimeConsistent :=
+  ⟨0, fun t ht => absurd ht (by simp [quasiHyperbolic])⟩
+
+-- With two decision times and no final cost, the selves agree although `β` is not one.
+example (P : ℕ → X → A → StdSimplex ℝ X) (c : ℕ → X → A → ℝ) :
+    (quasiHyperbolic 2 P c 0 (1 / 2) 1).IsTimeConsistent := by
+  refine ⟨fun _ => 1 / 2, fun t ht => ⟨by norm_num, fun s hs hs' x a => ?_, fun x => ?_⟩⟩
+  · obtain rfl : t = 0 := by simpa [quasiHyperbolic] using ht
+    obtain rfl : s = 1 := by
+      have : s < 2 := hs'
+      omega
+    simp [quasiHyperbolic]
+  · simp [quasiHyperbolic]
+
+-- At the end, the last state counts fully.
+example (P : ℕ → X → A → StdSimplex ℝ X) (c : ℕ → X → A → ℝ) (g : X → ℝ) (β δ : ℝ) (T : ℕ)
+    (p : ℕ → X → A) (x : X) : (quasiHyperbolic T P c g β δ).selfCost T p x = g x := by
+  simp [selfCost, costFrom, quasiHyperbolic]
+
+-- Equilibria are Nash equilibria of the game between all selves in all states.
+example [DecidableEq X] (G : FutureSelvesGame X A) :
+    ∃ p : ℕ × X → A, G.agentGame.IsNashEquilibrium p := by
+  obtain ⟨p, hp⟩ := G.exists_isEquilibrium
+  exact ⟨_, isEquilibrium_iff_isNashEquilibrium.mp hp⟩
+
+-- Infinitely many actions are possible if every self has a best one.
+example {A : Type*} [Nonempty A] {G : FutureSelvesGame X A}
+    (h : ∀ t < G.horizon, ∀ p x, ∃ a, ∀ b, G.actionCost t p x a ≤ G.actionCost t p x b) :
+    ∃ p, G.IsEquilibrium p :=
+  exists_isEquilibrium_of_exists_min h
+
+end FutureSelves
 
 section Trajectories
 

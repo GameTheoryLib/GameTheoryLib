@@ -99,6 +99,16 @@ example : ∃ (p : S → MixedStrategy U) (q : S → MixedStrategy W),
   obtain ⟨p, q, h⟩ := G.exists_stationary_saddle
   exact ⟨p, q, h s⟩
 
+-- One strategy of the minimizer is almost optimal in every long game.
+example {ε : ℝ} (hε : 0 < ε) : ∃ (σ : Strategy S U W U) (N : ℕ), ∀ n ≥ N, ∀ s τ,
+    G.averageCost s σ τ n ≤ G.limitValue s + ε := by
+  obtain ⟨σ, _, N, h⟩ := G.isUniformValue_limitValue ε hε
+  exact ⟨σ, N, fun n hn s => (h n hn s).1⟩
+
+-- Two uniform values agree.
+example {v v' : S → ℝ} (h : G.IsUniformValue v) (h' : G.IsUniformValue v') : v = v' :=
+  h.unique h'
+
 end ArbitraryGame
 
 section Bounds
@@ -351,6 +361,47 @@ example [Nonempty N] (ε : N → ℝ) (h : ∀ i,
   G.isApproxCCE_of_externalRegret_le hT p ε h i a
 
 end JointPlay
+
+section RegretMatching
+
+open Filter StrategicGame Topology Trajectory
+
+variable {N : Type*} [Fintype N] [DecidableEq N] (G : StrategicGame N ℝ)
+  [∀ i, Fintype (G.strategy i)] [∀ i, MeasurableSpace (G.strategy i)]
+  [∀ i, MeasurableSingletonClass (G.strategy i)] {σ : ∀ i, G.PlayStrategy i}
+
+-- One player can avoid regret, whatever the others do.
+example (i : N) [Nonempty (G.strategy i)] : ∃ p : G.PlayStrategy i, ∀ σ : ∀ i, G.PlayStrategy i,
+    σ i = p → ∀ᵐ x ∂G.playLaw σ, ∀ b, Tendsto
+      (fun n : ℕ => (OrthantDrift.total (G.gain i) (past n x) b)⁺ / n) atTop (𝓝 0) := by
+  obtain ⟨p, hp⟩ := G.exists_isRegretMatching i
+  exact ⟨p, fun σ hσ => IsRegretMatching.ae_tendsto (hσ ▸ hp)⟩
+
+-- After 100 rounds with gains of at most one, the mean square regret is at most `|A| / 100`.
+example (i : N) (h : G.IsRegretMatching i (σ i)) (hB : ∀ s b, |G.gain i s b| ≤ 1) :
+    (∫ x, OrthantDrift.energy (G.gain i) (past 100 x) ∂G.playLaw σ) / 100 ^ 2 ≤
+      Fintype.card (G.strategy i) / 100 := by
+  have := h.integral_energy_le hB 100
+  push_cast at this
+  linarith
+
+-- All players can balance their switching regrets. Then play leads to correlated equilibria.
+example [∀ i, Nonempty (G.strategy i)] : ∃ σ : ∀ i, G.PlayStrategy i, ∀ᵐ x ∂G.playLaw σ,
+    Tendsto (fun n => Metric.infDist ((G.empiricalPlay x n).weights : G.Profile → ℝ)
+      G.correlatedWeights) atTop (𝓝 0) := by
+  choose σ hσ using fun i => G.exists_isSwitchRegretMatching i
+  exact ⟨σ, G.ae_tendsto_infDist_of_isSwitchRegretMatching hσ⟩
+
+-- The procedure with inertia exists for the constants of the convergence theorem.
+example [∀ i, Nonempty (G.strategy i)] {μ B : N → ℝ} (hB : ∀ i s b, |G.gain i s b| ≤ B i)
+    (hμ₀ : ∀ i, 0 < μ i) (hμ : ∀ i, (Fintype.card (G.strategy i) - 1) * B i < μ i) :
+    ∃ σ : ∀ i, G.PlayStrategy i, ∀ᵐ x ∂G.playLaw σ,
+      Tendsto (fun n => Metric.infDist ((G.empiricalPlay x n).weights : G.Profile → ℝ)
+        G.correlatedWeights) atTop (𝓝 0) := by
+  choose σ hσ using fun i => exists_isInertialMatching (hB i) (hμ₀ i) (hμ i).le
+  exact ⟨σ, ae_tendsto_infDist_of_isInertialMatching hB hμ hσ⟩
+
+end RegretMatching
 
 section PriceOfAnarchy
 

@@ -6,6 +6,19 @@ open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples
 
 -- Keep sections sorted alphabetically by topic.
 
+section BigMatch
+
+open GameTheoryLib.Examples GameTheoryLib.ZeroSumStochasticGame
+
+-- No stationary strategy of the maximizer secures more than `-1/2`, but the value is zero.
+example (q : SignType → GameTheoryLib.MixedStrategy Bool) :
+    BigMatch.game.limitValue 0 = 0 ∧ ∃ σ n,
+      BigMatch.game.averageCost 0 σ (stationary q) n ≤ -1 / 2 := by
+  obtain ⟨σ, N, h⟩ := BigMatch.stationary_fails q (ε := 1 / 2) (by norm_num)
+  exact ⟨by simp [← BigMatch.isUniformValue.eq_limitValue], σ, N, (h N le_rfl).trans (by norm_num)⟩
+
+end BigMatch
+
 section CoordinationPlay
 
 open GameTheoryLib.Examples GameTheoryLib.StochasticGame
@@ -413,6 +426,24 @@ example (b : Set.Ico (0 : ℝ) 1) (hb : 0 < b.val) :
     fun ⟨d, hd⟩ => OpposingStates.not_isNashPolicy_single b hb d hd⟩
 
 end OpposingStates
+
+section PenniesMatching
+
+open Convexity Filter GameTheoryLib.Examples.PenniesMatching Topology
+
+-- A correlated equilibrium of matching pennies never predicts the winner.
+example (μ : StdSimplex ℝ game.Profile) (h : game.IsCorrelatedEquilibrium μ) :
+    μ.weights (pair false false) + μ.weights (pair true true) = 1 / 2 := by
+  rw [(isCorrelatedEquilibrium_iff μ).mp h, (isCorrelatedEquilibrium_iff μ).mp h]
+  norm_num
+
+-- Both players can learn this equilibrium.
+example : ∃ σ : ∀ i, game.PlayStrategy i, ∀ᵐ x ∂game.playLaw σ,
+    Tendsto (fun n => (game.empiricalPlay x n).weights (pair true true)) atTop (𝓝 (1 / 4)) := by
+  obtain ⟨σ, hσ⟩ := exists_isInertialMatching
+  exact ⟨σ, (ae_tendsto_weights hσ).mono fun _ h => h _⟩
+
+end PenniesMatching
 
 section PlanarTargets
 

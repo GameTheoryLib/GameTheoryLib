@@ -41,6 +41,21 @@ example : BackupPower.game.costToGo (fun t h => feedback t h.state) 0 start .row
 
 end Backup
 
+section Deadline
+
+open GameTheoryLib.Examples.Deadline FutureSelvesGame
+
+-- The best plan of today's self is not an equilibrium, and no equilibrium is as good for it.
+example : ¬ game.IsEquilibrium bestPlan := fun h => by
+  simpa [bestPlan] using ((isEquilibrium_iff _).mp h).1
+
+example {p : ℕ → Bool → Bool} (hp : game.IsEquilibrium p) :
+    game.selfCost 0 bestPlan false < game.selfCost 0 p false := by
+  rw [selfCost_bestPlan, selfCost_of_isEquilibrium hp]
+  norm_num
+
+end Deadline
+
 section Information
 
 open DynamicGame SignCancellation
@@ -219,6 +234,31 @@ example (v : ℝ) : 8 ≤ v ^ 2 + (4 + v) ^ 2 := by
   exact h
 
 end ScalarNash
+
+section TugOfWar
+
+open DifferentialGame GameTheoryLib.Examples.TugOfWar
+
+-- Doing nothing does not help the second player against the rule of the first.
+example {x : ℝ → ℝ} (h : game.IsPlay 0 x fun t => (-(2 * x t / (3 - t)), 0)) :
+    game.cost 0 x (fun t => (-(2 * x t / (3 - t)), 0)) ≤ 2 / 3 * x 0 ^ 2 := cost_le h
+
+example : game.IsFeedbackSaddle (fun t x => -(2 * x / (3 - t))) (fun t x => x / (3 - t)) :=
+  solvesIsaacs.isFeedbackSaddle
+
+-- The matrix form of the game gives the same value.
+example (t : ℝ) (x : ℝ) : ZeroSumDifferentialLQGame.quadraticValue
+    (fun t => (2 / (3 - t)) • (1 : Matrix Unit Unit ℝ)) (t, fun _ => x) = value (t, x) := by
+  simp [ZeroSumDifferentialLQGame.quadraticValue, value, Matrix.smul_mulVec]
+  ring
+
+-- With `γ² = 2`, the linear rules solve the equation of Isaacs.
+example : (linearQuadratic.toDifferentialGame (Real.sqrt 2)).IsFeedbackSaddle
+    (linearQuadratic.controller fun t => (2 / (3 - t)) • 1)
+    (linearQuadratic.disturbance (Real.sqrt 2) fun t => (2 / (3 - t)) • 1) :=
+  (isRiccatiSolution.solvesIsaacs (by simp) fun _ _ => Matrix.PosDef.one).isFeedbackSaddle
+
+end TugOfWar
 
 section TwoStageLQ
 

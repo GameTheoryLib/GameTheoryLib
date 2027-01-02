@@ -257,6 +257,24 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.mem_reachSet_iff
 #print axioms GameTheoryLib.Invariance.canMaintainWith_iff_cover
 
+-- Phase 3 · Games against future selves (3E)
+#print axioms GameTheoryLib.FutureSelvesGame.isEquilibrium_iff_isNashEquilibrium
+#print axioms GameTheoryLib.FutureSelvesGame.exists_isEquilibrium
+#print axioms GameTheoryLib.FutureSelvesGame.IsEquilibrium.selfCost_le
+#print axioms GameTheoryLib.FutureSelvesGame.isTimeConsistent_quasiHyperbolic_one
+
+-- Phase 3 · Differential games (3F)
+#print axioms GameTheoryLib.DifferentialGame.SolvesIsaacs.isFeedbackSaddle
+#print axioms GameTheoryLib.DifferentialGame.isFeedbackNash_of_stageNash
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.solvesIsaacs
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.energy_add_terminal_le
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.IsRiccatiSolution.hinf_bound
+#print axioms GameTheoryLib.DifferentialGame.exists_isPlay
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.exists_isRiccatiSolution
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.eventually_exists_isRiccatiSolution
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.eventually_exists_isFeedbackSaddle
+#print axioms GameTheoryLib.ZeroSumDifferentialLQGame.eventually_exists_attenuation
+
 -- Phase 4 · Quadratic games (4A)
 #print axioms GameTheoryLib.MathlibExtras.posDef_schurComplement_right
 #print axioms GameTheoryLib.MathlibExtras.isUnit_fromBlocks_neg
@@ -319,6 +337,19 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumStochasticGame.estimate_error
 #print axioms GameTheoryLib.ZeroSumStochasticGame.stationary_guarantees
 #print axioms GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle
+
+-- Phase 5K · Undiscounted stochastic games
+#print axioms GameTheoryLib.MatrixGame.IsValue.exists_mul_denominator_eq
+#print axioms GameTheoryLib.MathlibExtras.exists_abs_sub_le_mul_rpow
+#print axioms GameTheoryLib.StochasticValue.isValue_gameMatrix_zero
+#print axioms GameTheoryLib.StochasticValue.exists_polynomial
+#print axioms GameTheoryLib.ZeroSumStochasticGame.normalizedValue_eq_of_isDiscountedValue
+#print axioms GameTheoryLib.ZeroSumStochasticGame.exists_abs_normalizedValue_sub_le
+#print axioms GameTheoryLib.ZeroSumStochasticGame.tendsto_normalizedValue
+#print axioms GameTheoryLib.AdaptiveRate.exists_rate
+#print axioms GameTheoryLib.ZeroSumStochasticGame.integral_sum_stage_le
+#print axioms GameTheoryLib.ZeroSumStochasticGame.IsUniformValue.unique
+#print axioms GameTheoryLib.ZeroSumStochasticGame.isUniformValue_limitValue
 
 -- Phase 5B · Approachability
 #print axioms GameTheoryLib.VectorGame.IsResponsive.exists_iConvexComb_le
@@ -426,6 +457,31 @@ run_cmd do
 #print axioms GameTheoryLib.IncompleteInfoGame.tendsto_upperValue
 #print axioms GameTheoryLib.IncompleteInfoGame.isUniformValue_concaveEnvelope
 
+-- Phase 5L · Bayesian games
+#print axioms GameTheoryLib.MathlibExtras.map_independentProduct_comp
+#print axioms GameTheoryLib.BayesianGame.exAntePayoff_eq_sum
+#print axioms GameTheoryLib.BayesianGame.isNashEquilibrium_exAnteGame_iff
+#print axioms GameTheoryLib.BayesianGame.expectedPayoff_agentForm
+#print axioms GameTheoryLib.BayesianGame.isNashEquilibrium_agentForm_iff
+#print axioms GameTheoryLib.BayesianGame.exists_isBayesianEquilibrium
+#print axioms GameTheoryLib.BayesianGame.isBayesianEquilibrium_oneSided_iff
+#print axioms GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_actionLaw
+#print axioms GameTheoryLib.StrategicGame.isBayesianEquilibrium_recommendation_iff
+
+-- Phase 5M · Regret matching
+#print axioms GameTheoryLib.MathlibExtras.norm_lazy_pow_succ_sub_le
+#print axioms GameTheoryLib.MathlibExtras.norm_productOp_pow_le
+#print axioms GameTheoryLib.MathlibExtras.abs_integral_sub_frozen_le
+#print axioms GameTheoryLib.MathlibExtras.OrthantDrift.ae_tendsto_of_integral_energy_le
+#print axioms GameTheoryLib.StrategicGame.IsRegretMatching.integral_energy_le
+#print axioms GameTheoryLib.StrategicGame.IsRegretMatching.ae_tendsto
+#print axioms GameTheoryLib.StrategicGame.IsSwitchRegretMatching.ae_tendsto
+#print axioms GameTheoryLib.StrategicGame.tendsto_infDist_correlatedWeights
+#print axioms GameTheoryLib.StrategicGame.ae_tendsto_infDist_of_isSwitchRegretMatching
+#print axioms GameTheoryLib.StrategicGame.exists_integral_energy_le_of_isInertialMatching
+#print axioms GameTheoryLib.StrategicGame.ae_tendsto_infDist_of_isInertialMatching
+#print axioms GameTheoryLib.Examples.PenniesMatching.ae_tendsto_weights
+
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq
 #print axioms GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff
@@ -502,7 +558,7 @@ run_cmd do
 #print axioms GameTheoryLib.MeanFieldGame.isEquilibrium_of_forall_actionValue_le
 #print axioms GameTheoryLib.MeanFieldGame.exists_isEquilibrium
 
--- Phase 8 · Coalitional games (8A–8E)
+-- Phase 8 · Coalitional games (8A–8F)
 #print axioms GameTheoryLib.CoalitionalGame.core_subset_imputations
 #print axioms GameTheoryLib.CoalitionalGame.imputations_nonempty_iff
 #print axioms GameTheoryLib.CoalitionalGame.convex_core
@@ -530,6 +586,16 @@ run_cmd do
 #print axioms GameTheoryLib.CoalitionalGame.core_nonempty_iff_isBalanced
 #print axioms GameTheoryLib.CoalitionalGame.finite_setOf_isReducedWeights
 #print axioms GameTheoryLib.CoalitionalGame.core_nonempty_iff_forall_isReducedWeights
+#print axioms GameTheoryLib.CoalitionalGame.existsUnique_mem_nucleolus
+#print axioms GameTheoryLib.CoalitionalGame.existsUnique_mem_prenucleolus
+#print axioms GameTheoryLib.CoalitionalGame.nucleolus_eq_prenucleolus
+#print axioms GameTheoryLib.CoalitionalGame.isBalancedCollection_iff
+#print axioms GameTheoryLib.CoalitionalGame.mem_prenucleolus_iff
+#print axioms GameTheoryLib.CoalitionalGame.IsNullPlayer.eq_zero_of_mem_nucleolus
+#print axioms GameTheoryLib.CoalitionalGame.nucleolus_eq_prenucleolus_of_forall
+#print axioms GameTheoryLib.CoalitionalGame.mem_nucleolus_bankruptcy_iff
+#print axioms GameTheoryLib.CoalitionalGame.exists_mem_nucleolus_bankruptcy_of_le
+#print axioms GameTheoryLib.CoalitionalGame.exists_mem_nucleolus_bankruptcy_of_ge
 
 -- Phase 9 · Population games (9A–9C)
 #print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_matching_iff
@@ -832,6 +898,10 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash
 #print axioms GameTheoryLib.Examples.ScalarLQNash.row_deviation
 #print axioms GameTheoryLib.Examples.ScalarLQNash.col_deviation
+#print axioms GameTheoryLib.Examples.Deadline.isEquilibrium_iff
+#print axioms GameTheoryLib.Examples.Deadline.not_isTimeConsistent
+#print axioms GameTheoryLib.Examples.TugOfWar.solvesIsaacs
+#print axioms GameTheoryLib.Examples.TugOfWar.cost_eq
 
 -- Headline worked examples · ExtensiveForm
 #print axioms GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff
@@ -857,6 +927,13 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BinarySensor.lt_crossover
 #print axioms GameTheoryLib.Examples.Prosecutor.concaveEnvelope_eq
 #print axioms GameTheoryLib.Examples.Prosecutor.expectedSenderPayoff_investigation
+#print axioms GameTheoryLib.Examples.PrivateMatrix.isBayesianEquilibrium_iff
+#print axioms GameTheoryLib.Examples.PrivateMatrix.exAntePayoff_row
+#print axioms GameTheoryLib.Examples.PrivateMatrix.exAntePayoff_col
+#print axioms GameTheoryLib.Examples.PrivateCost.isBayesianEquilibrium_iff
+#print axioms GameTheoryLib.Examples.PrivateCost.uninformed_le_private
+#print axioms GameTheoryLib.Examples.PrivateCost.private_le_public
+#print axioms GameTheoryLib.Examples.PrivateCost.equilibriumPayoff_costs
 #print axioms GameTheoryLib.Examples.UnsharedNews.exists_lt_senderValue
 #print axioms GameTheoryLib.Examples.UnsharedNews.expectedSenderPayoff_le_senderValue
 #print axioms GameTheoryLib.Examples.BiasedAdvice.isCheapTalkEquilibrium_advice
@@ -921,6 +998,9 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TwoState.value_eq
 #print axioms GameTheoryLib.Examples.TwoState.exit_beats_greedy
 #print axioms GameTheoryLib.Examples.TwoState.optimal_first_move
+#print axioms GameTheoryLib.Examples.BigMatch.normalizedValue_eq
+#print axioms GameTheoryLib.Examples.BigMatch.isUniformValue
+#print axioms GameTheoryLib.Examples.BigMatch.stationary_fails
 #print axioms GameTheoryLib.Examples.OpposingStates.value_of_fair
 #print axioms GameTheoryLib.Examples.OpposingStates.not_exists_isMarkovPotential
 #print axioms GameTheoryLib.Examples.OneMistake.isUnitBallStationary
@@ -976,6 +1056,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.PairGame.notMem_core_of_neg
 #print axioms GameTheoryLib.Examples.SquareGame.proportional_mem_core
 #print axioms GameTheoryLib.Examples.SquareGame.worth_add_worth_eq
+#print axioms GameTheoryLib.Examples.Glove.nucleolus_eq
+#print axioms GameTheoryLib.Examples.Talmud.nucleolus_200
 
 -- Headline worked examples · Population
 #print axioms GameTheoryLib.Examples.CrowdedBar.not_isNashEquilibrium

@@ -78,6 +78,7 @@ GameTheoryLib/
 │   ├── FinsetInversion.lean              inversion of sums over subsets
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
+│   ├── FrozenChain.lean                  slowly changing chains and chains with fixed transitions
 │   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
 │   ├── Gibbs.lean                        Gibbs distributions & their variational principle
 │   ├── GlobalSolution.lean               global solutions of bounded Lipschitz differential equations
@@ -86,7 +87,10 @@ GameTheoryLib/
 │   ├── KKT.lean                          Karush–Kuhn–Tucker theorem without convexity
 │   ├── KakutaniFan.lean                  Kakutani–Fan–Glicksberg & Schauder–Tychonoff fixed points
 │   ├── KyFan.lean                        Ky Fan's inequality & VIs without monotonicity
+│   ├── LazyChain.lean                    powers of a contraction that stays put with positive weight
+│   ├── LazyProduct.lean                  independent chains with one lazy coordinate
 │   ├── LinearProgramming.lean            Farkas' lemma & linear programming duality
+│   ├── LipschitzODE.lean                 differential equations on a whole interval
 │   ├── MarkovLimit.lean                  harmonic decomposition and limits of finite Markov rewards
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
@@ -94,7 +98,9 @@ GameTheoryLib/
 │   ├── MonotoneVI.lean                   Minty's lemma & monotone existence on compact sets
 │   ├── MultiAffine.lean                  first-order expansion of averages over players
 │   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
+│   ├── OrthantDrift.lean                 random sums that stay close to the nonpositive orthant
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
+│   ├── PolynomialBranch.lean             limits of continuous roots of a polynomial in two variables
 │   ├── ProbabilityMeasureFixedPoint.lean fixed points & maximizers for probability measures
 │   ├── ProductLaw.lean                   changing the factors of a product law
 │   ├── ProductMeasure.lean               changing one factor of a product measure
@@ -102,6 +108,7 @@ GameTheoryLib/
 │   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
 │   ├── RelativeEntropy.lean              relative entropy of finite distributions
+│   ├── Riccati.lean                      existence for the Riccati differential equation
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── SignalInterpolation.lean          interpolation under independent probability rows
 │   ├── SimplexProjection.lean            nearest law to a vector on a finite set
@@ -110,7 +117,9 @@ GameTheoryLib/
 │   ├── SimplexTopology.lean              neighborhoods in the simplex
 │   ├── SimplexTracking.lean              exact discounted frequencies and uniform tail bounds
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
+│   ├── SortedValues.lean                 values in decreasing order, compared lexicographically
 │   ├── StandardFunction.lean             monotone scalable maps, unique fixed points & convergence
+│   ├── StationaryLaw.lean                stationary laws and balanced flows on finite sets
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
 │   ├── StepSizes.lean                    limits along steps with infinite sum
@@ -160,6 +169,7 @@ GameTheoryLib/
 │   │   ├── SaddlePoint.lean                pure saddles, security values & interchangeability
 │   │   ├── MixedStrategy.lean              expected cost, mixedExtension & support optimality
 │   │   ├── Minimax.lean                    Sion continuous minimax & von Neumann finite minimax
+│   │   ├── MatrixValue.lean                the value of a matrix game as a ratio of determinants
 │   │   ├── Stackelberg.lean                minimizing leader & upper security value
 │   │   ├── Quadratic.lean                  convex–concave quadratic saddles & Schur complements
 │   │   └── StateQuadratic.lean             state-parameterized feedback gains & quadratic value matrices
@@ -187,6 +197,19 @@ GameTheoryLib/
 │   ├── Observation.lean                  causal observations, policies & refinement decoders
 │   ├── Invariance.lean                   stationary controlledPre, IsControlledInvariant, safetySet, reachSet (`Invariance` ns)
 │   ├── InvariantCover.lean               noiseless memoryless invariance covers (`Invariance` ns)
+│   ├── Differential.lean               (umbrella)
+│   ├── Differential/                     differential games in continuous time (Phase 3F)
+│   │   ├── Defs.lean                       DifferentialGame, plays, cost & cost rate
+│   │   ├── Basic.lean                      bounds on the cost of a play
+│   │   ├── Isaacs.lean                     Hamilton–Jacobi–Isaacs equation & feedback saddles
+│   │   ├── FeedbackNash.lean               coupled Hamilton–Jacobi–Bellman equations
+│   │   ├── Trajectory.lean                 plays under Lipschitz feedback rules
+│   │   ├── LQ.lean                         Riccati differential equation & disturbance attenuation
+│   │   └── LQExistence.lean                Riccati solutions, saddles & plays exist
+│   ├── FutureSelves.lean               (umbrella)
+│   ├── FutureSelves/                     games against future selves (Phase 3E)
+│   │   ├── Defs.lean                       FutureSelvesGame, costs of each self & agent game
+│   │   └── Equilibrium.lean                existence, time consistency & quasi-hyperbolic discounting
 │   ├── Guarantees.lean                   AdversaryObservation, policyGame bridge & observation monotonicity
 │   ├── Minimax.lean                      minimax DP, continuationGame & feedback saddles
 │   ├── FeedbackNash.lean                 stage games, subgames & feedback Nash verification
@@ -209,6 +232,12 @@ GameTheoryLib/
 │
 ├── Information.lean                    (umbrella)
 ├── Information/                        information structures and decentralized decisions
+│   ├── Bayesian.lean                   (umbrella)
+│   ├── Bayesian/                         games with incomplete information (Phase 5L)
+│   │   ├── Defs.lean                       BayesianGame, Bayesian equilibria & Harsanyi's equivalence
+│   │   ├── Existence.lean                  agent form & existence for finite games
+│   │   ├── Correlated.lean                 signals and recommendations as correlated equilibria
+│   │   └── OneSided.lean                   two players, only one of whom knows the state
 │   ├── Teams.lean                      (umbrella)
 │   ├── Teams/                            decentralized teams (Phase 4D)
 │   │   ├── Defs.lean                       StaticTeam, expected cost, policy game and optimality
@@ -283,11 +312,15 @@ GameTheoryLib/
 │   │   ├── Factorization.lean              product menus, stationary converse and dated characterization
 │   │   └── BlackwellOrder.lean             convexification and marginal experiment comparison
 │   ├── Stochastic.lean                 (umbrella)
-│   ├── Stochastic/                       discounted stochastic games (zero-sum: Phase 5A)
+│   ├── Stochastic/                       stochastic games (zero-sum: Phases 5A and 5K)
 │   │   ├── Defs.lean                       ZeroSumStochasticGame, behavioral strategies and auxiliary games
 │   │   ├── Shapley.lean                    Bellman contraction and unique fixed point
 │   │   ├── Discounted.lean                 path measures, discounted costs and truncation bounds
 │   │   ├── Optimality.lean                 verification and stationary mixed saddles
+│   │   ├── Determinant.lean                the discounted value as a root of a polynomial
+│   │   ├── Asymptotic.lean                 limit of the normalized values, with a power rate
+│   │   ├── AdaptiveRate.lean               discount rates that depend on the past payoffs
+│   │   ├── Undiscounted.lean               average costs and the uniform value
 │   │   ├── NPlayer.lean                    (umbrella)
 │   │   └── NPlayer/                        any number of payoff-maximizing players (Phase 5G)
 │   │       ├── Defs.lean                     StochasticGame, stationary policies and auxiliary games
@@ -322,6 +355,9 @@ GameTheoryLib/
 │   │   ├── EntropicHedge.lean              Hedge as dual averaging with negative entropy
 │   │   ├── CoarseCorrelated.lean           fixed deviations and empirical joint play
 │   │   ├── PriceOfAnarchy.lean             price of anarchy of no-regret play
+│   │   ├── RegretMatching.lean             regrets of actions and of switches (Phase 5M)
+│   │   ├── CorrelatedPlay.lean             from vanishing regrets to correlated equilibria
+│   │   ├── Inertia.lean                    regret matching that starts from the last action
 │   │   └── ZeroSum.lean                    empirical marginal gap and minimax errors
 │   ├── Learning.lean                   (umbrella)
 │   └── Learning/                         convergence of play to equilibria (Phase 5F)
@@ -373,13 +409,16 @@ GameTheoryLib/
 ├── Coalitional.lean                    (umbrella)
 ├── Coalitional/                        games with transferable utility
 │   ├── Balanced.lean                     balanced weights & the Bondareva–Shapley theorem
+│   ├── Bankruptcy.lean                   the contested garment rule & the nucleolus
 │   ├── Convex.lean                       convex games & their cores
 │   ├── Core.lean                         imputations, the core, convexity & compactness
 │   ├── Defs.lean                         CoalitionalGame & the module of games
 │   ├── Dividend.lean                     dividends & unanimity games
 │   ├── Domination.lean                   undominated imputations & stable sets
 │   ├── HartMasColell.lean                Hart–Mas-Colell potential of a coalition
+│   ├── Kohlberg.lean                     the prenucleolus by balanced collections, null players
 │   ├── MarginalVector.lean               orders of the players & the Shapley value as an average
+│   ├── Nucleolus.lean                    lexicographically smallest excesses, existence & uniqueness
 │   ├── PotentialGames.lean               Shapley values & exact potential games
 │   ├── ShapleyAxioms.lean                the four axioms characterize the Shapley value
 │   └── ShapleyValue.lean                 values of a game & its subgames, efficiency
@@ -409,7 +448,7 @@ GameTheoryLib/
     ├── ExtensiveForm.lean              (umbrella)
     ├── ExtensiveForm/                    extensive-form tree benchmarks
     ├── Information.lean                (umbrella)
-    ├── Information/                      team & statistical-experiment benchmarks
+    ├── Information/                      team, statistical-experiment & Bayesian game benchmarks
     ├── MeanField.lean                  (umbrella)
     ├── MeanField/                        mean field game benchmarks
     ├── Coalitional.lean                (umbrella)
@@ -438,6 +477,14 @@ Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
+  NormalForm/Basic ──► Dynamic/FutureSelves/Defs ──► Dynamic/FutureSelves/Equilibrium
+  Dynamic/Differential/Defs ──► Dynamic/Differential/Basic
+  Dynamic/Differential/Basic + NormalForm/TwoPlayer ──► Dynamic/Differential/Isaacs
+  Dynamic/Differential/Isaacs + MathlibExtras/QuadraticOptimization ──► Dynamic/Differential/LQ
+  MathlibExtras/LipschitzODE + Dynamic/Differential/Defs ──► Dynamic/Differential/Trajectory
+  MathlibExtras/LipschitzODE ──► MathlibExtras/Riccati
+  MathlibExtras/Riccati + Dynamic/Differential/{LQ, Trajectory} ──► Dynamic/Differential/LQExistence
+  Dynamic/Differential/Basic + NormalForm/Basic ──► Dynamic/Differential/FeedbackNash
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
   MathlibExtras/MonotoneVI ──► NormalForm/ConcaveVI
   MathlibExtras/MetricProjection ──► MathlibExtras/Brouwer
@@ -456,6 +503,10 @@ Active module flow:
   Population/Defs + MeanField/Monotone ──► MeanField/Population
   {MathlibExtras/EmpiricalLaw, NormalForm/ApproximateNash} + MeanField/Flow ──► MeanField/FinitePopulation
   MathlibExtras/FrankWolfe + MeanField/{Potential, FinitePopulation} ──► MeanField/BestReplyAveraging
+  MathlibExtras/StdSimplex + NormalForm/MixedStrategy ──► Information/Bayesian/Defs
+  MathlibExtras/ProductLaw + NormalForm/Existence + Information/Bayesian/Defs ──► Information/Bayesian/Existence
+  MathlibExtras/EmpiricalLaw + NormalForm/Correlated + Information/Bayesian/Defs ──► Information/Bayesian/Correlated
+  NormalForm/TwoPlayer + Information/Bayesian/Defs ──► Information/Bayesian/OneSided
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
@@ -500,6 +551,10 @@ Active module flow:
   NormalForm/ZeroSum/Minimax ──► Repeated/Stochastic/Shapley ──► Repeated/Stochastic/Optimality
   MathlibExtras/StdSimplexPMF ──► MathlibExtras/{TrajectoryMeasure, Hoeffding}
   MathlibExtras/TrajectoryMeasure ──► Repeated/Stochastic/Discounted ──► Repeated/Stochastic/Optimality
+  NormalForm/ZeroSum/Minimax ──► NormalForm/ZeroSum/MatrixValue ──► Repeated/Stochastic/Determinant
+  MathlibExtras/PolynomialBranch + Repeated/Stochastic/{Determinant, Shapley} ──► Repeated/Stochastic/Asymptotic
+  MathlibExtras/TrajectoryMeasure ──► Repeated/Stochastic/AdaptiveRate
+  Repeated/Stochastic/{Asymptotic, AdaptiveRate, Discounted} ──► Repeated/Stochastic/Undiscounted
   MathlibExtras/StdSimplex ──► MathlibExtras/DiscountedSum
   MathlibExtras/{DiscountedSum, TrajectoryMeasure} ──► MathlibExtras/DiscountedChain
   NormalForm/MixedStrategy ──► Repeated/Stochastic/NPlayer/Defs
@@ -534,6 +589,11 @@ Active module flow:
   NormalForm/Correlated ──► Repeated/NoRegret/CoarseCorrelated
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
+  MathlibExtras/TrajectoryMeasure ──► MathlibExtras/{OrthantDrift, FrozenChain}
+  MathlibExtras/{FrozenChain, LazyChain, ProductLaw} ──► MathlibExtras/LazyProduct
+  MathlibExtras/{OrthantDrift, StationaryLaw} + NormalForm/MixedStrategy ──► Repeated/NoRegret/RegretMatching
+  NormalForm/Correlated + Repeated/NoRegret/{Defs, RegretMatching} ──► Repeated/NoRegret/CorrelatedPlay
+  MathlibExtras/LazyProduct + Repeated/NoRegret/CorrelatedPlay ──► Repeated/NoRegret/Inertia
   NormalForm/MixedStrategy + MathlibExtras/TrajectoryMeasure ──► Repeated/Approachability/Defs
   NormalForm/ZeroSum/Minimax + Repeated/Approachability/Defs ──► Repeated/Approachability/Response
   MathlibExtras/MetricProjection + Repeated/Approachability/Response ──► Repeated/Approachability/Steering ──► Basic ──► BSet
@@ -576,6 +636,8 @@ Active module flow:
   Coalitional/ShapleyAxioms ──► Coalitional/MarginalVector
   Coalitional/{Domination, MarginalVector} ──► Coalitional/Convex
   NormalForm/ZeroSum/Minimax + Coalitional/Core ──► Coalitional/Balanced
+  MathlibExtras/SortedValues + Coalitional/MarginalVector ──► Coalitional/Nucleolus
+  MathlibExtras/LinearProgramming + Coalitional/{Balanced, Nucleolus} ──► Coalitional/Kohlberg ──► Coalitional/Bankruptcy
   MathlibExtras/{EmpiricalLaw, StdSimplex} ──► Population/Defs ──► Population/{Stability, Replicator}
   NormalForm/MixedStrategy + Population/Defs ──► Population/NormalForm
   MathlibExtras/SimplexProduct + Population/Defs ──► Population/Equilibrium
@@ -618,7 +680,7 @@ library grows.
    `Repeated/Stochastic/NPlayer/GradientPlay.lean` inside `Repeated/Stochastic/`)
    remains a separate structural change. Static-game learning has no
    dependency on the experiments used by public and private monitoring. Longer-term directions such as
-   `Information/Bayesian/` → `MechanismDesign/` and `Matching/` will be added to
+   `MechanismDesign/` (on top of `Information/Bayesian/`) and `Matching/` will be added to
    the active tree only when proved code lands.
 
 ---

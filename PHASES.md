@@ -15,12 +15,12 @@ proved results.
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2K | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
-| [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
+| [3. Dynamic games & information](#3-dynamic-games) | 3A–3F | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
-| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
+| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H, 5K–5M | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6D | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
-| [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
+| [8. Coalitional games](#8-coalitional-games) | 8A–8F | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9C | Which population states are stable, and does the population reach them? | `Population/` |
 | [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
 
@@ -820,6 +820,59 @@ a safe visit to the other sign (`reachSet_singleton`).
 
 **Plan & Read.** [Implementation plan](plans/3D.md). `[BM15]` chs. 4–5 and `[TRZ19]` §§4.1 and 6.2.
 
+### 3E Games against future selves
+
+- [x] **Find equilibria of a person whose costs change over time.** At each decision time, a different
+  self chooses the action and judges the present and the future by [its own
+  costs](GameTheoryLib/Dynamic/FutureSelves/Defs.lean). States can be random. A policy is an equilibrium
+  if no self gains by a change of its own action. This is a pure Nash equilibrium of the game in which
+  each self in each state is a player (`isEquilibrium_iff_isNashEquilibrium`).
+  - With finitely many actions, [backward induction](GameTheoryLib/Dynamic/FutureSelves/Equilibrium.lean)
+    gives an equilibrium (`exists_isEquilibrium`).
+  - If the selves agree about the future up to a factor, then an equilibrium is best for every self among
+    all policies (`IsEquilibrium.selfCost_le`). Exponential discounting is such a case.
+  - Under quasi-hyperbolic discounting, a further weight $\beta$ on the whole future makes the selves
+    disagree.
+
+**Example.** A [task with a deadline](GameTheoryLib/Examples/Dynamic/Deadline.lean) costs $3$ today, $5$
+tomorrow, and $8$ if it is never done. With $\beta=1/2$, the best plan of today's self is to do it
+tomorrow. Tomorrow's self would not follow this plan, so the task is done today in every equilibrium.
+
+**Plan & Read.** [Implementation notes](plans/3E.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex). Historical: `[Str55]`, `[PP68]` and `[Lai97]`.
+
+### 3F Differential games
+
+- [x] **Verify equilibria of games in continuous time.** A [play](GameTheoryLib/Dynamic/Differential/Defs.lean)
+  is a continuous path of the state whose right derivative follows the dynamics, so actions may jump.
+  - If a function of time and state solves the
+    [Hamilton–Jacobi–Isaacs equation](GameTheoryLib/Dynamic/Differential/Isaacs.lean), then the saddle
+    actions of the static games form a feedback saddle (`SolvesIsaacs.isFeedbackSaddle`).
+  - With many players, the coupled Hamilton–Jacobi–Bellman equations give a
+    [feedback Nash equilibrium](GameTheoryLib/Dynamic/Differential/FeedbackNash.lean)
+    (`isFeedbackNash_of_stageNash`).
+  - For [linear dynamics and quadratic costs](GameTheoryLib/Dynamic/Differential/LQ.lean), a solution of the
+    Riccati differential equation gives linear rules and a bound on the effect of a disturbance, from any
+    initial state (`energy_add_terminal_le`).
+- [x] **Prove that solutions and plays exist.** A rule has a [play](GameTheoryLib/Dynamic/Differential/Trajectory.lean)
+  from every state if the velocity under the rule is Lipschitz in the state (`DifferentialGame.exists_isPlay`).
+  - With [continuous coefficients](GameTheoryLib/Dynamic/Differential/LQExistence.lean), the Riccati equation
+    has a solution on the whole horizon if the control is at least as strong as the disturbance
+    (`exists_isRiccatiSolution`), or if $\gamma$ is large (`eventually_exists_isRiccatiSolution`).
+  - So for large $\gamma$ there is a feedback saddle, and the controller attenuates every continuous
+    disturbance (`eventually_exists_isFeedbackSaddle`, `eventually_exists_attenuation`).
+
+Outside linear-quadratic games, the theorems start from a smooth solution and do not say that one exists.
+The definitions of equilibrium only compare plays that exist. Values that are not smooth need viscosity
+solutions, which are not covered. The critical value of $\gamma$ is not identified.
+
+**Example.** In a [tug of war](GameTheoryLib/Examples/Dynamic/TugOfWar.lean), two players push a point in
+opposite directions. The value at time $t$ and position $x$ is $2x^2/(3-t)$.
+
+**Plan & Read.** [Implementation notes](plans/3F.md) · [Consumer tests](tests/DynamicConsumer.lean) ·
+[Blueprint chapter 4](blueprint/src/chapters/04-dynamic.tex) · `[BO99]` §§5.3, 5.5.2, 6.5.1 and 6.5.2
+and `[BB95]` §§4.2.2, 4.3.1 and 4.5.2. Historical: `[Isa65]`.
+
 ---
 
 ## 4 Quadratic and decentralized games
@@ -1006,9 +1059,10 @@ but $(1,1)$ achieves $0$.
 
 ## 5 Stochastic and repeated games
 
-Subphases 5A–5C and 5F–5H belong to `Repeated/`. Phase 5D lives in
+Subphases 5A–5C, 5F–5H, 5K and 5M belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
-Phase 5E lives in [`Information/Communication/`](GameTheoryLib/Information/Communication.lean).
+Phase 5E lives in [`Information/Communication/`](GameTheoryLib/Information/Communication.lean),
+and Phase 5L in [`Information/Bayesian/`](GameTheoryLib/Information/Bayesian.lean).
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
 constructs the law of infinite sequences from finite prefixes. 5B also uses its
 one-step integral rule, for vector payoffs.
@@ -1300,6 +1354,77 @@ the informed player reaches it by ignoring the state. For $c\le0$ it is zero, an
 **Plan and reading.** [Implementation plan](plans/5H.md) · [Notes on the textbook](plans/MSZ20-errata.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) ·
 `[MSZ20]` §14.7 and Exercises 14.29, 14.30 and 14.33 (historical: `[AM95]`).
+
+### 5K Stochastic games without discounting
+
+- [x] **Prove that finite zero-sum stochastic games have a uniform value.** Consider the average cost of the first $n$
+  stages. For every $\varepsilon>0$, each player has [one strategy](GameTheoryLib/Repeated/Stochastic/Undiscounted.lean)
+  that secures the value up to $\varepsilon$ for all large $n$, against every history-dependent opponent and from every
+  state (`isUniformValue_limitValue`). The uniform value is unique, and it is the limit of the normalized discounted
+  values (`IsUniformValue.eq_limitValue`).
+  - The value of a [matrix game](GameTheoryLib/NormalForm/ZeroSum/MatrixValue.lean) is a ratio of two determinants of
+    its entries (`IsValue.exists_mul_denominator_eq`).
+  - Hence the discounted value is a [root of a polynomial](GameTheoryLib/Repeated/Stochastic/Determinant.lean) in the
+    discount rate and the value (`exists_polynomial`).
+  - A bounded continuous [root](GameTheoryLib/MathlibExtras/PolynomialBranch.lean) converges at a power rate. So the
+    normalized values $`v_\lambda`$ [converge](GameTheoryLib/Repeated/Stochastic/Asymptotic.lean) with
+    $`|v_\lambda-v_0|\le C\lambda^a`$ (`exists_abs_normalizedValue_sub_le`).
+  - A player who is optimal for a [discount rate that depends on the past
+    payoffs](GameTheoryLib/Repeated/Stochastic/AdaptiveRate.lean) secures $`v_0-\varepsilon`$ on average (`exists_rate`).
+
+**Example.** In the [Big Match](GameTheoryLib/Examples/Repeated/BigMatch.lean) the uniform value is zero. Against every
+stationary strategy of the maximizer, the average payoff can be pressed down to almost $-1$. So the strategies need
+memory.
+
+**Plan and reading.** [Implementation plan](plans/5K.md) · [Consumer tests](tests/RepeatedConsumer.lean) · `[Mer02]` §§2, 4
+and 5 (historical: `[SS50]`, `[BF68]`, `[BK76]`, `[MN81]`, `[AOB19]`).
+
+### 5L Bayesian games
+
+- [x] **Prove that finite games with incomplete information have equilibria.** In a
+  [Bayesian game](GameTheoryLib/Information/Bayesian/Defs.lean), a profile of types is drawn from a common prior,
+  and every player learns only their own type. In a Bayesian equilibrium, no type gains from another action.
+  - The Bayesian equilibria are the Nash equilibria of the game in which the players choose their strategies
+    before the types are drawn (`isNashEquilibrium_exAnteGame_iff`). Types of probability zero are allowed.
+  - They are also the mixed equilibria of the [agent form](GameTheoryLib/Information/Bayesian/Existence.lean), in
+    which every type is a player (`isNashEquilibrium_agentForm_iff`). So there is an equilibrium if the types and
+    actions are finite (`exists_isBayesianEquilibrium`).
+  - If the types do not affect the payoffs, every Bayesian equilibrium leads to a
+    [correlated equilibrium](GameTheoryLib/Information/Bayesian/Correlated.lean) (`isCorrelatedEquilibrium_actionLaw`).
+    A law is a correlated equilibrium if and only if it is a Bayesian equilibrium to follow the recommendations of a
+    mediator who draws from it (`isBayesianEquilibrium_recommendation_iff`).
+  - If [only one of two players](GameTheoryLib/Information/Bayesian/OneSided.lean) knows the state, there is one
+    condition for every state and one on average (`isBayesianEquilibrium_oneSided_iff`).
+
+**Examples.** Only one player knows [which of two matrices](GameTheoryLib/Examples/Information/PrivateMatrix.lean) is
+played. All equilibria are found, and they form a segment. In
+[quantity competition with a private cost](GameTheoryLib/Examples/Information/PrivateCost.lean) there is one
+equilibrium, also among the mixed strategies. No firm loses on average if the cost becomes public.
+
+**Plan and reading.** [Implementation plan](plans/5L.md) · [Notes on the textbook](plans/MSZ20-errata.md) ·
+[Consumer tests](tests/InformationConsumer.lean) · `[MSZ20]` §§8.2 and 9.4 (historical: `[Har67]`).
+
+### 5M Regret matching
+
+- [x] **Prove that simple adaptive play leads to correlated equilibria.** Every player looks at the payoffs that they
+  would have gained by other actions in the past.
+  - With probabilities [proportional to the positive regrets](GameTheoryLib/Repeated/NoRegret/RegretMatching.lean), the
+    average regrets for all actions are at most zero in the limit, whatever the other players do
+    (`IsRegretMatching.ae_tendsto`). The mean square of their positive parts is at most $|A|B^2/n$ after $n$ rounds.
+  - A player can also balance the regrets for all switches from an action $a$ to an action $b$
+    (`IsSwitchRegretMatching.ae_tendsto`). If all players do so, the
+    [empirical law of play](GameTheoryLib/Repeated/NoRegret/CorrelatedPlay.lean) converges almost surely to the set of
+    correlated equilibria (`ae_tendsto_infDist_of_isSwitchRegretMatching`).
+  - The same holds if all players only compare the other actions with their
+    [last action](GameTheoryLib/Repeated/NoRegret/Inertia.lean), and otherwise repeat it
+    (`ae_tendsto_infDist_of_isInertialMatching`). The mean square of the average regrets is at most of order
+    $n^{-1/5}$.
+
+**Example.** [Matching pennies](GameTheoryLib/Examples/Repeated/PenniesMatching.lean) has one correlated equilibrium.
+So the frequency of every pair of actions converges to $1/4$ in the last procedure.
+
+**Plan and reading.** [Implementation plan and proof](plans/5M.md) · [Consumer tests](tests/RepeatedConsumer.lean) ·
+`[MSZ20]` §14.8 for external regret, `[HMC00]` §§2–3 and `[LT11]` §6.5 for switching and inertia.
 
 ## 6 Extensive-form games
 
@@ -1749,6 +1874,32 @@ if and only if $a+b+c\le2$ and $a,b,c\le1$.
 **Plan & Read.** [Implementation plan](plans/8.md#8e-balanced-games). `[MSZ20]` §18.3, Theorems 18.14
 and 18.19, `[Sha67]` §3 and Theorems 1 and 2, `[Bon63]` Theorem 2.1. Small mistakes in the last two are
 in the notes on [Shapley](plans/Sha67-errata.md) and [Bondareva](plans/Bon63-errata.md).
+
+### 8F Nucleolus
+
+- [x] **Find the fairest division by comparing complaints.** At a payoff vector $x$, a coalition $S$ has the excess
+  $v(S)-x(S)$.
+  - The [nucleolus](GameTheoryLib/Coalitional/Nucleolus.lean) first makes the largest excess as small as possible, then
+    the second largest, and so on. If there are imputations, exactly one is the nucleolus (`existsUnique_mem_nucleolus`).
+    If the core is not empty, the nucleolus is in the core (`nucleolus_eq_prenucleolus`).
+  - The prenucleolus also allows vectors that are not imputations. An efficient vector is the prenucleolus if and only if
+    the coalitions with an excess of at least $a$ form a balanced collection for every $a$, unless there are none. This is
+    [Kohlberg's theorem](GameTheoryLib/Coalitional/Kohlberg.lean) (`mem_prenucleolus_iff`).
+  - An estate $E$ is divided among creditors with the claims $d_i$. A coalition is worth what remains after the claims of
+    all others. A division is the nucleolus of this game if and only if every two creditors divide what they receive
+    together by the [contested garment rule](GameTheoryLib/Coalitional/Bankruptcy.lean)
+    (`mem_nucleolus_bankruptcy_iff`). If $`E\le\frac12\sum_id_i`$, it pays $`\min(d_i/2,l)`$ to creditor $i$, for
+    some $l$.
+
+Players with the same role receive the same payoff, and null players receive nothing. If every player adds at least their
+own worth to every coalition, the nucleolus is the prenucleolus.
+
+**Examples.** Three widows claim $100$, $200$ and $300$. The [Talmud](GameTheoryLib/Examples/Coalitional/Talmud.lean)
+divides an estate of $200$ as $(50,75,75)$, and this is the nucleolus. In the
+[glove game](GameTheoryLib/Examples/Coalitional/Glove.lean), the nucleolus is $(1,0,0)$.
+
+**Plan & Read.** [Implementation plan](plans/8.md#8f-nucleolus). `[MSZ20]` §§21.1–21.5 and 21.8 (historical: `[Sch69]`,
+`[Koh71]`, `[AM85]`).
 
 ---
 

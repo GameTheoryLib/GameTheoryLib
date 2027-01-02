@@ -1,8 +1,10 @@
 module
 
 public import GameTheoryLib.Dynamic.Defs
+public import GameTheoryLib.Dynamic.Differential
 public import GameTheoryLib.Dynamic.Existence
 public import GameTheoryLib.Dynamic.FeedbackNash
+public import GameTheoryLib.Dynamic.FutureSelves
 public import GameTheoryLib.Dynamic.Guarantees
 public import GameTheoryLib.Dynamic.Invariance
 public import GameTheoryLib.Dynamic.InvariantCover
@@ -16,5 +18,6 @@ public import GameTheoryLib.Dynamic.Reachability
 
 Finite-horizon games with causal observations, worst-case guarantees, minimax DP,
 verification and existence of feedback equilibria, zero-sum and coupled LQ Riccati
-equations, controlled invariance, reachability, and invariance covers.
+equations, controlled invariance, reachability, invariance covers, games against future
+selves, and differential games in continuous time.
 -/

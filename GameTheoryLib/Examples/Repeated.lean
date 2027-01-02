@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.Examples.Repeated.BigMatch
 public import GameTheoryLib.Examples.Repeated.BilinearDualAveraging
 public import GameTheoryLib.Examples.Repeated.CoordinationPlay
 public import GameTheoryLib.Examples.Repeated.CoupledQuadraticLearning
@@ -18,6 +19,7 @@ public import GameTheoryLib.Examples.Repeated.NoisyPrisonersDilemma
 public import GameTheoryLib.Examples.Repeated.OneMistake
 public import GameTheoryLib.Examples.Repeated.OnlineLinear
 public import GameTheoryLib.Examples.Repeated.OpposingStates
+public import GameTheoryLib.Examples.Repeated.PenniesMatching
 public import GameTheoryLib.Examples.Repeated.PlanarTargets
 public import GameTheoryLib.Examples.Repeated.PrisonersDilemma
 public import GameTheoryLib.Examples.Repeated.PrivatePayoffRange

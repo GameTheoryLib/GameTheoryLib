@@ -530,6 +530,31 @@ example {f : ℝ → ℝ} (hf : LipschitzWith 1 f) (h : ∀ y, |f y| ≤ 1) :
 
 end GlobalSolutions
 
+section LinearODE
+
+-- A linear equation with a growing coefficient has a solution on every interval.
+example {T : ℝ} (hT : 0 ≤ T) : ∃ y : ℝ → ℝ, y 0 = 1 ∧
+    ∀ t ∈ Set.Icc 0 T, HasDerivWithinAt y (t * y t) (Set.Icc 0 T) t := by
+  simpa using exists_forall_hasDerivWithinAt_clm (L := fun t => t • ContinuousLinearMap.id ℝ ℝ) hT
+    (by fun_prop) 1
+
+end LinearODE
+
+section Riccati
+
+-- The equation `P' = P ^ 2 - 1` with final value zero has a nonnegative solution on every interval.
+example {n : Type*} [Fintype n] [DecidableEq n] {T : ℝ} (hT : 0 ≤ T) : ∃ P : ℝ → Matrix n n ℝ,
+    P T = 0 ∧ (∀ t ∈ Set.Icc 0 T, (P t).PosSemidef) ∧
+      ∀ t ∈ Set.Icc 0 T, HasDerivWithinAt P (P t * P t - 1) (Set.Icc 0 T) t := by
+  obtain ⟨P, hP, hpos, hd⟩ := exists_riccati_of_posSemidef (A := fun _ => 0) (S := fun _ => 1)
+    (Q := fun _ => 1) (W := (0 : Matrix n n ℝ)) hT continuousOn_const continuousOn_const
+    continuousOn_const .zero (fun _ _ => .one) fun _ _ => .one
+  refine ⟨P, hP, hpos, fun t ht => (congrArg (HasDerivWithinAt P · (Set.Icc 0 T) t) ?_).mp (hd t ht)⟩
+  rw [Matrix.transpose_zero, Matrix.zero_mul, Matrix.mul_zero, Matrix.mul_one, add_zero, zero_add,
+    neg_sub]
+
+end Riccati
+
 section Graph
 
 open GraphFlow
@@ -574,6 +599,21 @@ example : IsMinOn id {x : ℝ | x ^ 2 ≤ 0} 0 ∧ HasDerivAt (fun x : ℝ => x 
   simp [this]
 
 end KKT
+
+section LazyChains
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Nontrivial E]
+
+-- For a fair coin between staying and moving, the bound is one over the square root of the time.
+example {Q : E →L[ℝ] E} (hQ : ‖Q‖ ≤ 1) (n : ℕ) :
+    ‖((1 / 2 : ℝ) • 1 + (1 - 1 / 2 : ℝ) • Q) ^ (n + 1) -
+      ((1 / 2 : ℝ) • 1 + (1 - 1 / 2 : ℝ) • Q) ^ n‖ ≤ √(1 / (n + 1)) := by
+  refine (norm_lazy_pow_succ_sub_le hQ (by norm_num) (by norm_num) n).trans_eq ?_
+  congr 1
+  field_simp
+  norm_num
+
+end LazyChains
 
 section LinearPrograms
 
@@ -770,6 +810,21 @@ example {ι : Type*} [Fintype ι] {E : ι → Type*}
 
 end PiL2
 
+section PolynomialBranch
+
+open Polynomial
+open scoped Polynomial.Bivariate
+
+-- A bounded continuous root of a polynomial equation has a limit at zero.
+example {P : ℝ[X][Y]} (hP : P ≠ 0) {v : ℝ → ℝ} (hv : ContinuousOn v (Set.Ioc 0 1))
+    (hB : ∀ x ∈ Set.Ioc (0 : ℝ) 1, |v x| ≤ 1)
+    (h : ∀ x ∈ Set.Ioc (0 : ℝ) 1, P.evalEval x (v x) = 0) :
+    ∃ y C a : ℝ, 0 < a ∧ ∀ x ∈ Set.Ioc (0 : ℝ) 1, |v x - y| ≤ C * x ^ a :=
+  let ⟨y, C, a, ha, _, hC⟩ := exists_abs_sub_le_mul_rpow hP hv hB h
+  ⟨y, C, a, ha, hC⟩
+
+end PolynomialBranch
+
 section PrefixLaws
 
 open Convexity MeasureTheory Trajectory
@@ -822,6 +877,13 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*} [∀ i, Fi
   rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ i), Function.update_self]
   intro j _ hj
   simp [l1Dist, Function.update_of_ne hj]
+
+-- Two coordinates of a product law are independent.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*} (p : ∀ i, StdSimplex ℝ (X i))
+    {i j : ι} (h : i ≠ j) : (independentProduct p).map (fun x k => x (![i, j] k)) =
+      independentProduct fun k : Fin 2 => p (![i, j] k) :=
+  map_independentProduct_comp p fun a b hab => by
+    fin_cases a <;> fin_cases b <;> simp_all
 
 end ProductLaws
 
@@ -1000,6 +1062,21 @@ example {n : ℕ} (x : Fin n → ℝ × ℝ) (hx : ∀ i, 0 < (x i).1) {w : Fin 
 
 end SmallSupport
 
+section SortedValues
+
+-- The order of the indices does not matter.
+example : sortedValues ![(1 : ℝ), 3, 2] = sortedValues ![3, 2, 1] := by
+  rw [← sortedValues_comp_equiv ![(3 : ℝ), 2, 1] (finRotate 3).symm]
+  congr 1
+  ext i
+  fin_cases i <;> rfl
+
+-- A larger maximum counts more than all other values.
+example : sortedValues ![(2 : ℝ), 2] < sortedValues ![3, 0] :=
+  sortedValues_lt_of_forall (D := {0}) (by norm_num) (by norm_num) (by norm_num)
+
+end SortedValues
+
 section StandardFunction
 
 open Filter Topology
@@ -1019,6 +1096,17 @@ example : ¬ ∃ x, Function.IsFixedPt (fun (y : Unit → ℝ≥0) (_ : Unit) =>
   linarith [(x ()).coe_nonneg]
 
 end StandardFunction
+
+section StationaryLaws
+
+open Convexity
+
+-- Every row of a finite Markov chain can be used, so there is a stationary law.
+example {A : Type*} [Finite A] [Nonempty A] (P : A → StdSimplex ℝ A) :
+    ∃ p : StdSimplex ℝ A, p.iConvexComb P = p :=
+  exists_iConvexComb_eq_self P
+
+end StationaryLaws
 
 section StdSimplex
 
