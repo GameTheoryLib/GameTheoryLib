@@ -374,6 +374,8 @@ footer { border-top: 1px solid var(--line); background: var(--paper-alt); color:
   border-bottom: 1px solid var(--line);
 }
 .section-head h2 { margin-right: auto }
+.section-head .button { border-color: var(--accent); color: var(--accent) }
+.section-head .button:hover { background: var(--wash) }
 
 /* Scalable hairline-separated pillar directory */
 .pillar-row {
@@ -1663,11 +1665,12 @@ input.ps-search {
 .paper-invite p + p { margin-top: 12px }
 .paper-invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px }
 .paper-external .paper-authors { color: var(--muted); font-size: .92rem }
-.tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 30px }
-.tracks a { display: block; padding: 15px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper-alt); color: var(--ink) }
+.tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 30px }
+.tracks a { display: block; padding: 15px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper-alt); color: var(--ink) }
 .tracks a:hover { border-color: var(--accent); text-decoration: none }
-.tracks strong { display: block; color: var(--accent) }
+.tracks strong { display: flex; align-items: center; gap: .25rem; margin-bottom: .2rem; color: var(--accent) }
 .tracks span { font-size: .92rem }
+#use, #develop { scroll-margin-top: 20px }
 .nav-drop { position: relative; display: flex; align-items: stretch }
 .nav-drop svg.nav-caret { opacity: .72; stroke-width: 2.2; transform: translateY(1px); transition: opacity .15s, transform .15s }
 .nav-drop:hover svg.nav-caret, .nav-drop:focus-within svg.nav-caret { opacity: 1; transform: translateY(1px) rotate(180deg) }
@@ -1842,6 +1845,7 @@ input.ps-search {
 }
 @media (max-width: 820px) {
   .bar { height: 52px }
+  .tracks { grid-template-columns: 1fr }
   .pillar-row, .examples-grid, .demo { grid-template-columns: 1fr }
   .pillar-row { gap: .45rem }
   .demo .board { padding: 20px 6%; border-right: 0; border-bottom: 1px solid var(--line) }
@@ -1864,7 +1868,6 @@ input.ps-search {
 }
 @media (max-width: 580px) {
   .foot-links { column-gap: .75rem }
-  .tracks { grid-template-columns: 1fr }
   .paper-index { grid-template-columns: 1fr }
   .paper-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
   .paper-table tbody { display: block }
