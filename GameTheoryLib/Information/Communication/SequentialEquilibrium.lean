@@ -29,6 +29,8 @@ variable {Ω M A : Type*} {G : SenderReceiverGame Ω A} {μ : StdSimplex ℝ Ω}
 
 /-- A sequence of completely mixed policy pairs and their induced beliefs
 converges to the assessment. Perturbed policies need not be optimal.
+Since each row has finite support, this condition forces finite message and
+action spaces (`IsConsistentAssessment.finite`). States may be infinite.
 
 Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definitions 7.48–7.49,
 specialized to cheap talk with a fixed prior. -/
@@ -40,18 +42,6 @@ def IsConsistentAssessment (μ : StdSimplex ℝ Ω) (σ : Experiment Ω M) (ρ :
       Experiment.IsPosterior μ (S n) (b n)) ∧
     Tendsto S atTop (𝓝 σ) ∧ Tendsto R atTop (𝓝 ρ) ∧ Tendsto b atTop (𝓝 q)
 
-/-- Everyone optimizes at every information set, given the supplied beliefs.
-In particular, each sender type can deviate to any message.
-
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 7.43. -/
-structure IsSequentiallyRational (G : SenderReceiverGame Ω A) (σ : Experiment Ω M)
-    (ρ : Experiment M A) (q : M → StdSimplex ℝ Ω) : Prop where
-  /-- All messages used in a row maximize that type's sender payoff. -/
-  sender_optimal : ∀ ω, ∀ m ∈ (σ ω).weights.support, ∀ m',
-    (ρ m').iConvexComb (G.senderPayoff ω) ≤ (ρ m).iConvexComb (G.senderPayoff ω)
-  /-- All actions used after a message maximize payoff at its belief. -/
-  receiver_optimal : ∀ m, ∀ a ∈ (ρ m).weights.support, G.IsBestResponse (q m) a
-
 /-- A sequential equilibrium is a consistent, sequentially rational assessment.
 
 Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 7.52. -/
@@ -61,14 +51,6 @@ structure IsSequentialEquilibrium (G : SenderReceiverGame Ω A) (μ : StdSimplex
   consistent : IsConsistentAssessment μ σ ρ q
   /-- Both policies are optimal at every information set. -/
   rational : G.IsSequentiallyRational σ ρ q
-
-/-- Weak perfect Bayesian assessments combine on-path Bayes updating with
-the same sequential rationality test as sequential equilibrium. -/
-theorem isWeakPerfectBayesianEquilibrium_iff :
-    G.IsWeakPerfectBayesianEquilibrium μ σ ρ q ↔
-      Experiment.IsPosterior μ σ q ∧ G.IsSequentiallyRational σ ρ q :=
-  ⟨fun h => ⟨h.isPosterior, h.sender_optimal, h.receiver_optimal⟩,
-    fun h => ⟨h.1, h.2.sender_optimal, h.2.receiver_optimal⟩⟩
 
 /-- Dropping the receiver sequence preserves all the posterior limits. -/
 theorem IsConsistentAssessment.isConsistentPosterior (h : IsConsistentAssessment μ σ ρ q) :
@@ -98,8 +80,7 @@ theorem isConsistentAssessment_iff_isConsistentPosterior [Finite A] :
 exactly the same policies and beliefs. -/
 theorem IsSequentialEquilibrium.isWeakPerfectBayesianEquilibrium
     (h : G.IsSequentialEquilibrium μ σ ρ q) : G.IsWeakPerfectBayesianEquilibrium μ σ ρ q :=
-  isWeakPerfectBayesianEquilibrium_iff.mpr ⟨h.consistent.isConsistentPosterior.isPosterior,
-    h.rational⟩
+  ⟨h.rational, h.consistent.isConsistentPosterior.isPosterior⟩
 
 /-- A sequential assessment gives a Nash pair in the game of cheap-talk policies.
 
@@ -136,10 +117,9 @@ theorem isSequentialEquilibrium_iff :
     G.IsSequentialEquilibrium μ σ ρ q ↔
       G.IsWeakPerfectBayesianEquilibrium μ σ ρ q ∧
         ∀ m, (q m).weights.support ⊆ μ.weights.support := by
-  rw [isWeakPerfectBayesianEquilibrium_iff]
-  exact ⟨fun h => ⟨⟨(isConsistentAssessment_iff.mp h.consistent).1, h.rational⟩,
-    (isConsistentAssessment_iff.mp h.consistent).2⟩,
-    fun h => ⟨isConsistentAssessment_iff.mpr ⟨h.1.1, h.2⟩, h.1.2⟩⟩
+  exact ⟨fun h => ⟨h.isWeakPerfectBayesianEquilibrium,
+    h.consistent.isConsistentPosterior.support_subset⟩,
+    fun h => ⟨isConsistentAssessment_iff.mpr ⟨h.1.isPosterior, h.2⟩, h.1.rational⟩⟩
 
 /-- With a full-support prior the weak and sequential tests agree even for
 fixed beliefs at every unused message. -/
@@ -173,8 +153,8 @@ theorem IsCheapTalkEquilibrium.exists_isSequentialEquilibrium_iff
     obtain ⟨ν, hν⟩ := hr m hm
     exact ⟨ν, fun h' => (hm h').elim, hν⟩
   choose q' hfix hsub hbest using choose_belief
-  exact ⟨q', isSequentialEquilibrium_iff.mpr ⟨⟨hq.isPosterior.congr (fun _ _ => rfl) hfix,
-    hq.sender_optimal, hbest⟩, hsub⟩⟩
+  exact ⟨q', isSequentialEquilibrium_iff.mpr ⟨⟨⟨hq.sender_optimal, hbest⟩,
+    hq.isPosterior.congr (fun _ _ => rfl) hfix⟩, hsub⟩⟩
 
 /-- A constant reply and constant prior belief sustain babbling precisely when
 all actions in the reply are prior best actions. This holds even with null states.
@@ -187,7 +167,7 @@ theorem isSequentialEquilibrium_const_iff (G : SenderReceiverGame Ω A) (μ : St
       ∀ a ∈ r.weights.support, G.IsBestResponse μ a := by
   refine ⟨fun h => (G.isCheapTalkEquilibrium_const_iff μ p r).mp h.isCheapTalkEquilibrium, ?_⟩
   intro hr
-  refine isSequentialEquilibrium_iff.mpr ⟨⟨?_, fun _ _ _ _ => le_rfl, fun _ => hr⟩,
+  refine isSequentialEquilibrium_iff.mpr ⟨⟨⟨fun _ _ _ _ => le_rfl, fun _ => hr⟩, ?_⟩,
     fun _ => Finset.Subset.refl _⟩
   intro m f
   rw [iConvexComb_const, MathlibExtras.iConvexComb_const_mul]

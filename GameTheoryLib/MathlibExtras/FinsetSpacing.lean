@@ -1,9 +1,10 @@
 module
 
 public import Mathlib.Algebra.Order.Group.Defs
-public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Order.Interval.Set.Defs
 
-import Mathlib.Algebra.Order.Group.Unbundled.Basic
+import Mathlib.Data.Finset.Max
 
 /-!
 # Counting separated points in an interval

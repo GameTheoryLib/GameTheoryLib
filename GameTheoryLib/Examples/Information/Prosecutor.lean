@@ -20,8 +20,12 @@ If the investigation finds the truth, the judge convicts with probability `x`. T
 investigation accuses all the guilty and also some of the innocent. The judge then convicts with
 probability `2 * x`, although they know how the prosecutor chose the investigation.
 
-Reference: Kamenica & Gentzkow, *Bayesian Persuasion* (2011), introduction, for `x = 0.3`. The paper
-also says that no other investigation is as good, which is not proved here.
+We prove the optimal value. The uniqueness claim on p. 2591 requires a convention
+for equivalent investigations. Relabeling a signal or splitting it into copies with
+the same posterior can preserve the optimal outcome.
+
+Reference: Kamenica & Gentzkow, *Bayesian Persuasion* (2011), introduction, p. 2591,
+for `x = 0.3`.
 -/
 
 namespace GameTheoryLib.Examples.Prosecutor

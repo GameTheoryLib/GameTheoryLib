@@ -484,11 +484,12 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{definition}[Weak perfect Bayesian equilibrium in cheap talk]
   \label{def:cheap-talk-assessment}
-  \lean{GameTheoryLib.SenderReceiverGame.IsWeakPerfectBayesianEquilibrium}
+  \lean{GameTheoryLib.SenderReceiverGame.IsSequentiallyRational, GameTheoryLib.SenderReceiverGame.IsWeakPerfectBayesianEquilibrium, GameTheoryLib.SenderReceiverGame.isWeakPerfectBayesianEquilibrium_iff}
   \leanok
   \uses{def:sender-receiver, lem:bayes-plausibility}
   An assessment $(\sigma,\rho,q)$ specifies a belief $q_m$ at every
-  message. At each reached message it follows Bayes' rule. At every
+  message. At each reached message it follows Bayes' rule. At unused
+  messages the belief may give positive mass to prior-null states. At every
   message, each action used by the receiver belongs to $R(q_m)$.
   At every state, including states of prior probability zero, each
   message used by the sender maximizes the sender's conditional payoff.
@@ -803,13 +804,14 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{definition}[Sequential equilibrium]
   \label{def:sequential-assessment}
-  \lean{GameTheoryLib.SenderReceiverGame.IsConsistentAssessment, GameTheoryLib.SenderReceiverGame.IsSequentiallyRational, GameTheoryLib.SenderReceiverGame.IsSequentialEquilibrium}
+  \lean{GameTheoryLib.SenderReceiverGame.IsConsistentAssessment, GameTheoryLib.SenderReceiverGame.IsSequentialEquilibrium}
   \leanok
-  \uses{def:posterior-consistency, def:sender-receiver}
+  \uses{def:posterior-consistency, def:cheap-talk-assessment}
   An assessment is consistent when both policies and the receiver's
   beliefs are joint limits of completely mixed policy pairs and their
-  induced beliefs. It is sequentially rational when each sender type
-  optimizes and the receiver optimizes at every message given its belief.
+  induced beliefs. This forces finite message and action spaces because
+  the approximating policies have finitely supported rows. Sequential
+  rationality is the same condition as in the weak assessment.
   Sequential equilibrium requires both properties, as in
   \cite[Definitions~7.43, 7.49 and 7.52]{MaschlerSolanZamir2020}.
   We additionally allow states of prior probability zero. Nature's law
@@ -818,7 +820,7 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{theorem}[Sequential assessment test]
   \label{thm:sequential-assessment}
-  \lean{GameTheoryLib.SenderReceiverGame.isWeakPerfectBayesianEquilibrium_iff, GameTheoryLib.SenderReceiverGame.IsConsistentAssessment.isConsistentPosterior, GameTheoryLib.SenderReceiverGame.IsConsistentAssessment.finite, GameTheoryLib.SenderReceiverGame.isConsistentAssessment_iff_isConsistentPosterior, GameTheoryLib.SenderReceiverGame.IsSequentialEquilibrium.isWeakPerfectBayesianEquilibrium, GameTheoryLib.SenderReceiverGame.IsSequentialEquilibrium.isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.isSequentialEquilibrium_of_isCompletelyMixed, GameTheoryLib.SenderReceiverGame.isConsistentAssessment_iff, GameTheoryLib.SenderReceiverGame.isSequentialEquilibrium_iff, GameTheoryLib.SenderReceiverGame.isSequentialEquilibrium_iff_of_fullSupport, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isSequentialEquilibrium_iff, GameTheoryLib.SenderReceiverGame.isSequentialEquilibrium_const_iff}
+  \lean{GameTheoryLib.SenderReceiverGame.IsConsistentAssessment.isConsistentPosterior, GameTheoryLib.SenderReceiverGame.IsConsistentAssessment.finite, GameTheoryLib.SenderReceiverGame.isConsistentAssessment_iff_isConsistentPosterior, GameTheoryLib.SenderReceiverGame.IsSequentialEquilibrium.isWeakPerfectBayesianEquilibrium, GameTheoryLib.SenderReceiverGame.IsSequentialEquilibrium.isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.isSequentialEquilibrium_of_isCompletelyMixed, GameTheoryLib.SenderReceiverGame.isConsistentAssessment_iff, GameTheoryLib.SenderReceiverGame.isSequentialEquilibrium_iff, GameTheoryLib.SenderReceiverGame.isSequentialEquilibrium_iff_of_fullSupport, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isSequentialEquilibrium_iff, GameTheoryLib.SenderReceiverGame.isSequentialEquilibrium_const_iff}
   \leanok
   \uses{def:sequential-assessment, def:cheap-talk-assessment, def:cheap-talk}
   Let messages and actions be finite. A weak perfect Bayesian assessment

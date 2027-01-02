@@ -95,7 +95,7 @@ the unused message. The prior works as the belief at every message. -/
 theorem isWeakPerfectBayesianEquilibrium (i : Bool) :
     game.IsWeakPerfectBayesianEquilibrium prior (sender true) (receiver (some i))
       (fun _ => prior) := by
-  refine ⟨posterior true, ?_, ?_⟩
+  refine ⟨⟨?_, ?_⟩, posterior true⟩
   · intro ω m hm n
     cases ω with
     | false => simp [game]

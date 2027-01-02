@@ -41,7 +41,7 @@ Bayes' rule leaves the belief after true unrestricted. -/
 theorem isWeakPerfectBayesianEquilibrium :
     game.IsWeakPerfectBayesianEquilibrium prior sender (.deterministic id)
       (Experiment.deterministic id) := by
-  refine ⟨?_, fun _ _ _ _ => by simp [game], ?_⟩
+  refine isWeakPerfectBayesianEquilibrium_iff.mpr ⟨?_, fun _ _ _ _ => by simp [game], ?_⟩
   · intro m f
     cases m <;> simp [prior, sender, Experiment.deterministic]
   · intro m a ha

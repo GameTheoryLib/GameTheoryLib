@@ -48,7 +48,9 @@ noncomputable def quadratic (x : Ω → E) (b : E) : SenderReceiverGame Ω E :=
 variable [InnerProductSpace ℝ E] {x : Ω → E} {b : E} {μ : StdSimplex ℝ Ω}
   {σ : Experiment Ω M} {ρ : Experiment M E} {q : M → StdSimplex ℝ Ω}
 
-attribute [local instance] ConvexSpace.ofModule
+section Mean
+
+variable [ConvexSpace ℝ E] [IsModuleConvexSpace ℝ E]
 
 /-- For a restricted menu the receiver chooses any nearest point to the mean. -/
 theorem isBestResponse_quadraticOn_iff {y : A → E} {a : A} :
@@ -96,6 +98,8 @@ private theorem sender_average (x : Ω → E) (b a : E) (p : StdSimplex ℝ Ω) 
   simp only [quadratic, quadraticOn, id_eq, he, iConvexComb_neg]
   rw [iConvexComb_norm_sub_sq p x (a - b), neg_add, ← sub_eq_add_neg]
 
+end Mean
+
 /-- For every experiment and best reply, the sender bears exactly the receiver's
 mean squared error plus the squared bias. No sender incentive constraint is needed.
 
@@ -105,6 +109,7 @@ theorem IsReceiverBestResponse.quadratic_payoff_eq
     (h : (quadratic x b).IsReceiverBestResponse μ σ ρ) :
     (quadratic x b).senderPolicyPayoff μ σ ρ =
       (quadratic x b).receiverPolicyPayoff μ σ ρ - ‖b‖ ^ 2 := by
+  let : ConvexSpace ℝ E := .ofModule
   obtain ⟨q, hq⟩ := Experiment.exists_isPosterior μ σ
   rw [senderPolicyPayoff_eq_of_isPosterior _ hq, receiverPolicyPayoff_eq_of_isPosterior _ hq,
     ← iConvexComb_const (μ.iConvexComb σ) (‖b‖ ^ 2), ← iConvexComb_sub]
@@ -159,7 +164,7 @@ theorem IsReceiverBestResponse.quadratic_payoff_eq_iff
 variable {ω : Ω} {u v : E}
 
 /-- An action occurs with positive probability exactly when it is a reached posterior mean. -/
-theorem IsReceiverBestResponse.quadratic_mem_iff
+theorem IsReceiverBestResponse.quadratic_mem_iff [ConvexSpace ℝ E] [IsModuleConvexSpace ℝ E]
     (h : (quadratic x b).IsReceiverBestResponse μ σ ρ) (hq : Experiment.IsPosterior μ σ q) :
     u ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support ↔
       ∃ m ∈ (μ.iConvexComb σ).weights.support, u = (q m).iConvexComb x := by
@@ -176,6 +181,7 @@ theorem IsCheapTalkEquilibrium.quadratic_prefer
     (hu : u ∈ (σ.postprocess ρ ω).weights.support)
     (hv : v ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support) :
     (quadratic x b).senderPayoff ω v ≤ (quadratic x b).senderPayoff ω u := by
+  let : ConvexSpace ℝ E := .ofModule
   obtain ⟨q, hq⟩ := Experiment.exists_isPosterior μ σ
   have hr := (isReceiverBestResponse_quadratic_iff hq).mp h.2
   obtain ⟨m, hm, ha⟩ := mem_support_iConvexComb_iff.mp hu
@@ -203,6 +209,7 @@ private theorem projected_bias_le (h : (quadratic x b).IsCheapTalkEquilibrium μ
     (hu : u ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support)
     (hv : v ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support) :
     2 * ⟪b, v - u⟫ ≤ ‖v - u‖ ^ 2 := by
+  let : ConvexSpace ℝ E := .ofModule
   obtain ⟨q, hq⟩ := Experiment.exists_isPosterior μ σ
   obtain ⟨m, hm, rfl⟩ := (h.2.quadratic_mem_iff hq).mp hu
   have hr := (isReceiverBestResponse_quadratic_iff hq).mp h.2 m hm

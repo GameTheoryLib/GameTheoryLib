@@ -63,7 +63,9 @@ variable {G μ σ ρ}
 
 /-- Given an optimistic Stackelberg equilibrium on the same message space, its sender
 payoff bounds the payoff against every receiver best reply, including cheap-talk play.
-Even for finite alphabets the policy spaces can be infinite. -/
+Even for finite alphabets the policy spaces can be infinite. For finite actions,
+`IsReceiverBestResponse.le_optimistic_commitmentValue` in `Commitment` gives
+the bound without requiring a supplied equilibrium. -/
 theorem IsReceiverBestResponse.le_of_isStackelbergEquilibrium
     (h : G.IsReceiverBestResponse μ σ ρ) {σ' : Experiment Ω M} {ρ' : Experiment M A}
     (h' : (G.policyGame μ M).IsStackelbergEquilibrium .optimistic σ' ρ') :

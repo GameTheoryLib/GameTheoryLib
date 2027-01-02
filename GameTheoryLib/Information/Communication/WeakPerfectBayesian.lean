@@ -26,23 +26,38 @@ open Convexity MathlibExtras
 
 variable {Ω M A : Type*} (G : SenderReceiverGame Ω A) (μ : StdSimplex ℝ Ω)
 
+/-- Both policies optimize at every information set, given the supplied beliefs.
+Each sender type can deviate to any message, even at a null state.
+
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 7.43. -/
+structure IsSequentiallyRational (σ : Experiment Ω M) (ρ : Experiment M A)
+    (q : M → StdSimplex ℝ Ω) : Prop where
+  /-- All messages used in a row maximize that type's sender payoff. -/
+  sender_optimal : ∀ ω, ∀ m ∈ (σ ω).weights.support, ∀ m',
+    (ρ m').iConvexComb (G.senderPayoff ω) ≤ (ρ m).iConvexComb (G.senderPayoff ω)
+  /-- All actions used after a message maximize payoff at its belief. -/
+  receiver_optimal : ∀ m, ∀ a ∈ (ρ m).weights.support, G.IsBestResponse (q m) a
+
 /-- Weak perfect Bayesian equilibrium of the two policies with beliefs `q`. The sender
 observes the state, so even at a null state we can compare the payoffs of messages.
 The receiver must justify the whole support of each reply by a single belief.
+At unused messages this belief may assign positive probability to prior-null states.
 
 Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §7.4, Definitions 7.41,
 7.43 and 7.48, specializing rationality to cheap talk with Bayes' rule on path. -/
 structure IsWeakPerfectBayesianEquilibrium (σ : Experiment Ω M) (ρ : Experiment M A)
-    (q : M → StdSimplex ℝ Ω) : Prop where
+    (q : M → StdSimplex ℝ Ω) : Prop extends rational : G.IsSequentiallyRational σ ρ q where
   /-- The receiver updates by Bayes' rule at reached messages. -/
   isPosterior : Experiment.IsPosterior μ σ q
-  /-- Every message used at a state maximizes the sender's payoff at that state. -/
-  sender_optimal : ∀ ω, ∀ m ∈ (σ ω).weights.support, ∀ m',
-    (ρ m').iConvexComb (G.senderPayoff ω) ≤ (ρ m).iConvexComb (G.senderPayoff ω)
-  /-- After every message, the receiver mixes only over best replies to the belief. -/
-  receiver_optimal : ∀ m, ∀ a ∈ (ρ m).weights.support, G.IsBestResponse (q m) a
 
 variable {G μ} {σ : Experiment Ω M} {ρ : Experiment M A} {q : M → StdSimplex ℝ Ω}
+
+/-- Weak perfect Bayesian equilibrium combines on-path Bayes updating with
+sequential rationality at every information set. -/
+theorem isWeakPerfectBayesianEquilibrium_iff :
+    G.IsWeakPerfectBayesianEquilibrium μ σ ρ q ↔
+      Experiment.IsPosterior μ σ q ∧ G.IsSequentiallyRational σ ρ q :=
+  ⟨fun h => ⟨h.isPosterior, h.rational⟩, fun h => ⟨h.2, h.1⟩⟩
 
 /-- Rationality everywhere implies the two on-path best-response tests for Nash.
 
@@ -76,7 +91,7 @@ theorem IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_iff
     obtain ⟨ν, hν⟩ := hρ m hm
     exact ⟨ν, fun hmem => (hm hmem).elim, hν⟩
   choose q' hq' hr' using hbelief
-  refine ⟨q', hq.congr (fun _ _ => rfl) hq', fun ω => ?_, hr'⟩
+  refine ⟨q', ⟨fun ω => ?_, hr'⟩, hq.congr (fun _ _ => rfl) hq'⟩
   by_cases hω : ω ∈ μ.weights.support
   · exact hs ω hω
   · exact hσ ω hω
@@ -98,8 +113,8 @@ theorem IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_of_retrac
   let σ' : Experiment Ω M := fun ω => if ω ∈ μ.weights.support then σ ω else .single (b ω)
   have heq (ω : Ω) (hω : ω ∈ μ.weights.support) : σ' ω = σ ω := ite_eq_left hω
   obtain ⟨hs, ha⟩ := (G.isCheapTalkEquilibrium_iff_of_isPosterior hq).mp h
-  refine ⟨σ', ⟨hq.congr heq (fun m hm => congrArg q (hfix m hm)), ?_,
-    fun m => ha (r m) (hr m)⟩, outcomeLaw_eq_iff.mpr
+  refine ⟨σ', ⟨⟨?_, fun m => ha (r m) (hr m)⟩,
+    hq.congr heq (fun m hm => congrArg q (hfix m hm))⟩, outcomeLaw_eq_iff.mpr
       ⟨fun ω hω => (heq ω hω).symm, fun m hm => congrArg ρ (hfix m hm).symm⟩⟩
   intro ω m hm n
   by_cases hω : ω ∈ μ.weights.support
