@@ -35,6 +35,34 @@ theorem exists_isPosterior (μ : StdSimplex ℝ Ω) (P : Experiment Ω S) :
     exists_mul_iConvexComb_eq μ (L := fun ω => (P ω).weights s) fun ω => (P ω).weights_nonneg s
   exact ⟨q, fun s f => by rw [weights_iConvexComb_apply, hq]⟩
 
+/-- The two factorizations of the joint mass agree, including at null states and signals.
+
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.33(b),
+equation (14.132), written without dividing by the prior mass. -/
+theorem IsPosterior.weights_mul_weights (hq : IsPosterior μ P q) (s : S) (ω : Ω) :
+    (μ.iConvexComb P).weights s * (q s).weights ω = μ.weights ω * (P ω).weights s := by
+  classical
+  have h := hq s fun x => if x = ω then 1 else 0
+  rw [iConvexComb_ite, mul_one] at h
+  rw [h, ← iConvexComb_ite]
+  refine iConvexComb_congr fun x _ => ?_
+  by_cases hx : x = ω <;> simp [hx]
+
+/-- A state and a signal occur together precisely when the signal is reached and its
+posterior gives positive probability to the state. -/
+theorem IsPosterior.mem_support_iff (hq : IsPosterior μ P q) {s : S} {ω : Ω} :
+    s ∈ (μ.iConvexComb P).weights.support ∧ ω ∈ (q s).weights.support ↔
+      ω ∈ μ.weights.support ∧ s ∈ (P ω).weights.support := by
+  simp only [Finsupp.mem_support_iff, ← mul_ne_zero_iff, hq.weights_mul_weights]
+
+/-- Bayes' rule determines the posterior uniquely at every reached signal. -/
+theorem IsPosterior.eq_of_mem_support (hq : IsPosterior μ P q) {q' : S → StdSimplex ℝ Ω}
+    (hq' : IsPosterior μ P q') {s : S} (hs : s ∈ (μ.iConvexComb P).weights.support) :
+    q s = q' s := by
+  ext ω
+  exact mul_left_cancel₀ (Finsupp.mem_support_iff.mp hs)
+    ((hq.weights_mul_weights s ω).trans (hq'.weights_mul_weights s ω).symm)
+
 /-- Changes to the channel at null states and to beliefs at unused signals preserve
 Bayes' rule. -/
 theorem IsPosterior.congr (hq : IsPosterior μ P q) {P' : Experiment Ω S}

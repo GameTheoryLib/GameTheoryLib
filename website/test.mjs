@@ -630,7 +630,8 @@ test('both graph views distinguish static teams from Blackwell experiments', () 
   const groups = {
     Communication: [
       'Basic', 'BestResponse', 'Outcome', 'CheapTalkEquilibrium', 'WeakPerfectBayesian',
-      'PolicyGame', 'Persuasion', 'CheapTalk',
+      'CheapTalkSplitting', 'CheapTalkSupport', 'OptimalCheapTalk', 'PolicyGame',
+      'Persuasion', 'CheapTalk',
     ],
     Experiments: ['Defs', 'Posterior', 'Blackwell'],
     Teams: ['Defs', 'Radner'],

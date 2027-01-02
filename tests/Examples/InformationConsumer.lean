@@ -117,6 +117,38 @@ example (i : Bool) : game.IsCheapTalkEquilibrium prior (sender true) (receiver (
 
 end OffPathAdvice
 
+section PartialDisclosure
+
+open GameTheoryLib.Examples.PartialDisclosure
+
+example : (prior.iConvexComb partialReport).weights.support.card = 3 ∧
+    (prior.iConvexComb fullReport).weights.support.card = 2 := by
+  rw [support_partialReport, support_fullReport]
+  norm_num
+
+-- Dropping the neutral message strictly improves receiver welfare.
+example : game.IsCheapTalkEquilibrium prior fullReport (.deterministic id) ∧
+    game.receiverPolicyPayoff prior partialReport (.deterministic id) <
+      game.receiverPolicyPayoff prior fullReport (.deterministic id) := by
+  refine ⟨isCheapTalkReduction_fullReport.equilibrium, ?_⟩
+  have hp := congrArg Prod.snd payoffs_partialReport
+  have hf := congrArg Prod.snd payoffs_fullReport
+  dsimp only at hp hf
+  rw [hp, hf]
+  norm_num
+
+-- The original pair is attainable on three messages and impossible on two.
+example : (0, 3 / 4) ∈ game.cheapTalkPayoffs prior (Option Bool) ∧
+    (0, 3 / 4) ∉ game.cheapTalkPayoffs prior Bool := by
+  refine ⟨⟨partialReport, .deterministic id, isCheapTalkEquilibrium_partialReport,
+    payoffs_partialReport⟩, ?_⟩
+  rintro ⟨σ, ρ, h, he⟩
+  have hcard := three_le_card_of_payoffs h.2 (congrArg Prod.fst he) (congrArg Prod.snd he)
+  have hle := hcard.trans (Finset.card_le_univ _)
+  norm_num at hle
+
+end PartialDisclosure
+
 section Prosecutor
 
 open GameTheoryLib.Examples.Prosecutor

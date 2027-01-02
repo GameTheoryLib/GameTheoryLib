@@ -774,6 +774,24 @@ run_cmd do
 #print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_of_fullSupport
 #print axioms GameTheoryLib.SenderReceiverGame.exists_isCheapTalkEquilibrium_outcomeLaw_iff
 
+-- Phase 11D · Posterior lotteries and small cheap-talk equilibria
+#print axioms GameTheoryLib.Experiment.IsPosterior.weights_mul_weights
+#print axioms GameTheoryLib.Experiment.IsPosterior.mem_support_iff
+#print axioms GameTheoryLib.Experiment.IsPosterior.eq_of_mem_support
+#print axioms GameTheoryLib.MathlibExtras.exists_isSupportReduction_of_moments
+#print axioms GameTheoryLib.MathlibExtras.exists_isSupportReduction
+#print axioms GameTheoryLib.SenderReceiverGame.isCheapTalkEquilibrium_iff_isCheapTalkSplitting
+#print axioms GameTheoryLib.SenderReceiverGame.isCheapTalkSplitting_iff
+#print axioms GameTheoryLib.SenderReceiverGame.exists_isCheapTalkSplitting_iff
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_small_support_of_moments
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_small_support
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_small_support_eq
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_relabel
+#print axioms GameTheoryLib.SenderReceiverGame.cheapTalkPayoffs_eq_fin
+#print axioms GameTheoryLib.SenderReceiverGame.isCompact_cheapTalkPayoffs
+#print axioms GameTheoryLib.SenderReceiverGame.exists_senderOptimal_isCheapTalkEquilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.exists_receiverOptimal_isCheapTalkEquilibrium
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -899,6 +917,11 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.OffPathAdvice.not_isWeakPerfectBayesianEquilibrium_sender
 #print axioms GameTheoryLib.Examples.OffPathAdvice.isWeakPerfectBayesianEquilibrium
 #print axioms GameTheoryLib.Examples.OffPathAdvice.outcomeLaw_eq
+#print axioms GameTheoryLib.Examples.PartialDisclosure.isCheapTalkEquilibrium_partialReport
+#print axioms GameTheoryLib.Examples.PartialDisclosure.payoffs_partialReport
+#print axioms GameTheoryLib.Examples.PartialDisclosure.payoffs_fullReport
+#print axioms GameTheoryLib.Examples.PartialDisclosure.isCheapTalkReduction_fullReport
+#print axioms GameTheoryLib.Examples.PartialDisclosure.three_le_card_of_payoffs
 #print axioms GameTheoryLib.Examples.RandomizedAdvice.isCheapTalkEquilibrium_coin
 #print axioms GameTheoryLib.Examples.RandomizedAdvice.expectedSenderPayoff_ne_half
 #print axioms GameTheoryLib.Examples.RandomizedAdvice.postprocess_ne_coin

@@ -153,9 +153,9 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   static decentralized teams with Radner optimality, statistical experiments
   with Blackwell comparison for Bayes and minimax risk, the converse
   for Bayes risk with finite states and signals, posterior splitting, and
-  sender–receiver games with local cheap-talk incentives, a normal-form
-  policy game, equivalence of Nash and weak perfect Bayesian outcomes in
-  cheap talk, and Bayesian persuasion.
+  sender–receiver games with a normal-form policy game and Bayesian
+  persuasion. Cheap talk covers local incentives, equivalence of Nash and
+  weak perfect Bayesian outcomes, sharp message bounds and optimal equilibria.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),

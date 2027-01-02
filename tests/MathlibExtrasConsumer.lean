@@ -991,6 +991,21 @@ end SimplexTracking
 
 section SmallSupport
 
+open Convexity
+
+-- Only labels of positive mass can survive. The output type can be infinite.
+example (p : StdSimplex ℝ ℕ) (q : ℕ → StdSimplex ℝ ℝ) (v : ℕ → ℝ) :
+    ∃ p', IsSupportReduction p q p' ∧ p.iConvexComb v ≤ p'.iConvexComb v :=
+  exists_isSupportReduction p q v
+
+-- Fix two additional moments, keeping the support bound independent of the label type.
+example {ι X : Type*} (p : StdSimplex ℝ ι) (q : ι → StdSimplex ℝ X)
+    (u : Fin 2 → ι → ℝ) :
+    ∃ p' : StdSimplex ℝ ι, p'.weights.support.card ≤ (p.iConvexComb q).weights.support.card + 2 ∧
+      ∀ j, p'.iConvexComb (u j) = p.iConvexComb (u j) := by
+  obtain ⟨p', h, he, -⟩ := exists_isSupportReduction_of_moments p q u 0
+  exact ⟨p', h.card_le, he⟩
+
 -- A point of the plane is a combination of at most two of the given vectors.
 example {n : ℕ} (x : Fin n → ℝ × ℝ) (hx : ∀ i, 0 < (x i).1) {w : Fin n → ℝ} (hw : ∀ i, 0 ≤ w i) :
     ∃ w' : Fin n → ℝ, ∑ i, w' i • x i = ∑ i, w i • x i ∧ {i | w' i ≠ 0}.ncard ≤ 2 := by

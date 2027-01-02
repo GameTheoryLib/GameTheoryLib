@@ -109,7 +109,7 @@ GameTheoryLib/
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
 │   ├── SimplexTopology.lean              neighborhoods in the simplex
 │   ├── SimplexTracking.lean              exact discounted frequencies and uniform tail bounds
-│   ├── SmallSupport.lean                 nonnegative combinations with few terms
+│   ├── SmallSupport.lean                 short combinations and moment-preserving mixtures
 │   ├── StandardFunction.lean             monotone scalable maps, unique fixed points & convergence
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
@@ -226,6 +226,9 @@ GameTheoryLib/
 │       ├── Outcome.lean                    joint law and identification of on-path policies
 │       ├── CheapTalkEquilibrium.lean       local deviations, equilibrium and babbling
 │       ├── WeakPerfectBayesian.lean        off-path beliefs and equivalence of Nash outcomes
+│       ├── CheapTalkSplitting.lean         posterior lotteries and sender incentives
+│       ├── CheapTalkSupport.lean           message bounds, relabeling and equilibrium payoffs
+│       ├── OptimalCheapTalk.lean           compact payoff sets and optimal equilibria
 │       ├── PolicyGame.lean                 policy Nash and Stackelberg bridges
 │       ├── Persuasion.lean                 optimal experiments and the value of commitment
 │       └── CheapTalk.lean                  comparison with commitment and the original API
@@ -471,6 +474,10 @@ Active module flow:
   Information/Experiments/{Blackwell, Posterior} + Information/Communication/Basic ──► Information/Communication/BestResponse
   Information/Communication/BestResponse ──► Information/Communication/{CheapTalkEquilibrium, Persuasion}
   Information/Communication/{CheapTalkEquilibrium, Outcome} ──► Information/Communication/WeakPerfectBayesian
+  Information/Communication/CheapTalkEquilibrium ──► Information/Communication/CheapTalkSplitting
+  MathlibExtras/StdSimplex ──► MathlibExtras/SmallSupport
+  MathlibExtras/SmallSupport + Information/Communication/CheapTalkSplitting ──► Information/Communication/CheapTalkSupport
+  Information/Communication/CheapTalkSupport ──► Information/Communication/OptimalCheapTalk
   NormalForm/Stackelberg + Information/Communication/CheapTalkEquilibrium ──► Information/Communication/PolicyGame
   MathlibExtras/{ConcaveEnvelope, SmallSupport} ──► Information/Communication/Persuasion
   Information/Communication/{CheapTalkEquilibrium, Persuasion} ──► Information/Communication/CheapTalk

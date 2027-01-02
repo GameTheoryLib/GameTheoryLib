@@ -34,7 +34,9 @@ randomization over prior best actions.
 
 ## Average over the posterior
 
-In Remark 18.1.1 (p. 670) the displayed objective leaves the state $m$ free.
+Remark 18.1.1 (p. 670) introduces the observed message as $x$ and then
+conditions on $\gamma^e(m)=y$. Read $y$ as the same $x$ in this noiseless
+model. The displayed objective leaves the state $m$ free.
 For a selected receiver reply $a(q)$ at each posterior $q$, the sender minimizes
 
 ```math
@@ -46,6 +48,9 @@ The inner integral averages over the state given the signal. For randomized
 replies also average over the action law. [Posterior.lean](../GameTheoryLib/Information/Experiments/Posterior.lean)
 proves the finite-support averaging identity and realizes a prescribed law
 of labels. With a fixed message alphabet, the labels must fit that alphabet.
+The [cheap-talk representation](../GameTheoryLib/Information/Communication/CheapTalkSplitting.lean)
+retains a reply lottery at each label and checks sender incentives separately.
+The remark itself concerns commitment.
 
 ## Ties and atoms in scalar cheap talk
 

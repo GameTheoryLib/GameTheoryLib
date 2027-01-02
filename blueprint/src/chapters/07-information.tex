@@ -13,10 +13,10 @@ statistical channels and information design govern optimality and equilibrium.
         how to simulate a garbled signal and compares optimal risks.
         \leanmod{GameTheoryLib.Information.Experiments.BlackwellConverse}
         recovers the garbling from the comparison of Bayes risks.
-  \item \textbf{Strategic communication (Phases~5E and 11A--11C).}
+  \item \textbf{Strategic communication (Phases~5E and 11A--11D).}
         \leanmod{GameTheoryLib.Information.Communication} characterizes cheap-talk
         equilibria by local incentives, identifies their weak perfect Bayesian
-        outcomes and computes the value of persuasion.
+        outcomes, bounds the number of messages and computes the value of persuasion.
 \end{itemize}
 Consistent with \texttt{ARCHITECTURE.md}, teams and experiments are formulated
 in cost/loss-minimizing form, whereas strategic communication (persuasion and
@@ -566,19 +566,37 @@ cheap talk) uses payoff-maximizing form.
   spaces finite.
 \end{proof}
 
-\begin{definition}[Bayesian persuasion and indirect sender value]
-  \label{def:bayesian-persuasion}
-  \lean{GameTheoryLib.SenderReceiverGame.senderValue, GameTheoryLib.SenderReceiverGame.exists_isBestResponse_eq_senderValue}
+\begin{theorem}[Cheap talk in posterior coordinates]
+  \label{thm:cheap-talk-splitting}
+  \lean{GameTheoryLib.Experiment.IsPosterior.weights_mul_weights, GameTheoryLib.Experiment.IsPosterior.mem_support_iff, GameTheoryLib.Experiment.IsPosterior.eq_of_mem_support, GameTheoryLib.SenderReceiverGame.IsCheapTalkSplitting, GameTheoryLib.SenderReceiverGame.senderPolicyPayoff_eq_of_isPosterior, GameTheoryLib.SenderReceiverGame.isCheapTalkEquilibrium_iff_isCheapTalkSplitting, GameTheoryLib.SenderReceiverGame.isCheapTalkSplitting_iff, GameTheoryLib.SenderReceiverGame.exists_isCheapTalkSplitting_iff, GameTheoryLib.SenderReceiverGame.IsCheapTalkSplitting.reweight}
   \leanok
-  \uses{def:sender-receiver}
-  For persuasion let $\Omega$ and $A$ be finite with $A$ nonempty.
-  The sender commits to an experiment. The receiver chooses a best action at
-  the resulting belief, resolving ties in the sender's favor
-  \cite[\S I]{KamenicaGentzkow2011}. The sender's indirect payoff at $q$ is
-  \[
-    \hat{u}(q)=\max_{a\in R(q)}\sum_\omega q(\omega)u_S(\omega,a).
-  \]
-\end{definition}
+  \uses{thm:cheap-talk-local, lem:bayes-plausibility}
+  Fix a message law $\tau$, posteriors $q_m$ and reply lotteries $\rho_m$.
+  Different labels may have the same posterior. A cheap-talk equilibrium
+  implements these data exactly when the following conditions hold.
+  \begin{enumerate}
+    \item $\sum_m\tau(m)q_m=\mu_0$.
+    \item At every reached $m$, each action used by $\rho_m$ belongs to $R(q_m)$.
+    \item If $\tau(m)q_m(\omega)>0$, then
+      $\sum_a\rho_m(a)u_S(\omega,a)\ge\sum_a\rho_n(a)u_S(\omega,a)$
+      for every $n\in M$.
+  \end{enumerate}
+  If unused replies can be chosen freely, comparing reached labels suffices.
+  Both players' payoffs are given by
+  $\sum_m\tau(m)\sum_a\rho_m(a)\sum_\omega q_m(\omega)u_i(\omega,a)$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Bayes' rule gives $\tau(m)q_m(\omega)=\mu_0(\omega)\sigma(m\mid\omega)$.
+  This identity works even at null events. It gives the payoff formula and
+  converts the local tests in Theorem~\ref{thm:cheap-talk-local} into the
+  last two conditions. For the converse use Lemma~\ref{lem:bayes-plausibility}
+  to realize the prescribed labels and posteriors, as in the splitting
+  construction of~\cite[Exercise~14.33(b)]{MaschlerSolanZamir2020}.
+  If free to do so, fill unused labels with a reached reply. The sender
+  then has exactly the same choices of reply as among the reached messages.
+\end{proof}
 
 \begin{lemma}[Few terms are enough]
   \label{lem:small-support}
@@ -596,6 +614,116 @@ cheap talk) uses payoff-maximizing form.
   vectors. Choose its sign so that $\sum_i g_i v_i \ge 0$. Some $g_i$ is negative, because all vectors
   are on one side. Add a multiple of $g$ to $w$ until the first weight reaches zero, and repeat.
 \end{proof}
+
+\begin{lemma}[Reweighting a mixture with prescribed moments]
+  \label{lem:small-mixture}
+  \lean{GameTheoryLib.MathlibExtras.IsSupportReduction, GameTheoryLib.MathlibExtras.exists_isSupportReduction_of_moments, GameTheoryLib.MathlibExtras.exists_isSupportReduction}
+  \leanok
+  \uses{lem:small-support}
+  Let $\sum_m\tau(m)q_m$ be a mixture of finitely supported laws with
+  $d$ points in its support. One can reweight the positive-weight labels
+  to preserve the mixture and $k$ further averages of functions of the
+  label, without decreasing another specified average. At most $d+k$
+  positive weights suffice.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Each positive-weight component is supported on the mixture's support.
+  Append the $k$ function values to its $d$ probabilities. The linear
+  functional summing just the first $d$ coordinates is one on each
+  vector. Apply Lemma~\ref{lem:small-support} to the positive-weight
+  labels. The preserved coordinates imply that the new weights sum to
+  one and that all required averages agree.
+\end{proof}
+
+\begin{theorem}[Reducing reached messages]
+  \label{thm:cheap-talk-support}
+  \lean{GameTheoryLib.SenderReceiverGame.IsCheapTalkReduction, GameTheoryLib.SenderReceiverGame.IsSenderBestResponse.interim_payoff_eq, GameTheoryLib.SenderReceiverGame.IsCheapTalkReduction.senderPolicyPayoff_eq, GameTheoryLib.SenderReceiverGame.IsCheapTalkReduction.support_subset_of_mem, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_small_support_of_moments, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_small_support, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_small_support_eq}
+  \leanok
+  \uses{thm:cheap-talk-splitting, lem:small-mixture}
+  Let $d$ be the size of the prior support. Every equilibrium admits
+  another on the same alphabet with the same receiver policy and at most
+  $d$ reached messages. Each positive-prior sender type keeps its payoff,
+  the receiver weakly gains, and the retained posteriors stay fixed.
+  Preserving $k$ further averages requires at most $d+k$ reached messages.
+  In particular $d+1$ suffice to match both payoffs exactly.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Apply Lemma~\ref{lem:small-mixture} to the posterior lottery, with
+  the conditional receiver payoff as objective. The incentive inequalities
+  in Theorem~\ref{thm:cheap-talk-splitting} persist because the new weights
+  activate no new label and the sender still faces the same alternatives.
+  Each positive-prior type mixes among a subset of its original messages,
+  all of which were optimal. For exact payoff preservation also prescribe
+  the average of the conditional receiver payoff.
+\end{proof}
+
+\begin{theorem}[Compact cheap-talk payoffs and optimal equilibria]
+  \label{thm:optimal-cheap-talk}
+  \lean{GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_relabel, GameTheoryLib.SenderReceiverGame.cheapTalkPayoffs, GameTheoryLib.SenderReceiverGame.cheapTalkPayoffs_mono, GameTheoryLib.SenderReceiverGame.cheapTalkPayoffs_eq_fin, GameTheoryLib.SenderReceiverGame.isCompact_setOf_isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.isCompact_cheapTalkPayoffs, GameTheoryLib.SenderReceiverGame.exists_senderOptimal_isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.exists_receiverOptimal_isCheapTalkEquilibrium}
+  \leanok
+  \uses{thm:cheap-talk-support, thm:cheap-talk-splitting}
+  The equilibrium payoff set increases under alphabet inclusion and
+  stabilizes at $d+1$ messages. With finite actions this set is compact
+  for every alphabet. If actions and messages are both nonempty, each
+  player attains their highest equilibrium payoff.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Embed the reached labels into the target alphabet, copying a reached
+  reply at spare labels. This preserves incentives and both payoffs.
+  Theorem~\ref{thm:cheap-talk-support} therefore reduces the payoff set on
+  an infinite alphabet to that on $d+1$ messages. For finite messages and
+  actions, policies form a compact product of simplices. Both payoffs
+  are continuous as finite sums over the prior support, messages and
+  actions. Each fixed policy deviation gives a closed inequality. Their
+  intersection is compact, as is its image under the payoff map. Babbling
+  gives nonemptiness, so both coordinate functions attain their maxima.
+\end{proof}
+
+\begin{proposition}[Partial disclosure needs the extra message]
+  \label{prop:partial-disclosure}
+  \lean{GameTheoryLib.Examples.PartialDisclosure.game, GameTheoryLib.Examples.PartialDisclosure.prior, GameTheoryLib.Examples.PartialDisclosure.partialReport, GameTheoryLib.Examples.PartialDisclosure.fullReport, GameTheoryLib.Examples.PartialDisclosure.isCheapTalkEquilibrium_partialReport, GameTheoryLib.Examples.PartialDisclosure.payoffs_partialReport, GameTheoryLib.Examples.PartialDisclosure.payoffs_fullReport, GameTheoryLib.Examples.PartialDisclosure.support_partialReport, GameTheoryLib.Examples.PartialDisclosure.support_fullReport, GameTheoryLib.Examples.PartialDisclosure.isCheapTalkReduction_fullReport, GameTheoryLib.Examples.PartialDisclosure.three_le_card_of_payoffs}
+  \leanok
+  \uses{thm:cheap-talk-support, thm:cheap-talk-splitting}
+  The state is a fair bit. A correct guess earns the receiver one,
+  abstention earns half and a wrong guess earns zero. The sender loses
+  one on a wrong guess and earns zero otherwise. Revealing the bit half
+  the time and otherwise recommending abstention gives equilibrium payoffs
+  $(0,3/4)$. Full disclosure gives $(0,1)$ using two messages. The first
+  pair requires at least three, even with randomized replies.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Following either recommendation policy is optimal and the sender
+  never induces a wrong guess. Conversely, zero sender payoff rules out
+  every wrong guess of positive probability. At each reached message
+  select an action in the receiver's support. Its conditional payoff equals
+  the reply's average by indifference. A guess must be correct with
+  certainty and abstention is optimal only at the fair posterior.
+  The probability of state one and the conditional receiver payoff are
+  therefore $(0,1)$, $(1,1)$ or $(1/2,1/2)$. Averaging to $(1/2,3/4)$
+  requires weights $1/4,1/4,1/2$, so all three labels are necessary.
+\end{proof}
+
+\begin{definition}[Bayesian persuasion and indirect sender value]
+  \label{def:bayesian-persuasion}
+  \lean{GameTheoryLib.SenderReceiverGame.senderValue, GameTheoryLib.SenderReceiverGame.exists_isBestResponse_eq_senderValue}
+  \leanok
+  \uses{def:sender-receiver}
+  For persuasion let $\Omega$ and $A$ be finite with $A$ nonempty.
+  The sender commits to an experiment. The receiver chooses a best action at
+  the resulting belief, resolving ties in the sender's favor
+  \cite[\S I]{KamenicaGentzkow2011}. The sender's indirect payoff at $q$ is
+  \[
+    \hat{u}(q)=\max_{a\in R(q)}\sum_\omega q(\omega)u_S(\omega,a).
+  \]
+\end{definition}
 
 \begin{theorem}[Concavification value theorem for Bayesian persuasion]
   \label{thm:concavification}
