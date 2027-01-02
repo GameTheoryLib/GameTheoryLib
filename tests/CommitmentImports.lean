@@ -2,6 +2,7 @@ import GameTheoryLib.Information.Communication.Commitment
 
 assert_not_imported GameTheoryLib.Information.Communication.CheapTalkSplitting
 assert_not_imported GameTheoryLib.Information.Communication.OptimalCheapTalk
+assert_not_imported GameTheoryLib.Information.Communication.SequentialOutcome
 assert_not_imported GameTheoryLib.Information.Communication.CommitmentComparison
 assert_not_imported GameTheoryLib.Information.Communication.Quadratic
 

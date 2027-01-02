@@ -16,6 +16,8 @@ public import GameTheoryLib.Information.Communication.PolicyGame
 public import GameTheoryLib.Information.Communication.PolicyTopology
 public import GameTheoryLib.Information.Communication.Quadratic
 public import GameTheoryLib.Information.Communication.ScalarCheapTalk
+public import GameTheoryLib.Information.Communication.SequentialEquilibrium
+public import GameTheoryLib.Information.Communication.SequentialOutcome
 public import GameTheoryLib.Information.Communication.StackelbergResponse
 public import GameTheoryLib.Information.Communication.WeakPerfectBayesian
 

@@ -1212,6 +1212,29 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*}
 
 end StdSimplex
 
+section StdSimplexTopology
+
+open Convexity Filter Topology
+
+-- Even on an infinite type, limits on a common finite support use Mathlib's simplex topology.
+example {f : ℕ → StdSimplex ℝ ℕ} {p : StdSimplex ℝ ℕ}
+    (hs : ∀ n, (f n).weights.support ⊆ p.weights.support)
+    (h : ∀ x, Tendsto (fun n => (f n).weights x) atTop (𝓝 (p.weights x))) :
+    Tendsto f atTop (𝓝 p) :=
+  tendsto_of_tendsto_weights_of_support_subset hs (Finset.Subset.refl _) h
+
+-- A first-order zero rate is compatible with strict positivity throughout the sequence.
+example {t : ℕ → ℝ} (ht : ∀ n, 0 < t n) (hz : Tendsto t atTop (𝓝 0)) :
+    ∃ f : ℕ → StdSimplex ℝ (Fin 3), (∀ n i, 0 < (f n).weights i) ∧
+      Tendsto (fun n => (f n).weights 1 / t n) atTop (𝓝 2) ∧
+      Tendsto (fun n => (f n).weights 2 / t n) atTop (𝓝 0) := by
+  obtain ⟨f, _, hr⟩ := exists_tendsto_pos_weights (.single (0 : Fin 3))
+    (fun i => if i = 1 then 2 else 0) (by intro i; split <;> norm_num) ht hz
+  exact ⟨fun n => (f n).val, fun n => (f n).property,
+    by simpa using hr 1 (by simp), by simpa using hr 2 (by simp)⟩
+
+end StdSimplexTopology
+
 section StepSizes
 
 open Filter Topology

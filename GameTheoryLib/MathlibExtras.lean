@@ -55,6 +55,7 @@ public import GameTheoryLib.MathlibExtras.SquaredLoss
 public import GameTheoryLib.MathlibExtras.StandardFunction
 public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.MathlibExtras.StdSimplexPMF
+public import GameTheoryLib.MathlibExtras.StdSimplexTopology
 public import GameTheoryLib.MathlibExtras.StepSizes
 public import GameTheoryLib.MathlibExtras.StrongConvexity
 public import GameTheoryLib.MathlibExtras.TrajectoryMeasure

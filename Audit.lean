@@ -875,6 +875,40 @@ run_cmd do
 #print axioms GameTheoryLib.SenderReceiverGame.senderCheapTalkValue_eq_optimistic_iff
 #print axioms GameTheoryLib.SenderReceiverGame.senderCheapTalkValue_lt_optimistic_iff
 
+-- Phase 11I · Sequential equilibrium in cheap talk
+#print axioms GameTheoryLib.MathlibExtras.tendsto_of_tendsto_weights_of_support_subset
+#print axioms GameTheoryLib.MathlibExtras.exists_tendsto_pos_weights
+#print axioms GameTheoryLib.Experiment.IsCompletelyMixed.finite
+#print axioms GameTheoryLib.Experiment.IsCompletelyMixed.mem_support
+#print axioms GameTheoryLib.Experiment.IsPosterior.isConsistentPosterior
+#print axioms GameTheoryLib.Experiment.isPosterior_of_tendsto
+#print axioms GameTheoryLib.Experiment.IsConsistentPosterior.isPosterior
+#print axioms GameTheoryLib.Experiment.IsConsistentPosterior.support_subset
+#print axioms GameTheoryLib.Experiment.tendsto_posterior_of_tendsto_scaled_joint
+#print axioms GameTheoryLib.Experiment.exists_tendsto_isCompletelyMixed
+#print axioms GameTheoryLib.Experiment.IsPosterior.isConsistentPosterior_of_support_subset
+#print axioms GameTheoryLib.Experiment.isConsistentPosterior_iff
+#print axioms GameTheoryLib.Experiment.isConsistentPosterior_single_iff
+#print axioms GameTheoryLib.SenderReceiverGame.isWeakPerfectBayesianEquilibrium_iff
+#print axioms GameTheoryLib.SenderReceiverGame.IsConsistentAssessment.isConsistentPosterior
+#print axioms GameTheoryLib.SenderReceiverGame.IsConsistentAssessment.finite
+#print axioms GameTheoryLib.SenderReceiverGame.isConsistentAssessment_iff_isConsistentPosterior
+#print axioms GameTheoryLib.SenderReceiverGame.IsSequentialEquilibrium.isWeakPerfectBayesianEquilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.IsSequentialEquilibrium.isCheapTalkEquilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.isSequentialEquilibrium_of_isCompletelyMixed
+#print axioms GameTheoryLib.SenderReceiverGame.isConsistentAssessment_iff
+#print axioms GameTheoryLib.SenderReceiverGame.isSequentialEquilibrium_iff
+#print axioms GameTheoryLib.SenderReceiverGame.isSequentialEquilibrium_iff_of_fullSupport
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isSequentialEquilibrium_iff
+#print axioms GameTheoryLib.SenderReceiverGame.isSequentialEquilibrium_const_iff
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isSequentialEquilibrium_of_retraction
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isSequentialEquilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isSequentialEquilibrium_of_fullSupport
+#print axioms GameTheoryLib.SenderReceiverGame.exists_isSequentialEquilibrium_outcomeLaw_iff
+#print axioms GameTheoryLib.SenderReceiverGame.mem_cheapTalkPayoffs_iff_exists_isSequentialEquilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.exists_isSequentialEquilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.exists_isSequentialEquilibrium_isMaxOn
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -1023,6 +1057,11 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BiasedAdvice.concaveEnvelope_eq
 #print axioms GameTheoryLib.Examples.BiasedAdvice.commitment_gap_le
 #print axioms GameTheoryLib.Examples.BiasedAdvice.commitment_gap_eq
+#print axioms GameTheoryLib.Examples.ImpossibleAdvice.isWeakPerfectBayesianEquilibrium
+#print axioms GameTheoryLib.Examples.ImpossibleAdvice.sequential_iff
+#print axioms GameTheoryLib.Examples.ImpossibleAdvice.not_exists_isSequentialEquilibrium
+#print axioms GameTheoryLib.Examples.ImpossibleAdvice.isSequentialEquilibrium
+#print axioms GameTheoryLib.Examples.ImpossibleAdvice.outcomeLaw_eq
 #print axioms GameTheoryLib.Examples.LoanApproval.not_bddAbove_range_senderValue
 #print axioms GameTheoryLib.Examples.LoanApproval.senderValue_prior
 #print axioms GameTheoryLib.Examples.LoanApproval.isOptimalRule_report

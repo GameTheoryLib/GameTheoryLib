@@ -426,6 +426,136 @@ example {P : Experiment Ω S} {δ : S → A} (hδ : G.IsOptimalRule μ P δ) {a 
 
 end Communication
 
+section Sequential
+
+open Convexity Experiment Filter Topology SenderReceiverGame
+
+variable {Ω M A : Type*} {μ : StdSimplex ℝ Ω} {σ : Experiment Ω M}
+  {ρ : Experiment M A} {q : M → StdSimplex ℝ Ω} {G : SenderReceiverGame Ω A}
+
+-- Reconstruct Bayes' rule on path directly from the defining sequence.
+example (h : IsConsistentAssessment μ σ ρ q) : IsPosterior μ σ q := by
+  obtain ⟨S, _, b, hb, hS, _, hq⟩ := h
+  exact isPosterior_of_tendsto (fun n => (hb n).2.2) hS hq
+
+example (h : IsConsistentAssessment μ σ ρ q) (m : M) {ω : Ω} (hω : μ.weights ω = 0) :
+    (q m).weights ω = 0 :=
+  Finsupp.notMem_support_iff.mp fun hw =>
+    Finsupp.mem_support_iff.mp (h.isConsistentPosterior.support_subset m hw) hω
+
+-- With finite-support rows, completely mixed policies rule out infinite output types.
+example (h : G.IsSequentialEquilibrium μ σ ρ q) : Finite M ∧ Finite A :=
+  h.consistent.finite
+
+example (h : σ.IsCompletelyMixed) (hq : IsPosterior μ σ q) (m : M) :
+    (q m).weights.support = μ.weights.support := by
+  apply Finset.Subset.antisymm ((hq.isConsistentPosterior h).support_subset m)
+  intro ω hω
+  exact (hq.mem_support_iff.mpr ⟨hω, Finsupp.mem_support_iff.mpr (h ω m).ne'⟩).2
+
+-- A signal with asymptotic likelihood t in each possible state reveals nothing in the limit.
+example {t : ℕ → ℝ} {S : ℕ → Experiment Ω M} {b : ℕ → M → StdSimplex ℝ Ω}
+    (m : M) (hS : ∀ n, (S n).IsCompletelyMixed) (hb : ∀ n, IsPosterior μ (S n) (b n))
+    (h : ∀ ω ∈ μ.weights.support,
+      Tendsto (fun n => (S n ω).weights m / t n) atTop (𝓝 1)) :
+    Tendsto (fun n => b n m) atTop (𝓝 μ) := by
+  refine tendsto_posterior_of_tendsto_scaled_joint (t := t) one_ne_zero (Finset.Subset.refl _)
+    hb (fun n => (hS n).mem_support μ m) fun ω hω => ?_
+  simpa using (h ω hω).const_mul (μ.weights ω)
+
+-- Two different boundary beliefs at unused messages must come from the same sequence.
+example (p : StdSimplex ℝ ℕ) (h : ∀ x : Bool, x.toNat ∈ p.weights.support) :
+    IsConsistentPosterior p (fun _ => .single (none : Option Bool))
+      (fun m => m.elim p fun x => .single x.toNat) := by
+  apply IsPosterior.isConsistentPosterior_of_support_subset
+  · intro m f
+    rw [iConvexComb_const, MathlibExtras.iConvexComb_const_mul]
+    cases m <;> simp
+  · rintro (_ | x)
+    · exact Finset.Subset.refl _
+    · simpa using h x
+
+variable [Finite M] [Finite A]
+
+example (h : IsPosterior μ σ q) : IsConsistentAssessment μ σ ρ q ↔
+    ∀ m, (q m).weights.support ⊆ μ.weights.support :=
+  isConsistentAssessment_iff.trans (and_iff_right h)
+
+example (h : IsConsistentPosterior μ σ q) :
+    ∃ R : ℕ → Experiment M A, (∀ n, (R n).IsCompletelyMixed) ∧ Tendsto R atTop (𝓝 ρ) := by
+  obtain ⟨_, R, _, hR, _, hlim, _⟩ :=
+    (isConsistentAssessment_iff_isConsistentPosterior (ρ := ρ)).mpr h
+  exact ⟨R, fun n => (hR n).2.1, hlim⟩
+
+example (ω : Ω) (h : IsConsistentPosterior (.single ω) σ q) (m : M) :
+    q m = .single ω :=
+  congrFun (isConsistentPosterior_single_iff.mp h) m
+
+example (p : StdSimplex ℝ M) (hq : IsPosterior μ (fun _ => p) q)
+    (hs : ∀ m, (q m).weights.support ⊆ μ.weights.support) :
+    IsConsistentPosterior μ (fun _ => p) q :=
+  isConsistentPosterior_iff.mpr ⟨hq, hs⟩
+
+example (π : StdSimplex ℝ (Ω × M × A)) :
+    (∃ σ ρ q, G.IsSequentialEquilibrium μ σ ρ q ∧ outcomeLaw μ σ ρ = π) ↔
+      ∃ σ ρ q, G.IsWeakPerfectBayesianEquilibrium μ σ ρ q ∧ outcomeLaw μ σ ρ = π :=
+  (G.exists_isSequentialEquilibrium_outcomeLaw_iff μ π).trans
+    (G.exists_isCheapTalkEquilibrium_outcomeLaw_iff μ π)
+
+example (h : G.IsWeakPerfectBayesianEquilibrium μ σ ρ q)
+    (hμ : ∀ ω, ω ∈ μ.weights.support) : G.IsSequentialEquilibrium μ σ ρ q :=
+  (isSequentialEquilibrium_iff_of_fullSupport hμ).mpr h
+
+example (h : G.IsSequentialEquilibrium μ σ ρ q) :
+    Experiment.IsPosterior μ σ q ∧ G.IsSequentiallyRational σ ρ q :=
+  isWeakPerfectBayesianEquilibrium_iff.mp h.isWeakPerfectBayesianEquilibrium
+
+-- A single supported belief must work for all actions used in an unused reply.
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (hs : ∃ q, G.IsSequentialEquilibrium μ σ ρ q)
+    {m : M} (hm : m ∉ (μ.iConvexComb σ).weights.support) :
+    ∃ ν : StdSimplex ℝ Ω, ν.weights.support ⊆ μ.weights.support ∧
+      ∀ a ∈ (ρ m).weights.support, G.IsBestResponse ν a :=
+  (h.exists_isSequentialEquilibrium_iff.mp hs).2 m hm
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (hq : IsPosterior μ σ q)
+    (r : M → M) (hr : ∀ m, r m ∈ (μ.iConvexComb σ).weights.support)
+    (hfix : ∀ m ∈ (μ.iConvexComb σ).weights.support, r m = m) :
+    ∃ σ', G.IsSequentialEquilibrium μ σ' (ρ ∘ r) (q ∘ r) ∧
+      G.receiverPolicyPayoff μ σ ρ = G.receiverPolicyPayoff μ σ' (ρ ∘ r) := by
+  obtain ⟨σ', hp, he⟩ := h.exists_isSequentialEquilibrium_of_retraction hq r hr hfix
+  exact ⟨σ', hp, G.receiverPolicyPayoff_eq_of_outcomeLaw_eq he⟩
+
+example (h : G.IsCheapTalkEquilibrium μ σ ρ) (hμ : ∀ ω, ω ∈ μ.weights.support) :
+    ∃ ρ' q, G.IsSequentialEquilibrium μ σ ρ' q ∧
+      G.senderPolicyPayoff μ σ ρ = G.senderPolicyPayoff μ σ ρ' := by
+  obtain ⟨ρ', q, hp, he⟩ := h.exists_isSequentialEquilibrium_of_fullSupport hμ
+  exact ⟨ρ', q, hp, G.senderPolicyPayoff_eq_of_outcomeLaw_eq he⟩
+
+variable (G μ) (M : Type*) [Finite M] [Nonempty M] [Nonempty A]
+
+-- Sequential implementation attains the best sender payoff used in the commitment comparison.
+example : ∃ (σ : Experiment Ω M) (ρ : Experiment M A) (q : M → StdSimplex ℝ Ω),
+    G.IsSequentialEquilibrium μ σ ρ q ∧ G.senderPolicyPayoff μ σ ρ = G.senderCheapTalkValue μ M := by
+  obtain ⟨σ, ρ, h, hv⟩ := G.exists_isCheapTalkEquilibrium_eq_senderCheapTalkValue μ M
+  obtain ⟨σ', ρ', q, hp, he⟩ := h.exists_isSequentialEquilibrium
+  exact ⟨σ', ρ', q, hp, (G.senderPolicyPayoff_eq_of_outcomeLaw_eq he).symm.trans hv⟩
+
+-- A payoff pair maximizing combined welfare has a sequential implementation.
+example : ∃ p ∈ G.cheapTalkPayoffs μ M, ∀ r ∈ G.cheapTalkPayoffs μ M, r.1 + r.2 ≤ p.1 + p.2 := by
+  obtain ⟨σ, ρ, q, h, hm⟩ :=
+    G.exists_isSequentialEquilibrium_isMaxOn μ M (continuous_fst.add continuous_snd).continuousOn
+  exact ⟨_, (G.mem_cheapTalkPayoffs_iff_exists_isSequentialEquilibrium μ).mpr
+    ⟨σ, ρ, q, h, rfl⟩, fun _ hr => hm hr⟩
+
+example : ∃ (σ : Experiment Ω M) (ρ : Experiment M A) (q : M → StdSimplex ℝ Ω),
+    G.IsSequentialEquilibrium μ σ ρ q ∧ ∀ p ∈ G.cheapTalkPayoffs μ M,
+      p.2 ≤ G.receiverPolicyPayoff μ σ ρ := by
+  obtain ⟨σ, ρ, q, h, hm⟩ :=
+    G.exists_isSequentialEquilibrium_isMaxOn μ M continuous_snd.continuousOn
+  exact ⟨σ, ρ, q, h, fun _ hr => hm hr⟩
+
+end Sequential
+
 section Commitment
 
 open Convexity Experiment MathlibExtras SenderReceiverGame

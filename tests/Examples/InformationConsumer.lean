@@ -195,6 +195,34 @@ example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_n
 
 end BinarySensor
 
+section ImpossibleAdvice
+
+open GameTheoryLib.Examples.ImpossibleAdvice SenderReceiverGame
+
+-- The obstruction concerns the entire pair, even allowing an arbitrary new belief system.
+example : game.IsWeakPerfectBayesianEquilibrium prior sender (.deterministic id)
+    (Experiment.deterministic id) ∧
+    ¬ ∃ q, game.IsSequentialEquilibrium prior sender (.deterministic id) q :=
+  ⟨isWeakPerfectBayesianEquilibrium, not_exists_isSequentialEquilibrium⟩
+
+example {σ : Experiment Bool (Fin 4)} {ρ : Experiment (Fin 4) Bool}
+    {q : Fin 4 → Convexity.StdSimplex ℝ Bool} (h : game.IsSequentialEquilibrium prior σ ρ q)
+    (m : Fin 4) : ρ m = .single false ∧ q m = prior := by
+  obtain ⟨rfl, rfl⟩ := (sequential_iff σ ρ q).mp h
+  exact ⟨rfl, rfl⟩
+
+example : ∃ ρ q, game.IsSequentialEquilibrium prior sender ρ q ∧
+    outcomeLaw prior sender (.deterministic id) = outcomeLaw prior sender ρ :=
+  ⟨_, _, isSequentialEquilibrium, outcomeLaw_eq⟩
+
+-- The repaired assessment gives a pure Nash profile in the strategic game of policies.
+example : (game.policyGame prior Bool).toStrategicGame.IsNashEquilibrium
+    ((game.policyGame prior Bool).profile sender (fun _ => .single false)) :=
+  (game.isNashEquilibrium_iff_isCheapTalkEquilibrium _ _ _).mpr
+    isSequentialEquilibrium.isCheapTalkEquilibrium
+
+end ImpossibleAdvice
+
 section LoanApproval
 
 open GameTheoryLib.Examples.LoanApproval
@@ -251,6 +279,11 @@ example (i : Bool) : game.IsCheapTalkEquilibrium prior (sender true) (receiver (
     outcomeLaw prior (sender true) (receiver (some i)) =
       outcomeLaw prior (sender false) (receiver none) :=
   ⟨(isWeakPerfectBayesianEquilibrium i).isCheapTalkEquilibrium, (outcomeLaw_eq i).symm⟩
+
+-- The copied belief in the 11C repair never assigns probability to the null type.
+example (i : Bool) :
+    game.IsSequentialEquilibrium prior (sender true) (receiver (some i)) (fun _ => prior) :=
+  isSequentialEquilibrium_iff.mpr ⟨isWeakPerfectBayesianEquilibrium i, fun _ => Finset.Subset.refl _⟩
 
 end OffPathAdvice
 
@@ -399,6 +432,22 @@ example : game.commitmentValue (.single ()) Bool .pessimistic <
     simp [SenderReceiverGame.receiverPolicyPayoff, game]
   have hpos := hs _ hr
   simp [SenderReceiverGame.senderPolicyPayoff, Experiment.postprocess, game] at hpos
+
+-- Both a completely mixed assessment and one with an unused message are sequential.
+example : game.IsSequentialEquilibrium (.single ()) (fun _ => coin) (fun _ => coin)
+    (fun _ => .single ()) := by
+  apply isCheapTalkEquilibrium_coin.isSequentialEquilibrium_of_isCompletelyMixed
+  · simp
+  · intro _ m
+    norm_num [coin, Convexity.StdSimplex.weights_barycenter_apply]
+  · intro m f
+    simp
+
+example : game.IsSequentialEquilibrium (.single ()) (fun _ => .single false)
+    (fun _ => coin) (fun _ => .single ()) := by
+  rw [game.isSequentialEquilibrium_const_iff]
+  intro a _ b
+  simp [game]
 
 end RandomizedAdvice
 

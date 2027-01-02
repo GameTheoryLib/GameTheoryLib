@@ -101,7 +101,7 @@ and references.
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
 | [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [existence of equilibria](GameTheoryLib/Population/Equilibrium.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean), and [logit equilibria](GameTheoryLib/Population/Logit.lean) | **Proved** · 9A–9C |
 | [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean), [optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean), [pure](GameTheoryLib/Repeated/Discounted/PureFolk.lean) and [mixed-minmax folk theorems](GameTheoryLib/Repeated/Discounted/MixedFolk.lean), [public monitoring and self-generation](GameTheoryLib/Repeated/PublicMonitoring.lean), [public monitoring folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean), [belief-free equilibria and strong self-generation](GameTheoryLib/Repeated/PrivateMonitoring.lean), [stochastic-game folk theorems](GameTheoryLib/Repeated/StochasticFolk.lean) | **Proved** · 10A, 10B1, 10B2, 10C, 10D, 10E1, 10E2 |
-| [11. Strategic communication](PHASES.md#11-strategic-communication) | [Sender–receiver games](GameTheoryLib/Information/Communication/Basic.lean), [local incentives](GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean), [weak perfect Bayesian outcomes](GameTheoryLib/Information/Communication/WeakPerfectBayesian.lean), [message bounds](GameTheoryLib/Information/Communication/CheapTalkSupport.lean), [optimal equilibria](GameTheoryLib/Information/Communication/OptimalCheapTalk.lean), [quadratic cheap talk](GameTheoryLib/Information/Communication/ScalarCheapTalk.lean), [biased advice](GameTheoryLib/Examples/Information/BiasedAdviceCheapTalk.lean), [optimal persuasion](GameTheoryLib/Information/Communication/Persuasion.lean) and [policy commitment](GameTheoryLib/Information/Communication/Commitment.lean) | **Proved** · 11A–11H |
+| [11. Strategic communication](PHASES.md#11-strategic-communication) | [Sender–receiver games](GameTheoryLib/Information/Communication/Basic.lean), [local incentives](GameTheoryLib/Information/Communication/CheapTalkEquilibrium.lean), [weak perfect Bayesian outcomes](GameTheoryLib/Information/Communication/WeakPerfectBayesian.lean), [message bounds](GameTheoryLib/Information/Communication/CheapTalkSupport.lean), [optimal equilibria](GameTheoryLib/Information/Communication/OptimalCheapTalk.lean), [quadratic cheap talk](GameTheoryLib/Information/Communication/ScalarCheapTalk.lean), [biased advice](GameTheoryLib/Examples/Information/BiasedAdviceCheapTalk.lean), [optimal persuasion](GameTheoryLib/Information/Communication/Persuasion.lean), [policy commitment](GameTheoryLib/Information/Communication/Commitment.lean) and [sequential equilibrium](GameTheoryLib/Information/Communication/SequentialEquilibrium.lean) | **Proved** · 11A–11I |
 
 ---
 
@@ -753,8 +753,8 @@ a reached reply and belief at an unused message creates no new opportunity
 for the sender. A sender type of prior probability zero can choose a best
 reached message without changing the law. [Off-path advice](GameTheoryLib/Examples/Information/OffPathAdvice.lean)
 shows why both changes can be necessary. The refinement requires Bayes'
-rule on path and optimal choices everywhere. Consistency under completely
-mixed perturbations is outside this result.
+rule on path and optimal choices everywhere. [11I](plans/11I.md) adds
+consistency under completely mixed perturbations for finite alphabets.
 
 In [11D](plans/11D.md), each message has a [posterior and a reply
 lottery](GameTheoryLib/Information/Communication/CheapTalkSplitting.lean).
@@ -815,6 +815,18 @@ with guilt probability $0<p<1/2$, every cheap-talk equilibrium gives zero
 convictions. With two or more messages both commitment values equal $2p$.
 Under adverse ties every investigation falls short. Any strictly lower
 target can be guaranteed. Nonattainment also holds at $p=1/2$.
+
+In [11I](plans/11I.md), both players' policies are limits of completely
+mixed policies and the receiver's beliefs are the corresponding limits of
+Bayes beliefs. Nature's law stays fixed. With finite messages and actions,
+a weak perfect Bayesian assessment is [sequential](GameTheoryLib/Information/Communication/SequentialEquilibrium.lean)
+exactly when no belief assigns weight to an impossible state. With full
+prior support the two tests coincide. In [impossible advice](GameTheoryLib/Examples/Information/ImpossibleAdvice.lean)
+the receiver's unused reply requires a change when the prior rules out
+one state. Even then [every Nash outcome](GameTheoryLib/Information/Communication/SequentialOutcome.lean)
+has a sequential implementation on the same alphabets, preserving the
+joint law of state, message and action. Either player's best equilibrium
+payoff is attainable in sequential equilibrium.
 
 ### How the Upcoming Tracks Connect
 

@@ -115,6 +115,7 @@ GameTheoryLib/
 │   ├── StandardFunction.lean             monotone scalable maps, unique fixed points & convergence
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
+│   ├── StdSimplexTopology.lean           fixed-support limits and positive approximations
 │   ├── StepSizes.lean                    limits along steps with infinite sum
 │   ├── StrongConvexity.lean              quadratic growth at minimizers
 │   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
@@ -219,6 +220,7 @@ GameTheoryLib/
 │   ├── Experiments/                      comparison of experiments (Phase 5D)
 │   │   ├── Defs.lean                       channels, randomized rules, garbling and risk
 │   │   ├── Posterior.lean                  Bayes' rule, reversal and labeled splittings
+│   │   ├── Consistency.lean                posterior limits of completely mixed experiments
 │   │   ├── Blackwell.lean                  simulation, risk-set inclusion and optimal risks
 │   │   └── BlackwellConverse.lean          garbling from Bayes risks, finite states and signals
 │   ├── Communication.lean              (umbrella)
@@ -228,6 +230,8 @@ GameTheoryLib/
 │       ├── Outcome.lean                    joint law and identification of on-path policies
 │       ├── CheapTalkEquilibrium.lean       local deviations, equilibrium and babbling
 │       ├── WeakPerfectBayesian.lean        off-path beliefs and equivalence of Nash outcomes
+│       ├── SequentialEquilibrium.lean      consistency and rationality of assessments
+│       ├── SequentialOutcome.lean          sequential implementation of Nash outcomes and optima
 │       ├── CheapTalkSplitting.lean         posterior lotteries and sender incentives
 │       ├── CheapTalkSupport.lean           message bounds, relabeling and equilibrium payoffs
 │       ├── PolicyTopology.lean             continuous payoffs and compact receiver response graph
@@ -478,16 +482,19 @@ Active module flow:
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
   MathlibExtras/StdSimplex + Information/Experiments/Blackwell ──► Information/Experiments/BlackwellConverse
+  MathlibExtras/StdSimplexTopology + Information/Experiments/Posterior ──► Information/Experiments/Consistency
   Information/Experiments/Defs ──► Information/Communication/Basic
   Information/Communication/Basic ──► Information/Communication/Outcome
   Information/Experiments/{Blackwell, Posterior} + Information/Communication/Basic ──► Information/Communication/BestResponse
   Information/Communication/BestResponse ──► Information/Communication/{CheapTalkEquilibrium, Persuasion}
   Information/Communication/{CheapTalkEquilibrium, Outcome} ──► Information/Communication/WeakPerfectBayesian
+  Information/Experiments/Consistency + Information/Communication/WeakPerfectBayesian ──► Information/Communication/SequentialEquilibrium
   Information/Communication/CheapTalkEquilibrium ──► Information/Communication/CheapTalkSplitting
   MathlibExtras/StdSimplex ──► MathlibExtras/SmallSupport
   MathlibExtras/SmallSupport + Information/Communication/CheapTalkSplitting ──► Information/Communication/CheapTalkSupport
   Information/Communication/BestResponse ──► Information/Communication/PolicyTopology
   Information/Communication/{CheapTalkSupport, PolicyTopology} ──► Information/Communication/OptimalCheapTalk
+  Information/Communication/{SequentialEquilibrium, CheapTalkSupport, OptimalCheapTalk} ──► Information/Communication/SequentialOutcome
   MathlibExtras/StdSimplex ──► MathlibExtras/SquaredLoss
   MathlibExtras/SquaredLoss + Information/Communication/CheapTalkEquilibrium ──► Information/Communication/Quadratic
   MathlibExtras/FinsetSpacing + Information/Communication/Quadratic ──► Information/Communication/ScalarCheapTalk
@@ -736,6 +743,15 @@ library grows.
   `bayesRisk` and `minimaxRisk` take extrema in `EReal` to cover unbounded
   losses and empty rule spaces. No measurable structure or enumeration
   of states, signals or actions is required.
+* **[Sequential equilibrium](GameTheoryLib/Information/Communication/SequentialEquilibrium.lean)**
+  uses the policies and beliefs of the weak perfect Bayesian assessment.
+  [Posterior consistency](GameTheoryLib/Information/Experiments/Consistency.lean)
+  depends only on the experiment and the fixed prior. Completely mixed
+  policies require finite message and action types because each row is
+  finitely supported. The state type is arbitrary. The
+  [outcome comparison](GameTheoryLib/Information/Communication/SequentialOutcome.lean)
+  preserves joint laws and payoffs without importing persuasion or the
+  normal-form policy game.
 * **[Persuasion](GameTheoryLib/Information/Communication/Persuasion.lean)**
   uses the same posterior payoff identities as cheap talk. A fixed prior
   restricts all reached posteriors to its finite support. For finite nonempty

@@ -13,10 +13,10 @@ statistical channels and information design govern optimality and equilibrium.
         how to simulate a garbled signal and compares optimal risks.
         \leanmod{GameTheoryLib.Information.Experiments.BlackwellConverse}
         recovers the garbling from the comparison of Bayes risks.
-  \item \textbf{Strategic communication (Phases~5E and 11A--11H).}
+  \item \textbf{Strategic communication (Phases~5E and 11A--11I).}
         \leanmod{GameTheoryLib.Information.Communication} characterizes cheap-talk
         equilibria by local incentives, identifies their weak perfect Bayesian
-        outcomes, bounds the number of messages, derives quadratic action
+        and sequential outcomes, bounds the number of messages, derives quadratic action
         thresholds and compares cheap talk with commitment on a fixed
         alphabet under both receiver tie rules.
 \end{itemize}
@@ -358,13 +358,15 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{lemma}[Labeled posterior splitting]
   \label{lem:bayes-plausibility}
-  \lean{GameTheoryLib.Experiment.IsPosterior, GameTheoryLib.Experiment.exists_isPosterior, GameTheoryLib.Experiment.IsPosterior.iConvexComb_eq, GameTheoryLib.Experiment.IsPosterior.iConvexComb_iConvexComb, GameTheoryLib.Experiment.IsPosterior.reverse, GameTheoryLib.Experiment.exists_isPosterior_of_iConvexComb_eq, GameTheoryLib.Experiment.exists_isPosterior_id}
+  \lean{GameTheoryLib.Experiment.IsPosterior, GameTheoryLib.Experiment.exists_isPosterior, GameTheoryLib.Experiment.IsPosterior.iConvexComb_eq, GameTheoryLib.Experiment.IsPosterior.iConvexComb_iConvexComb, GameTheoryLib.Experiment.IsPosterior.congr, GameTheoryLib.Experiment.IsPosterior.support_subset, GameTheoryLib.Experiment.IsPosterior.reverse, GameTheoryLib.Experiment.exists_isPosterior_of_iConvexComb_eq, GameTheoryLib.Experiment.exists_isPosterior_id}
   \leanok
   \uses{def:experiment-garbling}
   Given a message law $\lambda$ and beliefs $q_m$ on the state space,
   an experiment with this law and these posteriors exists exactly when
   $\sum_m \lambda(m)q_m=\mu_0$. Labels may have identical beliefs.
-  When $\lambda(m)=0$, the belief $q_m$ is arbitrary.
+  When $\lambda(m)=0$, the belief $q_m$ is arbitrary. Every reached
+  belief is supported by the prior. Changing beliefs at unused messages
+  or signal laws at null states preserves the posterior equations.
   Taking the beliefs themselves as labels gives the usual splitting
   construction~\cite[Proposition~1]{KamenicaGentzkow2011}.
 \end{lemma}
@@ -497,7 +499,7 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{theorem}[Nash and weak perfect Bayesian outcomes in cheap talk]
   \label{thm:cheap-talk-outcomes}
-  \lean{GameTheoryLib.Experiment.IsPosterior.congr, GameTheoryLib.Experiment.IsPosterior.support_subset, GameTheoryLib.SenderReceiverGame.IsWeakPerfectBayesianEquilibrium.isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_iff, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_of_retraction, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_of_fullSupport, GameTheoryLib.SenderReceiverGame.exists_isCheapTalkEquilibrium_outcomeLaw_iff}
+  \lean{GameTheoryLib.SenderReceiverGame.IsWeakPerfectBayesianEquilibrium.isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_iff, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_of_retraction, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_of_fullSupport, GameTheoryLib.SenderReceiverGame.exists_isCheapTalkEquilibrium_outcomeLaw_iff}
   \leanok
   \uses{def:cheap-talk-assessment, thm:cheap-talk-local, lem:communication-law}
   The two equilibrium concepts implement exactly the same joint laws on
@@ -731,6 +733,156 @@ cheap talk) uses payoff-maximizing form.
   The probability of state one and the conditional receiver payoff are
   therefore $(0,1)$, $(1,1)$ or $(1/2,1/2)$. Averaging to $(1/2,3/4)$
   requires weights $1/4,1/4,1/2$, so all three labels are necessary.
+\end{proof}
+
+\subsection{Sequential equilibrium in cheap talk}
+
+\begin{definition}[Consistent posterior beliefs]
+  \label{def:posterior-consistency}
+  \lean{GameTheoryLib.Experiment.IsCompletelyMixed, GameTheoryLib.Experiment.IsConsistentPosterior}
+  \leanok
+  \uses{lem:bayes-plausibility}
+  A completely mixed experiment gives every signal positive probability
+  in every state. At a fixed prior $\mu_0$, beliefs $q$ are consistent
+  with $\sigma$ if there is a sequence of completely mixed experiments
+  $\sigma_n\to\sigma$ whose Bayes beliefs converge to $q$ at every
+  message. A single sequence must work for all messages.
+\end{definition}
+
+\begin{lemma}[Positive approximations with prescribed rates]
+  \label{lem:positive-approximations}
+  \lean{GameTheoryLib.MathlibExtras.tendsto_of_tendsto_weights_of_support_subset, GameTheoryLib.MathlibExtras.exists_tendsto_pos_weights}
+  \leanok
+  On a common finite support, convergence of every weight implies
+  convergence in the simplex topology. On a finite alphabet, given
+  a distribution $p$, rates $r_i\ge 0$ and positive $t_n\to 0$,
+  there are strictly positive distributions $p_n\to p$ such that
+  $p_n(i)/t_n\to r_i$ whenever $p(i)=0$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Lift all distributions to the simplex on their common finite support.
+  There the weight map is an embedding. The map back to the ambient
+  simplex is continuous. For the second assertion normalize the weights
+  $p(i)+t_n r_i+t_n^2$. The normalizer tends to one, and the last
+  term keeps the weight positive even if $p(i)=r_i=0$.
+\end{proof}
+
+\begin{theorem}[Which off-path beliefs are consistent]
+  \label{thm:posterior-consistency}
+  \lean{GameTheoryLib.Experiment.IsCompletelyMixed.finite, GameTheoryLib.Experiment.IsCompletelyMixed.mem_support, GameTheoryLib.Experiment.IsPosterior.isConsistentPosterior, GameTheoryLib.Experiment.isPosterior_of_tendsto, GameTheoryLib.Experiment.IsConsistentPosterior.isPosterior, GameTheoryLib.Experiment.IsConsistentPosterior.support_subset, GameTheoryLib.Experiment.tendsto_posterior_of_tendsto_scaled_joint, GameTheoryLib.Experiment.exists_tendsto_isCompletelyMixed, GameTheoryLib.Experiment.IsPosterior.isConsistentPosterior_of_support_subset, GameTheoryLib.Experiment.isConsistentPosterior_iff, GameTheoryLib.Experiment.isConsistentPosterior_single_iff}
+  \leanok
+  \uses{def:posterior-consistency}
+  Suppose $M$ is finite. A belief system is consistent exactly when it
+  obeys Bayes' rule at reached messages and every $q_m$ is supported
+  on the support of $\mu_0$. The state type may be infinite.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:positive-approximations}
+  Each perturbed message is reached. The Bayes equations for joint
+  masses pass to the limit, and each impossible state retains weight zero
+  even at messages that disappear in the limit.
+
+  Conversely, apply Lemma~\ref{lem:positive-approximations} in every
+  sender row. At positive-prior states take rates
+  $r_{\omega m}=q_m(\omega)/\mu_0(\omega)$ and at null states take zero.
+  For a reached message the posterior converges by division by the
+  limiting positive message probability. For an unused message $m$,
+  every positive-prior state has $\sigma(m\mid\omega)=0$. Thus
+  \[
+    \frac{\mu_0(\omega)\sigma_n(m\mid\omega)}{t_n}
+       \longrightarrow q_m(\omega).
+  \]
+  Summing over the prior support gives a scaled message probability
+  tending to one. Taking the ratio gives the prescribed posterior limit.
+  All posteriors stay on the same finite face of the state simplex.
+\end{proof}
+
+\begin{definition}[Sequential equilibrium]
+  \label{def:sequential-assessment}
+  \lean{GameTheoryLib.SenderReceiverGame.IsConsistentAssessment, GameTheoryLib.SenderReceiverGame.IsSequentiallyRational, GameTheoryLib.SenderReceiverGame.IsSequentialEquilibrium}
+  \leanok
+  \uses{def:posterior-consistency, def:sender-receiver}
+  An assessment is consistent when both policies and the receiver's
+  beliefs are joint limits of completely mixed policy pairs and their
+  induced beliefs. It is sequentially rational when each sender type
+  optimizes and the receiver optimizes at every message given its belief.
+  Sequential equilibrium requires both properties, as in
+  \cite[Definitions~7.43, 7.49 and 7.52]{MaschlerSolanZamir2020}.
+  We additionally allow states of prior probability zero. Nature's law
+  stays fixed and even those sender types must optimize.
+\end{definition}
+
+\begin{theorem}[Sequential assessment test]
+  \label{thm:sequential-assessment}
+  \lean{GameTheoryLib.SenderReceiverGame.isWeakPerfectBayesianEquilibrium_iff, GameTheoryLib.SenderReceiverGame.IsConsistentAssessment.isConsistentPosterior, GameTheoryLib.SenderReceiverGame.IsConsistentAssessment.finite, GameTheoryLib.SenderReceiverGame.isConsistentAssessment_iff_isConsistentPosterior, GameTheoryLib.SenderReceiverGame.IsSequentialEquilibrium.isWeakPerfectBayesianEquilibrium, GameTheoryLib.SenderReceiverGame.IsSequentialEquilibrium.isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.isSequentialEquilibrium_of_isCompletelyMixed, GameTheoryLib.SenderReceiverGame.isConsistentAssessment_iff, GameTheoryLib.SenderReceiverGame.isSequentialEquilibrium_iff, GameTheoryLib.SenderReceiverGame.isSequentialEquilibrium_iff_of_fullSupport, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isSequentialEquilibrium_iff, GameTheoryLib.SenderReceiverGame.isSequentialEquilibrium_const_iff}
+  \leanok
+  \uses{def:sequential-assessment, def:cheap-talk-assessment, def:cheap-talk}
+  Let messages and actions be finite. A weak perfect Bayesian assessment
+  is sequential precisely when its beliefs give no weight to impossible
+  states. Hence with a full-support prior the two tests coincide. A fixed
+  Nash pair admits sequential beliefs exactly when null types optimize
+  and at each unused message one prior-supported belief justifies every
+  action used in the reply.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:posterior-consistency, thm:cheap-talk-outcomes}
+  Approximate the receiver independently by completely mixed policies.
+  Its move occurs after the message and cannot change posterior beliefs.
+  Apply Theorem~\ref{thm:posterior-consistency}. A Nash pair already passes
+  the two on-path incentive tests. The remaining receiver tests can be
+  solved separately at unused messages because all admissible beliefs
+  can be realized simultaneously. With full prior support a completely
+  mixed sender already reaches every message.
+\end{proof}
+
+\begin{theorem}[Sequential implementation of Nash outcomes]
+  \label{thm:sequential-outcomes}
+  \lean{GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isSequentialEquilibrium_of_retraction, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isSequentialEquilibrium, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isSequentialEquilibrium_of_fullSupport, GameTheoryLib.SenderReceiverGame.exists_isSequentialEquilibrium_outcomeLaw_iff, GameTheoryLib.SenderReceiverGame.mem_cheapTalkPayoffs_iff_exists_isSequentialEquilibrium, GameTheoryLib.SenderReceiverGame.exists_isSequentialEquilibrium, GameTheoryLib.SenderReceiverGame.exists_isSequentialEquilibrium_isMaxOn}
+  \leanok
+  \uses{def:sequential-assessment, lem:communication-law, thm:optimal-cheap-talk}
+  For finite $M,A$, sequential and policy Nash equilibria implement the
+  same joint laws of state, message and action, hence the same payoff
+  pairs. With full prior support the sender policy can stay fixed.
+  If both alphabets are nonempty, some sequential assessment maximizes
+  any given continuous real objective on the Nash payoff set.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:sequential-assessment, thm:cheap-talk-outcomes}
+  Every sequential assessment is Nash. Conversely, in the construction
+  of Theorem~\ref{thm:cheap-talk-outcomes}, each unused message copies a
+  reached belief and reply. All these beliefs are supported by the prior.
+  Theorem~\ref{thm:sequential-assessment} then gives consistency. Apply
+  compactness and nonemptiness from Theorem~\ref{thm:optimal-cheap-talk}
+  and implement a maximizing payoff pair sequentially.
+\end{proof}
+
+\begin{proposition}[Advice about an impossible state]
+  \label{prop:impossible-advice}
+  \lean{GameTheoryLib.Examples.ImpossibleAdvice.game, GameTheoryLib.Examples.ImpossibleAdvice.prior, GameTheoryLib.Examples.ImpossibleAdvice.sender, GameTheoryLib.Examples.ImpossibleAdvice.isWeakPerfectBayesianEquilibrium, GameTheoryLib.Examples.ImpossibleAdvice.sequential_iff, GameTheoryLib.Examples.ImpossibleAdvice.not_exists_isSequentialEquilibrium, GameTheoryLib.Examples.ImpossibleAdvice.isSequentialEquilibrium, GameTheoryLib.Examples.ImpossibleAdvice.outcomeLaw_eq}
+  \leanok
+  \uses{def:cheap-talk-assessment, def:sequential-assessment, lem:communication-law}
+  Suppose the receiver wants to guess a bit that is zero almost surely.
+  The sender is indifferent and always says zero. Believing and following
+  both possible messages gives a weak perfect Bayesian assessment. No
+  choice of beliefs makes these same policies sequential.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:posterior-consistency}
+  The message one is unused, so the weak test permits belief in state one
+  after that message. Every consistent belief assigns probability one to
+  zero. In fact, for any sender policy the unique sequential receiver
+  response is to guess zero everywhere. Changing this unused reply and
+  its belief preserves the joint law.
 \end{proof}
 
 \subsection{Quadratic cheap talk}
