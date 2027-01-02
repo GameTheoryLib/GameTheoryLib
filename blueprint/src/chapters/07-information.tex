@@ -480,11 +480,12 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{definition}[Weak perfect Bayesian equilibrium in cheap talk]
   \label{def:cheap-talk-assessment}
-  \lean{GameTheoryLib.SenderReceiverGame.IsWeakPerfectBayesianEquilibrium}
+  \lean{GameTheoryLib.SenderReceiverGame.IsSequentiallyRational, GameTheoryLib.SenderReceiverGame.IsWeakPerfectBayesianEquilibrium, GameTheoryLib.SenderReceiverGame.isWeakPerfectBayesianEquilibrium_iff}
   \leanok
   \uses{def:sender-receiver, lem:bayes-plausibility}
   An assessment $(\sigma,\rho,q)$ specifies a belief $q_m$ at every
-  message. At each reached message it follows Bayes' rule. At every
+  message. At each reached message it follows Bayes' rule. At unused
+  messages the belief may give positive mass to prior-null states. At every
   message, each action used by the receiver belongs to $R(q_m)$.
   At every state, including states of prior probability zero, each
   message used by the sender maximizes the sender's conditional payoff.

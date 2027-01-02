@@ -768,6 +768,7 @@ run_cmd do
 #print axioms GameTheoryLib.Experiment.IsPosterior.congr
 #print axioms GameTheoryLib.Experiment.IsPosterior.support_subset
 #print axioms GameTheoryLib.SenderReceiverGame.outcomeLaw_eq_iff
+#print axioms GameTheoryLib.SenderReceiverGame.isWeakPerfectBayesianEquilibrium_iff
 #print axioms GameTheoryLib.SenderReceiverGame.IsWeakPerfectBayesianEquilibrium.isCheapTalkEquilibrium
 #print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_iff
 #print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.exists_isWeakPerfectBayesianEquilibrium_of_retraction

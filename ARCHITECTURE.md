@@ -231,8 +231,8 @@ GameTheoryLib/
 │       ├── CheapTalkSplitting.lean         posterior lotteries and sender incentives
 │       ├── CheapTalkSupport.lean           message bounds, relabeling and equilibrium payoffs
 │       ├── OptimalCheapTalk.lean           compact payoff sets and optimal equilibria
-│       ├── Quadratic.lean                 posterior means, payoff identity and action geometry
-│       ├── ScalarCheapTalk.lean           thresholds, spacing, pooling and source recovery
+│       ├── Quadratic.lean                  posterior means, payoff identity and action geometry
+│       ├── ScalarCheapTalk.lean            thresholds, spacing, pooling and source recovery
 │       ├── PolicyGame.lean                 policy Nash and Stackelberg bridges
 │       ├── Persuasion.lean                 optimal experiments and the value of commitment
 │       └── CheapTalk.lean                  comparison with commitment and the original API

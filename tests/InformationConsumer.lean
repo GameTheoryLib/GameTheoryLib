@@ -1,5 +1,6 @@
 import GameTheoryLib.Information
 import GameTheoryLib.Dynamic.Observation
+import Mathlib.Analysis.InnerProductSpace.Subspace
 import Mathlib.Tactic.NormNum
 
 open GameTheoryLib
@@ -217,6 +218,14 @@ example (h : G.IsWeakPerfectBayesianEquilibrium μ σ ρ q) :
     G.IsOptimalRule μ (σ.postprocess ρ) id :=
   h.isCheapTalkEquilibrium.isOptimalRule
 
+example (h : G.IsWeakPerfectBayesianEquilibrium μ σ ρ q) :
+    G.IsSequentiallyRational σ ρ q :=
+  h.rational
+
+example (hp : Experiment.IsPosterior μ σ q) (hr : G.IsSequentiallyRational σ ρ q) :
+    G.IsWeakPerfectBayesianEquilibrium μ σ ρ q :=
+  isWeakPerfectBayesianEquilibrium_iff.mpr ⟨hp, hr⟩
+
 -- A posterior lottery implements its sender payoff on the original alphabet.
 example {τ : StdSimplex ℝ M} (h : G.IsCheapTalkSplitting μ τ q ρ) :
     ∃ σ, G.IsCheapTalkEquilibrium μ σ ρ ∧ G.senderPolicyPayoff μ σ ρ =
@@ -353,9 +362,13 @@ section Quadratic
 open Convexity SenderReceiverGame
 open scoped RealInnerProductSpace
 
-attribute [local instance] ConvexSpace.ofModule
+-- Use the submodule's inherited average directly, without expanding either mean.
+example (S : Submodule ℝ ℝ) (x : Bool → S) (a b : S) (μ : StdSimplex ℝ Bool) :
+    (quadratic x b).IsBestResponse μ a ↔ a = μ.iConvexComb x :=
+  isBestResponse_quadratic_iff
 
 variable {Ω A M E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [ConvexSpace ℝ E] [IsModuleConvexSpace ℝ E]
   {x : Ω → E} {b : E} {μ : StdSimplex ℝ Ω} {σ : Experiment Ω M} {ρ : Experiment M E}
 
 -- The menu may be discrete and the posterior mean may be infeasible.
