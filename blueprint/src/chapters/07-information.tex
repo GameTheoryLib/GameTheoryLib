@@ -13,10 +13,11 @@ statistical channels and information design govern optimality and equilibrium.
         how to simulate a garbled signal and compares optimal risks.
         \leanmod{GameTheoryLib.Information.Experiments.BlackwellConverse}
         recovers the garbling from the comparison of Bayes risks.
-  \item \textbf{Strategic communication (Phases~5E and 11A--11D).}
+  \item \textbf{Strategic communication (Phases~5E and 11A--11E).}
         \leanmod{GameTheoryLib.Information.Communication} characterizes cheap-talk
         equilibria by local incentives, identifies their weak perfect Bayesian
-        outcomes, bounds the number of messages and computes the value of persuasion.
+        outcomes, bounds the number of messages, derives quadratic action
+        thresholds and computes the value of persuasion.
 \end{itemize}
 Consistent with \texttt{ARCHITECTURE.md}, teams and experiments are formulated
 in cost/loss-minimizing form, whereas strategic communication (persuasion and
@@ -710,6 +711,138 @@ cheap talk) uses payoff-maximizing form.
   therefore $(0,1)$, $(1,1)$ or $(1/2,1/2)$. Averaging to $(1/2,3/4)$
   requires weights $1/4,1/4,1/2$, so all three labels are necessary.
 \end{proof}
+
+\subsection{Quadratic cheap talk}
+
+\begin{definition}[Quadratic preferences]
+  \label{def:quadratic-communication}
+  \lean{GameTheoryLib.SenderReceiverGame.quadraticOn, GameTheoryLib.SenderReceiverGame.quadratic}
+  \leanok
+  \uses{def:sender-receiver}
+  Let $x\colon\Omega\to E$ be a source in a real inner product space
+  and $b\in E$ a constant bias. A menu $y\colon A\to E$ gives payoffs
+  \[
+    u_S(\omega,a)=-\|x(\omega)+b-y(a)\|^2,\qquad
+    u_R(\omega,a)=-\|x(\omega)-y(a)\|^2.
+  \]
+  Unrestricted actions mean $A=E$ and $y(a)=a$. Our $b$ is the negative
+  of the bias in~\cite[equations (18.2) and (18.7)]{YukselBasar2024}.
+\end{definition}
+
+\begin{theorem}[Posterior means and the cost of bias]
+  \label{thm:quadratic-means}
+  \lean{GameTheoryLib.MathlibExtras.iConvexComb_norm_sub_sq, GameTheoryLib.SenderReceiverGame.isBestResponse_quadraticOn_iff, GameTheoryLib.SenderReceiverGame.isBestResponse_quadratic_iff, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_quadratic_iff, GameTheoryLib.SenderReceiverGame.isOptimalRule_quadratic_iff, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.quadratic_payoff_eq, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.quadratic_payoff_le, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.quadratic_payoff_eq_iff}
+  \leanok
+  \uses{def:quadratic-communication, thm:receiver-optimality}
+  A best reply uses only nearest feasible actions to each reached
+  posterior mean. With unrestricted actions the reply is a point mass
+  at that mean. Against any such reply,
+  \[
+    U_S=U_R-\|b\|^2\le -\|b\|^2.
+  \]
+  Equality in the bound holds exactly when every positive-prior type
+  induces its source value with probability one.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:cheap-talk-splitting}
+  With posterior mean $u$, expanding about $u$ gives
+  $\mathbb E\|x-a\|^2=\mathbb E\|x-u\|^2+\|u-a\|^2$ since the cross
+  term has mean zero. Apply the local best-reply test. With unrestricted
+  actions use $a=u-b$ in this identity to evaluate the sender's loss at
+  the receiver's choice $u$. Average over messages as in
+  Theorem~\ref{thm:cheap-talk-splitting}. The receiver loss vanishes
+  exactly when every squared error of positive weight is zero.
+  This identifies the optimal outcome in the calculation
+  of~\cite[Theorem~18.2.16]{YukselBasar2024}. Several codes can realize it.
+\end{proof}
+
+\begin{theorem}[Separating reached actions]
+  \label{thm:quadratic-separation}
+  \lean{GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.quadratic_mem_iff, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_prefer, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_halfspace, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_projected_bias_le}
+  \leanok
+  \uses{def:quadratic-communication, def:cheap-talk, lem:bayes-plausibility}
+  With unrestricted actions in equilibrium, let $u,v$ be reached
+  actions and $d=v-u$. For every possible type inducing $u$,
+  \[
+    2\langle x(\omega)+b-u,d\rangle\le\|d\|^2.
+    \qquad\text{Consequently}\qquad
+    2|\langle b,d\rangle|\le\|d\|^2.
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:quadratic-means, thm:cheap-talk-local}
+  At a reached message the reply is deterministic. A sender inducing
+  $u$ could therefore obtain $v$ by sending a different message.
+  Expand the two squared losses to get the first inequality.
+  Average under a posterior with mean $u$ and then interchange the two
+  actions. This gives both sides of the absolute value bound
+  in~\cite[equation (18.9)]{YukselBasar2024}.
+\end{proof}
+
+\begin{theorem}[Ordered regions, spacing and source recovery]
+  \label{thm:scalar-cheap-talk}
+  \lean{GameTheoryLib.MathlibExtras.card_sub_one_nsmul_le_sub, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_cutoff, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_mono, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_between, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_tie, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_card_le_two, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_spacing, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_eq_of_tight_spacing, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_card_bound, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_pooling, GameTheoryLib.SenderReceiverGame.exists_quadratic_recovery_iff}
+  \leanok
+  \uses{thm:quadratic-separation}
+  Take $E=\mathbb R$. In equilibrium, source values inducing $u<v$
+  lie respectively below and above $(u+v)/2-b$, allowing equality.
+  Each possible type induces at most two actions. Distinct actions
+  are at least $2|b|$ apart. With the source supported in $[L,U]$,
+  the number $N$ of distinct reached actions satisfies
+  $(N-1)2|b|\le U-L$. If $2|b|>U-L$, every possible type induces the
+  prior mean. Given a code distinguishing the possible source values,
+  there exists an equilibrium recovering the source if and only if
+  distinct possible source values are at least $2|b|$ apart.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:quadratic-means}
+  Factor the difference of squared losses. The threshold orders actions
+  across types and a given action and type determine the only possible
+  second action by reflection. Divide the projected bias bound by $v-u$.
+  If $v-u=2|b|$, one action equals the threshold. A mean at the extreme
+  of its region forces every source value there to equal it.
+  The actions are posterior means in $[L,U]$, so summing successive
+  gaps gives the count. A single reached action must equal the prior
+  mean. Recovery requires the same gaps between source values.
+  Conversely, decode the given code and copy one possible source
+  value at every unused label. The receiver makes zero error and the
+  spacing inequalities rule out every sender deviation.
+\end{proof}
+
+\begin{proposition}[Randomization at an atom]
+  \label{prop:threshold-advice}
+  \lean{GameTheoryLib.Examples.ThresholdAdvice.binary, GameTheoryLib.Examples.ThresholdAdvice.coin, GameTheoryLib.Examples.ThresholdAdvice.isCheapTalkEquilibrium_truth, GameTheoryLib.Examples.ThresholdAdvice.isCheapTalkEquilibrium_pool, GameTheoryLib.Examples.ThresholdAdvice.receiverPayoffs_binary, GameTheoryLib.Examples.ThresholdAdvice.game, GameTheoryLib.Examples.ThresholdAdvice.prior, GameTheoryLib.Examples.ThresholdAdvice.report, GameTheoryLib.Examples.ThresholdAdvice.reply, GameTheoryLib.Examples.ThresholdAdvice.isCheapTalkEquilibrium_report, GameTheoryLib.Examples.ThresholdAdvice.receiverPolicyPayoff_report, GameTheoryLib.Examples.ThresholdAdvice.receiverPolicyPayoff_deterministic_mem, GameTheoryLib.Examples.ThresholdAdvice.receiverPolicyPayoff_ne_report}
+  \leanok
+  \uses{def:quadratic-communication, def:cheap-talk}
+  With equal masses at $0,1$ and $b=-1/2$, truthful reporting and
+  pooling are equilibria with receiver losses $0$ and $1/4$.
+  With equal masses at $0,1,2$ and $b=-3/40$, an equilibrium
+  yields receiver loss $13/60$. No deterministic report against
+  a best reply gives this loss, whatever the message alphabet.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:quadratic-means}
+  In the first example type one is indifferent at the midpoint.
+  In the second, the extremes report low and high respectively,
+  while type one reports low with probability $1/3$. The two posterior
+  means are $1/4$ and $8/5$. Their midpoint $37/40$ equals type one's
+  ideal point. Averaging the squared errors gives $13/60$.
+  A deterministic report partitions the three states. Three singletons
+  give zero loss, a pooled adjacent pair gives $1/6$, and pooling the
+  extremes or all three gives $2/3$. This distinguishes deterministic
+  quantization from splitting a boundary atom in the interpretation
+  of~\cite[Theorem~18.2.3]{YukselBasar2024}.
+\end{proof}
+
+\subsection{Commitment and persuasion}
 
 \begin{definition}[Bayesian persuasion and indirect sender value]
   \label{def:bayesian-persuasion}

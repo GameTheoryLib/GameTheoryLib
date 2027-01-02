@@ -76,6 +76,7 @@ GameTheoryLib/
 │   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
 │   ├── Entropy.lean                      Shannon entropy of finitely supported laws
 │   ├── FinsetInversion.lean              inversion of sums over subsets
+│   ├── FinsetSpacing.lean                gap bounds in ordered additive groups
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
 │   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
@@ -110,6 +111,7 @@ GameTheoryLib/
 │   ├── SimplexTopology.lean              neighborhoods in the simplex
 │   ├── SimplexTracking.lean              exact discounted frequencies and uniform tail bounds
 │   ├── SmallSupport.lean                 short combinations and moment-preserving mixtures
+│   ├── SquaredLoss.lean                  variance decomposition at a barycenter
 │   ├── StandardFunction.lean             monotone scalable maps, unique fixed points & convergence
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
@@ -229,6 +231,8 @@ GameTheoryLib/
 │       ├── CheapTalkSplitting.lean         posterior lotteries and sender incentives
 │       ├── CheapTalkSupport.lean           message bounds, relabeling and equilibrium payoffs
 │       ├── OptimalCheapTalk.lean           compact payoff sets and optimal equilibria
+│       ├── Quadratic.lean                 posterior means, payoff identity and action geometry
+│       ├── ScalarCheapTalk.lean           thresholds, spacing, pooling and source recovery
 │       ├── PolicyGame.lean                 policy Nash and Stackelberg bridges
 │       ├── Persuasion.lean                 optimal experiments and the value of commitment
 │       └── CheapTalk.lean                  comparison with commitment and the original API
@@ -478,6 +482,9 @@ Active module flow:
   MathlibExtras/StdSimplex ──► MathlibExtras/SmallSupport
   MathlibExtras/SmallSupport + Information/Communication/CheapTalkSplitting ──► Information/Communication/CheapTalkSupport
   Information/Communication/CheapTalkSupport ──► Information/Communication/OptimalCheapTalk
+  MathlibExtras/StdSimplex ──► MathlibExtras/SquaredLoss
+  MathlibExtras/SquaredLoss + Information/Communication/CheapTalkSplitting ──► Information/Communication/Quadratic
+  MathlibExtras/FinsetSpacing + Information/Communication/Quadratic ──► Information/Communication/ScalarCheapTalk
   NormalForm/Stackelberg + Information/Communication/CheapTalkEquilibrium ──► Information/Communication/PolicyGame
   MathlibExtras/{ConcaveEnvelope, SmallSupport} ──► Information/Communication/Persuasion
   Information/Communication/{CheapTalkEquilibrium, Persuasion} ──► Information/Communication/CheapTalk
@@ -719,6 +726,13 @@ library grows.
   `bayesRisk` and `minimaxRisk` take extrema in `EReal` to cover unbounded
   losses and empty rule spaces. No measurable structure or enumeration
   of states, signals or actions is required.
+* **[Quadratic communication](GameTheoryLib/Information/Communication/Quadratic.lean)**
+  uses the existing `SenderReceiverGame` with negative squared distances.
+  The state determines a source value `x ω`. The sender targets `x ω + b`,
+  reversing the sign of the bias in `[YB24]`. Use `quadraticOn x y b` for
+  a menu `y : A → E` and `quadratic x b` when every point is feasible.
+  Only the latter guarantees that each reached reply is the posterior mean.
+  Counts and spacing refer to the support of `μ.iConvexComb (σ.postprocess ρ)`.
 * **`ZeroSumStochasticGame S U W`** uses `Convexity.StdSimplex ℝ` for
   transition probabilities and `MixedStrategy` for player actions. A history
   contains the initial state and a finite sequence of observed triples

@@ -340,6 +340,172 @@ example {P : Experiment Ω S} {δ : S → A} (hδ : G.IsOptimalRule μ P δ) {a 
 
 end Communication
 
+section Quadratic
+
+open Convexity SenderReceiverGame
+open scoped RealInnerProductSpace
+
+attribute [local instance] ConvexSpace.ofModule
+
+variable {Ω A M E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  {x : Ω → E} {b : E} {μ : StdSimplex ℝ Ω} {σ : Experiment Ω M} {ρ : Experiment M E}
+
+-- The menu may be discrete and the posterior mean may be infeasible.
+example (y : A → E) (a : A) (ha : ∀ c, ‖μ.iConvexComb x - y a‖ ≤ ‖μ.iConvexComb x - y c‖) :
+    (quadraticOn x y b).IsBestResponse μ a :=
+  isBestResponse_quadraticOn_iff.mpr ha
+
+-- A singleton menu can force the sender's ideal action, violating the unrestricted bound.
+example : let G := quadraticOn (fun _ : Unit => (0 : ℝ)) (fun _ : Unit => 1) 1
+    G.IsBestResponse (.single ()) () ∧ -‖(1 : ℝ)‖ ^ 2 < G.senderPayoff () () := by
+  refine ⟨isBestResponse_quadraticOn_iff.mpr fun _ => le_rfl, ?_⟩
+  norm_num [quadraticOn]
+
+example (a : E) (ha : (quadratic x b).IsBestResponse μ a) : a = μ.iConvexComb x :=
+  isBestResponse_quadratic_iff.mp ha
+
+example (ν : StdSimplex ℝ M) :
+    (quadratic x b).IsCheapTalkEquilibrium μ (fun _ => ν) (fun _ => .single (μ.iConvexComb x)) :=
+  isCheapTalkEquilibrium_quadratic_const x b μ ν
+
+-- An arbitrary stochastic reply must concentrate on the posterior mean on path.
+example {q : M → StdSimplex ℝ Ω} (hq : Experiment.IsPosterior μ σ q)
+    (h : (quadratic x b).IsReceiverBestResponse μ σ ρ)
+    (m : M) (hm : m ∈ (μ.iConvexComb σ).weights.support) :
+    ρ m = .single ((q m).iConvexComb x) :=
+  (isReceiverBestResponse_quadratic_iff hq).mp h m hm
+
+example {q : M → StdSimplex ℝ Ω} (hq : Experiment.IsPosterior μ σ q)
+    (h : (quadratic x b).IsReceiverBestResponse μ σ ρ)
+    (u : E) (hu : u ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support) :
+    ∃ m ∈ (μ.iConvexComb σ).weights.support, u = (q m).iConvexComb x :=
+  (h.quadratic_mem_iff hq).mp hu
+
+-- The two players rank experiments the same way when the receiver best responds.
+example {τ : Experiment Ω M} {δ : Experiment M E}
+    (h : (quadratic x b).IsReceiverBestResponse μ σ ρ)
+    (h' : (quadratic x b).IsReceiverBestResponse μ τ δ) :
+    (quadratic x b).senderPolicyPayoff μ σ ρ ≤ (quadratic x b).senderPolicyPayoff μ τ δ ↔
+      (quadratic x b).receiverPolicyPayoff μ σ ρ ≤ (quadratic x b).receiverPolicyPayoff μ τ δ := by
+  rw [h.quadratic_payoff_eq, h'.quadratic_payoff_eq, sub_le_sub_iff_right]
+
+example (h : (quadratic x b).IsReceiverBestResponse μ σ ρ) :
+    (quadratic x b).senderPolicyPayoff μ σ ρ ≤ -‖b‖ ^ 2 :=
+  h.quadratic_payoff_le
+
+example (h : (quadratic x b).IsReceiverBestResponse μ σ ρ) :
+    (quadratic x b).senderPolicyPayoff μ σ ρ = -‖b‖ ^ 2 ↔
+      (quadratic x b).receiverPolicyPayoff μ σ ρ = 0 := by
+  rw [h.quadratic_payoff_eq_iff, quadratic_receiverPolicyPayoff_eq_zero_iff]
+
+example (he : ∀ ω ∈ μ.weights.support, σ.postprocess ρ ω = .single (x ω)) :
+    (quadratic x b).IsReceiverBestResponse μ σ ρ :=
+  fun _ => (quadratic_receiverPolicyPayoff_nonpos ..).trans_eq
+    (quadratic_receiverPolicyPayoff_eq_zero_iff.mpr he).symm
+
+variable (h : (quadratic x b).IsCheapTalkEquilibrium μ σ ρ)
+  {u v : E} {ω : Ω} (hω : ω ∈ μ.weights.support)
+  (hu : u ∈ (σ.postprocess ρ ω).weights.support)
+  (hv : v ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support)
+
+include h hω hu hv
+
+example : (quadratic x b).senderPayoff ω v ≤ (quadratic x b).senderPayoff ω u :=
+  h.quadratic_prefer hω hu hv
+
+example : 2 * ⟪x ω + b - u, v - u⟫ ≤ ‖v - u‖ ^ 2 :=
+  h.quadratic_halfspace hω hu hv
+
+example : 2 * |⟪b, v - u⟫| ≤ ‖v - u‖ ^ 2 :=
+  h.quadratic_projected_bias_le
+    (MathlibExtras.mem_support_iConvexComb_iff.mpr ⟨ω, hω, hu⟩) hv
+
+end Quadratic
+
+section ScalarCheapTalk
+
+open Convexity SenderReceiverGame
+
+variable {Ω M : Type*} {x : Ω → ℝ} {μ : StdSimplex ℝ Ω} {σ : Experiment Ω M}
+  {ρ : Experiment M ℝ} {ω z : Ω} {b u v l r : ℝ}
+
+example (δ : M → ℝ) (h : (quadratic x b).IsOptimalRule μ σ δ) (m : M) :
+    (μ.iConvexComb σ).weights m * δ m = μ.iConvexComb fun i => (σ i).weights m * x i :=
+  isOptimalRule_quadratic_iff.mp h m
+
+-- At the threshold the sender really is indifferent.
+example (huv : u < v) (ht : x ω + b = (u + v) / 2) :
+    (quadratic x b).senderPayoff ω u = (quadratic x b).senderPayoff ω v :=
+  ((quadratic_prefer_upper_iff huv).mpr ht.ge).antisymm
+    ((quadratic_prefer_lower_iff huv).mpr ht.le)
+
+-- Even if there are null states, a code with room for all states suffices.
+example (hgap : ∀ i ∈ μ.weights.support, ∀ j ∈ μ.weights.support,
+    x i < x j → 2 * |b| ≤ x j - x i) :
+    ∃ (s : Experiment Ω Ω) (d : Experiment Ω ℝ), (quadratic x b).IsCheapTalkEquilibrium μ s d ∧
+      ∀ i ∈ μ.weights.support, s.postprocess d i = .single (x i) :=
+  (exists_quadratic_recovery_iff id (fun _ _ _ _ he => congrArg x he)).mpr hgap
+
+variable (h : (quadratic x b).IsCheapTalkEquilibrium μ σ ρ)
+
+include h
+
+example : (μ.iConvexComb (σ.postprocess ρ)).iConvexComb id = μ.iConvexComb x :=
+  h.2.quadratic_mean_eq
+
+example (hx : ∀ i ∈ μ.weights.support, x i ∈ Set.Icc l r)
+    (hu : u ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support) : u ∈ Set.Icc l r :=
+  h.2.quadratic_mem_Icc hx hu
+
+example (hu : u ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support)
+    (hv : v ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support) (huv : u < v) :
+    2 * |b| ≤ v - u :=
+  h.quadratic_spacing hu hv huv
+
+example (hx : ∀ i ∈ μ.weights.support, x i ∈ Set.Icc l r) :
+    (((μ.iConvexComb (σ.postprocess ρ)).weights.support.card - 1 : ℕ) : ℝ) *
+      (2 * |b|) ≤ r - l :=
+  h.quadratic_card_bound hx
+
+example (hx : ∀ i ∈ μ.weights.support, x i ∈ Set.Icc l r) (hw : r - l < 2 * |b|) :
+    ∀ i ∈ μ.weights.support, σ.postprocess ρ i = .single (μ.iConvexComb x) :=
+  fun _ => h.quadratic_pooling hx hw
+
+example (hω : ω ∈ μ.weights.support) : (σ.postprocess ρ ω).weights.support.card ≤ 2 :=
+  h.quadratic_card_le_two hω
+
+example (hω : ω ∈ μ.weights.support) (hz : z ∈ μ.weights.support)
+    (he : ∀ i ∈ μ.weights.support, σ.postprocess ρ i = .single (x i)) (hlt : x ω < x z) :
+    2 * |b| ≤ x z - x ω :=
+  h.quadratic_spacing_of_recovery he hω hz hlt
+
+variable (hω : ω ∈ μ.weights.support) (hu : u ∈ (σ.postprocess ρ ω).weights.support)
+
+include hω hu
+
+example (hv : v ∈ (σ.postprocess ρ ω).weights.support) (hne : u ≠ v) :
+    x ω + b = (u + v) / 2 :=
+  h.quadratic_tie hω hu hv hne
+
+example (hv : v ∈ (μ.iConvexComb (σ.postprocess ρ)).weights.support)
+    (hne : v ≠ u) (he : v - u = 2 * b) : x ω = u :=
+  h.quadratic_eq_of_tight_spacing hω hu hv hne he
+
+example (hz : z ∈ μ.weights.support) (hv : v ∈ (σ.postprocess ρ z).weights.support)
+    (huv : u < v) : x ω + b ≤ (u + v) / 2 ∧ (u + v) / 2 ≤ x z + b :=
+  h.quadratic_cutoff hω hz hu hv huv
+
+example (hz : z ∈ μ.weights.support) (hv : v ∈ (σ.postprocess ρ z).weights.support)
+    (hlt : x ω < x z) : u ≤ v :=
+  h.quadratic_mono hω hz hu hv hlt
+
+example (hz : z ∈ μ.weights.support) (hu' : u ∈ (σ.postprocess ρ z).weights.support)
+    (i : Ω) (hi : i ∈ μ.weights.support) (hl : x ω < x i) (hr : x i < x z) :
+    σ.postprocess ρ i = .single u :=
+  h.quadratic_between hω hi hz hu hu' hl hr
+
+end ScalarCheapTalk
+
 section Teams
 
 variable {N Ω : Type*} {Y E : N → Type*} (T : StaticTeam N Ω Y E)

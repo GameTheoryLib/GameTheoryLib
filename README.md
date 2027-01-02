@@ -156,6 +156,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   sender–receiver games with a normal-form policy game and Bayesian
   persuasion. Cheap talk covers local incentives, equivalence of Nash and
   weak perfect Bayesian outcomes, sharp message bounds and optimal equilibria.
+  Quadratic games with unrestricted actions give posterior mean replies,
+  action spacing and an exact test for recovery of a scalar source.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),

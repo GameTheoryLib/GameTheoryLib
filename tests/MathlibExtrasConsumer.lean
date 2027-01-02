@@ -366,6 +366,16 @@ example {α : Type*} (s : Finset α) :
 
 end FinsetInversion
 
+section FinsetSpacing
+
+-- Only addition and order are needed to count gaps.
+example (s : Finset ℤ) (hs : s.Nonempty) (hx : ∀ i ∈ s, i ∈ Set.Icc (0 : ℤ) 10)
+    (hd : ∀ i ∈ s, ∀ j ∈ s, i < j → 3 ≤ j - i) :
+    (s.card - 1) • (3 : ℤ) ≤ 10 := by
+  simpa only [sub_zero] using card_sub_one_nsmul_le_sub hs hx hd
+
+end FinsetSpacing
+
 section FirstOrder
 
 -- Even at the corner of the nonnegative orthant, coordinate tests suffice.
@@ -1015,6 +1025,26 @@ example {n : ℕ} (x : Fin n → ℝ × ℝ) (hx : ∀ i, 0 < (x i).1) {w : Fin 
 
 end SmallSupport
 
+section SquaredLoss
+
+open Convexity
+open scoped RealInnerProductSpace
+
+attribute [local instance] ConvexSpace.ofModule
+
+variable {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  (p : StdSimplex ℝ ι) (x : ι → E) (a : E)
+
+example : (p.iConvexComb fun i => ⟪x i, a⟫) = ⟪p.iConvexComb x, a⟫ :=
+  iConvexComb_inner p x a
+
+example : (p.iConvexComb fun i => ‖x i - p.iConvexComb x‖ ^ 2) ≤
+    p.iConvexComb fun i => ‖x i - a‖ ^ 2 := by
+  rw [iConvexComb_norm_sub_sq p x a]
+  exact le_add_of_nonneg_right (sq_nonneg _)
+
+end SquaredLoss
+
 section StandardFunction
 
 open Filter Topology
@@ -1038,6 +1068,15 @@ end StandardFunction
 section StdSimplex
 
 open Convexity MeasureTheory
+
+example {ι : Type*} (p : StdSimplex ℝ ι) (a : ι) (h : ∀ i ∈ p.weights.support, i = a) :
+    p = .single a :=
+  eq_single_iff_forall_mem_support.mpr h
+
+example {ι : Type*} (p : StdSimplex ℝ ι) (f : ι → ℝ) (h : ∀ i ∈ p.weights.support, 0 ≤ f i) :
+    p.iConvexComb f = 0 ↔ ∀ i ∈ p.weights.support, f i = 0 := by
+  simpa only [iConvexComb_neg, neg_eq_zero] using
+    iConvexComb_eq_zero_iff_of_nonpos p (f := fun i => -f i) fun i hi => neg_nonpos.mpr (h i hi)
 
 -- The support of a mixture is the union over its positive-weight rows.
 example {ι X : Type*} (p : StdSimplex ℝ ι) (q : ι → StdSimplex ℝ X) (x : X) :

@@ -792,6 +792,26 @@ run_cmd do
 #print axioms GameTheoryLib.SenderReceiverGame.exists_senderOptimal_isCheapTalkEquilibrium
 #print axioms GameTheoryLib.SenderReceiverGame.exists_receiverOptimal_isCheapTalkEquilibrium
 
+-- Phase 11E · Quadratic cheap talk
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_norm_sub_sq
+#print axioms GameTheoryLib.MathlibExtras.card_sub_one_nsmul_le_sub
+#print axioms GameTheoryLib.SenderReceiverGame.isBestResponse_quadraticOn_iff
+#print axioms GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_quadratic_iff
+#print axioms GameTheoryLib.SenderReceiverGame.isOptimalRule_quadratic_iff
+#print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.quadratic_payoff_eq
+#print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.quadratic_payoff_eq_iff
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_halfspace
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_projected_bias_le
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_cutoff
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_between
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_tie
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_card_le_two
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_spacing
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_eq_of_tight_spacing
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_card_bound
+#print axioms GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.quadratic_pooling
+#print axioms GameTheoryLib.SenderReceiverGame.exists_quadratic_recovery_iff
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -925,6 +945,13 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.RandomizedAdvice.isCheapTalkEquilibrium_coin
 #print axioms GameTheoryLib.Examples.RandomizedAdvice.expectedSenderPayoff_ne_half
 #print axioms GameTheoryLib.Examples.RandomizedAdvice.postprocess_ne_coin
+#print axioms GameTheoryLib.Examples.ThresholdAdvice.isCheapTalkEquilibrium_truth
+#print axioms GameTheoryLib.Examples.ThresholdAdvice.isCheapTalkEquilibrium_pool
+#print axioms GameTheoryLib.Examples.ThresholdAdvice.receiverPayoffs_binary
+#print axioms GameTheoryLib.Examples.ThresholdAdvice.isCheapTalkEquilibrium_report
+#print axioms GameTheoryLib.Examples.ThresholdAdvice.receiverPolicyPayoff_report
+#print axioms GameTheoryLib.Examples.ThresholdAdvice.receiverPolicyPayoff_deterministic_mem
+#print axioms GameTheoryLib.Examples.ThresholdAdvice.receiverPolicyPayoff_ne_report
 
 -- Headline worked examples · Repeated
 #print axioms GameTheoryLib.Examples.CournotCollusion.collusion_iff

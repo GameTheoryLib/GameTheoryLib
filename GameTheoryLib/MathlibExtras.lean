@@ -16,6 +16,7 @@ public import GameTheoryLib.MathlibExtras.DiscountedTrajectory
 public import GameTheoryLib.MathlibExtras.EmpiricalLaw
 public import GameTheoryLib.MathlibExtras.Entropy
 public import GameTheoryLib.MathlibExtras.FinsetInversion
+public import GameTheoryLib.MathlibExtras.FinsetSpacing
 public import GameTheoryLib.MathlibExtras.FirstOrder
 public import GameTheoryLib.MathlibExtras.FrankWolfe
 public import GameTheoryLib.MathlibExtras.GenericMatrix
@@ -50,6 +51,7 @@ public import GameTheoryLib.MathlibExtras.SimplexSlice
 public import GameTheoryLib.MathlibExtras.SimplexTopology
 public import GameTheoryLib.MathlibExtras.SimplexTracking
 public import GameTheoryLib.MathlibExtras.SmallSupport
+public import GameTheoryLib.MathlibExtras.SquaredLoss
 public import GameTheoryLib.MathlibExtras.StandardFunction
 public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.MathlibExtras.StdSimplexPMF

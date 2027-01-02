@@ -23,7 +23,7 @@ proved results.
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9C | Which population states are stable, and does the population reach them? | `Population/` |
 | [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
-| [11. Strategic communication](#11-strategic-communication) | 11A–11D | How do local incentives and sender commitment shape communication? | `Information/` |
+| [11. Strategic communication](#11-strategic-communication) | 11A–11E | How do local incentives and sender commitment shape communication? | `Information/` |
 
 ## Working one subphase at a time
 
@@ -2054,6 +2054,24 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 [Worked game](tests/Examples/InformationConsumer.lean) ·
 [`[YB24]` §18.1](plans/YB24-errata.md#average-over-the-posterior) ·
 [`[MSZ20]` Exercise 14.33(b)](plans/MSZ20-errata.md#exercise-1433-b).
+
+### 11E Quadratic cheap talk
+
+- [x] Prove [variance decomposition](GameTheoryLib/MathlibExtras/SquaredLoss.lean)
+  and [posterior optimality](GameTheoryLib/Information/Communication/Quadratic.lean)
+  for quadratic preferences in a real inner product space. Distinguish nearest
+  feasible actions from unrestricted mean replies. Prove the payoff identity,
+  recovery criterion and separating half-spaces for unrestricted actions.
+- [x] Prove [scalar cutoffs, sorting, sharp spacing and recovery](GameTheoryLib/Information/Communication/ScalarCheapTalk.lean).
+  Count distinct reached actions using the [interval bound](GameTheoryLib/MathlibExtras/FinsetSpacing.lean).
+  Show that a sufficiently large bias forces the prior mean action.
+- [x] In [threshold advice](GameTheoryLib/Examples/Information/ThresholdAdvice.lean),
+  show that dropping a boundary atom changes payoffs. Verify a randomized
+  equilibrium with a receiver payoff impossible under any deterministic report.
+
+**Plan and reading.** [11E](plans/11E.md) · [Consumers](tests/InformationConsumer.lean) ·
+[Worked game](tests/Examples/InformationConsumer.lean) ·
+[`[YB24]` §§18.2.1–18.2.3](plans/YB24-errata.md#ties-and-atoms-in-scalar-cheap-talk).
 
 ---
 

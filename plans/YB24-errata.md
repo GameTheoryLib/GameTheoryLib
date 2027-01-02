@@ -3,8 +3,9 @@
 These are GameTheoryLib's working notes on Yüksel & Başar, *Stochastic Teams,
 Games, and Control under Information Constraints* (Birkhäuser, 2024). Page
 numbers refer to the printed book. [11A](11A.md) and [11B](11B.md) use the
-noiseless policy game of §18.1 with finitely supported laws and negated costs. The calculations
-and counterexamples below are informal. Links identify the results proved in Lean.
+noiseless policy game of §18.1 with finitely supported laws and negated costs.
+[11E](11E.md) checks the quadratic case in §18.2. Links identify the results
+proved in Lean. Throughout these notes $b$ denotes the book's bias.
 
 ## Integration variables
 
@@ -54,7 +55,9 @@ The remark itself concerns commitment.
 
 ## Ties and atoms in scalar cheap talk
 
-Equation (18.2) on p. 671 gives the sender ideal action $m-b$.
+Equation (18.2) on p. 671 gives the sender ideal action $m-b$. Use
+[`quadratic x (-b)`](../GameTheoryLib/Information/Communication/Quadratic.lean)
+to represent it.
 [BiasedAdvice](../GameTheoryLib/Examples/Information/BiasedAdvice.lean) uses
 $m+3/5$, so its bias in the book's convention is $-3/5$.
 
@@ -62,7 +65,13 @@ The proof of Theorem 18.2.2 (p. 672) uses strict sender preferences.
 Nash optimality gives weak inequalities. For two distinct reached actions
 $u<v$, the threshold $t=(u+v)/2+b$ separates their source values up to ties.
 Taking conditional means gives $u\le t\le v$, hence $v-u\ge 2|b|$.
-This agrees with (18.9) on p. 682.
+This agrees with (18.9) on p. 682. The
+[scalar proofs](../GameTheoryLib/Information/Communication/ScalarCheapTalk.lean)
+give the interval conclusion relative to the source support. At equality,
+`quadratic_eq_of_tight_spacing` forces every source value inducing the upper
+action to equal that action if the book's bias is positive. For negative
+bias it is the lower action. This conclusion concerns source values,
+so multiple states can still induce the action.
 
 Equality can matter. Give 0 and 1 equal probability, set $b=1/2$ and let
 the receiver use real actions. Truthful messages followed by actions 0 and 1
@@ -70,6 +79,8 @@ are an equilibrium. Type 0 strictly prefers 0 and type 1 is indifferent.
 Dropping the singleton bin at 1 as suggested in Remark 18.2.6 (p. 682)
 leaves a single message. The receiver's optimal action becomes $1/2$ and
 the loss rises from 0 to $1/4$. The two equilibria have different payoffs.
+[ThresholdAdvice](../GameTheoryLib/Examples/Information/ThresholdAdvice.lean)
+proves both equilibria and the comparison in `receiverPayoffs_binary`.
 
 ## Randomization at a threshold
 
@@ -85,9 +96,23 @@ their assigned reply. The receiver's mean squared loss is
 $(1/4+2/5)/3=13/60$. A deterministic partition gives loss 0 with three
 singletons, $1/6$ when pooling a neighboring pair, and $2/3$ when pooling
 the extremes or pooling all three. No deterministic partition matches $13/60$.
+The [Lean example](../GameTheoryLib/Examples/Information/ThresholdAdvice.lean)
+proves the equilibrium and classifies **all** deterministic reports against
+arbitrary receiver best replies by the equality pattern of the three labels.
+The [consumer](../tests/Examples/InformationConsumer.lean) also checks the
+sender payoff obstruction on a countably infinite alphabet.
 
 ## Bin edges and separating hyperplanes
 
+- Equations (18.4)–(18.5) on p. 674 use half-open bins. At a threshold
+  with positive mass, this assigns the entire atom to the upper bin.
+  The [three-state equilibrium](../GameTheoryLib/Examples/Information/ThresholdAdvice.lean)
+  needs the low and high posteriors to include different fractions of
+  the same atom. Condition on the actual message as in
+  [`isReceiverBestResponse_quadratic_iff`](../GameTheoryLib/Information/Communication/Quadratic.lean)
+  or use the weighted mean equation `isOptimalRule_quadratic_iff`.
+  The midpoint in (18.5) locates indifference. It leaves the allocation
+  of a tied atom to the policy, subject to the mean equations.
 - On p. 675, the fixed-point equation following (18.4)–(18.5) should use the
   next edge $m_{k+1}$ in the second conditional mean, in place of $m_k+1$.
   The interior edge indices run from 1 through $N-1$. The endpoints are fixed.
@@ -95,6 +120,10 @@ the extremes or pooling all three. No deterministic partition matches $13/60$.
   as defined in (18.10). Expanding the squares gives
   $c^e(m,u^\alpha)-c^e(m,u^\beta)=2h(m)$.
   Thus $h(m)\le 0$ in the first bin and $h(m)\ge 0$ in the second.
+  [`quadratic_halfspace`](../GameTheoryLib/Information/Communication/Quadratic.lean)
+  proves the first inequality after multiplying by two and shifting the
+  origin to the first action. Swapping the actions gives the second.
+  Averaging both gives (18.9) with its printed weak inequality.
 
 ## What full revelation identifies
 
@@ -108,3 +137,11 @@ permuting two message labels and changing the decoder accordingly. The
 uniqueness claim needs this distinction. The argument also requires the
 posterior mean to be feasible, which is an additional condition for a
 discrete action set.
+
+[`IsReceiverBestResponse.quadratic_payoff_eq_iff`](../GameTheoryLib/Information/Communication/Quadratic.lean)
+identifies attainment with recovering the source on the prior support
+under finitely supported laws. For a state-dependent source, recovery
+can leave the state ambiguous. The [menu test](../tests/InformationConsumer.lean)
+uses a singleton action set containing only the sender's ideal point.
+It gives sender loss zero even at nonzero bias. For a restricted menu the
+general conclusion is nearest-point optimality.

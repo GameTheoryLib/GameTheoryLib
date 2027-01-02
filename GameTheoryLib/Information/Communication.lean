@@ -10,6 +10,8 @@ public import GameTheoryLib.Information.Communication.OptimalCheapTalk
 public import GameTheoryLib.Information.Communication.Outcome
 public import GameTheoryLib.Information.Communication.Persuasion
 public import GameTheoryLib.Information.Communication.PolicyGame
+public import GameTheoryLib.Information.Communication.Quadratic
+public import GameTheoryLib.Information.Communication.ScalarCheapTalk
 public import GameTheoryLib.Information.Communication.WeakPerfectBayesian
 
 /-!

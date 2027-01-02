@@ -43,6 +43,18 @@ section Semiring
 
 variable [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
 
+/-- A law is concentrated at a point iff every point in its support equals that point. -/
+theorem eq_single_iff_forall_mem_support {p : StdSimplex R ι} {a : ι} :
+    p = .single a ↔ ∀ i ∈ p.weights.support, i = a := by
+  constructor
+  · rintro rfl
+    simp
+  · intro h
+    rw [← p.iConvexComb_single]
+    exact (iConvexComb_congr fun i hi =>
+      congrArg StdSimplex.single (h i (Finsupp.mem_support_iff.mpr hi))).trans
+        (iConvexComb_const p _)
+
 /-- The mass of a point in a mixture is the average of its conditional masses.
 The index type and the outcome type may be different. -/
 theorem weights_iConvexComb_apply {X : Type*} (p : StdSimplex R ι)
@@ -294,6 +306,21 @@ theorem exists_mul_iConvexComb_eq (p : StdSimplex K ι) {L : ι → K} (hL : ∀
       rw [smul_eq_mul, ← mul_assoc, ← mul_assoc, mul_inv_cancel₀ h.ne', one_mul, mul_assoc]
 
 end Conditioning
+
+/-- An average of nonpositive terms vanishes exactly when each term on the support does. -/
+theorem iConvexComb_eq_zero_iff_of_nonpos [Ring R] [PartialOrder R] [IsStrictOrderedRing R]
+    [NoZeroDivisors R] (p : StdSimplex R ι) {f : ι → R} (h : ∀ i ∈ p.weights.support, f i ≤ 0) :
+    p.iConvexComb f = 0 ↔ ∀ i ∈ p.weights.support, f i = 0 := by
+  simp +contextual [iConvexComb_eq_sum, Finsupp.sum, Finsupp.mem_support_iff,
+    Finset.sum_eq_zero_iff_of_nonpos
+      (fun i hi => mul_nonpos_of_nonneg_of_nonpos (p.weights_nonneg i) (h i hi))]
+
+/-- Averaging commutes with negation. -/
+theorem iConvexComb_neg [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
+    {E : Type*} [AddCommGroup E] [Module R E] [ConvexSpace R E] [IsModuleConvexSpace R E]
+    (p : StdSimplex R ι) (f : ι → E) :
+    (p.iConvexComb fun i => -f i) = -p.iConvexComb f := by
+  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_neg, Finset.sum_neg_distrib]
 
 /-- Scalars factor out of averages. -/
 theorem iConvexComb_const_mul [CommSemiring R] [PartialOrder R] [IsStrictOrderedRing R]
