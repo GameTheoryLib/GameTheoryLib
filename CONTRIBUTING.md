@@ -24,9 +24,8 @@ agree on scope with a maintainer, including module placement
 and phase numbering where relevant. If you already opened a PR, we can settle
 scope in that thread before detailed review.
 
-AI-assisted and AI-generated contributions are welcome. Disclosure is optional.
-You're responsible for the accuracy and maintainability of your work and for
-checking its references.
+Contributors are responsible for the accuracy, references and maintainability
+of their work.
 
 ## Start a branch
 
@@ -177,9 +176,6 @@ explain what changed and why, and report the checks you ran. Call out changes
 to existing public statements and update their callers.
 
 ## Review
-
-If you plan several related PRs, consider getting feedback on the first one
-before starting the rest.
 
 Reviewers compare mathematical statements and assumptions with the cited
 material and check the example or consumer test. If we decline a proposal or

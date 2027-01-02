@@ -52,10 +52,9 @@ assumptions and conclusion. A few sentences usually suffice.
   in your own words, including its hypotheses. Say which part you formalized
   and whether you changed conventions, specialized, generalized or corrected it.
   Point out any extra assumptions and label conditional results explicitly.
-- **Proofs and examples.** Say whether you followed the source's proof, adapted
-  another argument or proved the statement independently. Credit the model,
-  proof or example separately when they come from different places. For indirect
-  citations, name what you actually checked and mark the original as historical.
+- **Proofs and examples.** Identify the specific argument, model or example
+  you used from each source and explain any adaptations. For indirect citations,
+  name what you actually checked and mark the original as historical.
 - **Library corollaries and independent results.** Name the Lean results used
   or briefly explain the independent argument. No external citation is needed
   for a claim derived entirely within the library.

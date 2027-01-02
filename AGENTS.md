@@ -132,8 +132,8 @@ readings, fill gaps when a source is unavailable, or cross-check details.
 - Give every module a `/-! # Title ... -/` header and every public definition,
   structure, inductive type, and non-`@[simp]` theorem a `/-- ... -/` docstring.
 - Follow [Citing a result](REFERENCES.md#citing-a-result) in the PR. Identify
-  the sources actually checked, any changes to the claim and the origin of
-  the proof. For a library corollary, name the existing declarations it uses.
+  the claim or argument used from each source you checked and explain any
+  adaptations. For a library corollary, name the declarations it uses.
 - End textbook or paper theorem docstrings with
   `Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.`
   Omit `Reference:` on internal helper lemmas.

@@ -7,8 +7,8 @@
 <!--
 Omit this section if there is no new mathematical content.
 For each main result, give its Lean name, assumptions and conclusion.
-For a sourced result, cite the version and exact location, summarize the claim,
-explain any differences and say where the proof came from. See REFERENCES.md.
+For each source, give the version and exact location. Summarize the claim or
+argument you used and explain any adaptations. See REFERENCES.md.
 For a library corollary, name the Lean results it follows from.
 For an independent result, briefly explain the argument.
 -->
