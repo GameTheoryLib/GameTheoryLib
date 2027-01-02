@@ -51,7 +51,14 @@ proves the finite-support averaging identity and realizes a prescribed law
 of labels. With a fixed message alphabet, the labels must fit that alphabet.
 The [cheap-talk representation](../GameTheoryLib/Information/Communication/CheapTalkSplitting.lean)
 retains a reply lottery at each label and checks sender incentives separately.
-The remark itself concerns commitment.
+For commitment, [11G](11G.md) obtains the corrected objective under
+sender-favorable tie breaking. The average of the best sender payoffs at the
+posteriors bounds the payoff under an arbitrary receiver best reply. Equality
+holds exactly when each action used at a reached label is sender-favorable.
+The [Lean result](../GameTheoryLib/Information/Communication/Persuasion.lean)
+uses finite nonempty actions and finitely supported laws. The
+[signal bound](../GameTheoryLib/Information/Communication/PersuasionSupport.lean)
+counts positive-prior states, so it remains useful on an infinite state space.
 
 ## Ties and atoms in scalar cheap talk
 

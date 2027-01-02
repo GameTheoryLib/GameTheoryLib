@@ -39,16 +39,6 @@ structure IsCheapTalkSplitting (τ : StdSimplex ℝ M) (q : M → StdSimplex ℝ
 variable {μ} {σ : Experiment Ω M} {ρ : Experiment M A} {q : M → StdSimplex ℝ Ω}
   {τ : StdSimplex ℝ M}
 
-/-- Evaluate the sender payoff by averaging the payoff at each posterior and reply
-lottery over reached messages. -/
-theorem senderPolicyPayoff_eq_of_isPosterior (hq : Experiment.IsPosterior μ σ q)
-    (ρ : Experiment M A) :
-    G.senderPolicyPayoff μ σ ρ = (μ.iConvexComb σ).iConvexComb fun m =>
-      (ρ m).iConvexComb fun a => (q m).iConvexComb fun ω => G.senderPayoff ω a := by
-  conv_lhs => simp only [senderPolicyPayoff, Experiment.postprocess, ← iConvexComb_assoc]
-  rw [← hq.iConvexComb_iConvexComb fun ω m => (ρ m).iConvexComb (G.senderPayoff ω)]
-  exact iConvexComb_congr fun m _ => iConvexComb_comm (q m) (ρ m) G.senderPayoff
-
 /-- Given the posteriors, test Nash equilibrium entirely in posterior coordinates. -/
 theorem isCheapTalkEquilibrium_iff_isCheapTalkSplitting (hq : Experiment.IsPosterior μ σ q) :
     G.IsCheapTalkEquilibrium μ σ ρ ↔ G.IsCheapTalkSplitting μ (μ.iConvexComb σ) q ρ := by

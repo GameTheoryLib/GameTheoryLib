@@ -1,5 +1,6 @@
 import GameTheoryLib.Information.Communication.ScalarCheapTalk
 
+assert_not_imported GameTheoryLib.Information.Communication.CheapTalkSplitting
 assert_not_imported GameTheoryLib.Information.Communication.Persuasion
 assert_not_imported GameTheoryLib.Information.Communication.PolicyGame
 assert_not_imported GameTheoryLib.Information.Communication.OptimalCheapTalk

@@ -160,6 +160,9 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   action spacing and an exact test for recovery of a scalar source.
   With a finite action menu, [biased advice](GameTheoryLib/Examples/Information/BiasedAdviceCheapTalk.lean)
   illustrates all equilibrium payoffs and the [gain from commitment](GameTheoryLib/Examples/Information/BiasedAdvicePersuasion.lean).
+  With finite nonempty actions, [optimal persuasion](GameTheoryLib/Information/Communication/Persuasion.lean)
+  needs at most one signal per state of positive prior probability, even with
+  [unbounded payoffs on an infinite state space](GameTheoryLib/Examples/Information/LoanApproval.lean).
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),

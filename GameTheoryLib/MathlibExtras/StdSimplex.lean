@@ -354,6 +354,16 @@ theorem iConvexComb_sub [Ring R] [PartialOrder R] [IsStrictOrderedRing R] (p : S
     (f g : ι → R) : (p.iConvexComb fun i => f i - g i) = p.iConvexComb f - p.iConvexComb g := by
   simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul, mul_sub, Finset.sum_sub_distrib]
 
+/-- A pointwise upper bound on the support is tight in expectation exactly
+when it is tight at every point of the support. -/
+theorem iConvexComb_eq_iff_of_le [Ring R] [PartialOrder R] [IsStrictOrderedRing R]
+    [NoZeroDivisors R] (p : StdSimplex R ι) {f g : ι → R}
+    (h : ∀ i ∈ p.weights.support, f i ≤ g i) :
+    p.iConvexComb f = p.iConvexComb g ↔ ∀ i ∈ p.weights.support, f i = g i := by
+  simpa only [iConvexComb_sub, sub_eq_zero] using
+    iConvexComb_eq_zero_iff_of_nonpos p (f := fun i => f i - g i)
+      fun i hi => sub_nonpos.mpr (h i hi)
+
 /-- Averages respect finite sums. -/
 theorem iConvexComb_finsetSum [Semiring R] [PartialOrder R] [IsStrictOrderedRing R] {κ : Type*}
     (p : StdSimplex R ι) (s : Finset κ) (f : κ → ι → R) :

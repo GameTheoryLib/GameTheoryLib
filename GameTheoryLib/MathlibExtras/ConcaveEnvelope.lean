@@ -18,8 +18,10 @@ import Mathlib.Tactic.Ring
 # Concave envelopes on the simplex
 
 A distribution can be split into several distributions whose average it is. The concave envelope
-of a function gives the supremum of the average values over all splittings. It is the smallest
-concave function above the given one. If the function is continuous and there are finitely many
+of a function gives the supremum of the average values over all splittings. When the function
+is bounded above on each finite face, this is its smallest concave majorant. Only the face
+spanned by the support of the given distribution matters at that point.
+If the function is continuous and there are finitely many
 outcomes, an optimal splitting exists, and the envelope is also the infimum of the linear functions
 above the given function.
 -/
@@ -120,20 +122,54 @@ There, it is the smallest concave function above `f`. -/
 noncomputable def concaveEnvelope (f : StdSimplex ℝ ι → ℝ) (p : StdSimplex ℝ ι) : ℝ :=
   ⨆ μ : {μ : StdSimplex ℝ (StdSimplex ℝ ι) // μ.sConvexComb = p}, μ.1.iConvexComb f
 
-/-- The averages of a bounded function are bounded. -/
-private theorem bddAbove_range_iConvexComb (hf : BddAbove (Set.range f)) (p : StdSimplex ℝ ι) :
+private theorem support_subset_of_splitting {μ : StdSimplex ℝ (StdSimplex ℝ ι)}
+    {p q : StdSimplex ℝ ι} (h : μ.sConvexComb = p) (hq : q ∈ μ.weights.support) :
+    q.weights.support ⊆ p.weights.support := by
+  rw [← h, ← iConvexComb_id]
+  exact fun _ hi => mem_support_iConvexComb_iff.mpr ⟨q, hq, hi⟩
+
+/-- Values outside the face spanned by the support of `p` do not affect its envelope. -/
+theorem concaveEnvelope_congr {p : StdSimplex ℝ ι}
+    (h : ∀ q : StdSimplex ℝ ι, q.weights.support ⊆ p.weights.support → f q = g q) :
+    concaveEnvelope f p = concaveEnvelope g p := by
+  apply iSup_congr
+  intro μ
+  exact iConvexComb_congr fun q hq =>
+    h q (support_subset_of_splitting μ.2 (Finsupp.mem_support_iff.mpr hq))
+
+private theorem bddAbove_range_iConvexComb (p : StdSimplex ℝ ι)
+    (hf : BddAbove (f '' {q | q.weights.support ⊆ p.weights.support})) :
     BddAbove (Set.range fun μ : {μ : StdSimplex ℝ (StdSimplex ℝ ι) // μ.sConvexComb = p} =>
       μ.1.iConvexComb f) := by
   obtain ⟨C, hC⟩ := hf
   refine ⟨C, ?_⟩
   rintro _ ⟨μ, rfl⟩
-  exact (iConvexComb_mono fun q _ => hC ⟨q, rfl⟩).trans_eq (iConvexComb_const μ.1 C)
+  exact (iConvexComb_mono fun q hq =>
+    hC ⟨q, support_subset_of_splitting μ.2 hq, rfl⟩).trans_eq (iConvexComb_const μ.1 C)
+
+/-- Bound a labeled splitting knowing an upper bound only on the face of its mean.
+Several labels may name the same component. -/
+theorem iConvexComb_le_concaveEnvelope_of_support {I : Type*} {τ : StdSimplex ℝ I}
+    {q : I → StdSimplex ℝ ι} {p : StdSimplex ℝ ι}
+    (hf : BddAbove (f '' {r | r.weights.support ⊆ p.weights.support}))
+    (h : τ.iConvexComb q = p) :
+    (τ.iConvexComb fun i => f (q i)) ≤ concaveEnvelope f p := by
+  have hτ : (τ.map q).sConvexComb = p := h
+  rw [← iConvexComb_map]
+  exact le_ciSup (bddAbove_range_iConvexComb p hf) ⟨τ.map q, hτ⟩
 
 /-- No splitting yields more than the concave envelope. -/
 theorem iConvexComb_le_concaveEnvelope (hf : BddAbove (Set.range f))
     (μ : StdSimplex ℝ (StdSimplex ℝ ι)) :
     μ.iConvexComb f ≤ concaveEnvelope f μ.sConvexComb :=
-  le_ciSup (bddAbove_range_iConvexComb hf _) ⟨μ, rfl⟩
+  iConvexComb_le_concaveEnvelope_of_support (hf.mono (Set.image_subset_range _ _))
+    (iConvexComb_id μ)
+
+/-- A bound on the face of `p` suffices for the envelope to dominate `f` at `p`. -/
+theorem le_concaveEnvelope_of_support {p : StdSimplex ℝ ι}
+    (hf : BddAbove (f '' {q | q.weights.support ⊆ p.weights.support})) :
+    f p ≤ concaveEnvelope f p := by
+  simpa using iConvexComb_le_concaveEnvelope_of_support hf (iConvexComb_single p id)
 
 /-- The concave envelope lies above the function. -/
 theorem le_concaveEnvelope (hf : BddAbove (Set.range f)) (p : StdSimplex ℝ ι) :
@@ -150,9 +186,9 @@ theorem concaveEnvelope_le (hg : ∀ μ : StdSimplex ℝ (StdSimplex ℝ ι),
   rintro ⟨μ, rfl⟩
   exact (iConvexComb_mono fun q _ => hfg q).trans (hg μ)
 
-/-- The concave envelope is concave. -/
-theorem iConvexComb_concaveEnvelope_le (hf : BddAbove (Set.range f))
-    (μ : StdSimplex ℝ (StdSimplex ℝ ι)) :
+/-- Concavity at a splitting requires an upper bound only on the face of its mean. -/
+theorem iConvexComb_concaveEnvelope_le_of_support (μ : StdSimplex ℝ (StdSimplex ℝ ι))
+    (hf : BddAbove (f '' {q | q.weights.support ⊆ μ.sConvexComb.weights.support})) :
     μ.iConvexComb (concaveEnvelope f) ≤ concaveEnvelope f μ.sConvexComb := by
   refine le_of_forall_pos_le_add fun ε hε => ?_
   have key (p : StdSimplex ℝ ι) : ∃ ν : StdSimplex ℝ (StdSimplex ℝ ι),
@@ -170,8 +206,27 @@ theorem iConvexComb_concaveEnvelope_le (hf : BddAbove (Set.range f))
       ≤ μ.iConvexComb (fun p => (ν p).iConvexComb f) + ε := iConvexComb_le_add μ fun p _ => h p
     _ = (μ.iConvexComb ν).iConvexComb f + ε := by rw [iConvexComb_assoc]
     _ ≤ concaveEnvelope f μ.sConvexComb + ε := by
-        rw [← hsplit]
-        exact add_le_add_left (iConvexComb_le_concaveEnvelope hf _) ε
+        exact add_le_add_left (iConvexComb_le_concaveEnvelope_of_support hf
+          ((iConvexComb_id _).trans hsplit)) ε
+
+/-- The concave envelope is concave. -/
+theorem iConvexComb_concaveEnvelope_le (hf : BddAbove (Set.range f))
+    (μ : StdSimplex ℝ (StdSimplex ℝ ι)) :
+    μ.iConvexComb (concaveEnvelope f) ≤ concaveEnvelope f μ.sConvexComb :=
+  iConvexComb_concaveEnvelope_le_of_support μ (hf.mono (Set.image_subset_range _ _))
+
+/-- To bound the envelope at `p`, a linear majorant only has to dominate `f`
+on the face of `p`. -/
+theorem concaveEnvelope_le_iConvexComb_of_support {a : ι → ℝ} {p : StdSimplex ℝ ι}
+    (ha : ∀ q : StdSimplex ℝ ι, q.weights.support ⊆ p.weights.support → f q ≤ q.iConvexComb a) :
+    concaveEnvelope f p ≤ p.iConvexComb a := by
+  have : Nonempty {μ : StdSimplex ℝ (StdSimplex ℝ ι) // μ.sConvexComb = p} :=
+    ⟨⟨.single p, sConvexComb_single p⟩⟩
+  refine ciSup_le ?_
+  rintro ⟨μ, hμ⟩
+  refine (iConvexComb_mono (p := μ) fun q hq =>
+    ha q (support_subset_of_splitting hμ hq)).trans_eq ?_
+  rw [iConvexComb_assoc, iConvexComb_id', hμ]
 
 section Finite
 
@@ -243,17 +298,16 @@ theorem exists_iConvexComb_eq_concaveEnvelope (hf : Continuous f) (p : StdSimple
   have hne : V.Nonempty :=
     ⟨f p, mem_convexHull_graph_iff.mpr ⟨.single p, sConvexComb_single p, iConvexComb_single p f⟩⟩
   have hmem : sSup V ∈ V := hclosed.csSup_mem hne
-    (hV ▸ bddAbove_range_iConvexComb (isCompact_range hf).bddAbove p)
+    (hV ▸ bddAbove_range_iConvexComb p
+      ((isCompact_range hf).bddAbove.mono (Set.image_subset_range _ _)))
   obtain ⟨μ, hμ, h⟩ := mem_convexHull_graph_iff.mp hmem
   exact ⟨μ, hμ, h.trans (by rw [hV]; rfl)⟩
 
 omit [Finite ι] in
 /-- A linear function above `f` lies above the concave envelope of `f`. -/
 theorem concaveEnvelope_le_iConvexComb {a : ι → ℝ} (ha : ∀ q, f q ≤ q.iConvexComb a)
-    (p : StdSimplex ℝ ι) : concaveEnvelope f p ≤ p.iConvexComb a := by
-  refine concaveEnvelope_le (g := fun q => q.iConvexComb a) (fun μ => ?_) ha p
-  rw [← iConvexComb_id, iConvexComb_assoc]
-  rfl
+    (p : StdSimplex ℝ ι) : concaveEnvelope f p ≤ p.iConvexComb a :=
+  concaveEnvelope_le_iConvexComb_of_support fun q _ => ha q
 
 /-- If `f` is continuous and there are finitely many outcomes, some linear function above `f`
 comes arbitrarily close to the concave envelope at a given distribution.

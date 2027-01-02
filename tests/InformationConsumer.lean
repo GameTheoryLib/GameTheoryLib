@@ -325,6 +325,91 @@ example {Ω A : Type} (G : SenderReceiverGame Ω A) (μ : StdSimplex ℝ Ω)
     (G.policyGame μ M).toStrategicGame.IsNashEquilibrium ((G.policyGame μ M).profile σ ρ) :=
   (G.isNashEquilibrium_iff_isCheapTalkEquilibrium μ σ ρ).mpr h
 
+-- A second best reply after the action is recommended can be simulated before pooling.
+example (h : G.IsReceiverBestResponse μ σ ρ) {κ : Experiment A A}
+    (hκ : G.IsReceiverBestResponse μ (σ.postprocess ρ) κ) :
+    G.IsReceiverBestResponse μ σ (ρ.postprocess κ) :=
+  h.postprocess hκ
+
+-- No state, action or message enumeration is needed for compression.
+example (h : G.IsReceiverBestResponse μ σ ρ) (hq : IsPosterior μ σ q) :
+    ∃ P, G.IsReceiverBestResponse μ P ρ ∧ IsPosterior μ P q ∧
+      G.senderPolicyPayoff μ σ ρ ≤ G.senderPolicyPayoff μ P ρ ∧
+      {s | ∃ ω, (P ω).weights s ≠ 0}.ncard ≤ μ.weights.support.card := by
+  obtain ⟨P, hp⟩ := h.exists_small_support
+  exact ⟨P, hp.bestResponse, hp.isPosterior hq, hp.sender_le, hp.ncard_le⟩
+
+example {P : Experiment Ω M} (h : G.IsPersuasionReduction μ σ ρ P) (ω : Ω) :
+    (P ω).weights.support ⊆ (μ.iConvexComb σ).weights.support :=
+  (h.row_subset ω).trans h.support_subset
+
+example [Finite A] (h : G.IsCheapTalkEquilibrium μ σ ρ) :
+    G.senderPolicyPayoff μ σ ρ ≤ concaveEnvelope G.senderValue μ :=
+  h.le_concaveEnvelope
+
+example [Finite A] (h : G.IsReceiverBestResponse μ σ ρ)
+    (hlt : G.senderValue μ < G.senderPolicyPayoff μ σ ρ) :
+    2 ≤ (μ.iConvexComb (σ.postprocess ρ)).weights.support.card := by
+  apply (G.isReceiverBestResponse_deterministic_iff.mpr h.isOptimalRule).two_le_card_of_senderValue_lt
+  simpa only [senderPolicyPayoff_deterministic, expectedSenderPayoff_postprocess_id] using hlt
+
+example [Finite A] (h : G.IsReceiverBestResponse μ σ ρ) (hq : IsPosterior μ σ q)
+    (he : G.senderPolicyPayoff μ σ ρ = concaveEnvelope G.senderValue μ) :
+    G.senderPolicyPayoff μ σ ρ = (μ.iConvexComb σ).iConvexComb fun s => G.senderValue (q s) :=
+  (h.senderPolicyPayoff_eq_iConvexComb_senderValue_iff hq).mpr
+    ((h.senderPolicyPayoff_eq_concaveEnvelope_iff hq).mp he).2
+
+section Persuasion
+
+variable [Finite A] [Nonempty A]
+
+-- The optimal rule for a given experiment dominates every stochastic best reply.
+example (hq : IsPosterior μ σ q) :
+    ∃ δ, G.IsOptimalRule μ σ δ ∧ ∀ ρ, G.IsReceiverBestResponse μ σ ρ →
+      G.senderPolicyPayoff μ σ ρ ≤ G.expectedSenderPayoff μ σ δ := by
+  obtain ⟨δ, hd, he⟩ := G.exists_isOptimalRule_eq_iConvexComb_senderValue hq
+  exact ⟨δ, hd, fun _ h => (h.le_iConvexComb_senderValue hq).trans_eq he.symm⟩
+
+-- Every labeled splitting has a direct implementation at the same optimistic value.
+example {τ : StdSimplex ℝ M} (hb : τ.iConvexComb q = μ) :
+    ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
+      ∀ r, IsPosterior μ P r →
+        ((μ.iConvexComb P).iConvexComb fun a => G.senderValue (r a)) =
+          τ.iConvexComb fun s => G.senderValue (q s) := by
+  obtain ⟨σ, he, hq⟩ := exists_isPosterior_of_iConvexComb_eq hb
+  obtain ⟨δ, hd, hv⟩ := G.exists_isOptimalRule_eq_iConvexComb_senderValue hq
+  have hr := G.isReceiverBestResponse_deterministic_iff.mpr hd
+  refine ⟨_, hr.isOptimalRule, fun _ hr' => ?_⟩
+  rw [hr.iConvexComb_senderValue_postprocess_eq hq hr', he]
+  exact (G.senderPolicyPayoff_deterministic μ σ δ).trans hv
+
+example (hq : IsPosterior μ σ q) :
+    (μ.iConvexComb σ).iConvexComb (fun s => G.senderValue (q s)) ≤
+      concaveEnvelope G.senderValue μ :=
+  G.iConvexComb_senderValue_le hq.iConvexComb_eq
+
+example : G.senderValue μ ≤ concaveEnvelope G.senderValue μ :=
+  G.senderValue_le_concaveEnvelope μ
+
+example (p : StdSimplex ℝ (StdSimplex ℝ Ω)) :
+    p.iConvexComb (concaveEnvelope G.senderValue) ≤ concaveEnvelope G.senderValue p.sConvexComb :=
+  iConvexComb_concaveEnvelope_le_of_support p (G.bddAbove_senderValue_of_support _)
+
+example : ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
+    {a | ∃ ω, (P ω).weights a ≠ 0}.ncard ≤ μ.weights.support.card ∧
+    ∀ (σ : Experiment Ω M) (ρ : Experiment M A), G.IsReceiverBestResponse μ σ ρ →
+      G.senderPolicyPayoff μ σ ρ ≤ G.expectedSenderPayoff μ P id := by
+  obtain ⟨P, hP, heq, hc⟩ := G.exists_expectedSenderPayoff_eq_small μ
+  exact ⟨P, hP, hc, fun _ _ h => h.le_concaveEnvelope.trans_eq heq.symm⟩
+
+example (h : G.senderValue μ < concaveEnvelope G.senderValue μ) :
+    ∃ τ : StdSimplex ℝ (StdSimplex ℝ Ω), τ.sConvexComb = μ ∧
+      G.senderValue μ < τ.iConvexComb G.senderValue ∧ τ.weights.support.card ≤ Nat.card A := by
+  obtain ⟨τ, he, hv, hc⟩ := G.exists_splitting_eq_concaveEnvelope μ
+  exact ⟨τ, he, h.trans_eq hv.symm, (le_min_iff.mp hc).2⟩
+
+end Persuasion
+
 variable [Finite Ω] [Finite A] [Nonempty A]
 
 -- An experiment never hurts a sender who can choose it.
@@ -332,13 +417,6 @@ example : ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
     G.senderValue μ ≤ G.expectedSenderPayoff μ P id := by
   obtain ⟨P, hP, h, -⟩ := G.exists_expectedSenderPayoff_eq μ
   exact ⟨P, hP, h ▸ le_concaveEnvelope G.bddAbove_range_senderValue μ⟩
-
--- A single optimal experiment dominates every randomized best reply on this message space.
-example : ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
-    ∀ (σ : Experiment Ω M) (ρ : Experiment M A), G.IsReceiverBestResponse μ σ ρ →
-      G.senderPolicyPayoff μ σ ρ ≤ G.expectedSenderPayoff μ P id := by
-  obtain ⟨P, hP, heq, -⟩ := G.exists_expectedSenderPayoff_eq μ
-  exact ⟨P, hP, fun _ _ h => h.le_concaveEnvelope.trans_eq heq.symm⟩
 
 -- A linear function above the sender's value bounds their payoff under every experiment.
 example {P : Experiment Ω S} {δ : S → A} (hδ : G.IsOptimalRule μ P δ) {a : Ω → ℝ}

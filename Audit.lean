@@ -816,6 +816,27 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.exists_mem_support_weights_le
 #print axioms GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff_of_strict
 
+-- Phase 11G · Persuasion on the support of the prior
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_eq_iff_of_le
+#print axioms GameTheoryLib.MathlibExtras.concaveEnvelope_congr
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_le_concaveEnvelope_of_support
+#print axioms GameTheoryLib.MathlibExtras.le_concaveEnvelope_of_support
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_concaveEnvelope_le_of_support
+#print axioms GameTheoryLib.MathlibExtras.concaveEnvelope_le_iConvexComb_of_support
+#print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.postprocess
+#print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.exists_small_support
+#print axioms GameTheoryLib.SenderReceiverGame.IsPersuasionReduction.ncard_le
+#print axioms GameTheoryLib.SenderReceiverGame.bddAbove_senderValue_of_support
+#print axioms GameTheoryLib.SenderReceiverGame.senderValue_le_concaveEnvelope
+#print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.le_iConvexComb_senderValue
+#print axioms GameTheoryLib.SenderReceiverGame.exists_isOptimalRule_eq_iConvexComb_senderValue
+#print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.iConvexComb_senderValue_postprocess_eq
+#print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.senderPolicyPayoff_eq_iConvexComb_senderValue_iff
+#print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.senderPolicyPayoff_eq_concaveEnvelope_iff
+#print axioms GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.two_le_card_of_senderValue_lt
+#print axioms GameTheoryLib.SenderReceiverGame.exists_expectedSenderPayoff_eq_small
+#print axioms GameTheoryLib.SenderReceiverGame.exists_splitting_eq_concaveEnvelope
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -953,6 +974,13 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BiasedAdvice.concaveEnvelope_eq
 #print axioms GameTheoryLib.Examples.BiasedAdvice.commitment_gap_le
 #print axioms GameTheoryLib.Examples.BiasedAdvice.commitment_gap_eq
+#print axioms GameTheoryLib.Examples.LoanApproval.not_bddAbove_range_senderValue
+#print axioms GameTheoryLib.Examples.LoanApproval.senderValue_prior
+#print axioms GameTheoryLib.Examples.LoanApproval.isOptimalRule_report
+#print axioms GameTheoryLib.Examples.LoanApproval.expectedSenderPayoff_report
+#print axioms GameTheoryLib.Examples.LoanApproval.senderValue_le
+#print axioms GameTheoryLib.Examples.LoanApproval.concaveEnvelope_eq
+#print axioms GameTheoryLib.Examples.LoanApproval.two_le_card_of_optimal
 #print axioms GameTheoryLib.Examples.OffPathAdvice.isCheapTalkEquilibrium
 #print axioms GameTheoryLib.Examples.OffPathAdvice.not_isWeakPerfectBayesianEquilibrium_receiver
 #print axioms GameTheoryLib.Examples.OffPathAdvice.not_isWeakPerfectBayesianEquilibrium_sender

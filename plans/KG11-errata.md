@@ -6,11 +6,14 @@ statement or counterexample. Numbers and pages follow the published article. The
 text of its PDF, for the introduction, §§I–III and the proofs of Propositions 1 and 2 and Lemma 3. The
 [online appendix](https://assets.aeaweb.org/asset-server/articles-attachments/aer/data/oct2011/20090933_app.pdf#page=10)
 was checked separately in 11A for §4, Proposition 4. It bounds the number of signals by the
-number of states. The Lean proof uses a linear dependence among recommendation columns.
+number of states. [11G](11G.md) reuses the mixture reduction to sharpen this
+to the number of positive-prior states.
 
 The results that the library uses, Proposition 1 and Corollary 2, stand. Corollary 2, and the parts of
-Proposition 1 that it needs, are proved for finitely many actions. The equivalence in Proposition 1 for
-each single value is not stated in Lean. Lemma 3 and the first two claims of Proposition 2 also stand, but are not in Lean. The
+Proposition 1 that it needs, are proved for finitely many actions. The
+[consumer](../tests/InformationConsumer.lean) also implements each labeled
+splitting at its optimistic value by direct recommendations.
+Lemma 3 and the first two claims of Proposition 2 also stand, but are not in Lean. The
 last claim of Proposition 2 needs a stronger assumption on the actions.
 
 | Finding | Published article | Status |
@@ -21,6 +24,19 @@ last claim of Proposition 2 needs a stronger assumption on the actions.
 | [Size of the change](#size-of-the-change) | Proof of Lemma 3, p. 2613 | Missing condition, not in Lean |
 | [Concave best actions](#concave-best-actions) | After Remark 1, p. 2600 | Missing condition, not in Lean |
 | [Upper bound by the expected state](#upper-bound-by-the-expected-state) | Example, p. 2604 | Wrong set of actions, not in Lean |
+
+## Ties after pooling
+
+The [proof of Proposition 1](https://web.stanford.edu/~gentzkow/research/BayesianPersuasion.pdf#page=21)
+on p. 2610 checks that a recommended action remains a best action after
+pooling. To see that the sender-favorable value from p. 2594 is preserved,
+simulate any best reply to the recommendation after the original signal.
+This is still a best reply, since following the recommendation already
+attains the original receiver payoff. A strict sender improvement would
+contradict the original favorable choice. This fills in the tie argument
+without requiring a particular choice between actions that tie for both
+players. See [the receiver argument](../GameTheoryLib/Information/Communication/BestResponse.lean)
+and [the value identity](../GameTheoryLib/Information/Communication/Persuasion.lean).
 
 ## When the sender benefits
 

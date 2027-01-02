@@ -160,6 +160,12 @@ it reads $\alpha_l p_k^l=p_k\lambda_l^k$. For [cheap talk](11D.md) this
 identifies the state and label pairs subject to sender incentives. An
 unused label can still be a profitable deviation.
 
+For [persuasion](11G.md), assign the reweighted signal law itself at
+every null state. This choice keeps the support bound valid even if we
+count the union of all rows of the experiment. Equation (14.132) also
+explains why only the face spanned by the support of $p$ matters for
+(14.131). Every positively weighted component vanishes wherever $p$ does.
+
 ## Exercise 14.33 (k)
 
 The right-hand side of (14.137) is $\langle\hat q,z\rangle$, and not $\langle q,z\rangle$. The Lean proof of

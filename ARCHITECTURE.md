@@ -62,7 +62,7 @@ GameTheoryLib/
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
 │   ├── Berge.lean                        Berge's maximum theorem
 │   ├── Brouwer.lean                      Brouwer's fixed-point theorem
-│   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
+│   ├── ConcaveEnvelope.lean              concave envelopes on prior supports & optimal splittings
 │   ├── ConvexApproximation.lean          Euclidean balls and Hausdorff approximation from within
 │   ├── ConvexDuality.lean                Slater's condition, strong duality & convex KKT conditions
 │   ├── CoordinateSeparation.lean         opposite rankings and strict coordinate minima
@@ -234,7 +234,8 @@ GameTheoryLib/
 │       ├── Quadratic.lean                 posterior means, payoff identity and action geometry
 │       ├── ScalarCheapTalk.lean           thresholds, spacing, pooling and source recovery
 │       ├── PolicyGame.lean                 policy Nash and Stackelberg bridges
-│       ├── Persuasion.lean                 optimal experiments and the value of commitment
+│       ├── PersuasionSupport.lean          reducing signals with a fixed receiver policy
+│       ├── Persuasion.lean                 favorable ties, optimal experiments and posterior lotteries
 │       └── CheapTalk.lean                  comparison with commitment and the original API
 ├── Repeated.lean                       (umbrella)
 ├── Repeated/                           stochastic games and repeated play
@@ -483,10 +484,11 @@ Active module flow:
   MathlibExtras/SmallSupport + Information/Communication/CheapTalkSplitting ──► Information/Communication/CheapTalkSupport
   Information/Communication/CheapTalkSupport ──► Information/Communication/OptimalCheapTalk
   MathlibExtras/StdSimplex ──► MathlibExtras/SquaredLoss
-  MathlibExtras/SquaredLoss + Information/Communication/CheapTalkSplitting ──► Information/Communication/Quadratic
+  MathlibExtras/SquaredLoss + Information/Communication/CheapTalkEquilibrium ──► Information/Communication/Quadratic
   MathlibExtras/FinsetSpacing + Information/Communication/Quadratic ──► Information/Communication/ScalarCheapTalk
   NormalForm/Stackelberg + Information/Communication/CheapTalkEquilibrium ──► Information/Communication/PolicyGame
-  MathlibExtras/{ConcaveEnvelope, SmallSupport} ──► Information/Communication/Persuasion
+  MathlibExtras/SmallSupport + Information/Communication/BestResponse ──► Information/Communication/PersuasionSupport
+  MathlibExtras/ConcaveEnvelope + Information/Communication/PersuasionSupport ──► Information/Communication/Persuasion
   Information/Communication/{CheapTalkEquilibrium, Persuasion} ──► Information/Communication/CheapTalk
   NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn
@@ -726,6 +728,13 @@ library grows.
   `bayesRisk` and `minimaxRisk` take extrema in `EReal` to cover unbounded
   losses and empty rule spaces. No measurable structure or enumeration
   of states, signals or actions is required.
+* **[Persuasion](GameTheoryLib/Information/Communication/Persuasion.lean)**
+  uses the same posterior payoff identities as cheap talk. A fixed prior
+  restricts all reached posteriors to its finite support. For finite nonempty
+  actions, `exists_expectedSenderPayoff_eq_small` counts all recommended actions,
+  even at null states. The older `exists_expectedSenderPayoff_eq` keeps its
+  finite-state bound. For a given best reply, [signal reduction](GameTheoryLib/Information/Communication/PersuasionSupport.lean)
+  alone needs neither a finite action type nor the concave envelope.
 * **[Quadratic communication](GameTheoryLib/Information/Communication/Quadratic.lean)**
   uses the existing `SenderReceiverGame` with negative squared distances.
   The state determines a source value `x ω`. The sender targets `x ω + b`,

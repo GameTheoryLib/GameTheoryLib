@@ -634,7 +634,7 @@ test('both graph views distinguish static teams from Blackwell experiments', () 
     Communication: [
       'Basic', 'BestResponse', 'Outcome', 'CheapTalkEquilibrium', 'WeakPerfectBayesian',
       'CheapTalkSplitting', 'CheapTalkSupport', 'OptimalCheapTalk', 'PolicyGame',
-      'Quadratic', 'ScalarCheapTalk', 'Persuasion', 'CheapTalk',
+      'Quadratic', 'ScalarCheapTalk', 'PersuasionSupport', 'Persuasion', 'CheapTalk',
     ],
     Experiments: ['Defs', 'Posterior', 'Blackwell'],
     Teams: ['Defs', 'Radner'],

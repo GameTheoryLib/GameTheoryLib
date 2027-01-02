@@ -181,6 +181,37 @@ example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_n
 
 end BinarySensor
 
+section LoanApproval
+
+open GameTheoryLib.Examples.LoanApproval
+
+-- Sender value can be bounded locally while unbounded on the whole simplex.
+example : ¬ BddAbove (Set.range game.senderValue) ∧
+    BddAbove (game.senderValue '' {q | q.weights.support ⊆ prior.weights.support}) :=
+  ⟨not_bddAbove_range_senderValue, game.bddAbove_senderValue_of_support _⟩
+
+example {S : Type*} {P : Experiment ℕ S} {q : S → Convexity.StdSimplex ℝ ℕ}
+    (hq : Experiment.IsPosterior prior P q) {s : S} (hs : s ∈ (prior.iConvexComb P).weights.support) :
+    game.senderValue (q s) ≤ (q s).iConvexComb fun n => if n = 1 then 3 else 0 :=
+  senderValue_le (hq.support_subset hs)
+
+example : ∃ P : Experiment ℕ Bool, game.IsOptimalRule prior P id ∧
+    game.senderValue prior < game.expectedSenderPayoff prior P id := by
+  rw [game.exists_senderValue_lt_iff, senderValue_prior, concaveEnvelope_eq]
+  norm_num
+
+-- The explicit report attains the optimum and uses exactly the prior support size.
+example : (prior.iConvexComb report).weights.support.card = prior.weights.support.card := by
+  have hr := game.isReceiverBestResponse_deterministic_iff.mpr isOptimalRule_report
+  have h := two_le_card_of_optimal hr (by
+    rw [game.senderPolicyPayoff_deterministic, expectedSenderPayoff_report, concaveEnvelope_eq])
+  rw [support_prior]
+  simp only [Finset.card_insert_of_notMem (by decide : (0 : ℕ) ∉ ({1} : Finset ℕ)),
+    Finset.card_singleton]
+  exact le_antisymm (by simpa using Finset.card_le_univ (prior.iConvexComb report).weights.support) h
+
+end LoanApproval
+
 section OffPathAdvice
 
 open GameTheoryLib.Examples.OffPathAdvice SenderReceiverGame

@@ -13,7 +13,7 @@ statistical channels and information design govern optimality and equilibrium.
         how to simulate a garbled signal and compares optimal risks.
         \leanmod{GameTheoryLib.Information.Experiments.BlackwellConverse}
         recovers the garbling from the comparison of Bayes risks.
-  \item \textbf{Strategic communication (Phases~5E and 11A--11F).}
+  \item \textbf{Strategic communication (Phases~5E and 11A--11G).}
         \leanmod{GameTheoryLib.Information.Communication} characterizes cheap-talk
         equilibria by local incentives, identifies their weak perfect Bayesian
         outcomes, bounds the number of messages, derives quadratic action
@@ -380,7 +380,7 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{theorem}[Optimal randomized replies and direct recommendations]
   \label{thm:receiver-optimality}
-  \lean{GameTheoryLib.MathlibExtras.iConvexComb_iConvexComb_max_iff, GameTheoryLib.SenderReceiverGame.receiverPolicyPayoff_eq_of_isPosterior, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff_of_isPosterior, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_deterministic_iff, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff_of_strict, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.isOptimalRule, GameTheoryLib.SenderReceiverGame.expectedSenderPayoff_postprocess_id, GameTheoryLib.SenderReceiverGame.expectedReceiverPayoff_postprocess_id}
+  \lean{GameTheoryLib.MathlibExtras.iConvexComb_iConvexComb_max_iff, GameTheoryLib.SenderReceiverGame.senderPolicyPayoff_eq_of_isPosterior, GameTheoryLib.SenderReceiverGame.receiverPolicyPayoff_eq_of_isPosterior, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff_of_isPosterior, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_deterministic_iff, GameTheoryLib.SenderReceiverGame.isReceiverBestResponse_iff_of_strict, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.isOptimalRule, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.postprocess, GameTheoryLib.SenderReceiverGame.expectedSenderPayoff_postprocess_id, GameTheoryLib.SenderReceiverGame.expectedReceiverPayoff_postprocess_id}
   \leanok
   \uses{def:sender-receiver, lem:bayes-plausibility}
   A reply is optimal precisely when every action in the support of $\rho(\cdot\mid m)$
@@ -394,7 +394,8 @@ cheap talk) uses payoff-maximizing form.
   every label, it is the unique best reply even among stochastic policies.
   For any optimal reply the experiment $\rho\circ\sigma$ can recommend the sampled
   action directly. Following the recommendation is optimal for the receiver and
-  preserves both expected payoffs.
+  preserves both expected payoffs. Every best reply to the recommendation
+  composes with the original reply to give another best reply.
 \end{theorem}
 
 \begin{proof}
@@ -571,7 +572,7 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{theorem}[Cheap talk in posterior coordinates]
   \label{thm:cheap-talk-splitting}
-  \lean{GameTheoryLib.Experiment.IsPosterior.weights_mul_weights, GameTheoryLib.Experiment.IsPosterior.mem_support_iff, GameTheoryLib.Experiment.IsPosterior.eq_of_mem_support, GameTheoryLib.SenderReceiverGame.IsCheapTalkSplitting, GameTheoryLib.SenderReceiverGame.senderPolicyPayoff_eq_of_isPosterior, GameTheoryLib.SenderReceiverGame.isCheapTalkEquilibrium_iff_isCheapTalkSplitting, GameTheoryLib.SenderReceiverGame.isCheapTalkSplitting_iff, GameTheoryLib.SenderReceiverGame.exists_isCheapTalkSplitting_iff, GameTheoryLib.SenderReceiverGame.IsCheapTalkSplitting.reweight}
+  \lean{GameTheoryLib.Experiment.IsPosterior.weights_mul_weights, GameTheoryLib.Experiment.IsPosterior.mem_support_iff, GameTheoryLib.Experiment.IsPosterior.eq_of_mem_support, GameTheoryLib.SenderReceiverGame.IsCheapTalkSplitting, GameTheoryLib.SenderReceiverGame.isCheapTalkEquilibrium_iff_isCheapTalkSplitting, GameTheoryLib.SenderReceiverGame.isCheapTalkSplitting_iff, GameTheoryLib.SenderReceiverGame.exists_isCheapTalkSplitting_iff, GameTheoryLib.SenderReceiverGame.IsCheapTalkSplitting.reweight}
   \leanok
   \uses{thm:cheap-talk-local, lem:bayes-plausibility}
   Fix a message law $\tau$, posteriors $q_m$ and reply lotteries $\rho_m$.
@@ -692,7 +693,7 @@ cheap talk) uses payoff-maximizing form.
   \label{prop:partial-disclosure}
   \lean{GameTheoryLib.Examples.PartialDisclosure.game, GameTheoryLib.Examples.PartialDisclosure.prior, GameTheoryLib.Examples.PartialDisclosure.partialReport, GameTheoryLib.Examples.PartialDisclosure.fullReport, GameTheoryLib.Examples.PartialDisclosure.isCheapTalkEquilibrium_partialReport, GameTheoryLib.Examples.PartialDisclosure.payoffs_partialReport, GameTheoryLib.Examples.PartialDisclosure.payoffs_fullReport, GameTheoryLib.Examples.PartialDisclosure.support_partialReport, GameTheoryLib.Examples.PartialDisclosure.support_fullReport, GameTheoryLib.Examples.PartialDisclosure.isCheapTalkReduction_fullReport, GameTheoryLib.Examples.PartialDisclosure.three_le_card_of_payoffs}
   \leanok
-  \uses{thm:cheap-talk-support, thm:cheap-talk-splitting}
+  \uses{thm:cheap-talk-support, thm:receiver-optimality}
   The state is a fair bit. A correct guess earns the receiver one,
   abstention earns half and a wrong guess earns zero. The sender loses
   one on a wrong guess and earns zero otherwise. Revealing the bit half
@@ -748,13 +749,12 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{proof}
   \leanok
-  \uses{thm:cheap-talk-splitting}
   With posterior mean $u$, expanding about $u$ gives
   $\mathbb E\|x-a\|^2=\mathbb E\|x-u\|^2+\|u-a\|^2$ since the cross
   term has mean zero. Apply the local best-reply test. With unrestricted
   actions use $a=u-b$ in this identity to evaluate the sender's loss at
   the receiver's choice $u$. Average over messages as in
-  Theorem~\ref{thm:cheap-talk-splitting}. The receiver loss vanishes
+  Theorem~\ref{thm:receiver-optimality}. The receiver loss vanishes
   exactly when every squared error of positive weight is zero.
   This identifies the optimal outcome in the calculation
   of~\cite[Theorem~18.2.16]{YukselBasar2024}. Several codes can realize it.
@@ -851,7 +851,8 @@ cheap talk) uses payoff-maximizing form.
   \lean{GameTheoryLib.SenderReceiverGame.senderValue, GameTheoryLib.SenderReceiverGame.exists_isBestResponse_eq_senderValue}
   \leanok
   \uses{def:sender-receiver}
-  For persuasion let $\Omega$ and $A$ be finite with $A$ nonempty.
+  Let $A$ be finite and nonempty. The state and signal spaces are arbitrary
+  and every law is finitely supported.
   The sender commits to an experiment. The receiver chooses a best action at
   the resulting belief, resolving ties in the sender's favor
   \cite[\S I]{KamenicaGentzkow2011}. The sender's indirect payoff at $q$ is
@@ -860,53 +861,146 @@ cheap talk) uses payoff-maximizing form.
   \]
 \end{definition}
 
+\begin{lemma}[Concavification on the prior support]
+  \label{lem:prior-face}
+  \lean{GameTheoryLib.MathlibExtras.concaveEnvelope_congr, GameTheoryLib.MathlibExtras.iConvexComb_le_concaveEnvelope_of_support, GameTheoryLib.MathlibExtras.le_concaveEnvelope_of_support, GameTheoryLib.MathlibExtras.iConvexComb_concaveEnvelope_le_of_support, GameTheoryLib.MathlibExtras.concaveEnvelope_le_iConvexComb_of_support, GameTheoryLib.SenderReceiverGame.bddAbove_senderValue_of_support, GameTheoryLib.SenderReceiverGame.senderValue_le_concaveEnvelope, GameTheoryLib.SenderReceiverGame.iConvexComb_senderValue_le}
+  \leanok
+  \uses{def:concave-envelope, def:bayesian-persuasion}
+  Let $D$ be the support of a prior $p$. Only values of $f$ on the face
+  of beliefs supported on $D$ affect $\operatorname{cav} f(p)$. A bound
+  above on this face suffices for the envelope inequalities at $p$.
+  Any linear majorant on the face bounds $\operatorname{cav} f(p)$.
+  For $f=\hat{u}$ the face bound always exists.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  In a splitting $p=\sum_s \lambda_s q_s$, each $q_s$ with
+  $\lambda_s>0$ vanishes outside $D$, by nonnegativity. The same holds
+  for further splittings of the $q_s$. Thus all averages in the supremum
+  use only this face, and mixing nearly optimal splittings proves concavity.
+  Linear majorants average to their value at $p$. The sender payoff on
+  $D\times A$ has a finite upper bound.
+\end{proof}
+
+\begin{lemma}[Value of a fixed experiment]
+  \label{lem:optimistic-reply}
+  \lean{GameTheoryLib.MathlibExtras.iConvexComb_eq_iff_of_le, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.le_iConvexComb_senderValue, GameTheoryLib.SenderReceiverGame.exists_isOptimalRule_eq_iConvexComb_senderValue, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.senderPolicyPayoff_eq_iConvexComb_senderValue_iff, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.iConvexComb_senderValue_postprocess_eq, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.two_le_card_of_senderValue_lt}
+  \leanok
+  \uses{def:bayesian-persuasion, thm:receiver-optimality, lem:bayes-plausibility}
+  With signal probabilities $\lambda_s$ and posteriors $q_s$, the
+  maximum sender payoff among receiver best replies is
+  $\sum_s \lambda_s\hat{u}(q_s)$
+  \cite[Remark~18.1.1]{YukselBasar2024}, \cite[\S I]{KamenicaGentzkow2011}.
+  A best reply attains it precisely when every action it uses at a reached
+  signal maximizes the sender payoff among the receiver's best actions.
+  Recommending the sampled action of such a reply preserves this value.
+  A strict gain over $\hat{u}(\mu_0)$ requires two or more reached signals.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Average first over each posterior, then over the reply and signal.
+  A deterministic choice of a sender-favorable best action at each signal
+  attains the upper bound. Equality of averages forces equality at every
+  positive weight. After pooling, a better best reply to the recommendation
+  would compose to give a better best reply to the original experiment.
+  With just one reached signal its posterior equals the prior.
+\end{proof}
+
+\begin{lemma}[Signal reduction with a fixed best reply]
+  \label{lem:persuasion-support}
+  \lean{GameTheoryLib.SenderReceiverGame.IsPersuasionReduction, GameTheoryLib.SenderReceiverGame.IsPersuasionReduction.ncard_le, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.exists_small_support}
+  \leanok
+  \uses{thm:receiver-optimality, lem:small-mixture, lem:bayes-plausibility}
+  Given any receiver best reply, even for an infinite action space,
+  the sender can keep that reply optimal and weakly increase the sender
+  payoff while using at most $d=|\mathrm{supp}(\mu_0)|$ signals.
+  Only previously reached signals remain and their posteriors stay fixed.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Apply Lemma~\ref{lem:small-mixture} to the posteriors, preserving the
+  mean and favoring the sender's conditional payoff at each label in
+  the objective. Reconstruct the channel by Lemma~\ref{lem:bayes-plausibility}.
+  At null states use the new signal law itself. This keeps the same bound
+  even for the union of the supports of all rows.
+\end{proof}
+
 \begin{theorem}[Concavification value theorem for Bayesian persuasion]
   \label{thm:concavification}
-  \lean{GameTheoryLib.SenderReceiverGame.expectedSenderPayoff_le, GameTheoryLib.SenderReceiverGame.IsOptimalRule.postprocess, GameTheoryLib.SenderReceiverGame.expectedSenderPayoff_postprocess, GameTheoryLib.SenderReceiverGame.exists_expectedSenderPayoff_eq, GameTheoryLib.SenderReceiverGame.exists_senderValue_lt_iff}
+  \lean{GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.le_concaveEnvelope, GameTheoryLib.SenderReceiverGame.expectedSenderPayoff_le, GameTheoryLib.SenderReceiverGame.IsOptimalRule.postprocess, GameTheoryLib.SenderReceiverGame.expectedSenderPayoff_postprocess, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.senderPolicyPayoff_eq_concaveEnvelope_iff, GameTheoryLib.SenderReceiverGame.exists_expectedSenderPayoff_eq_small, GameTheoryLib.SenderReceiverGame.exists_expectedSenderPayoff_eq, GameTheoryLib.SenderReceiverGame.exists_splitting_eq_concaveEnvelope, GameTheoryLib.SenderReceiverGame.exists_senderValue_lt_iff}
   \leanok
-  \uses{def:bayesian-persuasion, def:concave-envelope, lem:bayes-plausibility, thm:receiver-optimality, lem:small-support}
-  If the receiver uses an optimal rule, no experiment gives the sender more than the concave envelope
+  \uses{lem:prior-face, lem:optimistic-reply, lem:persuasion-support, lem:bayes-plausibility}
+  With finite nonempty actions, the best sender payoff is
   $\operatorname{cav}(\hat{u})(\mu_0)$~\cite[Proposition~1 and Corollary~2]{KamenicaGentzkow2011}.
-  Some experiment attains this value. Its signals are recommended actions, it is optimal to follow
-  them, and at most $\min(|\Omega|, |A|)$ actions are recommended
-  \cite[online appendix, Proposition~4]{KamenicaGentzkow2011}. Hence the sender gains from
-  persuasion if and only if $\operatorname{cav}(\hat{u})(\mu_0) > \hat{u}(\mu_0)$.
+  This bounds the payoff under every randomized best reply.
+  A best reply attains this bound exactly when its posterior lottery attains
+  the envelope and all reached ties are resolved in the sender's favor.
+  Some obedient experiment attains it with at most $\min(d,|A|)$ recommended
+  actions and as many or fewer distinct posteriors
+  \cite[online appendix, Proposition~4]{KamenicaGentzkow2011}.
+  Persuasion strictly benefits the sender exactly when the envelope
+  strictly exceeds $\hat{u}(\mu_0)$.
 \end{theorem}
 
 \begin{proof}
   \leanok
-  The sender's payoff is the average of their payoffs under the posterior beliefs $\mu_s$, and these are
-  at most $\hat{u}(\mu_s)$. The posterior beliefs average to $\mu_0$ by
-  Lemma~\ref{lem:bayes-plausibility}, which gives the upper bound. For the converse, announce the action
-  $\delta(s)$ instead of the signal $s$. It is optimal to follow the announcement, and the payoffs do not
-  change. The experiments whose recommendations are followed form a compact set, so one of them is the
-  best. By Lemma~\ref{lem:bayes-plausibility}, it is at least as good as every splitting of the prior.
-  Finally, multiply the columns $(\mu_0(\omega)\, \pi(a \mid \omega))_\omega$ by the weights of
-  Lemma~\ref{lem:small-support}.
+  Lemmas~\ref{lem:optimistic-reply} and~\ref{lem:prior-face} give the two
+  inequalities and their equality conditions. Every splitting is feasible
+  by Lemma~\ref{lem:bayes-plausibility}. Announcing the chosen best action
+  directly preserves its payoff. Obedient experiments form a closed subset
+  of the compact product of action simplices indexed by states. The objective
+  and obedience comparisons are continuous because they sum only over the
+  finite prior support. A prior best action gives a feasible constant
+  recommendation. Apply Lemma~\ref{lem:persuasion-support} to a maximizer
+  and map the remaining recommendations to their posteriors.
+\end{proof}
+
+\begin{proposition}[Loan approval with unbounded sender value]
+  \label{prop:loan-approval}
+  \lean{GameTheoryLib.Examples.LoanApproval.game, GameTheoryLib.Examples.LoanApproval.prior, GameTheoryLib.Examples.LoanApproval.report, GameTheoryLib.Examples.LoanApproval.not_bddAbove_range_senderValue, GameTheoryLib.Examples.LoanApproval.support_prior, GameTheoryLib.Examples.LoanApproval.senderValue_prior, GameTheoryLib.Examples.LoanApproval.isOptimalRule_report, GameTheoryLib.Examples.LoanApproval.expectedSenderPayoff_report, GameTheoryLib.Examples.LoanApproval.senderValue_le, GameTheoryLib.Examples.LoanApproval.concaveEnvelope_eq, GameTheoryLib.Examples.LoanApproval.two_le_card_of_optimal}
+  \leanok
+  \uses{thm:concavification, lem:prior-face, lem:optimistic-reply}
+  A broker knows $n\in\mathbb N$. Approval pays the broker $n+1$ and
+  the bank $1$ if $n>0$ and $-1$ otherwise. Rejection pays both zero.
+  The broker's value is unbounded across beliefs. At prior probabilities
+  $3/4,1/4$ on $0,1$, the uninformed bank rejects. The optimistic value
+  is $3/4$ and requires two signals.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Point masses at increasing positive types give unbounded payoffs.
+  On the prior support the sum of the payoffs is at most three times
+  the indicator of type~1. The bank can guarantee zero, so the resulting
+  linear bound applies to the broker. Recommend approval at type~1 and
+  with probability $1/3$ at type~0. The bank breaks even on approval
+  and strictly prefers to follow rejection. The broker earns $3/4$.
+  Apply Lemma~\ref{lem:optimistic-reply} for necessity of two signals.
 \end{proof}
 
 \begin{theorem}[Babbling and the value of commitment]
   \label{thm:cheap-talk-babbling-and-commitment}
-  \lean{GameTheoryLib.SenderReceiverGame.isCheapTalkEquilibrium_const_iff, GameTheoryLib.SenderReceiverGame.exists_isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.IsBestResponse.isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.isOptimalRule, GameTheoryLib.SenderReceiverGame.IsReceiverBestResponse.le_concaveEnvelope, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.le_concaveEnvelope}
+  \lean{GameTheoryLib.SenderReceiverGame.isCheapTalkEquilibrium_const_iff, GameTheoryLib.SenderReceiverGame.exists_isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.IsBestResponse.isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.isOptimalRule, GameTheoryLib.SenderReceiverGame.IsCheapTalkEquilibrium.le_concaveEnvelope}
   \leanok
   \uses{thm:cheap-talk-local, thm:concavification}
   The constant policies $\sigma(\cdot\mid\omega)=\nu$ and $\rho(\cdot\mid m)=p$
   form a babbling equilibrium exactly when $p$ is supported on $R(\mu_0)$.
   In particular, finite nonempty actions and a nonempty message space
   suffice for existence~\cite[Proposition~18.1.1]{YukselBasar2024}.
-  Under the finiteness hypotheses of Theorem~\ref{thm:concavification},
-  every receiver best response gives the sender at most
-  $\operatorname{cav}(\hat{u})(\mu_0)$. In particular this bounds the sender's
-  payoff in every cheap-talk equilibrium~\cite[p.~2600]{KamenicaGentzkow2011}.
+  With finite actions the sender's payoff in every cheap-talk equilibrium
+  is at most $\operatorname{cav}(\hat{u})(\mu_0)$~\cite[p.~2600]{KamenicaGentzkow2011}.
 \end{theorem}
 
 \begin{proof}
   \leanok
   A constant reply leaves the sender indifferent, and independent messages
   leave the receiver facing the prior. Apply Theorem~\ref{thm:cheap-talk-local}
-  and take a point mass at a prior best action for existence. For the bound use
-  Theorem~\ref{thm:receiver-optimality} to obtain an obedient recommendation
-  with the same payoffs and apply Theorem~\ref{thm:concavification}.
+  and take a point mass at a prior best action for existence. The receiver
+  plays a best reply in equilibrium, so Theorem~\ref{thm:concavification}
+  gives the bound.
 \end{proof}
 
 \begin{proposition}[A receiver lottery that no deterministic reply can reproduce]
