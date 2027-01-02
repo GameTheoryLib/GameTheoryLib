@@ -2159,15 +2159,17 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 ### 11J Measurable communication and continuous quadratic cheap talk
 
 - [x] Define [policy equilibrium for Markov kernels](GameTheoryLib/Information/Communication/KernelCheapTalk.lean).
-  Allow infinite deviation loss, prove invariance to valid payoff bounds
-  and verify deterministic policies by integrated incentives.
+  Require [finite equilibrium loss](GameTheoryLib/Examples/Information/InfiniteLoss.lean)
+  and allow infinite deviation loss. Prove invariance to valid payoff bounds
+  and almost sure encoder equality. Verify deterministic policies by integrated incentives.
 - [x] Realize [discrete channels as kernels](GameTheoryLib/Information/Experiments/Kernel.lean).
   Prove [equivalence of equilibrium tests](GameTheoryLib/Information/Communication/KernelBridge.lean)
   for countable discrete states, a finitely supported prior, finite messages
-  and actions, and bounded-above payoffs.
+  and actions, and payoff bounds on the prior support.
 - [x] Solve the [boundary equations](GameTheoryLib/Information/Communication/UniformPartition.lean).
   Characterize [uniform interval equilibria](GameTheoryLib/Information/Communication/UniformCheapTalk.lean)
-  with deterministic replies against all unilateral Markov deviations.
+  with arbitrary Markov replies against all unilateral Markov deviations.
+  Every equilibrium reply puts unit mass on the bin midpoint.
   Prove the [sharp bin count and strict loss ranking](GameTheoryLib/Information/Communication/UniformBinCount.lean).
 - [x] Verify [two-bin advice](GameTheoryLib/Examples/Information/UniformAdvice.lean)
   at bias $1/8$ and exclude two positive-length bins at $1/4$.

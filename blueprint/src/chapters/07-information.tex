@@ -1027,30 +1027,56 @@ expected shortfalls from upper bounds on these payoffs.
   \uses{def:sender-receiver}
   Let $\mu$ be a probability measure and $\sigma,\rho$ Markov kernels
   from states to messages and messages to actions. For each jointly
-  measurable payoff $u$ with a constant upper bound $c$, set
+  measurable payoff $u$, choose a constant $c$ such that for almost
+  every state $x$ we have $u(x,a)\le c$ for every action $a$. Set
   \[
     R_u(\sigma,\rho)=\int\!\int\!\int
-      (c-u(x,a))\,\rho(da\mid m)\,\sigma(dm\mid x)\,\mu(dx).
+      (c-u(x,a))_+\,\rho(da\mid m)\,\sigma(dm\mid x)\,\mu(dx).
   \]
-  The integral takes values in $[0,\infty]$. Each player minimizes
-  their own risk over unilateral changes of kernel, as in
-  \cite[equation (18.1)]{YukselBasar2024}.
+  Both players must have finite risk at equilibrium and minimize
+  their own risk over unilateral changes of kernel. We extend
+  \cite[equations (9.2) and (18.1)]{YukselBasar2024} by allowing
+  infinite risk on deviations.
 \end{definition}
+
+\begin{proposition}[Infinite losses can conceal a dominated reply]
+  \label{prop:infinite-loss}
+  \lean{GameTheoryLib.Examples.InfiniteLoss.prior, GameTheoryLib.Examples.InfiniteLoss.payoff, GameTheoryLib.Examples.InfiniteLoss.game, GameTheoryLib.Examples.InfiniteLoss.pool, GameTheoryLib.Examples.InfiniteLoss.report, GameTheoryLib.Examples.InfiniteLoss.guess, GameTheoryLib.Examples.InfiniteLoss.payoff_zero_lt_one, GameTheoryLib.Examples.InfiniteLoss.risk_report_guess, GameTheoryLib.Examples.InfiniteLoss.equilibrium_report_guess, GameTheoryLib.Examples.InfiniteLoss.risk_pool, GameTheoryLib.Examples.InfiniteLoss.pooling_comparisons, GameTheoryLib.Examples.InfiniteLoss.not_equilibrium_pool}
+  \leanok
+  \uses{def:kernel-cheap-talk}
+  Give state $n\in\mathbb N$ probability $2^{-(n+1)}$.
+  Both players lose $2^{n+1}$ for an action other than $n+2$ and an
+  additional unit for action zero. Truthful reporting followed by action
+  $n+2$ is a zero-loss equilibrium. When both policies always choose zero,
+  both unilateral inequalities hold even though action one is strictly
+  better in every state. This pair fails the finiteness requirement.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Every fixed action misses a whole tail of states. Each such state
+  contributes at least one unit to the expected loss. Tonelli's theorem
+  therefore gives infinite loss for every randomized reply to pooling.
+  Against a constant reply the sender cannot affect the outcome.
+\end{proof}
 
 \begin{theorem}[Comparison with discrete policies]
   \label{thm:kernel-discrete}
-  \lean{GameTheoryLib.SenderReceiverGame.kernelRisk_change_bound, GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.change_bounds, GameTheoryLib.MathlibExtras.lintegral_toPMF_ofReal, GameTheoryLib.MathlibExtras.exists_toPMF_toMeasure_eq, GameTheoryLib.Experiment.toKernel, GameTheoryLib.Experiment.exists_toKernel_eq, GameTheoryLib.SenderReceiverGame.kernelRisk_toKernel, GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.isKernelCheapTalkEquilibrium_toKernel_iff}
+  \lean{GameTheoryLib.SenderReceiverGame.kernelRisk_congr_ae_sender, GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.congr_ae_sender, GameTheoryLib.SenderReceiverGame.kernelRisk_change_bound_ae, GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.change_bounds_ae, GameTheoryLib.SenderReceiverGame.kernelRisk_change_bound, GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.change_bounds, GameTheoryLib.MathlibExtras.support_toPMF, GameTheoryLib.MathlibExtras.ae_toPMF_iff, GameTheoryLib.MathlibExtras.lintegral_toPMF_ofReal_of_support, GameTheoryLib.MathlibExtras.lintegral_toPMF_ofReal, GameTheoryLib.MathlibExtras.exists_toPMF_toMeasure_eq, GameTheoryLib.Experiment.toKernel, GameTheoryLib.Experiment.exists_toKernel_eq, GameTheoryLib.SenderReceiverGame.kernelRisk_toKernel_of_support, GameTheoryLib.SenderReceiverGame.kernelRisk_toKernel, GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.isCheapTalkEquilibrium, GameTheoryLib.SenderReceiverGame.isKernelCheapTalkEquilibrium_toKernel_iff_of_support, GameTheoryLib.SenderReceiverGame.isKernelCheapTalkEquilibrium_toKernel_iff}
   \leanok
   \uses{def:kernel-cheap-talk, def:cheap-talk, def:experiment-garbling}
-  Changing valid upper bounds preserves equilibrium. With countable
+  Changing valid upper bounds or changing the encoder on a prior-null
+  set preserves equilibrium. With countable
   discrete states, a finitely supported prior, finite discrete messages
-  and finite discrete actions the two equilibrium tests agree.
+  and finite discrete actions the two equilibrium tests agree under
+  payoff bounds on the prior support.
 \end{theorem}
 
 \begin{proof}
   \leanok
-  Raising a bound adds the same finite constant to each risk, so we
-  may compare two choices through their maximum. Integrating a
+  Raising a bound adds the same finite constant to each risk.
+  Almost surely equal encoders have equal risk against every receiver
+  policy, including every unilateral receiver deviation. Integrating a
   nonnegative function against a simplex law gives its weighted average
   on the support. Apply this successively to the three laws to get
   $R_u=c-U_u$. Every kernel row on a finite discrete output space is
@@ -1063,17 +1089,18 @@ expected shortfalls from upper bounds on these payoffs.
   \leanok
   \uses{def:kernel-cheap-talk}
   Let $f,g$ be measurable strategies with measurable message and action
-  singletons. Suppose $\mu=\sum_m\nu_m$ with finite measures supported
-  on the fibers $f^{-1}(m)$ and countably many messages. It suffices that
+  singletons and finite expected losses. Suppose $\mu=\sum_m\nu_m$ with
+  measures concentrated on the fibers $f^{-1}(m)$. It suffices that
   almost every state prefers its own message to every alternative and
   that each $g(m)$ minimizes integrated receiver loss under $\nu_m$.
-  Conversely, at equilibrium with finite sender risk, almost every
-  state prefers its message to any fixed alternative.
+  Conversely, at equilibrium almost every state prefers its message
+  to any fixed alternative. The exceptional set can depend on that alternative.
 \end{theorem}
 
 \begin{proof}
   \leanok
   Average the first comparison against a deviating message kernel.
+  Each $\nu_m$ is finite since $\nu_m\le\mu$.
   On each fiber the deviating action law is constant. Tonelli's theorem
   lets us average the second comparison against this law. For necessity,
   switch to the proposed alternative wherever it strictly improves the
@@ -1087,32 +1114,36 @@ expected shortfalls from upper bounds on these payoffs.
   \leanok
   Let the state $x$ be uniform on $[0,1]$ and let the ideal points be
   $x+b$ and $x$. For $0=t_0<\cdots<t_n=1$, send a distinct message
-  on each $(t_{i-1},t_i]$ and use a deterministic real reply. Outside
-  $(0,1]$ assign the first message. Let $a_i=(t_{i-1}+t_i)/2$.
+  on each $(t_{i-1},t_i]$. Outside $(0,1]$ assign the first message.
+  The receiver may choose any probability law on real actions at each
+  message. Let $a_i=(t_{i-1}+t_i)/2$.
 \end{definition}
 
 \begin{theorem}[Uniform interval equilibria]
   \label{thm:uniform-cheap-talk}
-  \lean{GameTheoryLib.MathlibExtras.lintegral_Ioc_sub_sq, GameTheoryLib.MathlibExtras.lintegral_Ioc_sub_midpoint_sq_le, GameTheoryLib.MathlibExtras.lintegral_Ioc_sub_midpoint_sq_lt, GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_iff_width, GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_iff_prefer, GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_iff_cut, GameTheoryLib.SenderReceiverGame.uniformCut_strict_iff, GameTheoryLib.SenderReceiverGame.IntervalPartition.eq_midpoint_of_equilibrium, GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_of_equilibrium, GameTheoryLib.SenderReceiverGame.IntervalPartition.HasIndifferentCuts.equilibrium, GameTheoryLib.SenderReceiverGame.IntervalPartition.equilibrium_iff, GameTheoryLib.SenderReceiverGame.uniformPartition_equilibrium, GameTheoryLib.SenderReceiverGame.exists_uniform_equilibrium_iff, GameTheoryLib.SenderReceiverGame.exists_two_bin_equilibrium_iff}
+  \lean{GameTheoryLib.MathlibExtras.lintegral_Ioc_sub_sq, GameTheoryLib.MathlibExtras.lintegral_Ioc_sub_midpoint_sq_le, GameTheoryLib.MathlibExtras.lintegral_Ioc_sub_midpoint_sq_lt, GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_iff_width, GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_iff_prefer, GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_iff_cut, GameTheoryLib.SenderReceiverGame.uniformCut_strict_iff, GameTheoryLib.SenderReceiverGame.IntervalPartition.receiverRisk_kernel, GameTheoryLib.SenderReceiverGame.IntervalPartition.eq_decoder_midpoint_of_le, GameTheoryLib.SenderReceiverGame.IntervalPartition.eq_midpoint_of_equilibrium, GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_of_equilibrium, GameTheoryLib.SenderReceiverGame.IntervalPartition.HasIndifferentCuts.equilibrium, GameTheoryLib.SenderReceiverGame.IntervalPartition.equilibrium_iff_kernel, GameTheoryLib.SenderReceiverGame.IntervalPartition.equilibrium_iff, GameTheoryLib.SenderReceiverGame.uniformPartition_equilibrium, GameTheoryLib.SenderReceiverGame.exists_uniform_equilibrium_iff, GameTheoryLib.SenderReceiverGame.exists_uniform_kernel_equilibrium_iff, GameTheoryLib.SenderReceiverGame.exists_two_bin_equilibrium_iff}
   \leanok
   \uses{def:uniform-intervals, def:quadratic-communication, def:kernel-cheap-talk}
   Such a profile is an equilibrium against all Markov deviations
-  precisely for replies $a_i$ and cuts
+  precisely for reply laws $\delta_{a_i}$ and cuts
   \[
       t_i=i/n+2bi(i-n).
   \]
   For $n>0$ these bins exist exactly when $2|b|n(n-1)<1$.
   In particular two bins are feasible exactly when $|b|<1/4$.
-  This states uniqueness for the ordered cuts and actions in
-  \cite[Theorem~18.2.13]{YukselBasar2024}.
+  The ordered cuts and induced actions are unique for a given count.
+  We follow \cite[Theorem~18.2.13]{YukselBasar2024}, which credits
+  Crawford and Sobel~\cite{CrawfordSobel1982}.
 \end{theorem}
 
 \begin{proof}
   \leanok
   \uses{thm:kernel-incentives}
   On a bin of width $\ell_i$, action $a$ incurs unnormalized loss
-  $\ell_i^3/12+\ell_i(a-a_i)^2$. Replacing all replies by midpoints
-  strictly improves any departure. For the sender, continuity extends
+  $\ell_i^3/12+\ell_i(a-a_i)^2$. Average this expression over the reply
+  law on each bin. Matching the finite midpoint loss forces each
+  nonnegative excess integral to vanish. As $\ell_i>0$, the reply
+  must equal $a_i$ almost surely. For the sender, continuity extends
   almost sure comparisons to both endpoints of each bin. Adjacent
   comparisons force $t_i+b=(a_i+a_{i+1})/2$, and the ordered midpoints
   then imply the comparisons with every other bin. Equivalently
@@ -1122,7 +1153,7 @@ expected shortfalls from upper bounds on these payoffs.
 
 \begin{theorem}[Largest count and the two losses]
   \label{thm:uniform-bin-count}
-  \lean{GameTheoryLib.SenderReceiverGame.exists_uniform_equilibrium_iff_le_ceil, GameTheoryLib.SenderReceiverGame.isGreatest_uniform_binCount, GameTheoryLib.SenderReceiverGame.IntervalPartition.distortion, GameTheoryLib.SenderReceiverGame.IntervalPartition.receiverRisk, GameTheoryLib.SenderReceiverGame.IntervalPartition.senderRisk, GameTheoryLib.SenderReceiverGame.IntervalPartition.receiverRisk_midpoint, GameTheoryLib.SenderReceiverGame.IntervalPartition.senderRisk_midpoint, GameTheoryLib.SenderReceiverGame.IntervalPartition.HasIndifferentCuts.distortion_eq, GameTheoryLib.SenderReceiverGame.IntervalPartition.HasIndifferentCuts.distortion_lt, GameTheoryLib.SenderReceiverGame.IntervalPartition.risk_lt_of_more_bins}
+  \lean{GameTheoryLib.SenderReceiverGame.exists_uniform_equilibrium_iff_le_ceil, GameTheoryLib.SenderReceiverGame.isGreatest_uniform_binCount, GameTheoryLib.SenderReceiverGame.isGreatest_uniform_kernel_binCount, GameTheoryLib.SenderReceiverGame.IntervalPartition.distortion, GameTheoryLib.SenderReceiverGame.IntervalPartition.receiverRisk, GameTheoryLib.SenderReceiverGame.IntervalPartition.senderRisk, GameTheoryLib.SenderReceiverGame.IntervalPartition.receiverRisk_midpoint, GameTheoryLib.SenderReceiverGame.IntervalPartition.senderRisk_midpoint, GameTheoryLib.SenderReceiverGame.IntervalPartition.HasIndifferentCuts.distortion_eq, GameTheoryLib.SenderReceiverGame.IntervalPartition.HasIndifferentCuts.distortion_lt, GameTheoryLib.SenderReceiverGame.IntervalPartition.risk_lt_of_more_bins_kernel, GameTheoryLib.SenderReceiverGame.IntervalPartition.risk_lt_of_more_bins}
   \leanok
   \uses{thm:uniform-cheap-talk}
   For $b\ne0$ the largest feasible count is

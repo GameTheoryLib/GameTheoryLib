@@ -18,6 +18,23 @@ averaging the cost over the decoder's action law first. The
 [policy game](../GameTheoryLib/Information/Communication/PolicyGame.lean)
 uses the composed channel and allows a separate action type.
 
+## Finite losses at equilibrium
+
+The cost map in §9.2, equation (9.2), p. 337, is real-valued. Compare
+Definition 9.2.3 on p. 340 and the signaling policies in (18.1), p. 669.
+The [kernel model](../GameTheoryLib/Information/Communication/KernelCheapTalk.lean)
+keeps finite expected losses at the proposed equilibrium and allows
+infinite losses for deviations. This extension is a library convention.
+For each payoff the bound must hold simultaneously for all actions at
+almost every state, so that a state-dependent action cannot select an
+exception to the bound.
+
+The [infinite-loss example](../GameTheoryLib/Examples/Information/InfiniteLoss.lean)
+explains why this matters. Even with a zero-loss separating equilibrium,
+pooling can give infinite expected loss against every receiver deviation.
+Comparisons in the extended order alone then accept a strictly dominated
+action. Finiteness of some other policy pair would not exclude it.
+
 ## Babbling needs a prior best action
 
 Proposition 18.1.1 (p. 669) needs an attainment hypothesis in the general
@@ -151,7 +168,8 @@ sender payoff obstruction on a countably infinite alphabet.
 
 ## Uniform intervals and uniqueness
 
-Theorem 18.2.13 (pp. 680–681) uses the nonzero bias convention stated
+Theorem 18.2.13 (pp. 680–681), attributed by the book to Crawford and
+Sobel (1982), reference 189, uses the nonzero bias convention stated
 on p. 671. The printed ceiling is correct. For uniform bins of positive
 length the conditional mean in (18.4) is the midpoint. With the **book's**
 bias, (18.5) gives $\ell_{i+1}=\ell_i-4b$. Summing the widths to one
@@ -170,9 +188,10 @@ incentives unchanged. This is a scope qualification for the term
 The [interval characterization](../GameTheoryLib/Information/Communication/UniformCheapTalk.lean)
 uses the opposite bias sign and right-closed bins. The
 [maximum and loss comparison](../GameTheoryLib/Information/Communication/UniformBinCount.lean)
-concern these interval encoders with deterministic real replies. All
-Markov deviations are allowed. The proofs do not establish that every
-measurable equilibrium has this form.
+concern these interval encoders with arbitrary Markov receivers. Matching
+the midpoint loss forces each receiver law to put unit mass at the
+midpoint. Both players may deviate to any Markov policy. Classification
+of arbitrary measurable encoders remains open here.
 
 ## What full revelation identifies
 

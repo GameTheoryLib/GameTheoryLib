@@ -910,18 +910,26 @@ run_cmd do
 #print axioms GameTheoryLib.SenderReceiverGame.exists_isSequentialEquilibrium_isMaxOn
 
 -- Phase 11J · Measurable communication and uniform quadratic cheap talk
+#print axioms GameTheoryLib.MathlibExtras.ae_toPMF_iff
+#print axioms GameTheoryLib.MathlibExtras.lintegral_toPMF_ofReal_of_support
 #print axioms GameTheoryLib.MathlibExtras.lintegral_toPMF_ofReal
 #print axioms GameTheoryLib.MathlibExtras.exists_toPMF_toMeasure_eq
 #print axioms GameTheoryLib.Experiment.exists_toKernel_eq
 #print axioms GameTheoryLib.MathlibExtras.lintegral_Ioc_sub_sq
 #print axioms GameTheoryLib.MathlibExtras.lintegral_Ioc_sub_midpoint_sq_lt
+#print axioms GameTheoryLib.SenderReceiverGame.kernelRisk_congr_ae_sender
+#print axioms GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.congr_ae_sender
+#print axioms GameTheoryLib.SenderReceiverGame.kernelRisk_change_bound_ae
 #print axioms GameTheoryLib.SenderReceiverGame.kernelRisk_change_bound
+#print axioms GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.change_bounds_ae
 #print axioms GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.change_bounds
 #print axioms GameTheoryLib.SenderReceiverGame.kernelRisk_eq_tsum
 #print axioms GameTheoryLib.SenderReceiverGame.isKernelCheapTalkEquilibrium_deterministic
 #print axioms GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.ae_prefer
+#print axioms GameTheoryLib.SenderReceiverGame.kernelRisk_toKernel_of_support
 #print axioms GameTheoryLib.SenderReceiverGame.kernelRisk_toKernel
 #print axioms GameTheoryLib.SenderReceiverGame.IsKernelCheapTalkEquilibrium.isCheapTalkEquilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.isKernelCheapTalkEquilibrium_toKernel_iff_of_support
 #print axioms GameTheoryLib.SenderReceiverGame.isKernelCheapTalkEquilibrium_toKernel_iff
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_iff_width
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_iff_cut
@@ -930,19 +938,25 @@ run_cmd do
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.measurable_encode
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.senderRisk
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.receiverRisk
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.receiverRisk_kernel
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.senderRisk_midpoint
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.receiverRisk_midpoint
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.eq_decoder_midpoint_of_le
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.eq_midpoint_of_equilibrium
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.hasIndifferentCuts_of_equilibrium
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.HasIndifferentCuts.equilibrium
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.equilibrium_iff_kernel
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.equilibrium_iff
 #print axioms GameTheoryLib.SenderReceiverGame.uniformPartition_equilibrium
 #print axioms GameTheoryLib.SenderReceiverGame.exists_uniform_equilibrium_iff
+#print axioms GameTheoryLib.SenderReceiverGame.exists_uniform_kernel_equilibrium_iff
 #print axioms GameTheoryLib.SenderReceiverGame.exists_two_bin_equilibrium_iff
 #print axioms GameTheoryLib.SenderReceiverGame.exists_uniform_equilibrium_iff_le_ceil
 #print axioms GameTheoryLib.SenderReceiverGame.isGreatest_uniform_binCount
+#print axioms GameTheoryLib.SenderReceiverGame.isGreatest_uniform_kernel_binCount
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.HasIndifferentCuts.distortion_eq
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.HasIndifferentCuts.distortion_lt
+#print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.risk_lt_of_more_bins_kernel
 #print axioms GameTheoryLib.SenderReceiverGame.IntervalPartition.risk_lt_of_more_bins
 
 -- Headline worked examples · NormalForm
@@ -1098,6 +1112,12 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.ImpossibleAdvice.not_exists_isSequentialEquilibrium
 #print axioms GameTheoryLib.Examples.ImpossibleAdvice.isSequentialEquilibrium
 #print axioms GameTheoryLib.Examples.ImpossibleAdvice.outcomeLaw_eq
+#print axioms GameTheoryLib.Examples.InfiniteLoss.payoff_zero_lt_one
+#print axioms GameTheoryLib.Examples.InfiniteLoss.risk_report_guess
+#print axioms GameTheoryLib.Examples.InfiniteLoss.equilibrium_report_guess
+#print axioms GameTheoryLib.Examples.InfiniteLoss.risk_pool
+#print axioms GameTheoryLib.Examples.InfiniteLoss.pooling_comparisons
+#print axioms GameTheoryLib.Examples.InfiniteLoss.not_equilibrium_pool
 #print axioms GameTheoryLib.Examples.LoanApproval.not_bddAbove_range_senderValue
 #print axioms GameTheoryLib.Examples.LoanApproval.senderValue_prior
 #print axioms GameTheoryLib.Examples.LoanApproval.isOptimalRule_report

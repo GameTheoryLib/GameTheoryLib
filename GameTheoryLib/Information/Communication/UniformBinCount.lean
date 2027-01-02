@@ -19,7 +19,7 @@ namespace GameTheoryLib.SenderReceiverGame
 
 public section
 
-open IntervalPartition
+open IntervalPartition ProbabilityTheory
 
 variable {n k : ℕ} {b : ℝ}
 
@@ -56,6 +56,17 @@ theorem isGreatest_uniform_binCount (hb : b ≠ 0) :
     exact (exists_uniform_equilibrium_iff_le_ceil hpos hb).mpr le_rfl
   · rintro n ⟨P, g, h⟩
     exact (exists_uniform_equilibrium_iff_le_ceil P.pos hb).mp ⟨P, g, h⟩
+
+/-- The maximal count remains sharp when receiver policies range over all Markov kernels. -/
+theorem isGreatest_uniform_kernel_binCount (hb : b ≠ 0) :
+    IsGreatest {n : ℕ | ∃ (P : IntervalPartition n) (ρ : Kernel (Fin n) ℝ) (_ : IsMarkovKernel ρ),
+      (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder ρ 0 0}
+      ⌈(Real.sqrt (1 + 2 / |b|) - 1) / 2⌉₊ := by
+  obtain ⟨⟨P, g, h⟩, hmax⟩ := isGreatest_uniform_binCount hb
+  refine ⟨⟨P, decoder g, inferInstance, h⟩, ?_⟩
+  rintro k ⟨Q, ρ, hρ, hQ⟩
+  obtain rfl := eq_decoder_midpoint_of_le (hQ.receiver (decoder Q.midpoint) inferInstance)
+  exact hmax ⟨Q, Q.midpoint, hQ⟩
 
 namespace IntervalPartition
 
@@ -101,16 +112,17 @@ theorem HasIndifferentCuts.distortion_lt (h : P.HasIndifferentCuts b)
 
 Reference: Yüksel & Başar, *Stochastic Teams, Games, and Control under Information Constraints*
 (2024), §18.2.1, Theorem 18.2.13, comparison of interval equilibria. -/
-theorem risk_lt_of_more_bins {g : Fin n → ℝ} {f : Fin k → ℝ}
-    (hP : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder (decoder g) 0 0)
-    (hQ : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior Q.encoder (decoder f) 0 0)
+theorem risk_lt_of_more_bins_kernel {ρ : Kernel (Fin n) ℝ} {τ : Kernel (Fin k) ℝ}
+    [IsMarkovKernel ρ] [IsMarkovKernel τ]
+    (hP : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder ρ 0 0)
+    (hQ : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior Q.encoder τ 0 0)
     (hkn : k < n) :
-    kernelRisk uniformPrior P.encoder (decoder g) 0 (quadratic id b).senderPayoff <
-      kernelRisk uniformPrior Q.encoder (decoder f) 0 (quadratic id b).senderPayoff ∧
-    kernelRisk uniformPrior P.encoder (decoder g) 0 (quadratic id b).receiverPayoff <
-      kernelRisk uniformPrior Q.encoder (decoder f) 0 (quadratic id b).receiverPayoff := by
-  obtain rfl := eq_midpoint_of_equilibrium hP
-  obtain rfl := eq_midpoint_of_equilibrium hQ
+    kernelRisk uniformPrior P.encoder ρ 0 (quadratic id b).senderPayoff <
+      kernelRisk uniformPrior Q.encoder τ 0 (quadratic id b).senderPayoff ∧
+    kernelRisk uniformPrior P.encoder ρ 0 (quadratic id b).receiverPayoff <
+      kernelRisk uniformPrior Q.encoder τ 0 (quadratic id b).receiverPayoff := by
+  obtain rfl := eq_decoder_midpoint_of_le (hP.receiver (decoder P.midpoint) inferInstance)
+  obtain rfl := eq_decoder_midpoint_of_le (hQ.receiver (decoder Q.midpoint) inferInstance)
   have hlt := (hasIndifferentCuts_of_equilibrium hP).distortion_lt
     (hasIndifferentCuts_of_equilibrium hQ) hkn
   rw [P.senderRisk_midpoint, Q.senderRisk_midpoint, P.receiverRisk_midpoint,
@@ -118,6 +130,17 @@ theorem risk_lt_of_more_bins {g : Fin n → ℝ} {f : Fin k → ℝ}
   exact ⟨(ENNReal.ofReal_lt_ofReal_iff_of_nonneg
       (add_nonneg P.distortion_nonneg (sq_nonneg _))).mpr (add_lt_add_left hlt _),
     (ENNReal.ofReal_lt_ofReal_iff_of_nonneg P.distortion_nonneg).mpr hlt⟩
+
+/-- Strict loss comparison specialized to deterministic receiver policies. -/
+theorem risk_lt_of_more_bins {g : Fin n → ℝ} {f : Fin k → ℝ}
+    (hP : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder (decoder g) 0 0)
+    (hQ : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior Q.encoder (decoder f) 0 0)
+    (hkn : k < n) :
+    kernelRisk uniformPrior P.encoder (decoder g) 0 (quadratic id b).senderPayoff <
+      kernelRisk uniformPrior Q.encoder (decoder f) 0 (quadratic id b).senderPayoff ∧
+    kernelRisk uniformPrior P.encoder (decoder g) 0 (quadratic id b).receiverPayoff <
+      kernelRisk uniformPrior Q.encoder (decoder f) 0 (quadratic id b).receiverPayoff :=
+  risk_lt_of_more_bins_kernel hP hQ hkn
 
 end IntervalPartition
 

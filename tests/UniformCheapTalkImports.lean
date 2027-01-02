@@ -25,3 +25,10 @@ example {n : ℕ} (P : IntervalPartition n) (b : ℝ)
     (h : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder
       (decoder P.midpoint) 0 0) : ∀ i ≤ n, P.cut i = uniformCut b n i :=
   P.hasIndifferentCuts_iff_cut.mp (hasIndifferentCuts_of_equilibrium h)
+
+-- This leaf handles unrestricted replies independently of the discrete bridge.
+example {n : ℕ} (P : IntervalPartition n) (b : ℝ) (ρ : ProbabilityTheory.Kernel (Fin n) ℝ)
+    [ProbabilityTheory.IsMarkovKernel ρ]
+    (h : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder ρ 0 0) :
+    ρ = decoder P.midpoint :=
+  ((P.equilibrium_iff_kernel b ρ).mp h).1

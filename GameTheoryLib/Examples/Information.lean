@@ -5,6 +5,7 @@ public import GameTheoryLib.Examples.Information.BiasedAdviceCheapTalk
 public import GameTheoryLib.Examples.Information.BiasedAdvicePersuasion
 public import GameTheoryLib.Examples.Information.BinarySensor
 public import GameTheoryLib.Examples.Information.ImpossibleAdvice
+public import GameTheoryLib.Examples.Information.InfiniteLoss
 public import GameTheoryLib.Examples.Information.LoanApproval
 public import GameTheoryLib.Examples.Information.NonconvexTeam
 public import GameTheoryLib.Examples.Information.OffPathAdvice

@@ -46,21 +46,37 @@ theorem integral_toPMF [MeasurableSpace X] [Finite X] [MeasurableSingletonClass 
   rw [PMF.integral_eq_sum, iConvexComb_eq_sum, Finsupp.sum_fintype _ _ (by simp)]
   simp only [toPMF_apply, ENNReal.toReal_ofReal (q.weights_nonneg _)]
 
+@[simp]
+theorem support_toPMF (p : StdSimplex ℝ X) :
+    (toPMF p).support = (p.weights.support : Set X) := by
+  ext x
+  simp [PMF.mem_support_iff, (p.weights_nonneg x).lt_iff_ne, ne_comm]
+
 variable [MeasurableSpace X] [MeasurableSingletonClass X]
 
-attribute [local instance] ConvexSpace.ofModule in
-/-- Nonnegative integration against a simplex law only needs its finite support. -/
-theorem lintegral_toPMF_ofReal (p : StdSimplex ℝ X) (f : X → ℝ) (hf : ∀ x, 0 ≤ f x) :
+/-- Almost sure statements under a simplex law hold precisely on its finite support. -/
+theorem ae_toPMF_iff {p : StdSimplex ℝ X} {P : X → Prop} :
+    (∀ᵐ x ∂(toPMF p).toMeasure, P x) ↔ ∀ x ∈ p.weights.support, P x := by
+  rw [ae_iff, PMF.toMeasure_apply_eq_toOuterMeasure, PMF.toOuterMeasure_apply_eq_zero_iff,
+    support_toPMF, Set.disjoint_left]
+  simp
+
+/-- The integrand only needs to be nonnegative on the support of the simplex. -/
+theorem lintegral_toPMF_ofReal_of_support (p : StdSimplex ℝ X) (f : X → ℝ)
+    (hf : ∀ x ∈ p.weights.support, 0 ≤ f x) :
     ∫⁻ x, ENNReal.ofReal (f x) ∂(toPMF p).toMeasure = ENNReal.ofReal (p.iConvexComb f) := by
-  have hs : (toPMF p).support = (p.weights.support : Set X) := by
-    ext x
-    simp [PMF.mem_support_iff, (p.weights_nonneg x).lt_iff_ne, ne_comm]
-  rw [← PMF.restrict_toMeasure_support, hs, lintegral_finset, iConvexComb_eq_sum,
-    Finsupp.sum, ENNReal.ofReal_sum_of_nonneg (fun x _ => smul_nonneg (p.weights_nonneg x) (hf x))]
+  rw [← PMF.restrict_toMeasure_support, support_toPMF, lintegral_finset, iConvexComb_eq_sum,
+    Finsupp.sum, ENNReal.ofReal_sum_of_nonneg
+      (fun x hx => smul_nonneg (p.weights_nonneg x) (hf x hx))]
   apply Finset.sum_congr rfl
   intro x hx
   rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton x), toPMF_apply,
     smul_eq_mul, ENNReal.ofReal_mul (p.weights_nonneg x), mul_comm]
+
+/-- Integrating a nonnegative function against a simplex gives its weighted average. -/
+theorem lintegral_toPMF_ofReal (p : StdSimplex ℝ X) (f : X → ℝ) (hf : ∀ x, 0 ≤ f x) :
+    ∫⁻ x, ENNReal.ofReal (f x) ∂(toPMF p).toMeasure = ENNReal.ofReal (p.iConvexComb f) :=
+  lintegral_toPMF_ofReal_of_support p f fun x _ => hf x
 
 /-- Every probability measure on a finite space with measurable singletons is
 represented by a real simplex. -/

@@ -829,9 +829,12 @@ joint law of state, message and action. Either player's best equilibrium
 payoff is attainable in sequential equilibrium.
 
 In [11J](plans/11J.md), [Markov policies](GameTheoryLib/Information/Communication/KernelCheapTalk.lean)
-allow a continuous prior and deviations with infinite expected loss.
-For a uniform source on the unit interval, the [ordered interval profiles](GameTheoryLib/Information/Communication/UniformCheapTalk.lean)
-with deterministic replies form equilibria exactly at midpoint actions
+allow a continuous prior and infinite loss on deviations. Both players
+must have [finite loss at equilibrium](GameTheoryLib/Examples/Information/InfiniteLoss.lean).
+The [discrete bridge](GameTheoryLib/Information/Communication/KernelBridge.lean)
+needs payoff bounds only on the prior support.
+For a uniform source on the unit interval, [ordered interval encoders](GameTheoryLib/Information/Communication/UniformCheapTalk.lean)
+and Markov receivers form equilibria exactly at point masses on the midpoints
 and cuts $`t_i=i/n+2bi(i-n)`$. The sharp condition for $n>0$ bins is
 $`2|b|n(n-1)<1`$. Both players [strictly prefer more feasible bins](GameTheoryLib/Information/Communication/UniformBinCount.lean).
 At bias $1/8$, [the two-bin example](GameTheoryLib/Examples/Information/UniformAdvice.lean)

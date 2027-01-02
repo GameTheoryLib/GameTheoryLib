@@ -1231,7 +1231,13 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*}
       (p i).iConvexComb c * (independentProduct p).iConvexComb f :=
   iConvexComb_independentProduct_mul p i c f hf
 
-attribute [local instance] ConvexSpace.ofModule in
+example (p : StdSimplex ℝ ℕ) : (toPMF p).support = (p.weights.support : Set ℕ) :=
+  support_toPMF p
+
+example (p : StdSimplex ℝ ℕ) (f : ℕ → ℝ) (hf : ∀ᵐ i ∂(toPMF p).toMeasure, 0 ≤ f i) :
+    ∫⁻ x, ENNReal.ofReal (f x) ∂(toPMF p).toMeasure = ENNReal.ofReal (p.iConvexComb f) :=
+  lintegral_toPMF_ofReal_of_support p f (ae_toPMF_iff.mp hf)
+
 example (p : StdSimplex ℝ ℕ) (f : ℕ → ℝ) (hf : ∀ i, 0 ≤ f i) :
     ∫⁻ x, ENNReal.ofReal (f x) ∂(toPMF p).toMeasure = ENNReal.ofReal (p.iConvexComb f) :=
   lintegral_toPMF_ofReal p f hf

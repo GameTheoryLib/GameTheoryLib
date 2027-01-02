@@ -769,15 +769,18 @@ library grows.
   of states, signals or actions is required.
 * **[Measurable cheap talk](GameTheoryLib/Information/Communication/KernelCheapTalk.lean)**
   keeps `SenderReceiverGame` and uses a probability measure and Markov
-  kernels. With measurable payoffs bounded above, `kernelRisk` integrates
-  the shortfall from a valid bound in `ℝ≥0∞`. Changing the bound preserves
-  equilibrium, even for deviations of infinite loss. The
+  kernels. For each measurable payoff, one upper bound must hold for all
+  actions on a set of states of full prior measure. `kernelRisk` integrates
+  the shortfall in `ℝ≥0∞`. Both players need [finite equilibrium loss](GameTheoryLib/Examples/Information/InfiniteLoss.lean).
+  Deviations may have infinite loss. Changing valid bounds or modifying
+  the encoder on a prior-null set preserves equilibrium. The
   [discrete bridge](GameTheoryLib/Information/Communication/KernelBridge.lean)
   uses [`Experiment.toKernel`](GameTheoryLib/Information/Experiments/Kernel.lean)
-  on countable discrete inputs. The [uniform model](GameTheoryLib/Information/Communication/UniformCheapTalk.lean)
-  uses real states, messages in `Fin n` and real actions. Each partition
-  covers the support up to a null endpoint. Only the candidate policies
-  are restricted to deterministic intervals and replies.
+  on countable discrete inputs. Bounds on the prior support suffice.
+  The [uniform model](GameTheoryLib/Information/Communication/UniformCheapTalk.lean)
+  uses real states and actions. Its interval encoder reaches every label
+  in `Fin n`. Among all Markov receivers the unique best reply puts unit
+  mass on each bin's midpoint.
 * **[Sequential equilibrium](GameTheoryLib/Information/Communication/SequentialEquilibrium.lean)**
   shares the [sequential rationality test](GameTheoryLib/Information/Communication/WeakPerfectBayesian.lean)
   with weak perfect Bayesian equilibrium. Weak off-path beliefs can charge

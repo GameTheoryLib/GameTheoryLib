@@ -223,9 +223,45 @@ example : (game.policyGame prior Bool).toStrategicGame.IsNashEquilibrium
 
 end ImpossibleAdvice
 
+section InfiniteLoss
+
+open GameTheoryLib.Examples.InfiniteLoss SenderReceiverGame ProbabilityTheory
+open scoped ENNReal
+
+-- A zero-loss equilibrium still admits a unilateral deviation of infinite loss.
+example : game.IsKernelCheapTalkEquilibrium prior report guess 0 0 ∧
+    kernelRisk prior pool guess 0 payoff = ∞ :=
+  ⟨equilibrium_report_guess, risk_pool guess⟩
+
+example : kernelRisk prior report guess 0 payoff = 0 := risk_report_guess
+
+-- Both inequalities hold for all deviations, even though changing to one helps in every state.
+example (τ : Kernel ℕ ℕ) [IsMarkovKernel τ] :
+    kernelRisk prior pool pool 0 payoff ≤ kernelRisk prior τ pool 0 payoff ∧
+    kernelRisk prior pool pool 0 payoff ≤ kernelRisk prior pool τ 0 payoff :=
+  pooling_comparisons τ
+
+example (s r : ℝ) : (∀ n, payoff n 0 < payoff n 1) ∧
+    ¬ game.IsKernelCheapTalkEquilibrium prior pool pool s r :=
+  ⟨payoff_zero_lt_one, not_equilibrium_pool s r⟩
+
+end InfiniteLoss
+
 section LoanApproval
 
 open GameTheoryLib.Examples.LoanApproval
+
+-- There is no global sender bound. The two possible types suffice for the kernel test.
+example : ∃ (σ : Experiment ℕ Bool) (ρ : Experiment Bool Bool),
+    game.IsKernelCheapTalkEquilibrium (toPMF prior).toMeasure σ.toKernel ρ.toKernel 2 1 := by
+  obtain ⟨σ, ρ, h⟩ := game.exists_isCheapTalkEquilibrium (M := Bool) prior
+  refine ⟨σ, ρ, (game.isKernelCheapTalkEquilibrium_toKernel_iff_of_support
+    prior σ ρ ?_ ?_).mpr h⟩
+  · intro n hn a
+    simp only [support_prior, Finset.mem_insert, Finset.mem_singleton] at hn
+    rcases hn with rfl | rfl <;> cases a <;> norm_num [game]
+  · intro n _ a
+    by_cases hz : n = 0 <;> cases a <;> norm_num [game, hz]
 
 -- Sender value can be bounded locally while unbounded on the whole simplex.
 example : ¬ BddAbove (Set.range game.senderValue) ∧

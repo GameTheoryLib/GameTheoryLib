@@ -5,15 +5,17 @@ public import GameTheoryLib.Information.Communication.UniformPartition
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 import GameTheoryLib.MathlibExtras.IntervalSquaredLoss
+import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.MeasureTheory.Measure.OpenPos
 import Mathlib.Order.Interval.Set.Union
 
 /-!
 # Uniform quadratic cheap talk
 
-We characterize equilibria among deterministic interval encoders with positive
-bin lengths and deterministic real replies. Deviations range over all Markov
-kernels. The source law is atomless, so boundary assignments do not affect risk.
+We characterize equilibria with a deterministic interval encoder of positive
+bin lengths. Every Markov receiver matching the midpoint rule's loss must
+use that rule. Deviations range over all Markov kernels. The source law is
+atomless, so boundary assignments do not affect risk.
 -/
 
 namespace GameTheoryLib.SenderReceiverGame
@@ -160,6 +162,28 @@ theorem senderRisk (b : ℝ) (g : Fin n → ℝ) :
     have := P.width_pos i
     positivity
 
+/-- For a Markov receiver the excess over the midpoint loss is the sum of
+the mean squared deviations from each midpoint, weighted by bin mass.
+This identity also applies to receiver kernels with infinite loss. -/
+theorem receiverRisk_kernel (b : ℝ) (ρ : Kernel (Fin n) ℝ) [IsMarkovKernel ρ] :
+    kernelRisk uniformPrior P.encoder ρ 0 (quadratic id b).receiverPayoff =
+      ENNReal.ofReal P.distortion +
+        ∑ i, ∫⁻ a, ENNReal.ofReal (P.width i * (P.midpoint i - a) ^ 2) ∂ρ i := by
+  have hw (i : Fin n) : 0 ≤ P.width i ^ 3 / 12 := by
+    have := P.width_pos i
+    positivity
+  rw [encoder, kernelRisk_eq_tsum _ _ _ _ P.split_prior P.ae_encode, tsum_fintype,
+    distortion, ENNReal.ofReal_sum_of_nonneg (fun i _ => hw i), ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [quadratic, quadraticOn, id_eq, Real.norm_eq_abs, sq_abs, zero_sub, neg_neg]
+  rw [lintegral_lintegral_swap (by fun_prop)]
+  have he (a : ℝ) : (∫⁻ x in P.bin i, ENNReal.ofReal ((x - a) ^ 2)) =
+      ENNReal.ofReal (P.width i ^ 3 / 12) +
+        ENNReal.ofReal (P.width i * (P.midpoint i - a) ^ 2) := by
+    rw [bin, lintegral_Ioc_sub_sq (P.step _ i.isLt).le]
+    exact ENNReal.ofReal_add (hw i) (mul_nonneg (P.width_pos i).le (sq_nonneg _))
+  simp only [he, lintegral_add_left measurable_const, lintegral_const, measure_univ, mul_one]
+
 /-- Any departure from midpoint replies adds the squared errors weighted by bin mass. -/
 theorem receiverRisk (g : Fin n → ℝ) :
     kernelRisk uniformPrior P.encoder (decoder g) 0 (quadratic id b).receiverPayoff =
@@ -184,19 +208,37 @@ theorem senderRisk_midpoint (b : ℝ) :
 
 variable {P}
 
+/-- The only Markov receiver matching or improving on the midpoint rule is the
+midpoint rule itself. Every bin has positive mass. Sender optimality is unnecessary. -/
+theorem eq_decoder_midpoint_of_le {ρ : Kernel (Fin n) ℝ} [IsMarkovKernel ρ]
+    (h : kernelRisk uniformPrior P.encoder ρ 0 (quadratic id b).receiverPayoff ≤
+      kernelRisk uniformPrior P.encoder (decoder P.midpoint) 0 (quadratic id b).receiverPayoff) :
+    ρ = decoder P.midpoint := by
+  rw [P.receiverRisk_kernel, P.receiverRisk_midpoint] at h
+  have hz : (∑ i, ∫⁻ a, ENNReal.ofReal (P.width i * (P.midpoint i - a) ^ 2) ∂ρ i) = 0 := by
+    apply le_antisymm _ bot_le
+    apply (ENNReal.add_le_add_iff_left (ENNReal.ofReal_ne_top (r := P.distortion))).mp
+    simpa using h
+  ext1 i
+  have hi := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ => bot_le).mp hz i (Finset.mem_univ i)
+  have hae : ∀ᵐ a ∂ρ i, a = P.midpoint i := by
+    rw [lintegral_eq_zero_iff (by fun_prop)] at hi
+    filter_upwards [hi] with a ha
+    by_contra hne
+    exact (ENNReal.ofReal_pos.mpr (mul_pos (P.width_pos i)
+      (sq_pos_of_ne_zero (sub_ne_zero.mpr (Ne.symm hne))))).ne' ha
+  have he : (ρ i).map id = (ρ i).map (fun _ => P.midpoint i) := Measure.map_congr hae
+  simpa only [decoder, Kernel.deterministic_apply, Measure.map_id, Measure.map_const,
+    measure_univ, one_smul] using he
+
 /-- Every deterministic equilibrium reply to a positive-length interval partition
 must use the midpoint of each bin. All messages are reached. -/
 theorem eq_midpoint_of_equilibrium {g : Fin n → ℝ}
     (h : (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder (decoder g) 0 0) :
     g = P.midpoint := by
-  have hr := h.receiver (decoder P.midpoint) inferInstance
-  rw [P.receiverRisk, P.receiverRisk_midpoint,
-    ENNReal.ofReal_le_ofReal_iff P.distortion_nonneg, add_le_iff_nonpos_right] at hr
+  have he := eq_decoder_midpoint_of_le (h.receiver (decoder P.midpoint) inferInstance)
   funext i
-  by_contra hi
-  exact hr.not_gt (Finset.sum_pos' (fun j _ => mul_nonneg (P.width_pos j).le (sq_nonneg _))
-    ⟨i, Finset.mem_univ _,
-      mul_pos (P.width_pos i) (sq_pos_of_ne_zero (sub_ne_zero.mpr (Ne.symm hi)))⟩)
+  exact dirac_eq_dirac_iff.mp (congrArg (fun κ : Kernel (Fin n) ℝ => κ i) he)
 
 /-- A sender best response against midpoint actions forces indifference at every
 internal cut. Continuous payoff comparisons extend to both ends of each bin. -/
@@ -209,11 +251,7 @@ theorem hasIndifferentCuts_of_equilibrium
   have hc (k : Fin n) : Continuous (u k) := by
     unfold u quadratic quadraticOn
     fun_prop
-  have hfin : kernelRisk uniformPrior P.encoder (decoder P.midpoint) 0
-      (quadratic id b).senderPayoff ≠ ∞ := by
-    rw [P.senderRisk_midpoint]
-    exact ENNReal.ofReal_ne_top
-  have hle := h.ae_prefer hfin j
+  have hle := h.ae_prefer j
   have hsub : P.bin i ⊆ Ioc 0 1 := P.iUnion_bin ▸ subset_iUnion P.bin i
   have heq : (fun y => max (u j y) (u i y)) =ᵐ[volume.restrict (P.bin i)] u i := by
     filter_upwards [P.ae_encode i, ae_restrict_of_ae_restrict_of_subset hsub hle] with y hy h'
@@ -230,7 +268,7 @@ theorem HasIndifferentCuts.equilibrium (h : P.HasIndifferentCuts b) :
     (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder
       (decoder P.midpoint) 0 0 := by
   apply isKernelCheapTalkEquilibrium_deterministic P.measurable_encode
-    (measurable_of_countable P.midpoint) _ _ _ _ P.split_prior P.ae_encode
+    (measurable_of_countable P.midpoint) _ _ _ _ _ _ P.split_prior P.ae_encode
   · filter_upwards [ae_restrict_mem (μ := (volume : Measure ℝ))
       (measurableSet_Ioc (a := 0) (b := 1))] with x hx
     rw [← P.iUnion_bin] at hx
@@ -244,8 +282,28 @@ theorem HasIndifferentCuts.equilibrium (h : P.HasIndifferentCuts b) :
     fun_prop
   · simp only [quadratic, quadraticOn]
     fun_prop
-  · exact fun _ _ => neg_nonpos.mpr (sq_nonneg _)
-  · exact fun _ _ => neg_nonpos.mpr (sq_nonneg _)
+  · exact ae_of_all _ fun _ _ => neg_nonpos.mpr (sq_nonneg _)
+  · exact ae_of_all _ fun _ _ => neg_nonpos.mpr (sq_nonneg _)
+  · exact ne_of_eq_of_ne (P.senderRisk_midpoint b) ENNReal.ofReal_ne_top
+  · exact ne_of_eq_of_ne (P.receiverRisk_midpoint b) ENNReal.ofReal_ne_top
+
+/-- An arbitrary Markov receiver in equilibrium must play the midpoint of each
+bin with probability one. For each count the ordered cut positions are unique.
+Yüksel & Başar attribute the uniform model to Crawford & Sobel (1982).
+
+Reference: Yüksel & Başar, *Stochastic Teams, Games, and Control under Information Constraints*
+(2024), §18.2.1, Theorem 18.2.13, interval encoders with reversed bias. -/
+theorem equilibrium_iff_kernel (P : IntervalPartition n) (b : ℝ) (ρ : Kernel (Fin n) ℝ)
+    [IsMarkovKernel ρ] :
+    (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder ρ 0 0 ↔
+      ρ = decoder P.midpoint ∧ ∀ i ≤ n, P.cut i = uniformCut b n i := by
+  rw [← P.hasIndifferentCuts_iff_cut]
+  constructor
+  · intro h
+    obtain rfl := eq_decoder_midpoint_of_le (h.receiver (decoder P.midpoint) inferInstance)
+    exact ⟨rfl, hasIndifferentCuts_of_equilibrium h⟩
+  · rintro ⟨rfl, h⟩
+    exact h.equilibrium
 
 /-- Characterization among positive-length interval encoders and deterministic real
 replies. For each bin count the ordered cut positions and replies are unique.
@@ -293,6 +351,20 @@ theorem exists_uniform_equilibrium_iff {n : ℕ} (hn : 0 < n) (b : ℝ) :
     exact P.step i hi
   · intro hb
     exact ⟨uniformPartition hn hb, _, uniformPartition_equilibrium hn hb⟩
+
+/-- Randomized receiver policies allow exactly the same positive bin counts.
+The sender's encoder is an ordered partition into intervals of positive length. -/
+theorem exists_uniform_kernel_equilibrium_iff {n : ℕ} (hn : 0 < n) (b : ℝ) :
+    (∃ (P : IntervalPartition n) (ρ : Kernel (Fin n) ℝ) (_ : IsMarkovKernel ρ),
+      (quadratic id b).IsKernelCheapTalkEquilibrium uniformPrior P.encoder ρ 0 0) ↔
+        2 * |b| * n * ((n : ℝ) - 1) < 1 := by
+  rw [← exists_uniform_equilibrium_iff hn b]
+  constructor
+  · rintro ⟨P, ρ, hρ, h⟩
+    obtain rfl := eq_decoder_midpoint_of_le (h.receiver (decoder P.midpoint) inferInstance)
+    exact ⟨P, P.midpoint, h⟩
+  · rintro ⟨P, g, h⟩
+    exact ⟨P, decoder g, inferInstance, h⟩
 
 /-- Two positive-length bins are possible precisely below a quarter in absolute bias.
 

@@ -160,9 +160,11 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   give the same joint outcome laws. Their policies and beliefs can differ.
   Quadratic games with unrestricted actions give posterior mean replies,
   action spacing and an exact test for recovery of a scalar source.
-  With [Markov policies](GameTheoryLib/Information/Communication/KernelCheapTalk.lean),
-  a [continuous uniform source](GameTheoryLib/Information/Communication/UniformCheapTalk.lean)
-  gives a sharp bin bound and exact losses for ordered interval equilibria.
+  [Markov policies](GameTheoryLib/Information/Communication/KernelCheapTalk.lean)
+  allow infinite loss on deviations and require finite loss at equilibrium.
+  For a [continuous uniform source](GameTheoryLib/Information/Communication/UniformCheapTalk.lean),
+  ordered interval encoders give unique midpoint replies among all Markov
+  receivers, a sharp bin bound and exact losses.
   With a finite action menu, [biased advice](GameTheoryLib/Examples/Information/BiasedAdviceCheapTalk.lean)
   illustrates all equilibrium payoffs and the [gain from commitment](GameTheoryLib/Examples/Information/BiasedAdvicePersuasion.lean).
   With finite nonempty actions, [optimal persuasion](GameTheoryLib/Information/Communication/Persuasion.lean)
